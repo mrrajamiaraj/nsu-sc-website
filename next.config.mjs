@@ -1,3 +1,8 @@
+import bundleAnalyzer from "@next/bundle-analyzer";
+
+// `ANALYZE=true next build` writes treemaps of the client and server bundles to .next/analyze.
+const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === "true" });
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
 const r2PublicUrl = process.env.R2_PUBLIC_URL;
@@ -35,4 +40,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withBundleAnalyzer(nextConfig);

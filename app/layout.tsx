@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import localFont from "next/font/local";
 import { Barlow_Condensed, Inter, Newsreader, Noto_Sans_Bengali } from "next/font/google";
 import { SITE_URL } from "@/lib/constants";
@@ -67,6 +68,8 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${homeBody.variable} ${news.variable} ${bangla.variable} font-sans text-slate-100 antialiased`}>
         {children}
+        {/* Real-user LCP, INP, CLS and TTFB by route, in Vercel's Speed Insights tab. */}
+        <SpeedInsights />
       </body>
     </html>
   );
