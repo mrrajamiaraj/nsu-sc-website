@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, useReducedMotion, type TargetAndTransition } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,13 @@ export function NavIconLink({
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
+  const router = useRouter();
   const gesture = GESTURES[external ? "join" : href] ?? {};
+  // Nine links in view on every page: prefetching them all on load is nine page payloads at
+  // once on a phone. Each page is fetched when the visitor points at or touches its link.
+  const warm = () => {
+    if (!external) router.prefetch(href);
+  };
 
   return (
     <MotionLink
@@ -55,13 +62,21 @@ export function NavIconLink({
       aria-label={label}
       aria-current={active ? "page" : undefined}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      prefetch={false}
       initial="rest"
       animate="rest"
       whileHover="hover"
       whileFocus="hover"
       whileTap="tap"
-      onPointerEnter={onHover}
-      onFocus={onHover}
+      onPointerEnter={() => {
+        warm();
+        onHover?.();
+      }}
+      onTouchStart={warm}
+      onFocus={() => {
+        warm();
+        onHover?.();
+      }}
       className={cn(
         "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60",
         active ? "text-blue-300" : "text-slate-300 hover:text-white",
