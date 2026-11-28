@@ -51,14 +51,14 @@ function CopyValue({ text, children, label }: { text: string; children: ReactNod
 
 function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
-    <div className="group/row relative flex gap-4 border-t border-white/10 py-4">
-      <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-[#3fcfca] transition-transform duration-150 group-hover/row:translate-x-1 group-focus-within/row:translate-x-1" />
-      <div className="min-w-0 flex-1">
-        <dt className="text-[13px] font-medium text-[#f5f1e8]/60">{label}</dt>
-        <dd className="mt-1">{children}</dd>
-      </div>
-      {/* Hairline that draws under the row on hover. */}
-      <span aria-hidden className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[#3fcfca]/60 transition-transform duration-300 group-hover/row:scale-x-100" />
+    // Only <dt> and <dd> inside the row (valid in a <dl>): the icon sits in the <dt>, and the
+    // hairline that draws under the row on hover is the row's ::after.
+    <div className="group/row relative min-w-0 border-t border-white/10 py-4 pl-9 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#3fcfca]/60 after:transition-transform after:duration-300 after:content-[''] group-hover/row:after:scale-x-100">
+      <dt className="text-[13px] font-medium text-[#f5f1e8]/60">
+        <Icon aria-hidden className="absolute left-0 top-[18px] h-5 w-5 text-[#3fcfca] transition-transform duration-150 group-hover/row:translate-x-1 group-focus-within/row:translate-x-1" />
+        {label}
+      </dt>
+      <dd className="mt-1">{children}</dd>
     </div>
   );
 }
