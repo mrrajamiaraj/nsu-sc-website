@@ -184,7 +184,6 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
           layoutId={`album-card-${person.slug}`}
           data-slug={person.slug}
           data-cursor="flip"
-          aria-label={`Open ${person.name}'s card`}
           onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
           onPointerMove={onMove}
           onPointerLeave={reset}
@@ -194,7 +193,7 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
           whileTap={{ scale: 0.97 }}
           style={rich && !reduce ? { rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" } : undefined}
           className="group/card absolute inset-0 block rounded-[14px] text-left"
-        >
+        ><span className="sr-only">{`Open ${person.name}'s card`} </span>
           <CardFront person={person} lifted={hover && rich && !reduce} sizes="(min-width: 768px) 420px, 90vw" />
         </motion.button>
       )}

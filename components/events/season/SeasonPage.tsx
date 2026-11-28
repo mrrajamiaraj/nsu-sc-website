@@ -65,7 +65,6 @@ function SeasonTickets({ seasons, current, onPick }: { seasons: HubEvent[]; curr
               type="button"
               data-season-id={s.id}
               aria-current={on ? "page" : undefined}
-              aria-label={`${seasonLabel(s)}${incomplete ? ", archive record" : ""}`}
               onClick={() => !on && onPick(s)}
               animate={on && !reduce ? { y: -10, rotate: -2 } : { y: 0, rotate: 0 }}
               whileTap={{ scale: 0.97 }}

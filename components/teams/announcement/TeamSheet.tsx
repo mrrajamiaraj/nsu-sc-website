@@ -45,14 +45,13 @@ function PlayerCard({ person, dim, hit }: { person: SheetPerson; dim: boolean; h
       <motion.button
         type="button"
         data-cursor="view"
-        aria-label={label(person)}
         onClick={(e) => open(person.slug, "card", e.currentTarget)}
         onPointerMove={tilt}
         onPointerLeave={reset}
         whileTap={reduce ? undefined : { scale: 0.98 }}
         style={rich ? { rotateX: srx, rotateY: sry } : undefined}
         className="group relative block aspect-[3/4] w-full text-left"
-      >
+      ><span className="sr-only">{label(person)} </span>
         {/* Background and the big number (or role initials), clipped to the card. */}
         <span aria-hidden className="absolute inset-0 overflow-hidden rounded-xl bg-gradient-to-b from-[#0f302e] to-[#13312d] ring-1 ring-inset ring-white/[0.06] transition-[box-shadow] duration-200 group-hover:ring-[#3fcfca]/30">
           <span className="absolute -right-1 top-1 select-none font-display text-[96px] font-extrabold leading-[0.85] text-[#f5f1e8]/[0.08] transition-colors duration-200 group-hover:text-[#f5f1e8]/[0.16] sm:text-[120px]">
@@ -184,10 +183,9 @@ function StaffStrip({ staff }: { staff: SheetPerson[] }) {
           <button
             type="button"
             data-cursor="view"
-            aria-label={`${s.name}, ${s.role ?? "Staff"}`}
             onClick={(e) => open(s.slug, "staff", e.currentTarget)}
             className="group flex w-full items-center gap-4 overflow-hidden rounded-xl bg-gradient-to-r from-[#0f302e] to-[#13312d] pr-4 text-left ring-1 ring-inset ring-white/[0.06] hover:-translate-y-0.5 hover:ring-[#3fcfca]/30"
-          >
+          ><span className="sr-only">{`${s.name}, ${s.role ?? "Staff"}`} </span>
             <span className="relative block h-[104px] w-[92px] shrink-0 overflow-hidden">
               <span className="absolute inset-0 block origin-bottom transition-transform duration-300 group-hover:scale-105">
                 <Cutout person={s} boxRatio={92 / 104} fill={0.9} sizes="120px" />

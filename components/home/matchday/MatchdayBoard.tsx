@@ -88,7 +88,8 @@ function BoardClock({ still }: { still: boolean }) {
   return (
     <div className="flex flex-col items-end gap-1">
       <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#f5f1e8]/60">Dhaka</span>
-      <time className="flex items-center gap-1 text-[22px]" aria-label={time ? `Dhaka time ${time}` : "Dhaka time"}>
+      <time className="flex items-center gap-1 text-[22px]">
+        <span className="sr-only">Dhaka time </span>
         <FlapText text={hh} cycle={false} still={still} />
         <span aria-hidden className="font-mono font-bold text-[#f5f1e8]/60">:</span>
         <FlapText text={mm} cycle={false} still={still} />
@@ -373,12 +374,11 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
                         }}
                         aria-pressed={isActive}
                         aria-controls="matchday-details"
-                        aria-label={label}
                         className={cn(
                           "relative flex w-full flex-col gap-2.5 px-4 py-4 text-left transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3fcfca] sm:grid sm:grid-cols-[7.25rem_minmax(0,1fr)] sm:gap-x-5 sm:px-5 sm:py-5",
                           isActive ? "opacity-100" : "opacity-50 hover:opacity-80",
                         )}
-                      >
+                      ><span className="sr-only">{label} </span>
                         <span aria-hidden className={cn("absolute inset-y-0 left-0 w-[3px] bg-[#3fcfca] transition-opacity", isActive ? "opacity-100" : "opacity-0")} />
                         <span className="flex gap-2 text-[12px] sm:flex-col sm:gap-1.5 sm:text-[13px]">
                           <FlapText text={STATUS_LABEL[item.status]} accent={item.status === "live"} replay={flips[i]} play={entered} still={flapsStill || (phone && !isActive)} delay={i * 120} />

@@ -135,9 +135,8 @@ export function VisitUs({ photos }: { photos: VisitPhoto[] }) {
           <button
             type="button"
             onClick={() => setGallery(true)}
-            aria-label={`Open the photo gallery (${photos.length} ${photos.length === 1 ? "photo" : "photos"})`}
             className="group relative block aspect-video w-full overflow-hidden rounded-[10px]"
-          >
+          ><span className="sr-only">{`Open the photo gallery (${photos.length} ${photos.length === 1 ? "photo" : "photos"})`} </span>
             <Image src={lead.src} alt={lead.caption} fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover grayscale transition-[filter,transform] duration-500 group-hover:scale-[1.02] group-hover:grayscale-0 motion-reduce:transition-[filter]" />
             {/* Teal duotone that lifts on hover. */}
             <span aria-hidden className="absolute inset-0 bg-[#3fcfca] mix-blend-multiply transition-opacity duration-500 [opacity:0.45] group-hover:opacity-0 group-focus-visible:opacity-0" />

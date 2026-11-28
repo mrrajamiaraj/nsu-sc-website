@@ -122,7 +122,7 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
                   transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 24 }}
                 >
                   {isFront ? (
-                    <button type="button" data-cursor="flip" onClick={() => onOpen(person)} aria-label={`Open ${person.name}'s card`} className="group/card absolute inset-0 block rounded-[14px] text-left">
+                    <button type="button" data-cursor="flip" onClick={() => onOpen(person)} className="group/card absolute inset-0 block rounded-[14px] text-left"><span className="sr-only">{`Open ${person.name}'s card`} </span>
                       <CardFront person={person} sizes="384px" />
                     </button>
                   ) : (

@@ -78,7 +78,6 @@ function Tile({ e, q }: { e: HubEvent; q: string }) {
         <Link
           href={eventHref(e)}
           data-cursor="view"
-          aria-label={`${e.name}${dateRange(e) ? `, ${dateRange(e)}` : ""}${result ? `. Champions: ${result}` : ""}`}
           data-cursor-sport={sportIcon(e.sport)}
           onPointerEnter={(ev) => {
             if (ev.pointerType !== "mouse") return;
@@ -97,7 +96,7 @@ function Tile({ e, q }: { e: HubEvent; q: string }) {
             }
           }}
           className="group relative block aspect-[4/5] w-full overflow-hidden rounded-lg bg-[#0f302e]"
-        >
+        ><span className="sr-only">{`${e.name}${dateRange(e) ? `, ${dateRange(e)}` : ""}${result ? `. Champions: ${result}` : ""}`} </span>
           {shots.length === 0 ? (
             <span aria-hidden className="absolute inset-0 flex items-center justify-center">
               <SportIcon sport={SPORTS.find((s) => s.key === e.sport)?.icon ?? "Trophy"} strokeWidth={1} className="h-16 w-16 text-[#f5f1e8]/15" />

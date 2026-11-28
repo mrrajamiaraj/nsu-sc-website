@@ -120,10 +120,9 @@ function PinnedTrack({ stops, onOpen }: { stops: Milestone[]; onOpen: (i: number
               key={stop.key}
               type="button"
               onClick={() => onOpen(i)}
-              aria-label={`${stop.year}: ${stop.title}. Open the story`}
               className="group absolute top-0 text-left"
               style={{ left: view.pad + i * SPACING, width: STOP_W }}
-            >
+            ><span className="sr-only">{`${stop.year}: ${stop.title}. Open the story`} </span>
               <span className="block transition-transform duration-200 group-hover:-translate-y-1">
                 <StopPhoto src={stop.photo} lit={i <= lit} sizes="400px" />
               </span>
@@ -183,7 +182,7 @@ function VerticalTrack({ stops, onOpen }: { stops: Milestone[]; onOpen: (i: numb
             aria-hidden
             className={cn("absolute left-[3px] top-11 h-3.5 w-3.5 rounded-full border-2 transition-colors lg:left-[11px]", i <= lit ? "border-[#3fcfca] bg-[#3fcfca]" : "border-[#f5f1e8]/40 bg-[#0b2524]")}
           />
-          <button type="button" onClick={() => onOpen(i)} className="group block w-full max-w-xl text-left" aria-label={`${stop.year}: ${stop.title}. Open the story`}>
+          <button type="button" onClick={() => onOpen(i)} className="group block w-full max-w-xl text-left" ><span className="sr-only">{`${stop.year}: ${stop.title}. Open the story`} </span>
             <StopText stop={stop} lit={i <= lit} big={false} />
             <span className="mt-4 block">
               <StopPhoto src={stop.photo} lit={i <= lit} sizes="(min-width: 768px) 560px, 90vw" />

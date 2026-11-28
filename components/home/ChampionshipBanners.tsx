@@ -142,7 +142,6 @@ function Banner({
           onBlur={() => setLifted(false)}
           aria-expanded={open}
           aria-controls="honour-story"
-          aria-label={label}
           animate={lifted && !reduce ? { y: -6, rotate: [0, -1.5, 1, 0] } : { y: 0, rotate: 0 }}
           transition={{ y: { type: "spring", stiffness: 300, damping: 18 }, rotate: { duration: 0.9, ease: "easeOut" } }}
           style={{ transformOrigin: "50% 0%", height: length } as CSSProperties}
@@ -152,7 +151,7 @@ function Banner({
             dimmed ? "opacity-[0.55]" : "opacity-100",
             (lifted || open) && "brightness-110",
           )}
-        >
+        ><span className="sr-only">{label} </span>
           <Stitching individual={honour.individual} />
           {honour.individual && <span aria-hidden className="absolute inset-x-0 top-0 h-[6px] bg-[#3fcfca]" />}
 

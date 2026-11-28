@@ -257,10 +257,9 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
       <button
         type="button"
         data-cursor="view"
-        aria-label={`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}`}
         onClick={(e) => onOpen(person, "grid", e.currentTarget)}
         className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] bg-[#0f2724] text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition-transform duration-200 hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
-      >
+      ><span className="sr-only">{`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}`} </span>
         <motion.span layoutId={`alum-${person.slug}`} className="absolute inset-0 block grayscale-[0.9] contrast-[1.05] transition-[filter] duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0">
           {person.photo ? (
             style ? (

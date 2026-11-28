@@ -369,7 +369,7 @@ export function Article({
         {(older || newer) && (
           <nav aria-label="Other editions" className="mt-12 grid gap-4 border-t-[3px] border-[#0b2524] pt-4 md:grid-cols-2">
             {older ? (
-              <TurnLink href={postHref(older)} edition="older" className="group block" aria-label={`Previous edition: ${older.title}`}>
+              <TurnLink href={postHref(older)} edition="older" className="group block">
                 <span className={cn(MONO, "block text-[11px]")}>← Previous edition</span>
                 <span className="mt-1 block font-[family-name:var(--font-head)] text-[20px] font-bold leading-snug group-hover:text-[#006663]">{older.title}</span>
               </TurnLink>
@@ -377,7 +377,7 @@ export function Article({
               <span />
             )}
             {newer && (
-              <TurnLink href={postHref(newer)} edition="newer" className="group block md:text-right" aria-label={`Next edition: ${newer.title}`}>
+              <TurnLink href={postHref(newer)} edition="newer" className="group block md:text-right">
                 <span className={cn(MONO, "block text-[11px]")}>Next edition →</span>
                 <span className="mt-1 block font-[family-name:var(--font-head)] text-[20px] font-bold leading-snug group-hover:text-[#006663]">{newer.title}</span>
               </TurnLink>

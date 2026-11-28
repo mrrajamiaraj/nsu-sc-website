@@ -211,7 +211,8 @@ export function ThePanel({ people, panelName }: { people: PanelPerson[]; panelNa
         })}
       </div>
 
-      <ul id="panel-wall" role="tabpanel" className="mt-6 grid grid-cols-5 justify-items-center gap-3 sm:flex sm:flex-wrap sm:gap-2.5">
+      <div id="panel-wall" role="tabpanel">
+      <ul className="mt-6 grid grid-cols-5 justify-items-center gap-3 sm:flex sm:flex-wrap sm:gap-2.5">
         {people.map((person) => (
           <Face
             key={person.id}
@@ -222,6 +223,7 @@ export function ThePanel({ people, panelName }: { people: PanelPerson[]; panelNa
           />
         ))}
       </ul>
+      </div>
     </section>
   );
 }
