@@ -123,11 +123,31 @@ export function HostCta({ partners }: { partners: { name: string; logo: string }
   );
 }
 
+// The main call to action as an admission ticket: a perforated edge and a stub that lifts away
+// on hover.
+function TicketBody({ label }: { label: string }) {
+  return (
+    <>
+      <span className="flex items-center gap-2 rounded-l-[10px] bg-[#efeae0] py-3 pl-5 pr-4 font-display text-[22px] font-extrabold uppercase leading-none text-[#14201d]">
+        {label}
+        <ArrowRight aria-hidden className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+      </span>
+      <span
+        aria-hidden
+        className="relative flex flex-col justify-center rounded-r-[10px] border-l-2 border-dotted border-[#14201d]/40 bg-[#efeae0] px-3 text-[9px] font-bold uppercase leading-tight tracking-[0.2em] text-[#14201d]/70 transition-transform duration-200 [font-family:var(--font-geist-mono),ui-monospace,monospace] group-hover:-translate-y-1 group-hover:rotate-[4deg] motion-reduce:group-hover:transform-none"
+      >
+        Admit one
+        <span className="block text-[#14201d]">NSU SC</span>
+      </span>
+    </>
+  );
+}
+
 // "Want to play in the next one?": pick a sport, then join or look at its squads.
 export function PlayCta({ sports, club }: { sports: { key: string; label: string }[]; club: ClubRegistration }) {
   const [sport, setSport] = useState(sports[0]?.key ?? "");
   const label = sports.find((s) => s.key === sport)?.label ?? "";
-  const primary = "group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#3fcfca] px-7 text-[16px] font-semibold text-[#002e2c] hover:bg-[#6fe0dc]";
+  const primary = "group inline-flex min-h-[56px] items-stretch drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5";
   return (
     <section aria-labelledby="play-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
       <div className="border-t border-white/15 pt-12 lg:grid lg:grid-cols-12 lg:gap-10">
@@ -161,18 +181,16 @@ export function PlayCta({ sports, club }: { sports: { key: string; label: string
             <Magnetic>
               {club.formUrl ? (
                 <a href={club.formUrl} target="_blank" rel="noopener noreferrer" data-haptic className={primary}>
-                  Join the club
-                  <ArrowRight aria-hidden className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  <TicketBody label="Join the club" />
                   <span className="sr-only">(opens the sign-up form)</span>
                 </a>
               ) : (
                 <Link href={`/contact?topic=trials#contact-form`} data-haptic className={primary}>
-                  Ask about trials
-                  <ArrowRight aria-hidden className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  <TicketBody label="Ask about trials" />
                 </Link>
               )}
             </Magnetic>
-            <Link href={`/teams?sport=${sport}`} className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-[#f5f1e8]/70 px-7 text-[16px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10">
+            <Link href={`/teams?sport=${sport}`} className="inline-flex min-h-[56px] items-center justify-center rounded-full border-2 border-[#f5f1e8]/70 px-7 text-[16px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10">
               {label ? `${label} squads` : "Browse the squads"}
             </Link>
           </div>

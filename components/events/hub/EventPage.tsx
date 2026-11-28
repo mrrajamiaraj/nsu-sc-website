@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, Download, MapPin, Medal, Trophy, X } from "lucid
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { BLUR, SportType, StatusMark, eventHref } from "@/components/events/hub/shared";
 import { ShareButton } from "@/components/events/hub/NowBoard";
+import { confettiOnce } from "@/components/events/hub/confetti";
 import { dateRange, sportLabel, type HubEvent } from "@/lib/events-hub";
 import { cn } from "@/lib/utils";
 
@@ -158,6 +159,13 @@ export function EventPage({ event, prev, next, more, initialTab }: { event: HubE
   const [tab, setTab] = useState<Tab>(tabs.includes(initialTab as Tab) ? (initialTab as Tab) : "overview");
   const [lightbox, setLightbox] = useState<number | null>(null);
   const touched = useRef(false);
+  // Opening an event that has results: a small confetti burst (once per visit, never with
+  // reduced motion).
+  useEffect(() => {
+    if (!event.champions.length) return;
+    const t = window.setTimeout(() => confettiOnce(window.innerWidth / 2, window.innerHeight * 0.32), 450);
+    return () => window.clearTimeout(t);
+  }, [event.champions.length]);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {

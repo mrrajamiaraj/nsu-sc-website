@@ -51,8 +51,6 @@ export function AlumniDrawer({
   }, [Boolean(person), mounted]);
 
   if (!mounted) return null;
-  const people = panel ? [...panel.executives, ...panel.subExecutives] : [];
-  const index = person ? people.findIndex((p) => p.id === person.id) : -1;
 
   const onKeyDown = (e: ReactKeyboardEvent) => {
     if (e.key === "Escape") {
@@ -119,7 +117,7 @@ export function AlumniDrawer({
           >
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
               <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">
-                Panel {panel.label} · {index + 1} / {people.length}
+                Panel {panel.label}
               </p>
               <div className="flex items-center gap-1.5">
                 <button type="button" onClick={() => onStep(-1)} aria-label="Previous person" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 hover:bg-white/10">

@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import { Archive, type ArchiveState } from "@/components/events/hub/Archive";
 import { NowBoard } from "@/components/events/hub/NowBoard";
 import { HostCta, PlayCta, Records } from "@/components/events/hub/Records";
-import { SeasonStrip } from "@/components/events/hub/SeasonStrip";
+import { SportDivider } from "@/components/events/hub/Divider";
+import { EventsHeader, ResultsTicker } from "@/components/events/hub/Header";
+import { StadiumCalendar } from "@/components/events/hub/StadiumCalendar";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { Reveal } from "@/components/contact/interaction/Pointer";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { getAllEvents } from "@/lib/data/events";
 import { getRegistrationSettings } from "@/lib/data/registration";
-import { getSiteContent } from "@/lib/data/site-content";
 import { getSponsors } from "@/lib/data/sponsors";
 import { getTeams } from "@/lib/data/teams";
-import { DEFAULT_CONTACT_EMAIL } from "@/lib/constants";
 import { todayInDhaka } from "@/lib/events";
-import { SPORTS, TYPES, hubEvents, records, typicalYear, type SportKey, type TypeKey } from "@/lib/events-hub";
+import { SPORTS, TYPES, hubEvents, parseSeason, records, seasonYears, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { clubRegistration } from "@/lib/registration";
 import { slugify, teamSport } from "@/lib/squads";
 
@@ -28,16 +28,18 @@ export const metadata: Metadata = {
   openGraph: { title: "Events | NSU Games & Sports Club", description: DESCRIPTION, url: "/events" },
 };
 
-type Search = Record<"sport" | "type" | "q" | "sort" | "view" | "year", string | string[] | undefined>;
+type Search = Record<"sport" | "type" | "q" | "sort" | "view" | "year" | "season", string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
-// "Matchday central": the Now board (live, upcoming or off-season, from the dates), the
-// season strip, the archive of every tournament, records and the two calls to action.
+// "Fixtures & results": header and results ticker, the Now board (only when something is live
+// or coming up), the stadium calendar, the archive of every tournament, records and the two
+// calls to action.
 export default async function EventsPage({ searchParams }: { searchParams: Search }) {
-  const [raw, registration, email, sponsors, teams] = await Promise.all([getAllEvents(), getRegistrationSettings(), getSiteContent("contact_email"), getSponsors(), getTeams()]);
+  const [raw, registration, sponsors, teams] = await Promise.all([getAllEvents(), getRegistrationSettings(), getSponsors(), getTeams()]);
   const today = todayInDhaka();
   const events = hubEvents(raw, today);
-  const typical = typicalYear(events);
+  const years = seasonYears(events, today);
+  const season = parseSeason(one(searchParams.season), years) ?? Number(today.slice(0, 4));
   const club = clubRegistration(registration);
 
   const sport = one(searchParams.sport);
@@ -56,11 +58,19 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
 
   return (
     <HomeMotionConfig>
-      <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="relative -mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+        {/* A 2% film grain over the whole page, for a printed-poster feel. */}
+        <div aria-hidden className="events-grain pointer-events-none fixed inset-0 z-[1]" />
         <ContactStage>
-          <NowBoard events={events} typical={typical} today={today} email={email ?? DEFAULT_CONTACT_EMAIL} />
-          <SeasonStrip events={events} typical={typical} today={today} />
+          <EventsHeader events={events} />
+          <ResultsTicker events={events} />
+          <NowBoard events={events} />
+          <div className="pt-12">
+            <StadiumCalendar events={events} years={years} initial={season} today={today} />
+          </div>
+          <SportDivider className="mt-16" />
           <Archive events={events} initial={initial} />
+          <SportDivider kind="cricket" className="mt-6" />
           <Reveal>
             <Records rec={records(events)} />
           </Reveal>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useScroll, useSpring, useMotionValue } from "framer-motion";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
+import { SportIcon } from "@/components/home/SportIcon";
 import { cn } from "@/lib/utils";
 
 type CursorMode = "default" | "link" | "text" | "view" | "drag" | "flip" | "read" | "native";
@@ -28,6 +29,8 @@ function modeFor(target: EventTarget | null): CursorMode {
 export function CustomCursor() {
   const on = useRichPointer();
   const [mode, setMode] = useState<CursorMode>("default");
+  // Over an event tagged with data-cursor-sport, the ring shows that sport's icon.
+  const [sport, setSport] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -52,6 +55,7 @@ export function CustomCursor() {
       const next = modeFor(e.target);
       setVisible(next !== "native");
       setMode(next);
+      setSport(e.target instanceof Element ? (e.target.closest<HTMLElement>("[data-cursor-sport]")?.dataset.cursorSport ?? null) : null);
     };
     const onLeave = () => setVisible(false);
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -67,7 +71,7 @@ export function CustomCursor() {
 
   if (!on || typeof document === "undefined") return null;
   const label = mode === "view" ? "View" : mode === "drag" ? "Drag" : mode === "flip" ? "Flip" : mode === "read" ? "Read" : null;
-  const ringScale = mode === "link" || label ? 1 : mode === "text" ? 0 : 36 / 56;
+  const ringScale = mode === "link" || label || sport ? 1 : mode === "text" ? 0 : 36 / 56;
 
   return createPortal(
     <div aria-hidden className={cn("pointer-events-none fixed inset-0 z-[200] transition-opacity duration-150", visible ? "opacity-100" : "opacity-0")}>
@@ -75,11 +79,12 @@ export function CustomCursor() {
         <div
           className={cn(
             "-ml-7 -mt-7 flex h-14 w-14 items-center justify-center rounded-full border border-[#f5f1e8]/30 transition-[transform,background-color] duration-200 ease-out",
-            label && "bg-[#0b2524]/70",
+            (label || sport) && "bg-[#0b2524]/70",
           )}
           style={{ transform: `scale(${ringScale})` }}
         >
-          {label && <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f5f1e8]">{label}</span>}
+          {label && !sport && <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f5f1e8]">{label}</span>}
+          {sport && <SportIcon sport={sport} strokeWidth={1.75} className="h-6 w-6 text-[#3fcfca]" />}
         </div>
       </div>
       <div ref={dot} className="absolute left-0 top-0">

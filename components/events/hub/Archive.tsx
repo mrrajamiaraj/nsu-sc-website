@@ -8,7 +8,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, LayoutGrid, Lis
 import { useMedia, useRichPointer } from "@/components/contact/interaction/hooks";
 import { SportIcon } from "@/components/home/SportIcon";
 import { BLUR, SportType, StatusMark, eventHref, resultLine } from "@/components/events/hub/shared";
-import { SPORTS, TYPES, dateRange, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
+import { confettiOnce } from "@/components/events/hub/confetti";
+import { SPORTS, TYPES, dateRange, sportIcon, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { cn } from "@/lib/utils";
 
 type Sort = "newest" | "oldest" | "az";
@@ -41,6 +42,7 @@ function Tile({ e, q }: { e: HubEvent; q: string }) {
   const touch = useMedia("(hover: none)");
   const [hot, setHot] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [shot, setShot] = useState(0); // a camera flash each time the tile is hovered
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 200, damping: 18 });
@@ -76,7 +78,12 @@ function Tile({ e, q }: { e: HubEvent; q: string }) {
           href={eventHref(e)}
           data-cursor="view"
           aria-label={`${e.name}${dateRange(e) ? `, ${dateRange(e)}` : ""}${result ? `. Champions: ${result}` : ""}`}
-          onPointerEnter={(ev) => ev.pointerType === "mouse" && setHot(true)}
+          data-cursor-sport={sportIcon(e.sport)}
+          onPointerEnter={(ev) => {
+            if (ev.pointerType !== "mouse") return;
+            setHot(true);
+            setShot((n) => n + 1);
+          }}
           onPointerMove={move}
           onPointerLeave={leave}
           onFocus={() => setHot(true)}
@@ -111,22 +118,24 @@ function Tile({ e, q }: { e: HubEvent; q: string }) {
             )
           )}
           <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#071a19] via-[#071a19]/30 to-[#071a19]/50" />
+          {/* Camera flash (120ms) before the slideshow starts. */}
+          {shot > 0 && !reduce && <motion.span key={shot} aria-hidden className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.75 }} animate={{ opacity: 0 }} transition={{ duration: 0.12, ease: "easeOut" }} />}
 
           <span className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-            <SportType event={e} className="text-[11px] [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]" />
+            <SportType event={e} className="events-draw text-[11px] [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]" />
             <StatusMark status={e.status} className="text-[11px]" />
           </span>
 
           <span className={cn("absolute inset-x-3 bottom-3 block transition-transform duration-300 ease-out", hot && "-translate-y-[92px]")}>
-            <span className="block font-display text-[52px] font-extrabold uppercase leading-[0.85] text-[#f5f1e8] [text-shadow:0_2px_18px_rgba(0,0,0,0.5)] md:text-[60px]">
+            <span className="events-stencil block font-display text-[52px] font-extrabold uppercase leading-[0.85] text-[#f5f1e8] md:text-[60px]">
               <Highlight text={e.code} q={q} />
             </span>
             <span className="mt-1.5 block truncate text-[14px] font-medium text-[#f5f1e8]/85">
               <Highlight text={e.name} q={q} />
             </span>
             {result && (
-              <span className="mt-1 flex items-center gap-1.5 truncate text-[13px] text-[#f5f1e8]/75">
-                <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#3fcfca]" />
+              <span className="mt-1 flex items-center gap-1.5 truncate text-[13px] text-[#f5f1e8]/75" onClickCapture={(ev) => confettiOnce(ev.clientX, ev.clientY)}>
+                <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#3fcfca] group-hover:[animation:bounce_0.6s_ease-out_1] motion-reduce:!animate-none" />
                 <span className="truncate">{result}</span>
               </span>
             )}
@@ -154,11 +163,14 @@ function Shelf({ label, events, q, id }: { label: string; events: HubEvent[]; q:
   const filled = useInView(head, { amount: 1, margin: "0px 0px -35% 0px" });
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
+  const [progress, setProgress] = useState(0); // 0–1 along the shelf, for the lane runner
 
   const update = () => {
     const el = scroller.current;
     if (!el) return;
     setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+    const max = el.scrollWidth - el.clientWidth;
+    setProgress(max > 0 ? el.scrollLeft / max : 0);
   };
   useEffect(update, [events.length]);
   const by = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.8, behavior: "smooth" });
@@ -187,15 +199,16 @@ function Shelf({ label, events, q, id }: { label: string; events: HubEvent[]; q:
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-48 border-t border-white/10 py-8 md:grid md:grid-cols-[180px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <div className="mb-4 flex items-end justify-between md:mb-0 md:block">
-        <h3
-          ref={head}
-          id={`${id}-h`}
-          className={cn(
-            "font-display text-[72px] font-extrabold leading-[0.85] transition-colors duration-700 md:text-[96px] lg:text-[120px]",
-            filled ? "text-[#f5f1e8]" : "text-transparent [-webkit-text-stroke:1.5px_rgba(245,241,232,0.45)]",
-          )}
-        >
+        <h3 ref={head} id={`${id}-h`} className="relative font-display text-[72px] font-extrabold leading-[0.85] text-transparent [-webkit-text-stroke:1.5px_rgba(245,241,232,0.45)] md:text-[96px] lg:text-[120px]">
           {label}
+          {/* Stadium-seat dots fill the outline from left to right as the shelf comes into view. */}
+          <span
+            aria-hidden
+            className="events-seats absolute inset-0 [-webkit-text-stroke:0] transition-[clip-path] duration-[1200ms] ease-out motion-reduce:transition-none"
+            style={{ clipPath: filled ? "inset(0 0 0 0)" : "inset(0 100% 0 0)" }}
+          >
+            {label}
+          </span>
         </h3>
         <p className="text-[13px] text-[#f5f1e8]/55 md:mt-2">
           {events.length} event{events.length === 1 ? "" : "s"}
@@ -229,6 +242,14 @@ function Shelf({ label, events, q, id }: { label: string; events: HubEvent[]; q:
           </li>
         ))}
       </ul>
+      {/* A track lane under the shelf: a tick per event, and a runner that follows the scroll. */}
+      <div aria-hidden className="relative mt-3 h-4 md:col-start-2">
+        <span className="absolute inset-x-0 top-1/2 h-px bg-[#f5f1e8]/15" />
+        {events.map((e, i) => (
+          <span key={e.id} className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-[#f5f1e8]/35" style={{ left: `${((i + 0.5) / events.length) * 100}%` }} />
+        ))}
+        <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3fcfca] shadow-[0_0_10px_rgba(63,207,202,0.7)] transition-[left] duration-150" style={{ left: `${3 + progress * 94}%` }} />
+      </div>
     </section>
   );
 }

@@ -2,20 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowRight, CalendarPlus, Check, Link2, Share2, Trophy } from "lucide-react";
+import { ArrowRight, CalendarPlus, Check, Share2 } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { PosterStack } from "@/components/home/matchday/PosterStack";
-import { SportIcon } from "@/components/home/SportIcon";
 import { BLUR, SportType, StatusMark, eventHref } from "@/components/events/hub/shared";
-import { SPORTS, dateRange, googleCalendarUrl, icsFor, type HubEvent, type SportKey } from "@/lib/events-hub";
+import { dateRange, googleCalendarUrl, icsFor, type HubEvent } from "@/lib/events-hub";
 import type { BoardEvent } from "@/lib/matchday";
 import { cn } from "@/lib/utils";
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const PRIMARY =
   "group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#3fcfca] px-7 text-[16px] font-semibold text-[#002e2c] hover:bg-[#6fe0dc]";
@@ -264,192 +261,12 @@ function UpcomingBoard({ events }: { events: HubEvent[] }) {
   );
 }
 
-// ---- C) Off-season
 
-function Whistle({ play }: { play: boolean }) {
-  return (
-    <svg viewBox="0 0 48 48" aria-hidden className="h-12 w-12 text-[#3fcfca]">
-      <motion.g animate={play ? { rotate: [0, -12, 10, -6, 0] } : undefined} transition={{ duration: 0.6 }} style={{ originX: "50%", originY: "50%" }}>
-        <path d="M8 22a10 10 0 1 0 20 0v-4h14v-6H18a10 10 0 0 0-10 10z" fill="currentColor" />
-        <circle cx="18" cy="22" r="4" fill="#0b2524" />
-      </motion.g>
-      {play &&
-        [0, 1, 2].map((i) => (
-          <motion.path
-            key={i}
-            d={`M${34 + i * 4} ${6 - i} q3 -3 6 0`}
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: [0, 1, 0], y: -4 }}
-            transition={{ duration: 0.9, delay: 0.1 * i, repeat: 1 }}
-          />
-        ))}
-    </svg>
-  );
-}
-
-// "Notify me": no sign-up list exists yet, so this writes the request as an email to the club.
-function NotifyMe({ email }: { email: string }) {
-  const [contact, setContact] = useState("");
-  const [sports, setSports] = useState<SportKey[]>([]);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState(false);
-  const toggle = (k: SportKey) => setSports((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const value = contact.trim();
-    if (!/@|\d{6,}/.test(value.replace(/[\s-]/g, ""))) {
-      setError(true);
-      return;
-    }
-    const names = SPORTS.filter((s) => sports.includes(s.key)).map((s) => s.label);
-    const body = [`Please let me know when the next event is announced.`, `Contact: ${value}`, names.length ? `Sports: ${names.join(", ")}` : null].filter(Boolean).join("\n");
-    window.location.href = `mailto:${email}?subject=${encodeURIComponent("Notify me: next NSUSC event")}&body=${encodeURIComponent(body)}`;
-    setSent(true);
-  };
-  return (
-    <AnimatePresence mode="wait" initial={false}>
-      {sent ? (
-        <motion.div key="sent" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-8 flex items-center gap-4">
-          <Whistle play />
-          <div>
-            <p className="text-[20px] font-semibold text-[#f5f1e8]">Nearly there.</p>
-            <p className="text-[15px] text-[#f5f1e8]/70">Send the email that just opened and you&rsquo;re on the list.</p>
-          </div>
-        </motion.div>
-      ) : (
-        <motion.form key="form" noValidate onSubmit={submit} exit={{ opacity: 0 }} className="mt-8">
-          <label htmlFor="notify-contact" className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">
-            Email or WhatsApp number
-          </label>
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-            <input
-              id="notify-contact"
-              value={contact}
-              onChange={(e) => {
-                setContact(e.target.value);
-                setError(false);
-              }}
-              aria-invalid={error || undefined}
-              aria-describedby={error ? "notify-error" : undefined}
-              placeholder="you@northsouth.edu or 01XXXXXXXXX"
-              className={cn(
-                "min-h-[52px] flex-1 rounded-full border bg-[#071a19] px-5 text-[16px] text-[#f5f1e8] placeholder:text-[#f5f1e8]/35 focus:outline-none",
-                error ? "border-[#f87171]" : "border-white/20 focus:border-[#3fcfca]",
-              )}
-            />
-            <Magnetic>
-              <button type="submit" data-haptic className={PRIMARY}>
-                Notify me
-                <ArrowRight aria-hidden className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </button>
-            </Magnetic>
-          </div>
-          {error && (
-            <p id="notify-error" className="mt-2 text-[14px] text-[#f87171]">
-              Add an email address or a phone number.
-            </p>
-          )}
-          <fieldset className="mt-5">
-            <legend className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">Sports you&rsquo;d play (optional)</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {SPORTS.map((s) => {
-                const on = sports.includes(s.key);
-                return (
-                  <button
-                    key={s.key}
-                    type="button"
-                    aria-pressed={on}
-                    title={s.label}
-                    onClick={() => toggle(s.key)}
-                    className={cn("group flex h-11 w-11 items-center justify-center rounded-xl border", on ? "border-[#3fcfca] bg-[#3fcfca]/10 text-[#3fcfca]" : "border-white/15 text-[#f5f1e8]/60 hover:border-white/40 hover:text-[#f5f1e8]")}
-                  >
-                    <SportIcon aria-hidden sport={s.icon} className="h-5 w-5 transition-transform group-hover:scale-110" />
-                    <span className="sr-only">{s.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
-        </motion.form>
-      )}
-    </AnimatePresence>
-  );
-}
-
-function OffSeason({ last, next, email }: { last: HubEvent | null; next: { month: number; code: string; name: string; slug: string }[]; email: string }) {
-  return (
-    <section aria-labelledby="now-heading" className="mx-auto max-w-[1280px] px-4 pb-16 pt-10 sm:px-6 lg:px-8 lg:pt-16">
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#3fcfca]/80">Events</p>
-          <h1 id="now-heading" className="mt-4 text-[60px] !font-extrabold leading-[0.88] text-[#f5f1e8] md:text-[96px]">
-            Off-season.
-          </h1>
-          <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-[#f5f1e8]/70">The panel is planning the next one. Be the first to know.</p>
-          <NotifyMe email={email} />
-        </div>
-        <div className="flex flex-col gap-8 lg:col-span-5">
-          {last && (
-            <Link href={eventHref(last)} data-cursor="view" className="group grid grid-cols-[112px_minmax(0,1fr)] gap-4 border-y border-white/10 py-5 hover:bg-white/[0.03]">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-md bg-[#0f302e]">
-                {last.poster && <Image src={last.poster} alt="" fill sizes="112px" placeholder="blur" blurDataURL={BLUR} className="object-cover transition-transform duration-300 group-hover:scale-105" />}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Last up · {dateRange(last)}</span>
-                <span className="mt-1 block font-display text-[26px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8] group-hover:text-[#3fcfca]">{last.name}</span>
-                {last.champions.length > 0 && (
-                  <ul className="mt-2 space-y-0.5 text-[14px] text-[#f5f1e8]/80">
-                    {last.champions.slice(0, 3).map((c) => (
-                      <li key={`${c.category}-${c.names}`} className="flex items-start gap-1.5">
-                        <Trophy aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3fcfca]" />
-                        <span>
-                          {c.names}
-                          {c.category && <span className="text-[#f5f1e8]/50"> · {c.category}</span>}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[#3fcfca]">
-                  Results &amp; photos <ArrowRight aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </span>
-              </span>
-            </Link>
-          )}
-          {next.length > 0 && (
-            <div>
-              <h2 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">What usually happens next</h2>
-              <ol className="mt-3 divide-y divide-white/10 border-y border-white/10">
-                {next.map((n) => (
-                  <li key={n.code}>
-                    <Link href={`/events/${n.slug}`} className="group flex items-baseline gap-4 py-3 hover:bg-white/[0.03]">
-                      <span className="w-12 shrink-0 font-display text-[22px] font-extrabold uppercase text-[#3fcfca]">{MONTHS[n.month].slice(0, 3)}</span>
-                      <span className="min-w-0 flex-1 text-[15px] text-[#f5f1e8] group-hover:text-[#3fcfca]">{n.name}</span>
-                      <Link2 aria-hidden className="h-4 w-4 shrink-0 text-[#f5f1e8]/30 group-hover:text-[#3fcfca]" />
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-2 text-[12px] text-[#f5f1e8]/45">Based on when past editions were held. Dates for the next ones aren&rsquo;t set.</p>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// The page's top: whatever the season calls for, decided from the dates on the server.
-export function NowBoard({ events, typical, today, email }: { events: HubEvent[]; typical: { month: number; code: string; name: string; slug: string }[]; today: string; email: string }) {
+// Above the season: the live event, or what's coming up. Nothing in between seasons.
+export function NowBoard({ events }: { events: HubEvent[] }) {
   const live = events.find((e) => e.status === "live");
   const upcoming = events.filter((e) => e.status === "upcoming" || e.status === "registration-open").sort((a, b) => (a.start ?? "9").localeCompare(b.start ?? "9"));
   if (live) return <LiveBoard event={live} />;
   if (upcoming.length) return <UpcomingBoard events={upcoming} />;
-  const month = Number(today.slice(5, 7)) - 1;
-  const next = [...typical.filter((t) => t.month > month), ...typical.filter((t) => t.month <= month)].slice(0, 3);
-  const last = events.find((e) => e.status === "finished" && e.start && !e.yearOnly) ?? null;
-  return <OffSeason last={last} next={next} email={email} />;
+  return null;
 }

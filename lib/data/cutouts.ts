@@ -90,7 +90,8 @@ async function measureHead(url: string): Promise<HeadFrame | null> {
           if (l < 0) l = x;
           r = x;
         }
-      if (l >= 0) spans.push({ y, l, r });
+      // Rows narrower than 4% of the image are stray specks or wisps, not the head yet.
+      if (l >= 0 && (spans.length > 0 || r - l + 1 >= info.width * 0.04)) spans.push({ y, l, r });
     }
     if (spans.length < 10) return null;
     const top = spans[0].y;
@@ -113,18 +114,22 @@ async function measureHead(url: string): Promise<HeadFrame | null> {
         neck = s.y;
       }
     }
-    // No neck (a hijab, long hair): assume the panel's typical framing, where the neck sits
-    // 0.39 of the image height below the top of the head. The admin's focus fields fine-tune.
-    const chin = neck >= 0 ? neck / info.height : Math.min(0.95, top / info.height + 0.39);
+    // No believable neck (a hijab, long hair, a stray shape): assume the typical framing,
+    // where the neck sits 0.38 of the image height below the top of the head. The admin's
+    // focus fields fine-tune any photo this gets wrong.
+    const span = neck >= 0 ? (neck - top) / info.height : 0;
+    const found = span >= 0.15 && span <= 0.7;
+    if (!found) neck = -1;
+    const chin = found ? neck / info.height : Math.min(0.95, top / info.height + 0.38);
     const headRows = spans.filter((s) => s.y < (neck >= 0 ? neck : top + info.height * 0.25));
     const cx = headRows.reduce((sum, s) => sum + (s.l + s.r) / 2, 0) / Math.max(1, headRows.length);
-    return { ratio: meta.width / meta.height, top: top / info.height, chin, cx: cx / info.width, measured: neck >= 0 };
+    return { ratio: meta.width / meta.height, top: top / info.height, chin, cx: cx / info.width, measured: found };
   } catch {
     return null;
   }
 }
 
-const measureHeadCached = (url: string) => unstable_cache(() => measureHead(url), ["cutout-head-v2", url], { revalidate: false })();
+const measureHeadCached = (url: string) => unstable_cache(() => measureHead(url), ["cutout-head-v3", url], { revalidate: false })();
 
 export async function getHeadFrames(urls: string[]): Promise<Record<string, HeadFrame>> {
   const unique = Array.from(new Set(urls.filter(Boolean)));

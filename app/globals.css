@@ -1125,3 +1125,96 @@ body::before {
     transition: none;
   }
 }
+
+/* ---- Alumni: the relay track runner ---- */
+.relay-stride {
+  animation: relay-stride 0.26s ease-in-out infinite alternate;
+}
+@keyframes relay-stride {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+/* Sub-executive cards: a faint film grain over the photo. */
+.alumni-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+@media (prefers-reduced-motion: reduce) {
+  .relay-stride {
+    animation: none;
+  }
+}
+
+/* ---- Events: fixtures & results ---- */
+/* Results ticker: the row is doubled, so sliding it half its width loops seamlessly. */
+.events-ticker {
+  animation: events-ticker 60s linear infinite;
+}
+@keyframes events-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* A 2% film grain over the page. */
+.events-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  mix-blend-mode: overlay;
+}
+/* Event codes stencilled on a stadium wall: two bridges cut through the letters and a little
+   paint grain. */
+.events-stencil {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 38%, transparent 38% 42%, #000 42% 66%, transparent 66% 69%, #000 69%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 3.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 0 38%, transparent 38% 42%, #000 42% 66%, transparent 66% 69%, #000 69%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 3.1'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-composite: intersect;
+}
+/* Sport icons that draw themselves on hover. */
+.events-draw path,
+.events-draw circle,
+.events-draw line,
+.events-draw polyline,
+.events-draw rect {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 0;
+}
+.group:hover .events-draw path,
+.group:hover .events-draw circle,
+.group:hover .events-draw line,
+.group:hover .events-draw polyline,
+.group:hover .events-draw rect {
+  animation: events-draw 0.7s ease-out;
+}
+@keyframes events-draw {
+  from {
+    stroke-dashoffset: 90;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Year shelves: the outline year fills with stadium-seat dots, left to right. */
+.events-seats {
+  background-image: radial-gradient(circle, rgba(245, 241, 232, 0.85) 1.4px, transparent 1.8px);
+  background-size: 7px 7px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .events-ticker,
+  .group:hover .events-draw path,
+  .group:hover .events-draw circle,
+  .group:hover .events-draw line,
+  .group:hover .events-draw polyline,
+  .group:hover .events-draw rect {
+    animation: none;
+  }
+}

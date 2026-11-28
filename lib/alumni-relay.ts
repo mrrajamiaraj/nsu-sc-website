@@ -1,3 +1,4 @@
+import type { HeadFrame } from "@/lib/data/cutouts";
 import { slugify } from "@/lib/squads";
 import { normaliseName, titleCase, type CutoutFrame } from "@/lib/team-sheet";
 import { entryPath, trophyEntries } from "@/lib/trophy";
@@ -15,6 +16,7 @@ export interface RelayPerson {
   panel: string; // panel slug, "2022-25"
   photo: string | null;
   frame: CutoutFrame | null;
+  head: HeadFrame | null; // where the head sits, for the shared portrait crop
   now: string | null; // "Product Manager at bKash, Dhaka"
   quote: string | null;
   facebook: string | null;
@@ -25,7 +27,7 @@ export interface RelayPanel {
   label: string; // "2022–25"
   start: number;
   end: number;
-  executives: RelayPerson[]; // line-up order: president centre, then outward by rank
+  executives: RelayPerson[]; // by rank: president, general secretary, vice president, treasurer, …
   subExecutives: RelayPerson[];
   president: RelayPerson | null;
   wins: { id: string; title: string; href: string }[]; // titles, podiums and awards during the term
@@ -47,24 +49,18 @@ function roleOf(raw: string | null, tier: AlumniProfile["tier"]): string {
   return titleCase(text.toLowerCase()).replace(/Sub Executive/gi, "Sub-Executive");
 }
 
+// Executive rank, the same for every panel: President, General Secretary, Vice President,
+// Treasurer, then joint / assistant / organising secretaries, then any other role. Ties keep
+// the admin order.
 const RANK: [RegExp, number][] = [
   [/^president$/i, 0],
   [/general secretary/i, 1],
   [/vice president/i, 2],
   [/treasurer/i, 3],
-  [/joint secretary/i, 4],
-  [/head of sub/i, 5],
+  [/(joint|assistant|organi[sz]ing) secretary/i, 4],
 ];
 const rank = (role: string) => RANK.find(([re]) => re.test(role))?.[1] ?? 9;
-
-/** Centre-out order: the top rank in the middle, the next either side, and so on. */
-function lineup(people: RelayPerson[]): RelayPerson[] {
-  const ranked = [...people].sort((a, b) => rank(a.role) - rank(b.role));
-  const left: RelayPerson[] = [];
-  const right: RelayPerson[] = [];
-  ranked.slice(1).forEach((p, i) => (i % 2 === 0 ? right : left).push(p));
-  return ranked.length ? [...left.reverse(), ranked[0], ...right] : [];
-}
+const byRank = (people: RelayPerson[]) => [...people].sort((a, b) => rank(a.role) - rank(b.role));
 
 // "2022-2025" -> 2022, 2025.
 function term(label: string): { start: number; end: number } | null {
@@ -81,6 +77,7 @@ export function buildRelay(
   alumni: AlumniProfile[],
   frames: Record<string, CutoutFrame>,
   achievements: Achievement[],
+  heads: Record<string, HeadFrame> = {},
 ): RelayPanel[] {
   const used = new Set<string>();
   const slugOf = (name: string) => {
@@ -109,6 +106,7 @@ export function buildRelay(
         panel: slug,
         photo: a.photo,
         frame: a.photo ? (frames[a.photo] ?? null) : null,
+        head: a.photo ? (heads[a.photo] ?? null) : null,
         now: a.currentRole?.trim() || null,
         quote: a.quote?.trim() || null,
         facebook: a.facebook,
@@ -120,7 +118,7 @@ export function buildRelay(
       label: short(t.start, t.end),
       start: t.start,
       end: t.end,
-      executives: lineup(executives),
+      executives: byRank(executives),
       subExecutives: people.filter((p) => p.committee === "Sub-Executive"),
       president: executives.find((p) => rank(p.role) === 0) ?? null,
       wins: wins
@@ -129,10 +127,4 @@ export function buildRelay(
     });
   }
   return panels.sort((a, b) => b.start - a.start);
-}
-
-/** People, not seats: someone who served on two panels counts once. */
-export function uniquePeople(panels: RelayPanel[]): number {
-  const names = new Set(panels.flatMap((p) => [...p.executives, ...p.subExecutives]).map((p) => p.name.toLowerCase().replace(/[^a-z]/g, "")));
-  return names.size;
 }

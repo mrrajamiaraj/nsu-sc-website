@@ -334,3 +334,43 @@ export function googleCalendarUrl(e: HubEvent, url: string): string | null {
   });
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
+
+// ---- Seasons: the Stadium Calendar on /events.
+
+export type SeasonKey = number | "undated";
+
+/** Every year from the first on record to the current year, even years with no events. */
+export function seasonYears(events: HubEvent[], today: string = todayInDhaka()): number[] {
+  const current = Number(today.slice(0, 4));
+  const years = events.map((e) => e.year).filter((y): y is number => y !== null);
+  const first = years.length ? Math.min(...years) : current;
+  return Array.from({ length: current - first + 1 }, (_, i) => first + i);
+}
+
+/** "2024" -> 2024, "undated" -> "undated"; anything else -> null. */
+export function parseSeason(value: string | undefined, years: number[]): SeasonKey | null {
+  if (value === "undated") return "undated";
+  const n = Number(value);
+  return years.includes(n) ? n : null;
+}
+
+/** A season's events, by date; events known only by their year come last. */
+export function seasonEvents(events: HubEvent[], season: SeasonKey): HubEvent[] {
+  const list = season === "undated" ? events.filter((e) => e.year === null) : events.filter((e) => e.year === season);
+  return [...list].sort((a, b) => Number(a.yearOnly || !a.start) - Number(b.yearOnly || !b.start) || (a.start ?? "").localeCompare(b.start ?? ""));
+}
+
+/** Events, sports covered and champions crowned in a season. */
+export function seasonNumbers(list: HubEvent[]) {
+  return {
+    events: list.length,
+    sports: new Set(list.map((e) => e.sport).filter((s) => s && s !== "multi-sport")).size,
+    champions: list.reduce((sum, e) => sum + e.champions.length, 0),
+  };
+}
+
+/** The event a season opens on: the latest that has started, else the next one. */
+export function seasonLead(list: HubEvent[], today: string = todayInDhaka()): HubEvent | null {
+  const started = list.filter((e) => !e.start || e.start <= today);
+  return started[started.length - 1] ?? list[0] ?? null;
+}

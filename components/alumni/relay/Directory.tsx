@@ -150,9 +150,11 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
         <FilterRow id="panel" label="Panel" options={panels.map((p) => p.label)} value={filters.panel} onChange={(v) => setFilters((f) => ({ ...f, panel: v }))} />
       </div>
 
-      <p className="mt-6 text-[13px] text-[#f5f1e8]/55" aria-live="polite">
-        Showing {rows.length} of {people.length}
-      </p>
+      {rows.length === 0 && (
+        <p className="mt-6 text-[14px] text-[#f5f1e8]/60" aria-live="polite">
+          No one matches. Try another name or clear a filter.
+        </p>
+      )}
 
       <div role="table" aria-label="Past panel members" className="mt-3">
         <div role="row" className="hidden grid-cols-[56px_minmax(0,2fr)_minmax(0,1.4fr)_90px_minmax(0,1.6fr)_76px] items-center gap-4 border-b border-white/15 md:grid">

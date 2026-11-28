@@ -3,25 +3,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlumniDrawer } from "@/components/alumni/relay/AlumniDrawer";
 import { Directory } from "@/components/alumni/relay/Directory";
-import { EraScrubber } from "@/components/alumni/relay/EraScrubber";
-import { NowStrip, RelayHero } from "@/components/alumni/relay/Hero";
+import { RelayHero } from "@/components/alumni/relay/Hero";
 import { PanelView, type OpenPerson } from "@/components/alumni/relay/PanelView";
+import { RelayTrack } from "@/components/alumni/relay/RelayTrack";
 import { UpdateForm } from "@/components/alumni/relay/UpdateForm";
 import type { RelayPanel, RelayPerson } from "@/lib/alumni-relay";
 
 type View = "panel" | "all";
 
-// "The relay": hero, era scrubber, then one panel (or everyone), the profile drawer and the
+// "The relay": hero, the relay track, then one panel (or everyone), the profile drawer and the
 // update form. The panel, view and open profile live in the URL so any of them can be shared.
 export function RelayPage({
   panels,
-  people: peopleCount,
+  current: currentPanel,
   founded,
   email,
   initial,
 }: {
   panels: RelayPanel[]; // newest first
-  people: number;
+  current: string | null; // the panel in office now, "Panel 2025–26"
   founded: number;
   email: string;
   initial: { panel: string; view: View; person: string | null };
@@ -33,10 +33,8 @@ export function RelayPage({
   const [announce, setAnnounce] = useState("");
   const opener = useRef<HTMLElement | null>(null);
   const touched = useRef(false);
-  const top = useRef<HTMLDivElement>(null);
 
   const everyone = useMemo(() => panels.flatMap((p) => [...p.executives, ...p.subExecutives]), [panels]);
-  const withNow = everyone.filter((p) => p.now);
   const current = panels.find((p) => p.slug === panel) ?? panels[0];
   const age = (slug: string) => panels.findIndex((p) => p.slug === slug); // 0 = newest
   const open = person ? everyone.find((p) => p.slug === person.slug) ?? null : null;
@@ -62,7 +60,7 @@ export function RelayPage({
       setPanel(slug);
       setView("panel");
       const p = panels.find((x) => x.slug === slug);
-      if (p) setAnnounce(`Showing Panel ${p.label}, ${p.executives.length + p.subExecutives.length} members`);
+      if (p) setAnnounce(`Showing Panel ${p.label}`);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [panel, panels],
@@ -70,9 +68,8 @@ export function RelayPage({
   const showAll = () => {
     touched.current = true;
     setView((v) => (v === "all" ? "panel" : "all"));
-    setAnnounce(view === "all" ? `Showing Panel ${current.label}` : `Showing everyone: ${everyone.length} panel places`);
+    setAnnounce(view === "all" ? `Showing Panel ${current.label}` : "Showing all alumni");
   };
-  const jumpToRelay = () => top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const onOpen: OpenPerson = (p, from, el) => {
     touched.current = true;
@@ -114,13 +111,10 @@ export function RelayPage({
   const i = age(current.slug);
   return (
     <>
-      <RelayHero people={peopleCount} panels={panels.length} now={withNow.length} onAll={showAll} onPanels={jumpToRelay} />
-      <NowStrip people={withNow} onOpen={onOpen} />
+      <RelayHero />
 
-      <div ref={top} aria-hidden className="scroll-mt-20" />
-      {/* The scrubber sticks while the panel (or directory) below it is on screen. */}
       <div>
-        <EraScrubber panels={panels} founded={founded} active={current.slug} view={view} onPanel={choosePanel} onAll={showAll} />
+        <RelayTrack panels={panels} founded={founded} current={currentPanel} active={current.slug} view={view} onPanel={choosePanel} onAll={showAll} />
         <p aria-live="polite" className="sr-only">
           {announce}
         </p>
