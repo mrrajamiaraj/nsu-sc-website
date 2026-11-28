@@ -222,9 +222,9 @@ export function StadiumCalendar({ events, years, initial, today }: { events: Hub
               </li>
             )}
           </ol>
-          <Dialog open={sheet !== null} onClose={() => setSheet(null)} labelledBy="season-sheet-title" variant="sheet">
+          <Dialog open={sheet !== null} onClose={() => setSheet(null)} labelledBy="season-sheet-title" variant="sheet" peek>
             {sheet && (
-              <div>
+              <div className="px-5 pb-2 pr-16">
                 <h3 id="season-sheet-title" className="sr-only">
                   {sheet.name}
                 </h3>

@@ -22,6 +22,7 @@ export function Dialog({
   children,
   onKeyDown,
   bare = false,
+  peek = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -31,6 +32,8 @@ export function Dialog({
   onKeyDown?: (e: KeyboardEvent) => void;
   /** No close button (the content brings its own way out). */
   bare?: boolean;
+  /** Sheet only: a short sheet that rises from the bottom to fit its content, not full screen. */
+  peek?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -120,7 +123,8 @@ export function Dialog({
               "absolute bg-[#0b2524] text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]",
               variant === "slideover" && "inset-y-0 right-0 w-full max-w-md overflow-y-auto border-l border-white/10 p-6 sm:p-8",
               variant === "lightbox" && "inset-4 flex flex-col rounded-xl border border-white/10 p-4 sm:inset-10 sm:p-6",
-              sheet && "inset-x-0 bottom-0 top-0 overflow-y-auto md:top-6 md:rounded-t-2xl md:border-t md:border-white/10",
+              sheet && !peek && "inset-x-0 bottom-0 top-0 overflow-y-auto md:top-6 md:rounded-t-2xl md:border-t md:border-white/10",
+              sheet && peek && "inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-white/10 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
             )}
           >
             {sheet && (
@@ -135,7 +139,7 @@ export function Dialog({
                 aria-label="Close"
                 // In the sheet the panel scrolls, so the button stays pinned to the panel's corner.
                 className={cn(
-                  sheet ? "fixed" : "absolute",
+                  sheet && !peek ? "fixed" : "absolute",
                   "right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0b2524] transition hover:-translate-y-0.5 hover:bg-white/10",
                 )}
               >
