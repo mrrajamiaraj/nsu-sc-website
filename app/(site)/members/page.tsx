@@ -66,7 +66,11 @@ export default async function MembersPage() {
       squads.set(key, list);
     }
   }
-  const people = panelSheet(members, frames, squads, heads);
+  // Contact details stay off the page; a card fetches its own when opened.
+  const people = panelSheet(members, frames, squads, heads).map(({ contacts, ...person }) => {
+    void contacts;
+    return person;
+  });
 
   return (
     <HomeMotionConfig>

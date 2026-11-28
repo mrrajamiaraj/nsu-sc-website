@@ -65,7 +65,9 @@ export interface PanelPerson {
   frame: CutoutFrame | null;
   head: HeadFrame | null; // where the head sits, for the album's one crop rule
   focus: PortraitFocus | null; // a crop set by hand in the admin
-  contacts: PanelContact[];
+  // Left out of the page's HTML (app/(site)/members/page.tsx); the card back fetches them from
+  // /api/members/<slug>/contacts when it opens.
+  contacts?: PanelContact[];
   messageTo: string; // greeting name for /contact?to=
 }
 

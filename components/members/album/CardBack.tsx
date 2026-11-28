@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Mail, MessageCircle, Phone } from "lucide-react";
 import { FacebookIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
@@ -49,8 +50,30 @@ function CopyButton({ text, what }: { text: string; what: string }) {
 
 const row = { hidden: { opacity: 0, y: 6 }, shown: { opacity: 1, y: 0 } };
 
+// Contact rows are fetched when a card is first turned over, then kept for the visit.
+const fetched = new Map<string, PanelContact[]>();
+function useContacts(person: PanelPerson, open: boolean): PanelContact[] {
+  const [contacts, setContacts] = useState<PanelContact[]>(person.contacts ?? fetched.get(person.slug) ?? []);
+  useEffect(() => {
+    if (!open || person.contacts || fetched.has(person.slug)) return;
+    let live = true;
+    fetch(`/api/members/${encodeURIComponent(person.slug)}/contacts`)
+      .then((r) => (r.ok ? r.json() : { contacts: [] }))
+      .then((d: { contacts: PanelContact[] }) => {
+        fetched.set(person.slug, d.contacts);
+        if (live) setContacts(d.contacts);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [open, person.contacts, person.slug]);
+  return contacts;
+}
+
 /** The stats side of a card: profile and contact rows, only those on record. */
 export function CardBack({ person, play }: { person: PanelPerson; play: boolean }) {
+  const contacts = useContacts(person, play);
   const profile: { label: string; value: JSX.Element | string }[] = [];
   if (person.department) profile.push({ label: "Department", value: person.department });
   if (person.batch) profile.push({ label: "Batch", value: person.batch });
@@ -119,13 +142,13 @@ export function CardBack({ person, play }: { person: PanelPerson; play: boolean 
           </>
         )}
 
-        {person.contacts.length > 0 && (
+        {contacts.length > 0 && (
           <>
             <motion.h3 variants={row} className="mt-5 border-b border-[#0b1a18]/15 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0b1a18]/55">
               Contact
             </motion.h3>
             <ul>
-              {person.contacts.map((c) => {
+              {contacts.map((c) => {
                 const meta = CONTACT[c.key];
                 const Icon = meta.icon;
                 const external = c.href.startsWith("http");
