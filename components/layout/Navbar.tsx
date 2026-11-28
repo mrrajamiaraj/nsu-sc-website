@@ -217,7 +217,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
             // Scrolls inside itself, so every link stays reachable on short (landscape) screens.
-            className={cn(glassPanel, "mx-auto mt-2 max-h-[calc(100dvh-6rem)] max-w-6xl overflow-y-auto overscroll-contain p-3 lg:hidden")}
+            className={cn(glassPanel, "mx-auto mt-2 max-h-[calc(var(--dvh)*100-6rem)] max-w-6xl overflow-y-auto overscroll-contain p-3 lg:hidden")}
           >
             {joinUrl && (
               <a href={joinUrl} target="_blank" rel="noopener noreferrer" className={cn(joinButton, "mb-2 flex w-full py-3")}>

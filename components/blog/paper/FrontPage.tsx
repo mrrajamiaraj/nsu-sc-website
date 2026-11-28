@@ -90,7 +90,7 @@ function Masthead({ count, volume, weather, fixture, logo }: { count: number; vo
         <Ear className="hidden md:block">{left}</Ear>
         {/* The nameplate fills its column: sized to the column's width (it sets about 8.2em wide). */}
         <div className="text-center [container-type:inline-size]">
-          <h1 className="gz-mast text-[min(11.6cqw,120px)] text-[#0b2524]">
+          <h1 className="gz-mast text-[#0b2524]">
             <span className="sr-only">{title}</span>
             <span aria-hidden className="whitespace-nowrap">
               {Array.from(title).map((ch, i) => (

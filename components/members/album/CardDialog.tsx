@@ -116,7 +116,7 @@ export function CardDialog({
   };
 
   if (!mounted) return null;
-  const width = "min(420px, 88vw, calc((100dvh - 150px) * 0.75))";
+  const width = "min(420px, 88vw, calc((var(--dvh) * 100 - 150px) * 0.75))";
 
   return createPortal(
     <div ref={box} role="dialog" aria-modal="true" aria-labelledby="album-card-title" className="contact-page fixed inset-0 z-[160] flex flex-col items-center justify-center gap-5 p-4">

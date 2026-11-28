@@ -93,8 +93,9 @@ export function Lightbox({
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      // The image host may not allow downloads from script; open it instead.
-      window.open(src, "_blank", "noopener");
+      // The image host may not allow downloads from script; open it instead. A plain link
+      // (not window.open) so it also works in Facebook's and Instagram's in-app browsers.
+      Object.assign(document.createElement("a"), { href: src, target: "_blank", rel: "noopener" }).click();
     }
   };
 

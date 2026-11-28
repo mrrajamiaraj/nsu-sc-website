@@ -22,7 +22,7 @@ export const btnOutline =
 // so the text never sits on a busy part of the frame. The bottom edge is cut on a diagonal.
 export function Hero({ eyebrow, tagline, photo, club }: HeroProps) {
   return (
-    <section className="grain relative -mt-28 flex min-h-[100svh] flex-col justify-end overflow-hidden [clip-path:polygon(0_0,100%_0,100%_calc(100%-56px),0_100%)]">
+    <section className="grain hero-screen relative -mt-28 flex flex-col justify-end overflow-hidden [clip-path:polygon(0_0,100%_0,100%_calc(100%-56px),0_100%)]">
       <Image
         src={photo}
         alt="A player strikes the ball mid-kick at the NSU Inter Batch Football Tournament"

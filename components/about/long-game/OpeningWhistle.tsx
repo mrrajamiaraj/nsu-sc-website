@@ -43,7 +43,7 @@ export function OpeningWhistle({ tiles, founded }: { tiles: HeroTile[]; founded:
   const lines = [`Played since ${founded}.`, "Still", "Playing."];
 
   return (
-    <section ref={section} aria-labelledby="about-heading" className="relative -mt-28 flex min-h-[100svh] flex-col justify-end overflow-hidden">
+    <section ref={section} aria-labelledby="about-heading" className="relative -mt-28 flex min-h-screen-safe flex-col justify-end overflow-hidden">
       <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-1.5 p-1.5 md:gap-2 md:p-2">
         {tiles.map((tile, i) => (
           <Tile key={tile.src} tile={tile} index={i} progress={scrollYProgress} />

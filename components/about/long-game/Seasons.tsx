@@ -112,7 +112,7 @@ function PinnedTrack({ stops, onOpen }: { stops: Milestone[]; onOpen: (i: number
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerLeave={onUp}
-        className="sticky top-0 flex h-screen h-[100svh] select-none flex-col justify-center overflow-hidden"
+        className="h-screen-safe sticky top-0 flex select-none flex-col justify-center overflow-hidden"
       >
         <motion.div style={{ x, width: trackW }} className="relative h-[600px]">
           {stops.map((stop, i) => (

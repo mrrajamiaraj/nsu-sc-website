@@ -90,7 +90,7 @@ export function Poster({
               onSelect((selected + (dx < 0 ? 1 : -1) + n) % n);
             }
           }}
-          style={{ aspectRatio: String(ratio), width: `min(100%, calc((100svh - var(--bar-top, 0px) - 120px) * ${ratio}))`, ...(rich ? { rotateX: rx, rotateY: ry } : {}) }}
+          style={{ aspectRatio: String(ratio), width: `min(100%, calc((var(--svh) * 100 - var(--bar-top, 0px) - 120px) * ${ratio}))`, ...(rich ? { rotateX: rx, rotateY: ry } : {}) }}
           data-cursor="view"
           aria-label={`Open the photo${n > 1 ? `s (${shown + 1} of ${n})` : ""} full screen. Shortcut: L`}
           className="group relative mx-auto block touch-pan-y overflow-hidden rounded-[10px] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.75),0_12px_24px_-16px_rgba(0,0,0,0.5)] transition-shadow duration-300 hover:shadow-[0_40px_80px_-30px_rgba(0,0,0,0.85),0_16px_30px_-16px_rgba(0,0,0,0.55)]"

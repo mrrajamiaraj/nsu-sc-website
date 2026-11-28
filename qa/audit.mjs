@@ -87,7 +87,20 @@ function inspect(touch) {
     const fs = parseFloat(getComputedStyle(el).fontSize);
     if (fs < 16) inputs.push(`${name(el)} ${fs}px`);
   }
-  return { vw, sw, overflow: sw > vw + 1, over: top, small: small.slice(0, 12), smallCount: small.length, inputs };
+  // position: sticky stops working under an ancestor that scrolls or hides overflow
+  // (clip is fine). Safari is strictest about it.
+  const stickyBroken = [];
+  for (const el of document.querySelectorAll("*")) {
+    if (getComputedStyle(el).position !== "sticky") continue;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (/(hidden|auto|scroll)/.test(s.overflowY) || /(hidden|auto|scroll)/.test(s.overflowX)) {
+        stickyBroken.push(name(el));
+        break;
+      }
+    }
+  }
+  return { vw, sw, overflow: sw > vw + 1, over: top, small: small.slice(0, 12), smallCount: small.length, inputs, stickyBroken };
 }
 
 const results = [];
@@ -109,7 +122,7 @@ for (const b of browsers) {
         const r = await page.evaluate(inspect, touch);
         results.push({ browser: b, width, route, ...r });
         const flag = r.overflow ? `OVERFLOW ${r.sw}>${r.vw} ${r.over.map((o) => o.el).join(" | ")}` : "ok";
-        console.log(`${b.padEnd(8)} ${String(width).padStart(4)} ${route.padEnd(70)} ${flag}${r.inputs.length ? ` inputs<16: ${r.inputs.length}` : ""}${touch ? ` small:${r.smallCount}` : ""}`);
+        console.log(`${b.padEnd(8)} ${String(width).padStart(4)} ${route.padEnd(70)} ${flag}${r.inputs.length ? ` inputs<16: ${r.inputs.length}` : ""}${touch ? ` small:${r.smallCount}` : ""}${r.stickyBroken.length ? ` STICKY-BROKEN: ${r.stickyBroken.join(" | ")}` : ""}`);
       } catch (e) {
         results.push({ browser: b, width, route, error: String(e).slice(0, 200) });
         console.log(`${b} ${width} ${route} ERROR ${String(e).slice(0, 120)}`);
