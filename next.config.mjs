@@ -7,6 +7,9 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
 const r2PublicUrl = process.env.R2_PUBLIC_URL;
 const r2Host = r2PublicUrl ? new URL(r2PublicUrl).hostname : undefined;
+// Custom domain on the bucket (e.g. media.nsusc.org); see lib/image-loader.ts.
+const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL;
+const mediaHost = mediaUrl ? new URL(mediaUrl).hostname : undefined;
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -20,13 +23,17 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   images: {
-    // Uploads are already resized and re-encoded to WebP by lib/storage.ts, and the
-    // static images in /public are small, so Vercel's optimizer only burned through
-    // the free Image Optimization quota without making pages meaningfully lighter.
-    unoptimized: true,
+    // No optimizer (it burned through Vercel's free Image Optimization quota). Every upload is
+    // stored at several widths instead and lib/image-loader.ts picks the right one, so <Image>
+    // srcsets point straight at the files in R2.
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    deviceSizes: [320, 640, 960, 1280, 1920],
+    imageSizes: [48, 96, 160, 240],
     remotePatterns: [
       ...(supabaseHost ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] : []),
       ...(r2Host ? [{ protocol: "https", hostname: r2Host, pathname: "/**" }] : []),
+      ...(mediaHost ? [{ protocol: "https", hostname: mediaHost, pathname: "/**" }] : []),
     ],
   },
   experimental: {

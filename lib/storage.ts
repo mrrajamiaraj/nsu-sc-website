@@ -1,6 +1,7 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 import { validateImageFile, validateVideoFile } from "@/lib/validation/shared";
+import { VARIANT_WIDTHS } from "@/lib/image-loader";
 
 // Cloudflare R2 (S3-compatible).
 // requestChecksumCalculation/responseChecksumValidation must be forced to WHEN_REQUIRED:
@@ -30,6 +31,22 @@ async function compressImage(buffer: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
+// Uploaded keys never change (a new upload gets a new name), so browsers and the CDN may keep
+// them for a year.
+const IMMUTABLE = "public, max-age=31536000, immutable";
+
+// Smaller copies of an upload for the image loader (lib/image-loader.ts): <key>-w320.webp etc.
+// Only widths below the original's are made; the loader falls back to the original above that.
+async function uploadVariants(key: string, image: Buffer) {
+  const { width = 0 } = await sharp(image).metadata();
+  await Promise.all(
+    VARIANT_WIDTHS.filter((w) => w < width).map(async (w) => {
+      const body = await sharp(image).resize({ width: w }).webp({ quality: w <= 160 ? 70 : 75, alphaQuality: 80 }).toBuffer();
+      await r2.send(new PutObjectCommand({ Bucket: BUCKET, Key: key.replace(/\.webp$/, `-w${w}.webp`), Body: body, ContentType: "image/webp", CacheControl: IMMUTABLE }));
+    }),
+  );
+}
+
 // Uploads re-validate server-side — the client's own check can't be trusted.
 export async function uploadImage(entityFolder: string, file: File): Promise<string> {
   const invalid = validateImageFile(file);
@@ -45,8 +62,10 @@ export async function uploadImage(entityFolder: string, file: File): Promise<str
       Key: key,
       Body: compressed,
       ContentType: "image/webp",
+      CacheControl: IMMUTABLE,
     }),
   );
+  await uploadVariants(key, compressed);
 
   return `${PUBLIC_URL}/${key}`;
 }
@@ -65,6 +84,7 @@ export async function uploadVideo(entityFolder: string, file: File): Promise<str
       Key: key,
       Body: Buffer.from(await file.arrayBuffer()),
       ContentType: file.type,
+      CacheControl: IMMUTABLE,
     }),
   );
 
@@ -77,4 +97,8 @@ export async function deleteImage(publicUrl: string | null | undefined): Promise
   if (!publicUrl || !publicUrl.startsWith(PUBLIC_URL)) return; // not an R2 URL (e.g. a static /images/... placeholder)
   const key = publicUrl.slice(PUBLIC_URL.length + 1);
   await r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
+  // Its smaller copies too (deleting a copy that was never made is harmless).
+  if (key.endsWith(".webp")) {
+    await Promise.all(VARIANT_WIDTHS.map((w) => r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key.replace(/\.webp$/, `-w${w}.webp`) }))));
+  }
 }
