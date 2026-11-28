@@ -8,6 +8,7 @@ import { SportIcon } from "@/components/home/SportIcon";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import type { PanelPerson } from "@/lib/members-sheet";
 import { portraitStyle } from "@/lib/portrait";
+import { useReveal } from "@/lib/use-reveal";
 import { cn } from "@/lib/utils";
 
 export const DISPLAY = "font-display";
@@ -154,6 +155,7 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 220, damping: 18 });
   const sry = useSpring(ry, { stiffness: 220, damping: 18 });
+  const place = useReveal<HTMLDivElement>("place-wait", "place-in", 0.25);
 
   const onMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!rich || e.pointerType !== "mouse") return;
@@ -172,13 +174,9 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
   };
 
   return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: -20, scale: 1.06 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ delay: Math.min((index % 5) * 0.035, 0.6), type: "spring", stiffness: 420, damping: 22 }}
-      className="relative aspect-[3/4] [perspective:900px]"
-    >
+    // Placed onto the page as it scrolls into view (a CSS transition; cards already on screen
+    // when the page loads are simply there).
+    <div ref={place} className="relative aspect-[3/4] [perspective:900px]" style={{ transitionDelay: `${(index % 5) * 35}ms` }}>
       {!open && (
         <motion.button
           type="button"
@@ -199,6 +197,6 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
           <CardFront person={person} lifted={hover && rich && !reduce} sizes="(min-width: 768px) 420px, 90vw" />
         </motion.button>
       )}
-    </motion.div>
+    </div>
   );
 }

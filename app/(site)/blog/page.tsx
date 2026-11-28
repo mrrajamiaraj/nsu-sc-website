@@ -41,13 +41,13 @@ export default async function BlogPage() {
   for (const e of hub.filter((x) => x.status === "finished" && x.champions.length > 0).sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""))) {
     if (lines >= 6) break;
     const take = e.champions.slice(0, 6 - lines);
-    results.push({ id: e.id, event: e.name, href: `/events/${e.slug}`, lines: take.map((c) => ({ category: c.category, names: c.names })) });
+    results.push({ id: e.id, event: e.name, href: e.href, lines: take.map((c) => ({ category: c.category, names: c.names })) });
     lines += take.length;
   }
 
   // Ear: the next fixture when there is one, otherwise the weather.
   const next = hub.filter((e) => e.status !== "finished" && e.start && e.start >= today).sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""))[0];
-  const fixture: Fixture | null = next ? { name: next.name, href: `/events/${next.slug}`, date: next.start } : null;
+  const fixture: Fixture | null = next ? { name: next.name, href: next.href, date: next.start } : null;
 
   const year = Number(today.slice(0, 4));
 

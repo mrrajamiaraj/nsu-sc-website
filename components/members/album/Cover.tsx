@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { DISPLAY } from "@/components/members/album/Card";
 import { Deck } from "@/components/members/album/Deck";
 import type { PanelPerson } from "@/lib/members-sheet";
@@ -8,14 +7,10 @@ import { cn } from "@/lib/utils";
 
 /** The album cover: the shuffling deck of the Leadership cards, then the crest and the title with a foil sweep. */
 export function Cover({ year, people, onOpen }: { year: string | null; people: PanelPerson[]; onOpen: (person: PanelPerson) => void }) {
-  const reduce = Boolean(useReducedMotion());
   return (
     <div className="pb-6 pt-10 md:pt-14">
-      <motion.section
+      <section
         aria-labelledby="album-title"
-        initial={reduce ? false : { y: 60, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", stiffness: 170, damping: 16 }}
         className="album-linen relative overflow-hidden rounded-[20px] border border-[#f5f1e8]/10 shadow-[0_40px_70px_-30px_rgba(0,0,0,0.85)]"
       >
         {/* Stitched spine. */}
@@ -37,7 +32,7 @@ export function Cover({ year, people, onOpen }: { year: string | null; people: P
           {/* The Leadership cards, shuffling: left of the title on desktop, under it on phones and tablets. */}
           <Deck people={people.filter((p) => p.page === "leadership")} onOpen={onOpen} className="[--deck-w:54vw] sm:[--deck-w:240px] lg:order-first lg:[--deck-w:220px]" />
         </div>
-      </motion.section>
+      </section>
     </div>
   );
 }

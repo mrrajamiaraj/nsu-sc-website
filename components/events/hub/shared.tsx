@@ -49,4 +49,4 @@ export function resultLine(e: Pick<HubEvent, "champions">): string | null {
     .join(", ");
 }
 
-export const eventHref = (e: Pick<HubEvent, "slug">) => `/events/${e.slug}`;
+export const eventHref = (e: Pick<HubEvent, "href">) => e.href;

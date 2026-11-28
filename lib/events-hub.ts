@@ -1,5 +1,6 @@
 import { slugify } from "@/lib/squads";
 import { eventResults, resultLines, todayInDhaka } from "@/lib/events";
+import { assignSeries, type SeriesRef } from "@/lib/events-series";
 import type { Event } from "@/lib/types";
 
 // "Matchday Central": every event the club has run, classified and with a status worked out
@@ -121,16 +122,30 @@ export interface HubEvent {
   captions: Record<string, string>;
   champions: HubChampion[];
   runnersUp: HubChampion[];
+  third: HubChampion[];
   bestPlayer: string | null;
   teams: number | null;
   athletes: number | null;
   matches: number | null;
   prizes: string[];
+  prize: { first: string | null; second: string | null; third: string | null; pool: string | null };
   registration: { opens: string | null; closes: string | null; url: string | null };
   description: string;
   /** Data problems worth fixing in the admin (shown nowhere on the site). */
   dataNotes: string[];
+  // The tournament hub (lib/events-series.ts)
+  season: number | null; // season number, when known
+  archiveOnly: boolean; // a past season the club knows of but has no record for yet
+  series: SeriesRef;
+  seasonSlug: string; // "2026", "season-2"
+  href: string; // "/events/ncc/2026"
 }
+
+// Past seasons with no record in the database yet. They still get a page (the short
+// "archive record"), a place in the archive and a ticket in the stadium calendar.
+const ARCHIVE_ONLY: { id: string; name: string; year: number; season: number; code: string; sport: SportKey; type: TypeKey }[] = [
+  { id: "archive-ncc-1", name: "NSU Chess & Carrom 2019", year: 2019, season: 1, code: "NCC'19", sport: "chess-carrom", type: "intra" },
+];
 
 // Results and venues are often typed in capitals; show them as names. Words that start with
 // NSU ("NSUHRC") and known short forms stay in capitals; brackets keep their capitals too.
@@ -145,7 +160,7 @@ const sentence = (text: string) => {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 };
 
-function places(event: Event, key: "winners" | "runnersUp"): HubChampion[] {
+function places(event: Event, key: "winners" | "runnersUp" | "secondRunnerUp"): HubChampion[] {
   const rows = eventResults(event);
   if (rows.length === 0) return [];
   if (rows.length === 1 && !rows[0].category) return rows[0].places[key].map((names) => ({ category: null, names: nameCase(names) }));
@@ -215,20 +230,65 @@ export function hubEvents(events: Event[], today: string = todayInDhaka()): HubE
       captions: event.galleryCaptions,
       champions: places(event, "winners"),
       runnersUp: places(event, "runnersUp"),
+      third: places(event, "secondRunnerUp"),
       bestPlayer: resultLines(event.manOfTournament).map(nameCase).join(", ") || null,
       teams: event.teamCount,
       athletes: event.participantCount,
       matches: event.matchCount,
       prizes,
+      prize: { first: event.prizeFirst, second: event.prizeSecond, third: event.prizeThird, pool: event.prizePool },
       registration: { opens: event.registrationOpens, closes: event.registrationDeadline, url: event.registrationUrl },
       description: event.description,
       dataNotes: notes,
+      season: event.seasonNumber,
+      archiveOnly: false,
+      series: { slug: "", name: "", code: "" },
+      seasonSlug: "",
+      href: "",
     };
   });
+  for (const a of ARCHIVE_ONLY) {
+    if (out.some((e) => e.code === a.code)) continue; // the real record has arrived
+    out.push({
+      id: a.id,
+      slug: eventSlug({ name: a.name, date: `${a.year}-01-01` }),
+      name: a.name,
+      code: a.code,
+      sport: a.sport,
+      type: a.type,
+      start: `${a.year}-01-01`,
+      end: null,
+      yearOnly: true,
+      year: a.year,
+      status: "finished",
+      venue: null,
+      poster: null,
+      gallery: [],
+      captions: {},
+      champions: [],
+      runnersUp: [],
+      third: [],
+      bestPlayer: null,
+      teams: null,
+      athletes: null,
+      matches: null,
+      prizes: [],
+      prize: { first: null, second: null, third: null, pool: null },
+      registration: { opens: null, closes: null, url: null },
+      description: "",
+      dataNotes: [],
+      season: a.season,
+      archiveOnly: true,
+      series: { slug: "", name: "", code: "" },
+      seasonSlug: "",
+      href: "",
+    });
+  }
   // Codes must be unique per edition; a clash gets the edition's slug tail.
   const seen = new Map<string, number>();
   for (const e of out) seen.set(e.code, (seen.get(e.code) ?? 0) + 1);
   for (const e of out) if ((seen.get(e.code) ?? 0) > 1) e.code = `${e.code}·${e.slug.slice(-4)}`;
+  assignSeries(out);
   return out.sort((a, b) => (b.start ?? "0").localeCompare(a.start ?? "0"));
 }
 

@@ -94,7 +94,7 @@ export default async function StoryPage({ params }: { params: { slug: string } }
   let resultsCode: string | null = null;
   const event = post.related.eventId ? hub.find((e) => e.id === post.related.eventId) : undefined;
   if (event) {
-    facts.push({ label: "Event", value: event.name, href: `/events/${event.slug}` });
+    facts.push({ label: "Event", value: event.name, href: event.href });
     if (event.start) facts.push({ label: "Date", value: event.end && event.end !== event.start ? `${dateline(event.start)} – ${dateline(event.end)}` : dateline(event.start) });
     if (event.venue) facts.push({ label: "Venue", value: event.venue });
     // The results box, unless the story already prints its own table.

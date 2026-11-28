@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useScroll, useSpring, useMotionValue } from "framer-motion";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
+import { useReveal } from "@/lib/use-reveal";
 import { SportIcon } from "@/components/home/SportIcon";
 import { cn } from "@/lib/utils";
 
@@ -151,32 +152,21 @@ export function Magnetic({ children, className }: { children: ReactNode; classNa
   );
 }
 
-// Each section fades and rises 24px when a fifth of it is in view; marked children stagger 60ms.
+// Each section fades and rises 24px when a fifth of it scrolls into view. The server HTML is
+// always visible: only a section that is still below the fold once the page has loaded is
+// hidden, then shown by a plain CSS transition (no animation library, nothing with reduced
+// motion). Sections already on screen paint at once.
 export function Reveal({ children, className, as = "div" }: { children: ReactNode; className?: string; as?: "div" | "section" }) {
-  const Tag = as === "section" ? motion.section : motion.div;
+  const ref = useReveal<HTMLDivElement>();
+  const Tag = as as "div";
   return (
-    <Tag
-      className={className}
-      initial="hidden"
-      whileInView="shown"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={{
-        hidden: { opacity: 0, y: 24 },
-        shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.25, 0.7, 0.3, 1], staggerChildren: 0.06 } },
-      }}
-    >
+    <Tag ref={ref} className={className}>
       {children}
     </Tag>
   );
 }
 
+// Kept for older callers: the whole section now reveals as one.
 export function RevealItem({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      className={className}
-      variants={{ hidden: { opacity: 0, y: 16 }, shown: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } } }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
