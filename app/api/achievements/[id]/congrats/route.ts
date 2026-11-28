@@ -1,4 +1,6 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
+import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/trophy";
 
@@ -16,6 +18,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   if (error) return NextResponse.json({ error: "Congrats aren't available yet" }, { status: 503 });
   if (data === null) return NextResponse.json({ error: "Unknown achievement" }, { status: 404 });
 
+  // The cached pages pick up the new count on their next render.
+  revalidateTag(TAGS.congrats);
   const response = NextResponse.json({ count: data as number });
   response.cookies.set(cookie, "1", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
   return response;

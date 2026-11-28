@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { TrophyRoomPage } from "@/components/achievements/trophy/TrophyRoomPage";
 
+// Static; refreshed hourly and on admin saves.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Achievements",
   description: "The trophy room: every title, podium and personal award won in NSU colours, and the club moments around them, year by year.",

@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
@@ -10,6 +11,8 @@ import { panelSchema } from "@/lib/validation/panels";
 import type { MemberTier } from "@/lib/types";
 
 function revalidateMemberPaths() {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.members);
   revalidatePath("/admin/dashboard/members");
   revalidatePath("/admin/dashboard/members/panels");
   revalidatePath("/members");

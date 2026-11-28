@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { gazetteFonts } from "@/components/blog/paper/fonts";
-import { Listing } from "@/components/blog/paper/Listing";
+import { ListingFromUrl } from "@/components/blog/paper/FromUrl";
 import type { Fixture, ResultGroup } from "@/components/blog/paper/FrontPage";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
@@ -23,12 +23,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: "The NSU SC Gazette", description: DESCRIPTION },
 };
 
-type Search = Record<"cat" | "sport" | "year" | "tag" | "page", string | string[] | undefined>;
-const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
+// Static; refreshed hourly (the fixture, scoreboard and weather follow today's date) and
+// whenever a story is saved in the admin.
+export const revalidate = 3600;
 
 // The Blog as the club's printed newspaper: the front page sheet, and the archive sheets under it.
 // Only stories with a body are published.
-export default async function BlogPage({ searchParams }: { searchParams: Search }) {
+export default async function BlogPage() {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
   const [raw, events, logo, weather] = await Promise.all([getBlogPosts(), getAllEvents(), getSiteContent("site_logo"), getCampusWeather()]);
   const posts = gazettePosts(raw);
@@ -48,21 +49,19 @@ export default async function BlogPage({ searchParams }: { searchParams: Search 
   const next = hub.filter((e) => e.status !== "finished" && e.start && e.start >= today).sort((a, b) => (a.start ?? "").localeCompare(b.start ?? ""))[0];
   const fixture: Fixture | null = next ? { name: next.name, href: `/events/${next.slug}`, date: next.start } : null;
 
-  const page = Number(one(searchParams.page));
   const year = Number(today.slice(0, 4));
 
   return (
     <HomeMotionConfig>
       <div className={cn("gazette -mt-28 overflow-x-clip bg-[#0b2524] pb-20 pt-32 md:pt-36", gazetteFonts)}>
         <ContactStage>
-          <Listing
+          <ListingFromUrl
             posts={posts}
             results={results}
             weather={weather}
             fixture={fixture}
             logo={logo}
             volume={year - FOUNDED}
-            initial={{ cat: one(searchParams.cat), year: /^\d{4}$/.test(one(searchParams.year)) ? one(searchParams.year) : "", sport: one(searchParams.sport), tag: one(searchParams.tag), page: Number.isInteger(page) && page >= 2 ? page : 2 }}
           />
         </ContactStage>
       </div>

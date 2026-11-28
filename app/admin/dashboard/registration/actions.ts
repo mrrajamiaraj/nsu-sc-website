@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
 import { registrationSchema } from "@/lib/validation/registration";
@@ -35,6 +36,7 @@ export async function updateRegistrationSettings(
     targetTable: "registration_settings",
     targetId: "1",
   });
+  revalidateTag(TAGS.registration);
   revalidatePath("/admin/dashboard/registration");
   revalidatePath("/");
   return { success: true };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactHeader } from "@/components/contact/ContactHeader";
-import { ContactPanel } from "@/components/contact/ContactPanel";
+import { ContactPanelFromUrl } from "@/components/contact/FromUrl";
 import { Faq, type FaqItem } from "@/components/contact/extras/Faq";
 import { FollowClub } from "@/components/contact/extras/FollowClub";
 import { PartnerBand } from "@/components/contact/extras/PartnerBand";
@@ -24,7 +24,6 @@ import { contactLeads, contactPeople, panelPeople } from "@/lib/contact-panel";
 import { getRegistrationSettings } from "@/lib/data/registration";
 import { clubRegistration, type ClubRegistration } from "@/lib/registration";
 import { DEFAULT_CONTACT_EMAIL } from "@/lib/constants";
-import { parseContactTopic } from "@/lib/contact";
 import { CONTACT_EXTRAS, REPLY_TIME } from "@/lib/contact-extras";
 import { formatDate } from "@/lib/format";
 import type { Event, Team } from "@/lib/types";
@@ -140,14 +139,15 @@ function visitPhotos(events: Event[], joinPhoto: string): VisitPhoto[] {
   return [{ src: joinPhoto, caption: "NSU Games & Sports Club at North South University" }, ...fromEvents];
 }
 
-type Search = { topic?: string | string[]; squad?: string | string[]; to?: string | string[] };
+// Static; refreshed hourly and on admin saves.
+export const revalidate = 3600;
 
 // "Get your question to the panel": header, direct line + map beside the form, who to
 // contact, a short FAQ, and a follow / visit band. Real data only; nothing unconfirmed shows.
 // Every section is back, in one rhythm: hero, an in-page nav, topic shortcuts and the form,
 // who to contact, visit, trials, FAQ, partners and follow. Real data only: a row or section
 // whose details aren't confirmed uses its real fallback line or stays hidden.
-export default async function ContactPage({ searchParams }: { searchParams: Search }) {
+export default async function ContactPage() {
   const [teams, address, phone, emailSetting, hours, registration, panel, sponsors, events, joinImages] = await Promise.all([
     getTeams(),
     getSiteContent("contact_address"),
@@ -176,9 +176,6 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
     : socials.some((s) => s.label === "Facebook")
       ? "Matchday or urgent issue? Message us on Facebook on event days."
       : null;
-  const squad = typeof searchParams.squad === "string" && teams.some((team) => team.name === searchParams.squad) ? searchParams.squad : "";
-  // "Message <name>" links from the Members page: /contact?to=Sayedul
-  const to = typeof searchParams.to === "string" ? searchParams.to.replace(/[^A-Za-zÀ-ɏঀ-৿\s.'-]/g, "").trim().slice(0, 40) : "";
 
   const nav: NavSection[] = [
     { id: "message", label: "Message" },
@@ -205,15 +202,12 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
           <section id="message" aria-label="Send a message" className="scroll-mt-[136px] pb-12 pt-8">
             <TopicShortcuts />
             <div className="mt-12">
-              <ContactPanel
+              <ContactPanelFromUrl
                 teams={teams}
                 email={email}
                 phone={phone ?? "+880 2-55668200"}
                 hours={hours ?? "7:30 AM – 10:00 PM"}
                 address={address ?? "Bashundhara, Dhaka 1229, Bangladesh"}
-                initialTopic={parseContactTopic(searchParams.topic)}
-                initialSquad={squad}
-                initialGreeting={to ? `Hi ${to}, ` : ""}
               />
             </div>
           </section>

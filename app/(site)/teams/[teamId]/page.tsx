@@ -6,7 +6,7 @@ import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { LineupHero, type HeroInfo } from "@/components/teams/announcement/LineupHero";
 import { ProfileDrawer } from "@/components/teams/announcement/ProfileDrawer";
 import { SquadCta, SquadRecord } from "@/components/teams/announcement/RecordAndCta";
-import { RosterProvider } from "@/components/teams/announcement/RosterContext";
+import { RosterFromUrl } from "@/components/teams/FromUrl";
 import { TeamSheet } from "@/components/teams/announcement/TeamSheet";
 import { getAchievements } from "@/lib/data/achievements";
 import { getCutoutFrames } from "@/lib/data/cutouts";
@@ -17,6 +17,10 @@ import { detailPageMetadata } from "@/lib/seo";
 import { GENDER_LABEL, slugify, squadHonours, teamSlug, teamSport } from "@/lib/squads";
 import { buildTeamSheet } from "@/lib/team-sheet";
 import type { Team } from "@/lib/types";
+
+// Static: every squad is built ahead, refreshed hourly and on admin saves. Old links by team id
+// are rendered on demand and redirect.
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const teams = await getTeams();
@@ -52,7 +56,7 @@ export async function generateMetadata({ params }: { params: { teamId: string } 
 
 // "Team announcement": the squad lined up like a reveal graphic, then a role-grouped team
 // sheet with profiles, honours and the way to trials. One template for every sport.
-export default async function TeamDetailPage({ params, searchParams }: { params: { teamId: string }; searchParams: { player?: string | string[] } }) {
+export default async function TeamDetailPage({ params }: { params: { teamId: string } }) {
   const team = await findTeam(params.teamId);
   if (!team) notFound();
   if (params.teamId !== teamSlug(team)) permanentRedirect(`/teams/${teamSlug(team)}`);
@@ -83,19 +87,18 @@ export default async function TeamDetailPage({ params, searchParams }: { params:
     lastResult: honours[0] ?? null,
     teamPhoto: team.bannerImage,
   };
-  const player = typeof searchParams.player === "string" ? searchParams.player : null;
 
   return (
     <HomeMotionConfig>
       <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
-          <RosterProvider people={[...sheet.players, ...sheet.staff]} initialPlayer={player}>
+          <RosterFromUrl people={[...sheet.players, ...sheet.staff]}>
             <LineupHero info={info} players={sheet.players} />
             {sheet.players.length > 0 || sheet.staff.length > 0 ? (
               <TeamSheet groups={sheet.groups} staff={sheet.staff} />
             ) : null}
             <ProfileDrawer squadLabel={`${sport} — ${side}`} honours={honours} />
-          </RosterProvider>
+          </RosterFromUrl>
           <Reveal>
             <SquadRecord honours={honours} />
           </Reveal>

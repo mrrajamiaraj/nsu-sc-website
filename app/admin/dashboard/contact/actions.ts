@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
 
@@ -37,6 +38,7 @@ export async function updateContactContent(
   }
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: "contact" });
+  revalidateTag(TAGS.site);
   revalidatePath("/admin/dashboard/contact");
   revalidatePath("/contact");
   return { success: true };

@@ -3,8 +3,16 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { MatchReport } from "@/components/achievements/report/MatchReport";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
-import { findReport } from "@/lib/report";
+import { findReport, getReports } from "@/lib/report";
 import { detailPageMetadata } from "@/lib/seo";
+
+// Static: every report is built ahead, refreshed hourly and on admin saves (or a congrats).
+// Old /achievements/<uuid> links render on demand and redirect.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return (await getReports()).entries.map((e) => ({ slug: e.slug }));
+}
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const report = await findReport(params.slug);

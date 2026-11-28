@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
@@ -24,6 +25,8 @@ function friendlyError(message: string) {
 }
 
 function revalidateSeries() {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.events);
   revalidatePath("/admin/dashboard/events", "layout");
   revalidatePath("/events", "layout");
 }

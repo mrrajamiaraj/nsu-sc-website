@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
@@ -11,6 +12,8 @@ import type { SponsorCategory } from "@/lib/types";
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
 function revalidateSponsorPaths() {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.partners);
   revalidatePath("/admin/dashboard/sponsors");
   revalidatePath("/about");
   revalidatePath("/");

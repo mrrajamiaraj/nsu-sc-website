@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
 import { uploadImage, uploadVideo, deleteImage } from "@/lib/storage";
@@ -73,12 +74,15 @@ export async function updateHomeContent(
   if (featuredError) return { error: featuredError.message };
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: "home" });
+  revalidateTag(TAGS.site);
   revalidatePath("/admin/dashboard");
   revalidatePath("/");
   return { success: true };
 }
 
 function revalidateSitewide() {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.site);
   // The logo renders in the Navbar/Footer shared by every page under app/(site)/layout.tsx.
   revalidatePath("/", "layout");
   revalidatePath("/admin/dashboard");

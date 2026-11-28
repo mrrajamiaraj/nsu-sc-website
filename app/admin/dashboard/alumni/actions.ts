@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
@@ -22,6 +23,8 @@ function parseForm(formData: FormData) {
 }
 
 function revalidateAlumniPaths() {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.alumni);
   revalidatePath("/admin/dashboard/alumni");
   revalidatePath("/admin/dashboard/alumni/class-years");
   revalidatePath("/alumni");

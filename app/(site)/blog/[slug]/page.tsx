@@ -18,6 +18,14 @@ import { teamSlug } from "@/lib/squads";
 import { entryPath, trophyEntries } from "@/lib/trophy";
 import { cn } from "@/lib/utils";
 
+// Static: every story is built ahead, refreshed hourly and when a story is saved or someone
+// sends congrats. dynamicParams stays on, so old /blog/<uuid> links still render and redirect.
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return gazettePosts(await getBlogPosts()).map((p) => ({ slug: p.slug }));
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function load(param: string) {

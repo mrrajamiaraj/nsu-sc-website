@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from "next";
-import { RelayPage } from "@/components/alumni/relay/RelayPage";
+import { RelayFromUrl } from "@/components/alumni/relay/FromUrl";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { getAchievements } from "@/lib/data/achievements";
@@ -22,33 +22,27 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-type Search = { panel?: string | string[]; view?: string | string[]; person?: string | string[] };
-const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+// Static; refreshed hourly and whenever alumni are saved in the admin.
+export const revalidate = 3600;
 
-// "The relay": past panels as legs of a relay, newest first. The chosen panel (latest by
-// default), the directory data and any open profile are all rendered on the server.
-export default async function AlumniPage({ searchParams }: { searchParams: Search }) {
+// "The relay": past panels as legs of a relay, newest first. The latest panel is in the HTML;
+// a panel, view or profile asked for in the address bar is applied in the browser.
+export default async function AlumniPage() {
   const [alumni, classYears, achievements, email, current] = await Promise.all([getAlumni(), getAlumniClassYears(), getAchievements(), getSiteContent("contact_email"), getActivePanel()]);
   const photos = alumni.map((a) => a.photo).filter(Boolean) as string[];
   const [frames, heads] = await Promise.all([getCutoutFrames(photos), getHeadFrames(photos)]);
   const panels = buildRelay(classYears, alumni, frames, achievements, heads);
-
-  const person = one(searchParams.person) ?? null;
-  const owner = person ? panels.find((p) => [...p.executives, ...p.subExecutives].some((x) => x.slug === person)) : undefined;
-  const asked = one(searchParams.panel);
-  const panel = panels.find((p) => p.slug === asked)?.slug ?? owner?.slug ?? panels[0]?.slug ?? "";
 
   return (
     <HomeMotionConfig>
       <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
           {panels.length > 0 ? (
-            <RelayPage
+            <RelayFromUrl
               panels={panels}
               current={current?.name.replace(/(\d{4})\s*-\s*(\d{2,4})/, "$1–$2") ?? null}
               founded={FOUNDED}
               email={email ?? DEFAULT_CONTACT_EMAIL}
-              initial={{ panel, view: one(searchParams.view) === "all" ? "all" : "panel", person: owner ? person : null }}
             />
           ) : (
             <p className="mx-auto max-w-[1280px] px-6 py-24 text-[#f5f1e8]/60 lg:px-8">Past panels will appear here once they&rsquo;re added.</p>

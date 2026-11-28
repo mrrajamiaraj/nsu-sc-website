@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PanelAlbum } from "@/components/members/album/PanelAlbum";
+import { AlbumFromUrl } from "@/components/members/album/FromUrl";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { getCutoutFrames, getHeadFrames } from "@/lib/data/cutouts";
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
-type Search = Record<string, string | string[] | undefined>;
-const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
+// Static; refreshed hourly and whenever a member is saved in the admin.
+export const revalidate = 3600;
 
 // "Panel 2025-26" -> "2025–26".
 const yearOf = (name: string) => name.match(/(\d{4})\s*[-–/]\s*(\d{2,4})/)?.slice(1, 3).join("–") ?? null;
 
 // "The Panel Album": every member of the active panel as a card, on one album page per tier.
-export default async function MembersPage({ searchParams }: { searchParams: Search }) {
+export default async function MembersPage() {
   const panel = await getActivePanel();
 
   if (!panel) {
@@ -68,15 +68,11 @@ export default async function MembersPage({ searchParams }: { searchParams: Sear
   }
   const people = panelSheet(members, frames, squads, heads);
 
-  // ?member=<slug> opens that card; older links used ?person=<slug>.
-  const wanted = one(searchParams.member) || one(searchParams.person);
-  const initialMember = people.some((p) => p.slug === wanted) ? wanted : null;
-
   return (
     <HomeMotionConfig>
       <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-20 pt-28 text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
-          <PanelAlbum people={people} year={yearOf(panel.name)} initialMember={initialMember} />
+          <AlbumFromUrl people={people} year={yearOf(panel.name)} />
         </ContactStage>
       </div>
     </HomeMotionConfig>

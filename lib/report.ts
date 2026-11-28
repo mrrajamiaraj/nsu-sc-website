@@ -1,5 +1,6 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/supabase/public";
+import { TAGS, cached } from "@/lib/data/cache";
 import { getAchievements } from "@/lib/data/achievements";
 import { getCutoutFrames } from "@/lib/data/cutouts";
 import { getImageRatios } from "@/lib/data/image-sizes";
@@ -67,12 +68,20 @@ const initialsOf = (name: string) =>
     .join("")
     .toUpperCase();
 
+// Null when the counts table isn't there yet; a congrats click refreshes the tag.
+const congratsRows = cached(
+  async (): Promise<{ achievement_id: string; count: number }[] | null> => {
+    const { data, error } = await publicClient().from("achievement_congrats").select("achievement_id, count");
+    return error ? null : ((data ?? []) as { achievement_id: string; count: number }[]);
+  },
+  "achievement-congrats-v1",
+  [TAGS.congrats],
+);
+
 async function congratsCounts(): Promise<Map<string, number> | null> {
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.from("achievement_congrats").select("achievement_id, count");
-    if (error) return null;
-    return new Map((data ?? []).map((row) => [row.achievement_id as string, row.count as number]));
+    const rows = await congratsRows();
+    return rows ? new Map(rows.map((row) => [row.achievement_id, row.count])) : null;
   } catch {
     return null;
   }

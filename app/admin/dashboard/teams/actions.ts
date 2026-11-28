@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
@@ -18,6 +19,8 @@ function parseTeamForm(formData: FormData) {
 }
 
 function revalidateTeamPaths(id?: string) {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.teams);
   revalidatePath("/admin/dashboard/teams");
   revalidatePath("/teams");
   revalidatePath("/");

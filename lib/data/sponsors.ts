@@ -1,10 +1,10 @@
-import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
+import { publicClient } from "@/lib/supabase/public";
+import { TAGS, cached } from "@/lib/data/cache";
 import { mapSponsorRow } from "@/lib/mappers";
 import type { Sponsor } from "@/lib/types";
 
+const sponsorRows = cached(async () => (await publicClient().from("sponsors").select("*").order("sort_order").order("name")).data ?? [], "sponsors-v1", [TAGS.partners]);
+
 // Admin-defined order within each category; callers group by `category`.
-export async function getSponsors(): Promise<Sponsor[]> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("sponsors").select("*").order("sort_order").order("name");
-  return (data ?? []).map(mapSponsorRow);
-}
+export const getSponsors = cache(async (): Promise<Sponsor[]> => (await sponsorRows()).map(mapSponsorRow));

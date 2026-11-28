@@ -1,13 +1,18 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/supabase/public";
+import { TAGS, cached } from "@/lib/data/cache";
 
 type SiteContentRow = { content: string | null; images: string[] | null; featured_event_id: string | null };
 
-// Pages read many site_content keys; load the whole (small) table once per request.
+// Pages read many site_content keys; the whole (small) table is cached as one entry.
+const siteContentRows = cached(
+  async () => (await publicClient().from("site_content").select("page_key, content, images, featured_event_id")).data ?? [],
+  "site-content-v1",
+  [TAGS.site],
+);
+
 const getSiteContentRows = cache(async (): Promise<Map<string, SiteContentRow>> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("site_content").select("page_key, content, images, featured_event_id");
-  return new Map((data ?? []).map(({ page_key, ...row }) => [page_key as string, row as SiteContentRow]));
+  return new Map((await siteContentRows()).map(({ page_key, ...row }) => [page_key as string, row as SiteContentRow]));
 });
 
 export async function getSiteContent(pageKey: string): Promise<string | null> {

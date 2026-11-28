@@ -21,6 +21,9 @@ import { FOUNDED } from "@/lib/gazette";
 import { DEFAULT_JOIN_PHOTO } from "@/lib/home";
 import { heroTiles, milestones, panelPeople, partnerRows, scoreboard, statementPhotos } from "@/lib/about";
 
+// Static; refreshed hourly and on admin saves.
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "About Us",
   description:

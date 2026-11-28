@@ -1,14 +1,29 @@
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { publicClient } from "@/lib/supabase/public";
+import { TAGS, cached } from "@/lib/data/cache";
 import { mapEventRow, mapEventSeriesRow } from "@/lib/mappers";
 import { getFeaturedEventId } from "@/lib/data/site-content";
 import type { Event, EventSeries, EventStatus } from "@/lib/types";
 
-export const getAllSeries = cache(async (): Promise<EventSeries[]> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("event_series").select("*").order("name");
-  return (data ?? []).map(mapEventSeriesRow);
-});
+// Status, dates and the hub's classification are worked out from these rows by the pages, so
+// event pages refresh every 5 minutes (statuses follow the date) and on every admin save.
+const EVENTS_TTL = 300;
+
+const seriesRows = cached(
+  async () => (await publicClient().from("event_series").select("*").order("name")).data ?? [],
+  "event-series-v1",
+  [TAGS.events],
+  EVENTS_TTL,
+);
+// created_at order is the tiebreak for events sharing a date (the sorts below are stable).
+const eventRows = cached(
+  async () => (await publicClient().from("events").select("*").order("created_at", { ascending: true })).data ?? [],
+  "events-v1",
+  [TAGS.events],
+  EVENTS_TTL,
+);
+
+export const getAllSeries = cache(async (): Promise<EventSeries[]> => (await seriesRows()).map(mapEventSeriesRow));
 
 export const getSeriesById = cache(async (id: string): Promise<EventSeries | null> => {
   return (await getAllSeries()).find((series) => series.id === id) ?? null;
@@ -19,17 +34,10 @@ export async function getSeasonsOfSeries(seriesId: string): Promise<Event[]> {
   return (await getAllEvents()).filter((event) => event.seriesId === seriesId);
 }
 
-export const getAllEvents = cache(async (): Promise<Event[]> => {
-  const supabase = await createClient();
-  // created_at order is the tiebreak for events sharing a date (the sort below is stable).
-  const { data } = await supabase.from("events").select("*").order("created_at", { ascending: true });
-  return (data ?? []).map(mapEventRow);
-});
+export const getAllEvents = cache(async (): Promise<Event[]> => (await eventRows()).map(mapEventRow));
 
 export const getEventById = cache(async (eventId: string): Promise<Event | null> => {
-  const supabase = await createClient();
-  const { data } = await supabase.from("events").select("*").eq("id", eventId).maybeSingle();
-  return data ? mapEventRow(data) : null;
+  return (await getAllEvents()).find((event) => event.id === eventId) ?? null;
 });
 
 // Upcoming and running: soonest first. Finished: newest first. Undated events always last.

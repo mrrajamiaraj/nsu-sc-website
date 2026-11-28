@@ -25,6 +25,10 @@ import { DEFAULT_HERO_PHOTO, DEFAULT_JOIN_PHOTO, sportCards, wallOfFame } from "
 import { SITE_URL } from "@/lib/constants";
 import type { Event } from "@/lib/types";
 
+// Static; refreshed every 5 minutes (the live strip and matchday board follow today's date)
+// and on admin saves.
+export const revalidate = 300;
+
 // schema.org data so search engines can show the club's name and logo.
 const SITE_NAME = "NSU Games & Sports Club";
 const jsonLd = {

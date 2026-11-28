@@ -1,12 +1,15 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { logAuditEvent } from "@/lib/audit";
 import { uploadImage, deleteImage } from "@/lib/storage";
 
 function revalidateAboutPaths() {
+  // Every cached page that shows this data, not only the paths below.
+  revalidateTag(TAGS.site);
   revalidatePath("/admin/dashboard/about");
   revalidatePath("/about");
 }
