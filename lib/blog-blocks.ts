@@ -51,3 +51,31 @@ export function enrichBody(html: string, { events, people }: BlockLookups): stri
       }, true),
     );
 }
+
+// ---- Print setting for a story's body
+
+/** The story's top-level blocks (paragraphs, headings, quotes, lists, tables, boxes, images). */
+export function topBlocks(html: string): string[] {
+  return html.match(/<(p|h[1-6]|blockquote|ul|ol|table|aside|pre|figure|div)\b[^>]*>[\s\S]*?<\/\1>|<(?:img|hr)\b[^>]*>/g) ?? [];
+}
+
+/**
+ * Sets a body the way the Gazette prints it: "DHAKA —" before the first paragraph, an end
+ * mark (■) after the last one, and each results table in a ruled box titled "The results".
+ */
+export function printBody(html: string, place = "Dhaka"): string {
+  const blocks = topBlocks(html);
+  if (blocks.length === 0) return html;
+  const paras = blocks.map((b, i) => (b.startsWith("<p") ? i : -1)).filter((i) => i >= 0);
+  const first = paras[0] ?? -1;
+  const last = paras[paras.length - 1] ?? -1;
+  return blocks
+    .map((block, i) => {
+      let b = block;
+      if (i === first) b = b.replace(/^<p>/, `<p><span class="gz-dateline">${esc(place)} — </span>`);
+      if (i === last) b = b.replace(/<\/p>$/, '<span class="gz-end" aria-hidden="true"> ■</span></p>');
+      if (b.startsWith("<table")) b = `<div class="gz-results"><p class="gz-results-title">The results</p>${b}</div>`;
+      return b;
+    })
+    .join("");
+}

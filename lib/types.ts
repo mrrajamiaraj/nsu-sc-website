@@ -94,6 +94,10 @@ export interface Member {
   whatsapp: string | null;
   /** Phone and WhatsApp show on the public page only when this is on. */
   showPhonePublicly: boolean;
+  /** Portrait crop, set by hand for a photo the automatic framing gets wrong. null = automatic. */
+  photoFocusX: number | null; // 0–100, % across
+  photoFocusY: number | null; // 0–100, % down
+  photoZoom: number | null; // 1 = fit the card's height
   sortOrder: number;
 }
 

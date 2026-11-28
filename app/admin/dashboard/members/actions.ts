@@ -57,6 +57,9 @@ function parseMemberForm(formData: FormData) {
     instagram: formData.get("instagram") || null,
     whatsapp: formData.get("whatsapp") || null,
     showPhonePublicly: formData.get("showPhonePublicly") === "on",
+    photoFocusX: formData.get("photoFocusX") || null,
+    photoFocusY: formData.get("photoFocusY") || null,
+    photoZoom: formData.get("photoZoom") || null,
   });
 }
 
@@ -72,10 +75,13 @@ function albumFields(data: ParsedMember) {
     instagram: data.instagram,
     whatsapp: data.whatsapp,
     show_phone_publicly: data.showPhonePublicly,
+    photo_focus_x: data.photoFocusX,
+    photo_focus_y: data.photoFocusY,
+    photo_zoom: data.photoZoom,
   };
 }
 const missingColumn = (message: string) => /column|schema cache/i.test(message);
-const MISSING_NOTICE = "Saved, but department, batch, sport, Instagram, WhatsApp and \"Show phone publicly\" need the database update in docs/proposals/members-album.sql.";
+const MISSING_NOTICE = "Saved, but department, batch, sport, Instagram, WhatsApp, \"Show phone publicly\" and the photo crop need the database update in docs/proposals/members-album.sql.";
 
 async function getActivePanelId(supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data } = await supabase.from("panels").select("id").eq("is_active", true).maybeSingle();

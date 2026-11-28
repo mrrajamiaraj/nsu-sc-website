@@ -564,265 +564,6 @@ body::before {
   }
 }
 
-/* ---- Blog article: pull quotes (blockquotes) with a teal bar and a copy button on hover ---- */
-.article-body blockquote {
-  position: relative;
-  margin: 2.5rem 0;
-  border-left: 4px solid #3fcfca;
-  padding: 0.25rem 0 0.25rem 1.25rem;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 800;
-  line-height: 1.05;
-  text-transform: uppercase;
-  color: #f5f1e8;
-}
-.article-body blockquote p {
-  margin: 0;
-}
-.article-body .quote-copy {
-  margin-top: 0.75rem;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #3fcfca;
-  opacity: 0;
-  transition: opacity 150ms ease;
-}
-.article-body blockquote:hover .quote-copy,
-.article-body .quote-copy:focus-visible {
-  opacity: 1;
-}
-@media (hover: none) {
-  .article-body .quote-copy {
-    opacity: 1;
-  }
-}
-
-/* Gazette story blocks: results table, callout, and lists of events or people with thumbnails. */
-/* Blocks start below the drop cap, even when the opening paragraph is one line. */
-.article-body > :is(table, aside, ul, ol, blockquote, h2, h3) {
-  clear: both;
-}
-.article-body table {
-  width: 100%;
-  margin: 2rem 0 2.5rem;
-  border-collapse: collapse;
-  border-top: 2px solid #3fcfca;
-  font-family: var(--font-home), system-ui, sans-serif;
-  font-size: 0.9em;
-}
-.article-body th {
-  padding: 0.6rem 0.75rem 0.6rem 0;
-  border-bottom: 1px solid rgb(245 241 232 / 0.2);
-  text-align: left;
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgb(245 241 232 / 0.55);
-}
-.article-body td {
-  padding: 0.7rem 0.75rem 0.7rem 0;
-  border-bottom: 1px solid rgb(245 241 232 / 0.1);
-  color: rgb(245 241 232 / 0.75);
-}
-.article-body td:last-child {
-  font-weight: 600;
-  color: #f5f1e8;
-}
-.article-body tbody tr {
-  transition: background-color 0.2s;
-}
-.article-body tbody tr:hover {
-  background: rgb(63 207 202 / 0.06);
-}
-.article-body aside.callout {
-  margin: 2.5rem 0;
-  border: 1px solid rgb(63 207 202 / 0.45);
-  border-radius: 6px;
-  background: linear-gradient(135deg, rgb(63 207 202 / 0.12), rgb(63 207 202 / 0.02));
-  padding: 1.25rem 1.5rem;
-}
-.article-body aside.callout p {
-  margin: 0;
-}
-.article-body aside.callout p + p {
-  margin-top: 1rem;
-}
-/* The callout's last link is its button. */
-.article-body aside.callout p:last-child:has(> a:only-child) a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  background: #3fcfca;
-  padding: 0 1.25rem;
-  font-family: var(--font-home), system-ui, sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: #002e2c;
-  text-decoration: none;
-  transition: background-color 0.2s, transform 0.2s;
-}
-.article-body aside.callout p:last-child:has(> a:only-child) a::after {
-  content: "→";
-  transition: transform 0.2s;
-}
-.article-body aside.callout p:last-child:has(> a:only-child) a:hover {
-  background: #6fe0dc;
-}
-.article-body aside.callout p:last-child:has(> a:only-child) a:hover::after {
-  transform: translateX(3px);
-}
-.article-body ul.events,
-.article-body ul.people {
-  margin: 1.5rem 0 2rem;
-  padding: 0;
-  list-style: none;
-}
-.article-body ul.events li,
-.article-body ul.people li {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  padding: 0.65rem 0;
-  border-bottom: 1px solid rgb(245 241 232 / 0.1);
-  line-height: 1.45;
-}
-.article-body ul.events li:first-child,
-.article-body ul.people li:first-child {
-  border-top: 1px solid rgb(245 241 232 / 0.1);
-}
-.article-body .block-text {
-  min-width: 0;
-}
-.article-body a.block-thumb {
-  position: relative;
-  display: block;
-  flex: none;
-  width: 64px;
-  height: 64px;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #0f302e;
-  text-decoration: none;
-}
-.article-body .block-thumb img {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 0;
-  filter: grayscale(1) contrast(1.3) brightness(0.9);
-  transition: filter 0.4s;
-}
-/* One-ink halftone over the thumbnail, gone on hover. */
-.article-body .block-thumb::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(circle at center, transparent 0 45%, rgb(11 37 36 / 0.55) 60%) 0 0 / 3px 3px, rgb(63 207 202 / 0.25);
-  mix-blend-mode: multiply;
-  transition: opacity 0.4s;
-}
-.article-body li:hover .block-thumb img {
-  filter: none;
-}
-.article-body li:hover .block-thumb::before {
-  opacity: 0;
-}
-.article-body .block-code {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 2;
-  background: rgb(7 26 25 / 0.85);
-  padding: 2px 0;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #f5f1e8;
-}
-/* People: a row of round portraits, name over role. */
-.article-body ul.people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 1.5rem 1rem;
-}
-.article-body ul.people li,
-.article-body ul.people li:first-child {
-  flex-direction: column;
-  gap: 0.75rem;
-  border: 0;
-  padding: 0;
-  text-align: center;
-  font-size: 0.85em;
-}
-.article-body ul.people .block-text a {
-  display: block;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.article-body .block-role {
-  display: block;
-  margin-top: 0.25rem;
-  font-family: var(--font-home), system-ui, sans-serif;
-  font-size: 13px;
-  color: rgb(245 241 232 / 0.6);
-}
-.article-body a.block-face {
-  position: relative;
-  display: block;
-  flex: none;
-  width: 88px;
-  height: 88px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: radial-gradient(circle at 50% 80%, #13504b, #13312d 70%);
-  box-shadow: 0 0 0 2px rgb(63 207 202 / 0);
-  text-decoration: none;
-  transition: box-shadow 0.25s, transform 0.25s;
-}
-.article-body .block-face img {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 0;
-}
-.article-body li:hover .block-face {
-  box-shadow: 0 0 0 2px #3fcfca;
-  transform: translateY(-3px);
-}
-.article-body .block-initials {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-home), system-ui, sans-serif;
-  font-size: 20px;
-  font-weight: 600;
-  color: rgb(245 241 232 / 0.6);
-}
-@media (prefers-reduced-motion: reduce) {
-  .article-body .block-thumb img,
-  .article-body .block-thumb::before,
-  .article-body a.block-face {
-    transition: none;
-  }
-  .article-body li:hover .block-face {
-    transform: none;
-  }
-}
-
 /* ---- Members: the Panel Album ---- */
 /* Album cover: linen card stock (two faint weaves), a stitched spine, a soft drop shadow. */
 .album-linen {
@@ -928,5 +669,459 @@ body::before {
   .album-holo,
   .album-wobble:hover {
     animation: none;
+  }
+}
+
+/* ==== The NSU SC Gazette (blog): newsprint sheets lying on the dark site ==== */
+/* Paper #f5f1e8, ink #0b2524, one spot colour #006663. Fonts from components/blog/paper/fonts.ts. */
+.gazette {
+  font-family: var(--font-news), Georgia, serif;
+  font-variant-numeric: lining-nums;
+}
+.site-type .gazette h1,
+.site-type .gazette h2,
+.site-type .gazette h3 {
+  font-family: var(--font-head), Georgia, serif;
+  font-weight: 900;
+  text-transform: none;
+  letter-spacing: -0.012em;
+  line-height: 1.05;
+}
+.site-type .gazette .gz-mast {
+  font-family: var(--font-masthead), "Old English Text MT", serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.gazette .gz-mono,
+.site-type .gazette .gz-mono {
+  font-family: var(--font-type), ui-monospace, monospace;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+.gz-paper {
+  position: relative;
+  isolation: isolate;
+  background: #f5f1e8;
+  box-shadow:
+    0 50px 80px -30px rgb(0 0 0 / 0.85),
+    0 14px 26px -12px rgb(0 0 0 / 0.6);
+}
+/* Paper fibre, about 3%. */
+.gz-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9 0.25' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+/* Slightly yellowed edges. */
+.gz-paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 62%, rgb(176 146 84 / 0.14) 100%);
+}
+/* The broadsheet's horizontal fold: a darker crease with a soft highlight under it. */
+.gz-fold {
+  height: 14px;
+  margin-inline: -20px;
+  background: linear-gradient(to bottom, transparent 0, rgb(11 37 36 / 0.05) 40%, rgb(11 37 36 / 0.22) 50%, rgb(255 255 255 / 0.55) 54%, transparent 100%);
+}
+@media (min-width: 768px) {
+  .gz-fold {
+    margin-inline: -40px;
+  }
+}
+@media (min-width: 1280px) {
+  .gz-fold {
+    margin-inline: -56px;
+  }
+}
+
+/* Newspaper setting: justified, hyphenated, indented paragraphs with no space between. */
+.gz-copy {
+  margin: 0;
+  text-align: justify;
+  hyphens: auto;
+  text-indent: 1.2em;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.gz-columns {
+  column-gap: 2rem;
+  column-rule: 1px solid rgb(11 37 36 / 0.25);
+}
+.gz-dateline {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.9em;
+}
+.gz-first {
+  text-indent: 0;
+}
+.gz-first::first-letter,
+.gz-body > p:first-of-type::first-letter {
+  /* Four lines deep. */
+  float: left;
+  margin: 0.035em 0.07em -0.06em 0;
+  font-family: var(--font-head), Georgia, serif;
+  font-weight: 900;
+  font-size: 6.2em;
+  line-height: 0.76;
+  color: #006663;
+}
+.gz-hl {
+  background: linear-gradient(100deg, transparent 0.5%, rgb(63 207 202 / 0.5) 3%, rgb(63 207 202 / 0.38) 96%, transparent 99.5%);
+  color: inherit;
+  padding: 0 0.08em;
+  border-radius: 0.25em 0.5em 0.3em 0.45em;
+}
+@media (max-width: 767px) {
+  .gz-copy {
+    text-align: left;
+  }
+}
+
+/* ---- The article body */
+.gz-body {
+  font-size: 18px;
+  line-height: 1.55;
+  color: #0b2524;
+}
+.gz-body > p {
+  margin: 0;
+  text-indent: 1.2em;
+  orphans: 2;
+  widows: 2;
+}
+/* The opening paragraph stays in one column and holds its drop cap, however short it is. */
+.gz-body > p:first-of-type,
+.gz-first {
+  display: flow-root;
+  break-inside: avoid;
+}
+.gz-body > p:first-of-type,
+.gz-body > :is(h2, h3, blockquote, ul, ol, aside, div, figure, img, hr) + p {
+  text-indent: 0;
+}
+.gz-body a {
+  color: #006663;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.gz-body .gz-end {
+  color: #006663;
+  font-size: 0.8em;
+}
+/* Subheads: small caps, centred between hairlines. */
+.gz-body > h2,
+.site-type .gazette .gz-body > h2,
+.gz-body > h3,
+.site-type .gazette .gz-body > h3 {
+  margin: 1.2em 0 0.8em;
+  border-block: 1px solid rgb(11 37 36 / 0.45);
+  padding: 0.35em 0;
+  text-align: center;
+  font-family: var(--font-head), Georgia, serif;
+  font-size: 0.95em;
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  line-height: 1.3;
+  break-after: avoid;
+}
+.gz-body > :is(h2, h3):has(+ :is(ul.events, ul.people)) {
+  column-span: all;
+}
+/* Pull quote between thick-thin rules, across both columns. */
+.gz-body > blockquote {
+  column-span: all;
+  margin: 1.4em 0;
+  padding: 1.1em 0.5em;
+  text-align: center;
+  font-family: var(--font-head), Georgia, serif;
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-style: italic;
+  line-height: 1.2;
+  background:
+    linear-gradient(#0b2524, #0b2524) top / 100% 3px no-repeat,
+    linear-gradient(#0b2524, #0b2524) 0 5px / 100% 1px no-repeat,
+    linear-gradient(#0b2524, #0b2524) 0 calc(100% - 5px) / 100% 1px no-repeat,
+    linear-gradient(#0b2524, #0b2524) bottom / 100% 3px no-repeat;
+}
+.gz-body > blockquote p {
+  margin: 0;
+  text-indent: 0;
+}
+.gz-body > blockquote p::before {
+  content: "\201C";
+}
+.gz-body > blockquote p::after {
+  content: "\201D";
+}
+/* Results tables, in type, inside a ruled box. */
+.gz-results {
+  break-inside: avoid;
+  margin: 1.2em 0;
+  border: 1px solid #0b2524;
+  padding: 0.75rem 0.9rem;
+  font-family: var(--font-type), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  hyphens: none;
+}
+.gz-results .gz-results-title {
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 3px double #0b2524;
+  text-indent: 0;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.gz-results table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.gz-results th {
+  padding: 0.3rem 0.5rem 0.3rem 0;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(11 37 36 / 0.7);
+  border-bottom: 1px solid #0b2524;
+}
+.gz-results td {
+  padding: 0.35rem 0.5rem 0.35rem 0;
+  border-bottom: 1px dotted rgb(11 37 36 / 0.45);
+}
+.gz-results td:nth-child(2) {
+  font-weight: 700;
+}
+.gz-results tbody tr:hover {
+  background: rgb(11 37 36 / 0.04);
+}
+/* A notice box. */
+.gz-body > aside.callout {
+  break-inside: avoid;
+  margin: 1.2em 0;
+  border: 3px double #0b2524;
+  padding: 0.8rem 1rem;
+  font-size: 0.92em;
+}
+.gz-body > aside.callout p {
+  margin: 0;
+  text-indent: 0;
+}
+.gz-body > aside.callout p + p {
+  margin-top: 0.5rem;
+}
+.gz-body > aside.callout p:last-child:has(> a:only-child) a {
+  font-family: var(--font-type), ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.gz-body > aside.callout p:last-child:has(> a:only-child) a::before {
+  content: "\2192  ";
+}
+.gz-body > aside.callout p:last-child:has(> a:only-child) a:hover {
+  text-decoration: underline;
+}
+/* Plain lists. */
+.gz-body > ul:not(.events):not(.people),
+.gz-body > ol {
+  margin: 0.8em 0;
+  padding-left: 1.2em;
+}
+.gz-body > ul:not(.events):not(.people) {
+  list-style: square;
+}
+.gz-body > ol {
+  list-style: decimal;
+}
+.gz-body > ul li,
+.gz-body > ol li {
+  margin: 0.35em 0;
+}
+.gz-body > ul li::marker,
+.gz-body > ol li::marker {
+  color: #006663;
+}
+/* Event list: code + halftone thumbnail; people: square mugshots. */
+.gz-body > ul.events,
+.gz-body > ul.people {
+  /* Wide blocks run across both columns, with the subhead that introduces them. */
+  column-span: all;
+  break-inside: avoid;
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+.gz-body > ul.events li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border-bottom: 1px dotted rgb(11 37 36 / 0.45);
+  font-size: 0.92em;
+  line-height: 1.4;
+  text-align: left;
+  hyphens: none;
+}
+.gz-body .block-thumb,
+.gz-body .block-face {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #e6e0d3;
+  text-decoration: none;
+}
+.gz-body .block-thumb {
+  width: 56px;
+  height: 56px;
+}
+.gz-body .block-thumb img,
+.gz-body .block-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.35) brightness(0.95);
+  mix-blend-mode: multiply;
+  transition: filter 0.4s;
+}
+.gz-body .block-thumb::after,
+.gz-body .block-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background: radial-gradient(circle at center, transparent 0 50%, rgb(245 241 232 / 0.65) 62%) 0 0 / 3px 3px;
+  transition: opacity 0.4s;
+}
+.gz-body li:hover .block-thumb img,
+.gz-body li:hover .block-face img {
+  filter: none;
+  mix-blend-mode: normal;
+}
+.gz-body li:hover .block-thumb::after,
+.gz-body li:hover .block-face::after {
+  opacity: 0;
+}
+.gz-body .block-code {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  background: #0b2524;
+  color: #f5f1e8;
+  text-align: center;
+  font-family: var(--font-type), ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.gz-body > ul.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 1rem 0.8rem;
+}
+.gz-body > ul.people li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  text-align: left;
+  font-size: 0.82em;
+  line-height: 1.3;
+  hyphens: none;
+}
+.gz-body .block-face {
+  width: 100%;
+  aspect-ratio: 1;
+  border-bottom: 2px solid #0b2524;
+}
+.gz-body .block-text a {
+  font-weight: 700;
+  color: #0b2524;
+  text-decoration: none;
+}
+.gz-body li:hover .block-text a {
+  color: #006663;
+  text-decoration: underline;
+}
+.gz-body .block-role {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--font-type), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgb(11 37 36 / 0.7);
+}
+.gz-body .block-initials {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head), Georgia, serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: rgb(11 37 36 / 0.45);
+}
+.gz-body > img,
+.gz-body > p > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1em 0;
+  cursor: zoom-in;
+  filter: grayscale(1) contrast(1.2);
+  transition: filter 0.4s;
+}
+.gz-body > img:hover,
+.gz-body > p > img:hover {
+  filter: none;
+}
+@media (min-width: 768px) {
+  .gz-body > p {
+    text-align: justify;
+    hyphens: auto;
+  }
+}
+/* Two columns from 1200px; one column, ragged right, on phones. */
+@media (min-width: 1200px) {
+  .gz-body {
+    column-count: 2;
+    column-gap: 2.5rem;
+    column-rule: 1px solid rgb(11 37 36 / 0.25);
+    font-size: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gz-body .block-thumb img,
+  .gz-body .block-face img,
+  .gz-body .block-thumb::after,
+  .gz-body .block-face::after,
+  .gz-body > img {
+    transition: none;
   }
 }

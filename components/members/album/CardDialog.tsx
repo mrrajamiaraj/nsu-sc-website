@@ -128,11 +128,11 @@ export function CardDialog({
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div
             key={person.slug}
-            layoutId={!moved && !reduce ? `album-card-${person.slug}` : undefined}
+            layoutId={fromAlbum && !moved && !reduce ? `album-card-${person.slug}` : undefined}
             custom={dir}
-            initial={moved ? { x: `${dir * 110}%`, opacity: 0, rotate: dir * 6 } : reduce ? { opacity: 0 } : false}
-            animate={{ x: 0, opacity: 1, rotate: 0 }}
-            exit={moved ? { x: `${-dir * 110}%`, opacity: 0, rotate: -dir * 6 } : { opacity: reduce ? 0 : 1 }}
+            initial={moved ? { x: `${dir * 110}%`, opacity: 0, rotate: dir * 6 } : fromAlbum && !reduce ? false : { opacity: 0, scale: reduce ? 1 : 0.92 }}
+            animate={{ x: 0, opacity: 1, rotate: 0, scale: 1 }}
+            exit={moved ? { x: `${-dir * 110}%`, opacity: 0, rotate: -dir * 6 } : fromAlbum && !reduce ? { opacity: 1 } : { opacity: 0, scale: reduce ? 1 : 0.92 }}
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
             drag={!reduce}
             dragSnapToOrigin

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArticleView, type RelatedCard, type ResultRow } from "@/components/blog/article/ArticleView";
+import { Article, type Fact, type ResultRow } from "@/components/blog/paper/Article";
+import { gazetteFonts } from "@/components/blog/paper/fonts";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
-import { gazettePosts, postHref } from "@/lib/blog";
-import { enrichBody } from "@/lib/blog-blocks";
+import { dateline, gazettePosts, newsDate, postHref } from "@/lib/blog";
+import { enrichBody, printBody } from "@/lib/blog-blocks";
 import { getAchievements } from "@/lib/data/achievements";
 import { getBlogClaps, getBlogPosts } from "@/lib/data/blog";
 import { getAllEvents } from "@/lib/data/events";
@@ -15,6 +16,7 @@ import { panelSheet } from "@/lib/members-sheet";
 import { absoluteUrl } from "@/lib/seo";
 import { teamSlug } from "@/lib/squads";
 import { entryPath, trophyEntries } from "@/lib/trophy";
+import { cn } from "@/lib/utils";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,7 +29,7 @@ async function load(param: string) {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const { post } = await load(params.slug);
   if (!post) return { title: "Story", robots: { index: false } };
-  const images = post.cover ? [{ url: post.cover, alt: post.title }] : undefined;
+  const images = post.cover ? [{ url: post.cover, alt: post.coverCaption ?? post.title }] : undefined;
   return {
     title: post.title,
     description: post.standfirst,
@@ -57,53 +59,53 @@ async function panelPeople() {
   return new Map(people.map((p) => [p.slug, { name: p.name, thumb: p.thumb }]));
 }
 
-// One story of the Gazette. Old links by id go on to the readable address, or to the
-// Gazette when that story is gone; a post with no body isn't published, so it 404s.
+// One story of the Gazette, printed as an inside page. Old links by id go on to the readable
+// address, or to the Gazette when that story is gone; a post with no body isn't published.
 export default async function StoryPage({ params }: { params: { slug: string } }) {
-  const { posts, post: found } = await load(params.slug);
-  if (!found) {
+  const { posts, post } = await load(params.slug);
+  if (!post) {
     if (UUID.test(params.slug)) permanentRedirect("/blog");
     notFound();
   }
-  if (params.slug !== found.slug) permanentRedirect(postHref(found));
+  if (params.slug !== post.slug) permanentRedirect(postHref(post));
 
-  const hasPeople = found.html.includes('<ul class="people">');
+  const hasPeople = post.html.includes('<ul class="people">');
   const [events, achievements, teams, claps, people] = await Promise.all([
     getAllEvents(),
     getAchievements(),
     getTeams(),
-    getBlogClaps(found.id),
+    getBlogClaps(post.id),
     hasPeople ? panelPeople() : Promise.resolve(new Map()),
   ]);
   const hub = hubEvents(events);
-  const post = { ...found, html: enrichBody(found.html, { events: new Map(hub.map((e) => [e.slug, { code: e.code, image: e.poster }])), people }) };
+  const html = printBody(enrichBody(post.html, { events: new Map(hub.map((e) => [e.slug, { code: e.code, image: e.poster }])), people }));
 
-  // What the story is about: the event, achievement or team it links to.
-  const related: RelatedCard[] = [];
+  // The fact file: what the story is about, with links.
+  const facts: Fact[] = [{ label: "Section", value: post.category }];
   let results: ResultRow[] = [];
   let resultsCode: string | null = null;
   const event = post.related.eventId ? hub.find((e) => e.id === post.related.eventId) : undefined;
   if (event) {
-    related.push({ kind: "event", href: `/events/${event.slug}`, title: event.name, image: event.poster, label: "The event" });
-    // The scoreboard, unless the story already has its own results table.
-    if (!post.html.includes("<table>")) resultsCode = event.code;
-    results = event.champions.map((c) => ({
-      category: c.category,
-      champion: c.names,
-      runnerUp: event.runnersUp.find((r) => r.category === c.category)?.names ?? null,
-    }));
+    facts.push({ label: "Event", value: event.name, href: `/events/${event.slug}` });
+    if (event.start) facts.push({ label: "Date", value: event.end && event.end !== event.start ? `${dateline(event.start)} – ${dateline(event.end)}` : dateline(event.start) });
+    if (event.venue) facts.push({ label: "Venue", value: event.venue });
+    // The results box, unless the story already prints its own table.
+    if (!post.html.includes("<table>")) {
+      resultsCode = event.code;
+      results = event.champions.map((c) => ({ category: c.category, champion: c.names, runnerUp: event.runnersUp.find((r) => r.category === c.category)?.names ?? null }));
+    }
   }
   const achievement = post.related.achievementId ? trophyEntries(achievements).find((a) => a.id === post.related.achievementId) : undefined;
-  if (achievement) related.push({ kind: "achievement", href: entryPath(achievement), title: achievement.title, image: achievement.photos[0] ?? null, label: "In the trophy room" });
+  if (achievement) facts.push({ label: "Competition", value: achievement.competition ?? achievement.title, href: entryPath(achievement) });
   const team = post.related.teamId ? teams.find((t) => t.id === post.related.teamId) : undefined;
-  if (team) related.push({ kind: "team", href: `/teams/${teamSlug(team)}`, title: team.name.replace(/ Male$/, " Men").replace(/ Female$/, " Women"), image: team.bannerImage, label: "The squad" });
-
-  // Site pages the story points to: "Futsal events", "Join the club".
-  for (const l of post.links) related.push({ kind: l.kind, href: l.href, title: l.label, image: null, label: l.kind === "join" ? "Get involved" : "On the site" });
+  if (team) facts.push({ label: "Team", value: team.name.replace(/ Male$/, " Men").replace(/ Female$/, " Women"), href: `/teams/${teamSlug(team)}` });
+  for (const l of post.links) facts.push({ label: l.kind === "join" ? "Get involved" : "See also", value: l.label, href: l.href });
+  facts.push({ label: "Published", value: newsDate(post.date) });
 
   const i = posts.findIndex((p) => p.id === post.id);
   const others = posts.filter((p) => p.id !== post.id);
   const more = [...others.filter((p) => post.sport && p.sport === post.sport), ...others.filter((p) => !post.sport || p.sport !== post.sport)].slice(0, 3);
+  const allIndex = Object.fromEntries(posts.map((p, n) => [p.id, n]));
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -123,17 +125,19 @@ export default async function StoryPage({ params }: { params: { slug: string } }
   return (
     <HomeMotionConfig>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
-        <ContactStage progress={false}>
-          <ArticleView
+      <div className={cn("gazette -mt-28 overflow-x-clip bg-[#0b2524] pb-20 pt-28 md:pt-32", gazetteFonts)}>
+        <ContactStage>
+          <Article
             post={post}
-            related={related}
+            html={html}
+            index={i}
             results={results}
             resultsCode={resultsCode}
+            facts={facts}
             more={more}
-            byAuthor={posts.filter((p) => p.author.name === post.author.name)}
-            prev={i > 0 ? posts[i - 1] : null}
-            next={i < posts.length - 1 ? posts[i + 1] : null}
+            allIndex={allIndex}
+            older={i < posts.length - 1 ? posts[i + 1] : null}
+            newer={i > 0 ? posts[i - 1] : null}
             claps={claps}
           />
         </ContactStage>

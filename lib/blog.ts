@@ -1,3 +1,4 @@
+import { topBlocks } from "@/lib/blog-blocks";
 import { hasVisibleContent, sanitizeHtml } from "@/lib/sanitize";
 import { slugify } from "@/lib/squads";
 import type { BlogPost } from "@/lib/types";
@@ -48,6 +49,8 @@ export interface GazettePost {
   html: string; // sanitised, with ids on h2s
   headings: Heading[];
   opening: string; // first paragraph as plain text
+  paragraphs: string[]; // the story's own paragraphs as plain text (not quotes, lists or boxes)
+  quote: string | null; // its first pull quote
   words: number;
 }
 
@@ -76,7 +79,10 @@ function prepare(content: string) {
   });
   const first = clean.match(/<p>([\s\S]*?)<\/p>/);
   const words = strip(clean).split(" ").filter(Boolean).length;
-  return { html, headings, opening: first ? strip(first[1]) : "", words };
+  const blocks = topBlocks(clean);
+  const paragraphs = blocks.filter((b) => b.startsWith("<p")).map(strip).filter(Boolean);
+  const quoteBlock = blocks.find((b) => b.startsWith("<blockquote"));
+  return { html, headings, opening: first ? strip(first[1]) : "", paragraphs, quote: quoteBlock ? strip(quoteBlock) : null, words };
 }
 
 export function postSlug(p: Pick<BlogPost, "slug" | "title">): string {
@@ -88,7 +94,7 @@ export function gazettePosts(posts: BlogPost[]): GazettePost[] {
   return posts
     .filter((p) => hasVisibleContent(p.content))
     .map((p): GazettePost => {
-      const { html, headings, opening, words } = prepare(p.content);
+      const { html, headings, opening, paragraphs, quote, words } = prepare(p.content);
       let slug = postSlug(p);
       for (let n = 2; used.has(slug); n++) slug = `${postSlug(p)}-${n}`;
       used.add(slug);
@@ -114,6 +120,8 @@ export function gazettePosts(posts: BlogPost[]): GazettePost[] {
         html,
         headings,
         opening,
+        paragraphs,
+        quote,
         words,
       };
     })
@@ -128,3 +136,34 @@ export const postHref = (p: Pick<GazettePost, "slug">) => `/blog/${p.slug}`;
 export function dateline(iso: string): string {
   return new Date(`${iso.slice(0, 10)}T00:00:00+06:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 }
+
+/** "Saturday, 28 November 2026": the dateline the Gazette prints. */
+export function newsDate(iso: string): string {
+  return new Date(`${iso.slice(0, 10)}T00:00:00+06:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+}
+
+/** "28 Nov": for bylines ("Dhaka, 28 Nov"). */
+export function shortDate(iso: string): string {
+  return new Date(`${iso.slice(0, 10)}T00:00:00+06:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dhaka" });
+}
+
+/** The story's opening paragraphs, cut to about `limit` words (the last one ends in "…"). */
+export function openingWords(post: Pick<GazettePost, "paragraphs">, limit: number): string[] {
+  const out: string[] = [];
+  let left = limit;
+  for (const para of post.paragraphs) {
+    const words = para.split(" ");
+    if (words.length <= left) {
+      out.push(para);
+      left -= words.length;
+    } else {
+      out.push(`${words.slice(0, Math.max(left, 12)).join(" ").replace(/[,;:.!?]$/, "")}…`);
+      break;
+    }
+    if (left <= 0) break;
+  }
+  return out;
+}
+
+/** The Gazette's (fictional) page numbers: the lead continues on page 2, the next story on 3… */
+export const pageOf = (index: number) => index + 2;

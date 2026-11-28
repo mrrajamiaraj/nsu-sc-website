@@ -110,6 +110,9 @@ export function mapMemberRow(row: Record<string, unknown>): Member {
     instagram: (row.instagram as string | null) ?? null,
     whatsapp: (row.whatsapp as string | null) ?? null,
     showPhonePublicly: row.show_phone_publicly === true,
+    photoFocusX: row.photo_focus_x == null ? null : Number(row.photo_focus_x),
+    photoFocusY: row.photo_focus_y == null ? null : Number(row.photo_focus_y),
+    photoZoom: row.photo_zoom == null ? null : Number(row.photo_zoom),
     sortOrder: row.sort_order as number,
   };
 }

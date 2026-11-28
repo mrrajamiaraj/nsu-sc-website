@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { optionalEmailSchema, optionalPhoneSchema, optionalUrlSchema, requiredString } from "./shared";
 
+// An empty field stays null ("automatic"); anything else must be a number in range.
+const optionalNumber = (min: number, max: number, message: string) =>
+  z.preprocess((v) => (v === null || v === undefined || String(v).trim() === "" ? null : Number(v)), z.number({ message }).min(min, message).max(max, message).nullable());
+
 export const memberSchema = z
   .object({
     name: requiredString("Name"),
@@ -17,6 +21,9 @@ export const memberSchema = z
     instagram: optionalUrlSchema,
     whatsapp: optionalPhoneSchema,
     showPhonePublicly: z.boolean(),
+    photoFocusX: optionalNumber(0, 100, "Photo focus is 0–100."),
+    photoFocusY: optionalNumber(0, 100, "Photo focus is 0–100."),
+    photoZoom: optionalNumber(0.5, 3, "Photo zoom is 0.5–3."),
   })
   // Sub-Executive members don't always have a distinct designation.
   .refine((data) => data.tier === "Sub-Executive" || Boolean(data.designation), {

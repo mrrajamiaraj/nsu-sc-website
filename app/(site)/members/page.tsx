@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PanelAlbum } from "@/components/members/album/PanelAlbum";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
-import { getCutoutFrames } from "@/lib/data/cutouts";
+import { getCutoutFrames, getHeadFrames } from "@/lib/data/cutouts";
 import { getActivePanel, getPanelMembers } from "@/lib/data/members";
 import { getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
 import { panelSheet, rosterKey, type PanelSquad } from "@/lib/members-sheet";
@@ -53,7 +53,8 @@ export default async function MembersPage({ searchParams }: { searchParams: Sear
 
   const [members, teams, rosters] = await Promise.all([getPanelMembers(panel.id), getTeams(), getPlayersGroupedByTeam()]);
   // Where each person sits in their cut-out, so every card frames them the same way.
-  const frames = await getCutoutFrames(members.map((m) => m.photo).filter(Boolean) as string[]);
+  const photos = members.map((m) => m.photo).filter(Boolean) as string[];
+  const [frames, heads] = await Promise.all([getCutoutFrames(photos), getHeadFrames(photos)]);
 
   // A member who is also on a squad's roster (same full name) gets its sport and team link.
   const squads = new Map<string, PanelSquad[]>();
@@ -65,7 +66,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Sear
       squads.set(key, list);
     }
   }
-  const people = panelSheet(members, frames, squads);
+  const people = panelSheet(members, frames, squads, heads);
 
   // ?member=<slug> opens that card; older links used ?person=<slug>.
   const wanted = one(searchParams.member) || one(searchParams.person);

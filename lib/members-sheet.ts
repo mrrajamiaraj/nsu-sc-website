@@ -1,3 +1,5 @@
+import type { HeadFrame } from "@/lib/data/cutouts";
+import { FOCUS_DEFAULT, type PortraitFocus } from "@/lib/portrait";
 import type { CutoutFrame } from "@/lib/team-sheet";
 import type { Member, MemberTier } from "@/lib/types";
 
@@ -61,6 +63,8 @@ export interface PanelPerson {
   photo: string | null; // full cut-out
   thumb: string | null; // small round head-and-shoulders WebP
   frame: CutoutFrame | null;
+  head: HeadFrame | null; // where the head sits, for the album's one crop rule
+  focus: PortraitFocus | null; // a crop set by hand in the admin
   contacts: PanelContact[];
   messageTo: string; // greeting name for /contact?to=
 }
@@ -206,7 +210,12 @@ const OFFICE_RANK = (role: string | null) => (!role ? 9 : /president/i.test(role
  * The panel, in album order. `rosters` maps rosterKey(player name) to the squads they play
  * for, so a member who is also on a squad gets its sport icon and team link.
  */
-export function panelSheet(members: Member[], frames: Record<string, CutoutFrame>, rosters: Map<string, PanelSquad[]> = new Map()): PanelPerson[] {
+export function panelSheet(
+  members: Member[],
+  frames: Record<string, CutoutFrame>,
+  rosters: Map<string, PanelSquad[]> = new Map(),
+  heads: Record<string, HeadFrame> = {},
+): PanelPerson[] {
   const used = new Set<string>();
   return members
     .map((m) => {
@@ -236,6 +245,11 @@ export function panelSheet(members: Member[], frames: Record<string, CutoutFrame
         photo: m.photo,
         thumb: thumbUrl(m.photo),
         frame: m.photo ? (frames[m.photo] ?? null) : null,
+        head: m.photo ? (heads[m.photo] ?? null) : null,
+        focus:
+          m.photoFocusX != null || m.photoFocusY != null || m.photoZoom != null
+            ? { x: m.photoFocusX ?? FOCUS_DEFAULT.x, y: m.photoFocusY ?? FOCUS_DEFAULT.y, zoom: m.photoZoom ?? FOCUS_DEFAULT.zoom }
+            : null,
         contacts: contactsOf(m),
         messageTo: tier === "advisor" ? `Mr. ${last}` : greetingName(name),
         sortOrder: m.sortOrder,
