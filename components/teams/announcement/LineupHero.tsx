@@ -94,7 +94,7 @@ function Lineup({ players }: { players: SheetPerson[] }) {
                   }}
                 >
                   <motion.div
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: "60%" }}
+                    initial={false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={reduce ? { duration: 0.15 } : { type: "spring", stiffness: 140, damping: 18, delay: 0.15 + distance * 0.05 }}
                   >
@@ -222,7 +222,7 @@ export function LineupHero({ info, players }: { info: HeroInfo; players: SheetPe
             </p>
             <motion.h1
               id="squad-title"
-              initial={reduce ? { opacity: 0 } : { clipPath: "inset(0 100% 0 0)" }}
+              initial={false}
               animate={reduce ? { opacity: 1 } : { clipPath: "inset(0 0% 0 0)" }}
               transition={reduce ? { duration: 0.15 } : { duration: 0.7, delay: wipeDelay, ease: EASE }}
               className="mt-3 text-[56px] !font-extrabold leading-[0.86] text-[#f5f1e8] md:text-[88px] lg:text-[120px]"

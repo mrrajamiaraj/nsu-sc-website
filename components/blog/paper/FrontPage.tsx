@@ -93,7 +93,7 @@ function Masthead({ count, volume, weather, fixture, logo }: { count: number; vo
             <span className="sr-only">{title}</span>
             <span aria-hidden className="whitespace-nowrap">
               {Array.from(title).map((ch, i) => (
-                <motion.span key={i} custom={i} variants={reduce ? undefined : press} className="inline-block">
+                <motion.span key={i} custom={i} initial={false} variants={reduce ? undefined : press} className="inline-block">
                   {ch === " " ? " " : ch}
                 </motion.span>
               ))}
@@ -120,7 +120,7 @@ function Masthead({ count, volume, weather, fixture, logo }: { count: number; vo
         <time suppressHydrationWarning>{today || " "}</time>
         <span aria-hidden>·</span>
         <motion.span
-          initial={reduce ? false : { scale: 1.6, rotate: -8, opacity: 0 }}
+          initial={false}
           animate={{ scale: 1, rotate: -3, opacity: 1 }}
           transition={{ delay: 1, type: "spring", stiffness: 300, damping: 14 }}
           className="inline-block border-2 border-[#006663] px-1.5 py-0.5 text-[#006663]"

@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -109,7 +108,6 @@ function StripLink({ href, external, children }: { href: string; external?: bool
 const divider = "hidden h-16 w-px shrink-0 bg-white/15 xl:block";
 
 export function LiveStrip({ data }: { data: LiveStripData }) {
-  const reduce = useReducedMotion();
   const kicker = data.kind === "result" ? "Latest result" : data.live ? "Live now" : "Next up";
   const kickerLine = [kicker, data.venue && asName(data.venue)].filter(Boolean).join(" · ");
 
@@ -120,11 +118,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
 
   return (
     <section id="live" aria-labelledby="live-title" className={cn("scroll-mt-24", BAND)}>
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 8 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
+      <div
         className="mx-auto flex max-w-[1280px] flex-col gap-6 p-5 sm:px-8 xl:h-[120px] xl:flex-row xl:items-center xl:gap-10 xl:py-0"
       >
         {/* Photo and event: one row at every size. */}
@@ -209,7 +203,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
             </div>
           </>
         )}
-      </motion.div>
+      </div>
     </section>
   );
 }

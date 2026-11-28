@@ -37,3 +37,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Raw Lighthouse output from perf/measure.mjs (large; the summaries live in perf/*.md)
+/perf/results/lh-tmp/
+/perf/lhci/
