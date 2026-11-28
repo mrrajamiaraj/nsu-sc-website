@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { eventHref } from "@/components/events/hub/shared";
 import { sportLabel, type HubEvent } from "@/lib/events-hub";
@@ -91,7 +91,7 @@ export function ResultsTicker({ events }: { events: HubEvent[] }) {
   const line = (copy: boolean) =>
     items.map((e) => (
       <li key={`${e.id}-${copy}`} aria-hidden={copy || undefined} className="flex shrink-0 items-center">
-        <Link href={eventHref(e)} tabIndex={copy ? -1 : 0} className="whitespace-nowrap px-5 text-[14px] text-[#f5f1e8]/85 hover:text-[#3fcfca]">
+        <Link href={eventHref(e)} tabIndex={copy ? -1 : 0} className="tap-44 whitespace-nowrap px-5 text-[14px] text-[#f5f1e8]/85 hover:text-[#3fcfca]">
           <span className="font-display text-[15px] font-extrabold uppercase text-[#f5f1e8]">{e.code}</span>
           {sportLabel(e.sport) && <span className="text-[#f5f1e8]/60"> {sportLabel(e.sport)}</span>}: {e.champions[0].names}
         </Link>

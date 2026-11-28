@@ -28,7 +28,7 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
   return (
     <footer className="mt-24 border-t border-white/10 px-4 py-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-white">
+        <Link href="/" className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white">
           <ClubMark logoUrl={logoUrl} />
           NSU Games &amp; Sports Club
         </Link>

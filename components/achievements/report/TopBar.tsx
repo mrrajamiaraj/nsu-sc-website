@@ -107,7 +107,7 @@ export function TopBar({
             e.preventDefault();
             onBack();
           }}
-          className="group inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-full pr-2 text-[14px] font-semibold text-[#f5f1e8]/85 transition hover:text-[#f5f1e8]"
+          className="tap-44 group inline-flex min-h-[40px] min-w-[44px] shrink-0 items-center gap-2 rounded-full pr-2 text-[14px] font-semibold text-[#f5f1e8]/85 transition hover:text-[#f5f1e8]"
         >
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
           <span className="max-md:sr-only">Trophy room</span>

@@ -1,0 +1,242 @@
+[
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 252×31",
+   "a.group.inline-flex.items-center \"Full results & photos\" 167×23",
+   "a.text-sm.font-semibold.text-[#3fcfca] \"All squads\" 71×20",
+   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 342×41",
+   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 342×25",
+   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 342×8",
+   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 342×7",
+   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 342×25",
+   "a.font-mono.text-[12px].uppercase \"All stories →\" 105×23",
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 10,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/events",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/events/ncc/2026",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/events/ncc/2019",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/teams",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/teams/football-men",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/achievements",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21",
+   "a.report-link.mb-1.shrink-0 \"See all →\" 68×23",
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 3,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/about",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 1,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/alumni",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 358×42",
+   "input#u-name.peer.max-w-full.border-0 121×38",
+   "input#u-role.peer.max-w-full.border-0 111×38",
+   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
+   "input#u-title.peer.max-w-full.border-0 101×38",
+   "input#u-company.peer.max-w-full.border-0 121×38",
+   "input#u-link.peer.max-w-full.border-0 222×28",
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 8,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/members",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
+   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
+   "a.relative.flex.min-h-[42px] \"General Members\" 191×42",
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 4,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/blog",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.gz-mono.text-[#006663].group/c \"Continued on Page 2\" 158×15",
+   "a.gz-mono.text-[#006663].mt-2 \"More in the archive ↓\" 157×15",
+   "a.gz-mono.text-[#006663].group/c \"Continued on P. 3\" 143×15",
+   "a.font-bold.uppercase.tracking-[0.06em] \"NSU Chess & Carrom 2026\" 182×16",
+   "a.font-bold.uppercase.tracking-[0.06em] \"NSU Basketball League (NBL) 2026\" 253×16",
+   "a.text-[#006663].font-bold.hover:underline \"Mridul captains IM10 FC to the Futsal Le\" 299×27",
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 7,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/blog/mridul-futsal-league-bangladesh-2026",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.text-[#006663].hover:underline \"#futsal\" 52×15",
+   "a.text-[#006663].hover:underline \"#profiles\" 67×15",
+   "a.text-[#006663].hover:underline \"#achievements\" 97×15",
+   "a.text-[#006663].hover:underline \"Facebook\" 60×15",
+   "a.text-[#006663].hover:underline \"WhatsApp\" 60×15",
+   "button.text-[#006663].uppercase.hover:underline \"Copy link\" 67×15",
+   "a.flex.items-center.gap-2 \"NSU Games & Sports Club\" 358×36"
+  ],
+  "smallCount": 7,
+  "inputs": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/contact",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "a.relative.flex.min-h-[44px] \"Message\" 88×36",
+   "a.relative.flex.min-h-[44px] \"Who to contact\" 129×36",
+   "a.relative.flex.min-h-[44px] \"Visit\" 56×36",
+   "a.relative.flex.min-h-[44px] \"Trials\" 63×36",
+   "a.relative.flex.min-h-[44px] \"FAQ\" 53×36",
+   "a.relative.flex.min-h-[44px] \"Partner\" 76×36",
+   "button.relative.text-left.text-[15px] \"sports@northsouth.edu\" 171×23",
+   "button.relative.text-left.text-[15px] \"Bashundhara, Dhaka 1229, Bangladesh\" 279×23",
+   "input#contact-name.peer.w-full.min-w-0 342×30",
+   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 342×36",
+   "input#contact-phone.peer.w-full.min-w-0 271×30",
+   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21"
+  ],
+  "smallCount": 17,
+  "inputs": []
+ }
+]

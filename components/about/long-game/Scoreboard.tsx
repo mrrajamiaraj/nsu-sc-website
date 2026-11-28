@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import type { ScoreStat } from "@/lib/about";

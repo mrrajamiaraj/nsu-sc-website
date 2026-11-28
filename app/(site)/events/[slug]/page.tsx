@@ -1,77 +1,37 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { EventFromUrl } from "@/components/events/hub/FromUrl";
-import { ContactStage } from "@/components/contact/interaction/ContactStage";
-import { HomeMotionConfig } from "@/components/home/HomeMotion";
-import { SITE_URL } from "@/lib/constants";
-import { getAllEvents } from "@/lib/data/events";
-import { todayInDhaka } from "@/lib/events";
-import { hubEvents, sportLabel, typeLabel, type HubEvent } from "@/lib/events-hub";
-import { detailPageMetadata } from "@/lib/seo";
+import { defaultSeason } from "@/lib/events-series";
+import { SeasonView, loadHub, seasonMetadata, seasonProps } from "./season-view";
 
-// Static: every event is built ahead and refreshed every 5 minutes or on an admin save. Old
-// links by id are rendered on demand and redirect.
+// /events/<series>: the series hub, showing its live or next season, otherwise the latest.
+// Old event addresses (/events/nsu-chess-carrom-2026) and ids redirect to the season page.
+// Static: built ahead, refreshed every 5 minutes or on an admin save.
 export const revalidate = 300;
 
 export async function generateStaticParams() {
-  return hubEvents(await getAllEvents()).map((e) => ({ slug: e.slug }));
+  const { series } = await loadHub();
+  return series.map((s) => ({ slug: s.slug }));
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function load(param: string) {
-  const events = hubEvents(await getAllEvents(), todayInDhaka());
-  const event = events.find((e) => e.slug === param.toLowerCase() || (UUID.test(param) && e.id === param)) ?? null;
-  return { events, event };
+async function resolve(param: string) {
+  const hub = await loadHub();
+  const key = param.toLowerCase();
+  const series = hub.series.find((s) => s.slug === key) ?? null;
+  const old = series ? null : (hub.events.find((e) => e.slug === key || (UUID.test(param) && e.id === param)) ?? null);
+  return { ...hub, seriesHit: series, old };
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const { event } = await load(params.slug);
-  if (!event) return { title: "Event" };
-  const facts = [event.code, sportLabel(event.sport), typeLabel(event.type), event.year].filter(Boolean).join(" · ");
-  return detailPageMetadata({
-    title: event.name,
-    description: event.description || facts,
-    path: `/events/${event.slug}`,
-    image: event.poster,
-  });
+  const { seriesHit } = await resolve(params.slug);
+  if (!seriesHit) return { title: "Event" };
+  return seasonMetadata(defaultSeason(seriesHit));
 }
 
-// schema.org SportsEvent, so the event shows properly in search and when shared.
-function jsonLd(e: HubEvent) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "SportsEvent",
-    name: e.name,
-    url: `${SITE_URL}/events/${e.slug}`,
-    ...(e.start && !e.yearOnly ? { startDate: e.start, endDate: e.end ?? e.start } : {}),
-    eventStatus: "https://schema.org/EventScheduled",
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    ...(e.venue ? { location: { "@type": "Place", name: e.venue, address: "North South University, Bashundhara, Dhaka" } } : {}),
-    ...(e.poster ? { image: [e.poster] } : {}),
-    ...(e.description ? { description: e.description.slice(0, 300) } : {}),
-    ...(sportLabel(e.sport) ? { sport: sportLabel(e.sport) } : {}),
-    organizer: { "@type": "SportsOrganization", name: "NSU Games & Sports Club", url: SITE_URL },
-  };
-}
-
-// One template for every event. Old links by id go on to the readable address.
-export default async function EventDetailPage({ params }: { params: { slug: string } }) {
-  const { events, event } = await load(params.slug);
-  if (!event) notFound();
-  if (params.slug !== event.slug) permanentRedirect(`/events/${event.slug}`);
-
-  const i = events.findIndex((e) => e.id === event.id);
-  const more = events.filter((e) => e.id !== event.id && e.sport && e.sport === event.sport).slice(0, 6);
-
-  return (
-    <HomeMotionConfig>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(event)).replace(/</g, "\\u003c") }} />
-      <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
-        <ContactStage>
-          <EventFromUrl event={event} prev={i > 0 ? events[i - 1] : null} next={i < events.length - 1 ? events[i + 1] : null} more={more} />
-        </ContactStage>
-      </div>
-    </HomeMotionConfig>
-  );
+export default async function SeriesPage({ params }: { params: { slug: string } }) {
+  const { events, seriesHit, old } = await resolve(params.slug);
+  if (old) permanentRedirect(old.href);
+  if (!seriesHit) notFound();
+  return <SeasonView props={seasonProps(events, seriesHit, defaultSeason(seriesHit))} />;
 }

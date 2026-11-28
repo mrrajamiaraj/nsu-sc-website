@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { HRule, Kicker, MONO, Mark, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink } from "@/components/blog/paper/Paper";
 import { CATEGORIES, categoryKey, dateline, pageOf, postHref, type GazettePost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
@@ -74,7 +75,7 @@ function Story({ post, index, q }: { post: GazettePost; index: number; q: string
 
 function IndexLink({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={cn(MONO, "group relative shrink-0 px-2 py-2 text-[11px]", active ? "text-[#006663]" : "hover:text-[#006663]")}>
+    <button type="button" aria-pressed={active} onClick={onClick} className={cn(MONO, "tap-44 group relative shrink-0 px-2 py-2 text-[11px]", active ? "text-[#006663]" : "hover:text-[#006663]")}>
       {children}
       <span aria-hidden className={cn("absolute inset-x-2 bottom-1 h-px origin-left bg-[#006663] transition-transform duration-200", active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
     </button>
@@ -171,22 +172,22 @@ export function Archive({ posts, q, state, onState, direction }: { posts: Gazett
 
         {/* "← Page 1 · 2 · 3 →": page 1 is the front page. */}
         <nav aria-label="Pages" className={cn(MONO, "mt-6 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 border-t border-[#0b2524]/40 pt-4 text-[12px]")}>
-          <button type="button" onClick={() => (page > 2 ? go(page - 1) : window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }))} className="px-2 py-1 hover:text-[#006663]" aria-label="Previous page">
+          <button type="button" onClick={() => (page > 2 ? go(page - 1) : window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }))} className="tap-44 px-2 py-1 hover:text-[#006663]" aria-label="Previous page">
             ←
           </button>
           <span>Page</span>
-          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })} className="px-1.5 py-1 hover:text-[#006663]" aria-label="Page 1, the front page">
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })} className="tap-44 px-1.5 py-1 hover:text-[#006663]" aria-label="Page 1, the front page">
             1
           </button>
           {Array.from({ length: pages }, (_, i) => i + 2).map((n) => (
             <span key={n} className="flex items-center">
               <span aria-hidden>·</span>
-              <button type="button" onClick={() => go(n)} aria-current={n === page ? "page" : undefined} className={cn("px-1.5 py-1", n === page ? "text-[#006663] underline underline-offset-4" : "hover:text-[#006663]")}>
+              <button type="button" onClick={() => go(n)} aria-current={n === page ? "page" : undefined} className={cn("tap-44 px-1.5 py-1", n === page ? "text-[#006663] underline underline-offset-4" : "hover:text-[#006663]")}>
                 {n}
               </button>
             </span>
           ))}
-          <button type="button" onClick={() => page <= pages && go(page + 1)} disabled={page > pages} className="px-2 py-1 hover:text-[#006663] disabled:opacity-30" aria-label="Next page">
+          <button type="button" onClick={() => page <= pages && go(page + 1)} disabled={page > pages} className="tap-44 px-2 py-1 hover:text-[#006663] disabled:opacity-30" aria-label="Next page">
             →
           </button>
         </nav>

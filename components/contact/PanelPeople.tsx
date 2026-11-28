@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Search } from "lucide-react";
 import { PREFILL_EVENT } from "@/components/contact/interaction/hooks";
 import { Cutout, Silhouette, initials } from "@/components/teams/announcement/Cutout";
@@ -60,7 +61,7 @@ export function PanelFaces({ people }: { people: PanelPerson[] }) {
                 window.dispatchEvent(new CustomEvent(HIGHLIGHT_EVENT, { detail: p.id }));
                 document.getElementById("who-heading")?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="block rounded-full ring-2 ring-[#0b2524] transition-transform duration-150 hover:-translate-y-0.5"
+              className="tap-44 block rounded-full ring-2 ring-[#0b2524] transition-transform duration-150 hover:-translate-y-0.5"
             >
               <Portrait person={p} size={40} />
             </button>

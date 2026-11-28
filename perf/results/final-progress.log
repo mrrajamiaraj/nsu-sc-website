@@ -1,0 +1,15 @@
+/ … mobile 72, desktop 97
+/events … (node:2360) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+mobile 75, desktop 98
+/events/nsu-chess-carrom-2026 … mobile 92, desktop 100
+/teams … mobile 90, desktop 100
+/teams/football-men … mobile 75, desktop 98
+/achievements … mobile 85, desktop 99
+/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026 … mobile 85, desktop 100
+/about … mobile 84, desktop 98
+/alumni … mobile 82, desktop 98
+/members … mobile 74, desktop 89
+/blog … mobile 73, desktop 98
+/blog/mridul-futsal-league-bangladesh-2026 … mobile 68, desktop 97
+/contact … mobile 83, desktop 99

@@ -1,6 +1,7 @@
 "use client";
 
-import { MotionConfig, animate, motion, useInView, useReducedMotion } from "framer-motion";
+import { MotionConfig, animate, motion, useInView } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Homepage motion: honours the visitor's reduced-motion setting (no slides, no count-up).

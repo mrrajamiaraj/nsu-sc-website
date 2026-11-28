@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { CONTACT_EXTRAS } from "@/lib/contact-extras";

@@ -45,6 +45,18 @@ function isActive(pathname: string, href: string) {
 
 // Closes a popover on Escape or a click outside it.
 function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement>) {
+  // While the phone menu is open the page behind doesn't scroll (iOS included: the menu
+  // scrolls inside itself), and focus moves to its first link.
+  useEffect(() => {
+    if (!open) return;
+    const html = document.documentElement;
+    const previous = html.style.overflow;
+    html.style.overflow = "hidden";
+    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>("#mobile-menu a, #mobile-menu button")?.focus({ preventScroll: true }));
+    return () => {
+      html.style.overflow = previous;
+    };
+  }, [open, ref]);
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
@@ -131,7 +143,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
       ref={headerRef}
       onFocusCapture={() => setHidden(false)}
       className={cn(
-        "fixed inset-x-0 top-4 z-50 px-4 transition-transform duration-300 ease-out motion-reduce:transition-none",
+        "fixed inset-x-0 top-[calc(1rem+var(--safe-t))] z-50 px-4 transition-transform duration-300 ease-out motion-reduce:transition-none",
         hidden && !menuOpen && "-translate-y-[140%]",
       )}
     >
@@ -147,7 +159,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
             showGlass ? "opacity-100" : "opacity-0",
           )}
         />
-        <Link href="/" className="flex min-w-0 items-center gap-2.5 text-sm font-bold text-white lg:shrink-0">
+        <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-2.5 text-sm font-bold text-white lg:shrink-0">
           <ClubMark logoUrl={logoUrl} priority />
           {/* Wraps to two lines on the narrowest phones rather than being cut off. */}
           <span className="min-w-0 text-[13px] leading-tight sm:text-sm lg:whitespace-nowrap">NSU Games &amp; Sports Club</span>
@@ -189,7 +201,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:hidden"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 min-h-[44px] py-2 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:hidden"
         >
           {menuOpen ? <X aria-hidden className="h-4 w-4" /> : <Menu aria-hidden className="h-4 w-4" />}
           Menu

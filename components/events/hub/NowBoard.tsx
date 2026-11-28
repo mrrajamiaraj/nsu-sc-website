@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, CalendarPlus, Check, Share2 } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
@@ -13,6 +14,7 @@ import { BLUR, SportType, StatusMark, eventHref } from "@/components/events/hub/
 import { dateRange, googleCalendarUrl, icsFor, type HubEvent } from "@/lib/events-hub";
 import type { BoardEvent } from "@/lib/matchday";
 import { cn } from "@/lib/utils";
+import { copyText } from "@/lib/clipboard";
 
 const PRIMARY =
   "group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#3fcfca] px-7 text-[16px] font-semibold text-[#002e2c] hover:bg-[#6fe0dc]";
@@ -107,7 +109,7 @@ export function ShareButton({ path, title }: { path: string; title: string }) {
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      if (!(await copyText(url))) throw new Error("copy failed");
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {

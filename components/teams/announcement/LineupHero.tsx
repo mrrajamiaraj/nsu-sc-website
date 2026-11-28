@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, Images, Users } from "lucide-react";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { useRoster } from "@/components/teams/announcement/RosterContext";

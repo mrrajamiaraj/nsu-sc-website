@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ChevronDown } from "lucide-react";
 import { Stage, type ClubSignup } from "@/components/teams/squad-select/Stage";
 import { EASE, SELECT_EVENT, selectSquad, type SelectDetail } from "@/components/teams/squad-select/shared";
@@ -57,11 +58,11 @@ export function SquadSelect({
     selectSquad({ sport, gender, from: "select" });
   }, [sport, gender, changes]);
 
-  // The at-a-glance table jumps here and picks a squad.
+  // The orbit's sport badges jump here and pick a squad.
   useEffect(() => {
     const onSelect = (e: Event) => {
       const detail = (e as CustomEvent<SelectDetail>).detail;
-      if (detail.from !== "table") return;
+      if (detail.from !== "table" && detail.from !== "orbit") return;
       choose(detail.sport, detail.gender);
       setMobileOpen(detail.sport);
       // After the new squad has rendered, or the height change cancels a smooth scroll.

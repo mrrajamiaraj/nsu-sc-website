@@ -67,10 +67,12 @@ export function titleCase(text: string): string {
     .join(" ");
 }
 
-// "MD SAYEDUL KARIM SIKDER" -> "Md Sayedul Karim Sikder"; mixed-case names are left alone.
+// "MD SAYEDUL KARIM SIKDER" -> "Md. Sayedul Karim Sikder"; mixed-case names keep their
+// capitals. The "Md." / "Mst." prefix always gets its full stop.
 export function normaliseName(name: string): string {
   const clean = name.replace(/\s+/g, " ").trim();
-  return /[a-z]/.test(clean) ? clean : titleCase(clean.toLowerCase());
+  const cased = /[a-z]/.test(clean) ? clean : titleCase(clean.toLowerCase());
+  return cased.replace(/\b(Md|Mst|Mohd)\b\.?\s*/g, "$1. ").trim();
 }
 
 const MARKS: Record<string, string> = {

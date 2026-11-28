@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Trophy, X } from "lucide-react";
 import { FacebookIcon } from "@/components/ui/SocialIcons";
 import { useMedia } from "@/components/contact/interaction/hooks";

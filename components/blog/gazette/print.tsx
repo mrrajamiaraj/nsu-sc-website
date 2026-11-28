@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type ElementType, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion, type Variants } from "framer-motion";
+import { motion, useInView, type Variants } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { isCutout } from "@/lib/blog-blocks";
 import { cn } from "@/lib/utils";
 

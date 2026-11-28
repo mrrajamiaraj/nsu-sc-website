@@ -85,7 +85,7 @@ function Countdown({ date }: { date: string }) {
 // Lime text link; underline on hover only, arrow nudges right.
 function StripLink({ href, external, children }: { href: string; external?: boolean; children: ReactNode }) {
   const className = cn(
-    "group inline-flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none",
+    "tap-44 group inline-flex items-center gap-1.5 whitespace-nowrap text-[15px] font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none",
     LIME,
   );
   const inner = (

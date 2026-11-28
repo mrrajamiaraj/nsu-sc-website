@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { Check, Copy } from "lucide-react";
 import { useCopy } from "@/components/contact/interaction/hooks";
 import { ANTON } from "@/components/achievements/report/shared";

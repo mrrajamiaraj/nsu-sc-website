@@ -39,6 +39,109 @@ body::before {
   }
 }
 
+/* ==== Responsive foundation (used everywhere) ==== */
+:root {
+  /* The floating header's height: anchors and sticky sub-navs sit below it. */
+  --header-h: 76px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --section-gap: clamp(56px, 8vw, 96px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 84px;
+  }
+}
+html {
+  /* Anchor jumps land below the header, not under it. */
+  scroll-padding-top: calc(var(--header-h) + 12px);
+  /* Phones in landscape and Android "large text" keep the page's own sizes. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) {
+    scroll-behavior: smooth;
+  }
+}
+/* Edge-to-edge on notched phones: keep content clear of the notch in landscape. */
+body {
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
+}
+/* Long names and words wrap instead of pushing the page sideways. */
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+}
+img,
+video,
+svg,
+iframe {
+  max-width: 100%;
+}
+
+/* Touch screens: small icon buttons and links get an invisible 44px hit area, without
+   changing how they look. Mark any other small control with .tap-44. */
+@media (pointer: coarse) {
+  :is(a, button):is(.h-7, .h-8, .h-9, .h-10):not(.absolute, .fixed, .sticky),
+  .tap-44:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+  :is(a, button):is(.h-7, .h-8, .h-9, .h-10)::after,
+  .tap-44::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
+/* Touch screens: pill buttons and links set to 32-40px tall grow to 44px. */
+@media (pointer: coarse) {
+  .min-h-\[32px\],
+  .min-h-\[34px\],
+  .min-h-\[36px\],
+  .min-h-\[40px\] {
+    min-height: 44px;
+  }
+}
+
+/* No backdrop blur (older Firefox, some low-end Android browsers): solid panels instead, so
+   text stays readable over busy backgrounds. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel,
+  [class*="backdrop-blur"] {
+    background-color: rgb(15 39 36 / 0.95) !important;
+  }
+}
+
+/* Data Saver or a low-memory phone (html[data-lite], set before paint): CSS loops stop at
+   their resting state, like reduced motion. */
+html[data-lite] *,
+html[data-lite] *::before,
+html[data-lite] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+}
+
+/* Safe areas for things pinned to the screen's edges. */
+.safe-bottom {
+  padding-bottom: max(0.75rem, var(--safe-b));
+}
+.safe-pad-bottom {
+  padding-bottom: var(--safe-b);
+}
+
 /* Public-site headings: Barlow Condensed, uppercase. Scoped to .site-type
    (the (site) layout wrapper) so the admin dashboard keeps Geist. The
    element+class selector outranks Tailwind's font-bold/extrabold utilities. */
@@ -81,7 +184,11 @@ body::before {
   .tap-target::after {
     content: "";
     position: absolute;
-    inset: -4px -2px;
+    left: 50%;
+    top: 50%;
+    width: max(100% + 4px, 44px);
+    height: max(100% + 8px, 44px);
+    translate: -50% -50%;
   }
 }
 
@@ -1243,4 +1350,248 @@ body::before {
   transition:
     opacity 0.3s ease-out,
     transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==== Teams: the club orbit (hero) and the player deck ==== */
+/* The orbit is CSS only: one ring turns clockwise (40s), its badges turn back the other way so
+   they stay upright; an inner ring of faces turns the other way (60s). Everything is in the
+   server HTML at its resting place; pausing is `data-paused` on .orbit. */
+.orbit {
+  /* Above the title, centred, below 1024px; beside it from 1024px. */
+  --o: min(88vw, 360px);
+  position: relative;
+  width: var(--o);
+  height: var(--o);
+}
+@media (min-width: 1024px) {
+  .orbit {
+    --o: 520px;
+  }
+}
+.orbit-anim {
+  animation-play-state: running;
+}
+.orbit[data-paused="true"] .orbit-anim,
+.orbit[data-paused="true"] .orbit-anim * {
+  animation-play-state: paused !important;
+}
+.orbit-ring {
+  animation: orbit-spin 40s linear 1.5s infinite;
+}
+.orbit-ring .orbit-upright {
+  animation: orbit-spin 40s linear 1.5s infinite reverse;
+}
+.orbit-inner {
+  animation: orbit-spin 60s linear 1.5s infinite reverse;
+}
+.orbit-inner .orbit-upright {
+  animation: orbit-spin 60s linear 1.5s infinite;
+}
+@media (max-width: 767px) {
+  .orbit-ring,
+  .orbit-ring .orbit-upright {
+    animation-duration: 60s;
+  }
+}
+@keyframes orbit-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* Lanes draw themselves, then the badges launch from the crest to their places. */
+.orbit-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: orbit-draw 0.8s ease-out 0.2s forwards;
+}
+@keyframes orbit-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.orbit-launch {
+  animation: orbit-launch 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+@keyframes orbit-launch {
+  from {
+    translate: var(--from-x) var(--from-y);
+    scale: 0.2;
+    opacity: 0;
+  }
+}
+.orbit-crest-in {
+  animation: orbit-crest-in 0.6s ease-out backwards;
+}
+@keyframes orbit-crest-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+/* The crest's glow breathes. */
+.orbit-breathe {
+  animation: orbit-breathe 3s ease-in-out infinite;
+}
+@keyframes orbit-breathe {
+  0%,
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 1px rgb(63 207 202 / 0.35), 0 0 32px 4px rgb(63 207 202 / 0.2);
+  }
+  50% {
+    scale: 1.04;
+    box-shadow: 0 0 0 1px rgb(63 207 202 / 0.5), 0 0 44px 8px rgb(63 207 202 / 0.35);
+  }
+}
+/* A comet trail behind each badge, along the lane. */
+.orbit-trail {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from calc(var(--a) - 62deg), transparent 0deg, rgb(63 207 202 / 0.28) 58deg, transparent 60deg);
+  -webkit-mask: radial-gradient(circle, transparent calc(var(--o) * 0.383), #000 calc(var(--o) * 0.386), #000 calc(var(--o) * 0.402), transparent calc(var(--o) * 0.405));
+  mask: radial-gradient(circle, transparent calc(var(--o) * 0.383), #000 calc(var(--o) * 0.386), #000 calc(var(--o) * 0.402), transparent calc(var(--o) * 0.405));
+}
+/* The spoke to the chosen badge pulses toward the crest. */
+.orbit-spoke-on {
+  stroke-dasharray: 6 6;
+  animation: orbit-spoke 0.8s linear infinite;
+}
+@keyframes orbit-spoke {
+  to {
+    stroke-dashoffset: 12;
+  }
+}
+/* Each sport's small motion. */
+.orbit-icon-football {
+  animation: orbit-spin 8s linear infinite;
+}
+.orbit-icon-volleyball {
+  animation: orbit-roll 3.2s ease-in-out infinite;
+}
+.orbit-icon-badminton {
+  animation: orbit-tip 2.6s ease-in-out infinite;
+}
+.orbit-icon-cricket {
+  animation: orbit-swing 2.4s ease-in-out infinite;
+}
+.orbit-icon-table-tennis {
+  animation: orbit-tap 2s ease-in-out infinite;
+}
+@keyframes orbit-roll {
+  0%,
+  100% {
+    rotate: -20deg;
+    translate: -2px 0;
+  }
+  50% {
+    rotate: 20deg;
+    translate: 2px 0;
+  }
+}
+@keyframes orbit-tip {
+  0%,
+  100% {
+    rotate: -8deg;
+  }
+  50% {
+    rotate: 8deg;
+  }
+}
+@keyframes orbit-swing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  40% {
+    rotate: -6deg;
+  }
+}
+@keyframes orbit-tap {
+  0%,
+  70%,
+  100% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0 -2px;
+  }
+}
+.orbit-spin-once {
+  animation: orbit-spin 0.5s ease-out;
+}
+/* The big outlined "NSU SC" behind the hero drifts 20px each way. */
+.orbit-drift {
+  animation: orbit-drift 12s ease-in-out infinite;
+}
+@keyframes orbit-drift {
+  0%,
+  100% {
+    translate: -20px 0;
+  }
+  50% {
+    translate: 20px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring,
+  .orbit-ring .orbit-upright,
+  .orbit-inner,
+  .orbit-inner .orbit-upright,
+  .orbit-draw,
+  .orbit-launch,
+  .orbit-crest-in,
+  .orbit-breathe,
+  .orbit-spoke-on,
+  .orbit-drift,
+  .orbit-spin-once,
+  [class*="orbit-icon-"] {
+    animation: none !important;
+  }
+  .orbit-draw {
+    stroke-dashoffset: 0;
+  }
+  .orbit-trail {
+    display: none;
+  }
+}
+
+/* Player deck: a background per sport. */
+.deck-bg-football {
+  background: repeating-linear-gradient(90deg, #14402f 0 22px, #113727 22px 44px);
+}
+.deck-bg-cricket {
+  background:
+    linear-gradient(rgb(214 196 150 / 0.2), rgb(214 196 150 / 0.2)) 50% 50% / 34% 100% no-repeat,
+    radial-gradient(circle at 50% 40%, #1b4a35, #123426 75%);
+}
+.deck-bg-cricket::before {
+  content: "";
+  position: absolute;
+  inset: 16% 33%;
+  border-top: 2px solid rgb(245 241 232 / 0.4);
+  border-bottom: 2px solid rgb(245 241 232 / 0.4);
+}
+.deck-bg-volleyball {
+  background:
+    repeating-linear-gradient(0deg, rgb(245 241 232 / 0.09) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(90deg, rgb(245 241 232 / 0.09) 0 1px, transparent 1px 14px),
+    #10303a;
+}
+.deck-bg-table-tennis {
+  background:
+    linear-gradient(rgb(245 241 232 / 0.45), rgb(245 241 232 / 0.45)) 50% 0 / 2px 100% no-repeat,
+    linear-gradient(rgb(245 241 232 / 0.5), rgb(245 241 232 / 0.5)) 0 62% / 100% 3px no-repeat,
+    #123452;
+}
+.deck-bg-badminton {
+  background:
+    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 50% 0 / 2px 100% no-repeat,
+    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 0 30% / 100% 2px no-repeat,
+    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 12% 0 / 2px 100% no-repeat,
+    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 88% 0 / 2px 100% no-repeat,
+    #134339;
+}
+.deck-bg-default {
+  background: radial-gradient(circle at 50% 30%, #1a4440, #0f2724 70%);
 }

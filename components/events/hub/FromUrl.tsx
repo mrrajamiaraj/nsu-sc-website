@@ -1,7 +1,6 @@
 "use client";
 
 import { Archive, type ArchiveState } from "@/components/events/hub/Archive";
-import { EventPage } from "@/components/events/hub/EventPage";
 import { StadiumCalendar } from "@/components/events/hub/StadiumCalendar";
 import { SPORTS, TYPES, parseSeason, type HubEvent, type SeasonKey, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { useUrlParams } from "@/lib/use-url-params";
@@ -29,11 +28,6 @@ function archiveFromUrl(p: URLSearchParams): ArchiveState {
 export function ArchiveFromUrl({ events }: { events: HubEvent[] }) {
   const { value, key } = useUrlParams(archiveFromUrl, ARCHIVE_DEFAULT);
   return <Archive key={key} events={events} initial={value} />;
-}
-
-export function EventFromUrl(props: Omit<React.ComponentProps<typeof EventPage>, "initialTab">) {
-  const { value, key } = useUrlParams<string | null>((p) => p.get("tab"), null);
-  return <EventPage key={key} {...props} initialTab={value} />;
 }
 
 export function StadiumFromUrl({ events, years, today }: { events: HubEvent[]; years: number[]; today: string }) {

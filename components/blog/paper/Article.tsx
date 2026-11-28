@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, X } from "lucide-react";
 import { DoubleRule, HRule, Kicker, Label, MONO, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink, VRule } from "@/components/blog/paper/Paper";
 import { categoryKey, dateline, newsDate, pageOf, postHref, type GazettePost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
+import { copyText } from "@/lib/clipboard";
 
 export type Fact = { label: string; value: string; href?: string };
 export type ResultRow = { category: string | null; champion: string; runnerUp: string | null };
@@ -42,7 +44,7 @@ function useCopied() {
   const [copied, setCopied] = useState(false);
   const copy = useCallback(async (text: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (!(await copyText(text))) throw new Error("copy failed");
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -147,15 +149,15 @@ function ShareLine({ title }: { title: string }) {
   return (
     <p className={cn(MONO, "flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]")}>
       <span>Share:</span>
-      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className={cn(SPOT, "hover:underline")}>
+      <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className={cn(SPOT, "tap-44 hover:underline")}>
         Facebook
       </a>
       <span aria-hidden>·</span>
-      <a href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={cn(SPOT, "hover:underline")}>
+      <a href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`} target="_blank" rel="noopener noreferrer" className={cn(SPOT, "tap-44 hover:underline")}>
         WhatsApp
       </a>
       <span aria-hidden>·</span>
-      <button type="button" onClick={() => copy(url)} aria-live="polite" className={cn(SPOT, "uppercase hover:underline")}>
+      <button type="button" onClick={() => copy(url)} aria-live="polite" className={cn(SPOT, "tap-44 uppercase hover:underline")}>
         {copied ? "Link copied ✓" : "Copy link"}
       </button>
     </p>
@@ -174,7 +176,7 @@ function FactFile({ facts }: { facts: Fact[] }) {
             <dt className="border-b border-dotted border-[#0b2524]/40 py-2 pr-3 uppercase tracking-[0.08em] text-[#0b2524]/70">{f.label}</dt>
             <dd className="border-b border-dotted border-[#0b2524]/40 py-2 font-bold">
               {f.href ? (
-                <Link href={f.href} className={cn(SPOT, "hover:underline")}>
+                <Link href={f.href} className={cn(SPOT, "tap-44 hover:underline")}>
                   {f.value} →
                 </Link>
               ) : (
@@ -349,7 +351,7 @@ export function Article({
                   <p className={cn(MONO, "flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-normal")}>
                     <span>Filed under:</span>
                     {post.tags.map((t) => (
-                      <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}#archive`} className={cn(SPOT, "hover:underline")}>
+                      <Link key={t} href={`/blog?tag=${encodeURIComponent(t)}#archive`} className={cn(SPOT, "tap-44 hover:underline")}>
                         #{t}
                       </Link>
                     ))}

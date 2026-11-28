@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { Baton, UPDATE_EVENT, type UpdateDetail } from "@/components/alumni/relay/shared";

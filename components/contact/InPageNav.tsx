@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface NavSection {
@@ -86,7 +87,7 @@ export function InPageNav({ sections }: { sections: NavSection[] }) {
                   go(s.id);
                 }}
                 className={cn(
-                  "relative flex min-h-[44px] items-center px-3 text-[14px] font-semibold transition-colors max-md:my-1 max-md:min-h-[36px] max-md:rounded-full max-md:border md:px-3.5",
+                  "relative flex min-h-[44px] items-center px-3 text-[14px] font-semibold transition-colors max-md:my-1 max-md:rounded-full max-md:border md:px-3.5",
                   on ? "text-[#3fcfca] max-md:border-[#3fcfca]/60 max-md:bg-[#3fcfca]/10" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8] max-md:border-white/15",
                 )}
               >

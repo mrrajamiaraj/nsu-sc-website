@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { motion, useAnimationControls } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 
 // "Back to top" on the Contact page: a football that rolls a full turn as the page scrolls up.
 export function BackToTop() {

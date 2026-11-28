@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion, useSpring, type Variants } from "framer-motion";
+import { motion, useInView, useSpring, type Variants } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { cn } from "@/lib/utils";
 
@@ -43,11 +44,12 @@ export function TurnLink({ href, children, className, story, edition, ...rest }:
 /**
  * One sheet of newsprint on the dark site. Lands by sliding up and settling (−2° → −0.3°), or
  * slides in from the right when the reader turned to it; tilts up to 1° toward the cursor;
- * slides off to the left when a story link turns the page. Flat and still on phones.
+ * slides off to the left when a story link turns the page. Flat and still below 1024px.
  */
 export function Sheet({ children, className, rotate = -0.3, onView = false, id, ...aria }: { children: ReactNode; className?: string; rotate?: number; onView?: boolean; id?: string; "aria-label"?: string; "aria-labelledby"?: string }) {
   const reduce = Boolean(useReducedMotion());
-  const phone = useMedia("(max-width: 767px)");
+  // Phones and tablets: the sheet lies flat (no rotation or tilt).
+  const phone = useMedia("(max-width: 1023px)");
   const fine = useMedia("(hover: hover) and (pointer: fine)");
   const router = useRouter();
   const ref = useRef<HTMLDivElement>(null);

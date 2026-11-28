@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight } from "lucide-react";
 import { BLUR, ResultTag, SportLabel } from "@/components/achievements/trophy/shared";
 import { useRichPointer } from "@/components/contact/interaction/hooks";

@@ -1,0 +1,144 @@
+webkit    320 /                                                                      ok small:0
+webkit    320 /events                                                                ok small:9
+webkit    320 /events/ncc/2026                                                       ok small:1
+webkit    320 /events/ncc/2019                                                       ok small:1
+webkit    320 /teams                                                                 ok small:12
+webkit    320 /teams/football-men                                                    ok small:0
+webkit    320 /achievements                                                          ok small:1
+webkit    320 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:6
+webkit    320 /about                                                                 ok small:10
+webkit    320 /alumni                                                                ok small:2
+webkit    320 /members                                                               ok small:0
+webkit    320 /blog                                                                  ok small:8
+webkit    320 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+webkit    320 /contact                                                               ok small:10
+webkit    375 /                                                                      ok small:0
+webkit    375 /events                                                                ok small:9
+webkit    375 /events/ncc/2026                                                       ok small:1
+webkit    375 /events/ncc/2019                                                       ok small:1
+webkit    375 /teams                                                                 ok small:12
+webkit    375 /teams/football-men                                                    ok small:0
+webkit    375 /achievements                                                          ok small:1
+webkit    375 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:6
+webkit    375 /about                                                                 ok small:10
+webkit    375 /alumni                                                                ok small:2
+webkit    375 /members                                                               ok small:0
+webkit    375 /blog                                                                  ok small:8
+webkit    375 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+webkit    375 /contact                                                               ok small:10
+webkit    414 /                                                                      ok small:0
+webkit    414 /events                                                                ok small:9
+webkit    414 /events/ncc/2026                                                       ok small:1
+webkit    414 /events/ncc/2019                                                       ok small:1
+webkit    414 /teams                                                                 ok small:12
+webkit    414 /teams/football-men                                                    ok small:0
+webkit    414 /achievements                                                          ok small:1
+webkit    414 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:6
+webkit    414 /about                                                                 ok small:10
+webkit    414 /alumni                                                                ok small:1
+webkit    414 /members                                                               ok small:0
+webkit    414 /blog                                                                  ok small:8
+webkit    414 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+webkit    414 /contact                                                               ok small:10
+webkit    820 /                                                                      ok small:0
+webkit    820 /events                                                                ok small:30
+webkit    820 /events/ncc/2026                                                       ok small:1
+webkit    820 /events/ncc/2019                                                       ok small:1
+webkit    820 /teams                                                                 ok small:12
+webkit    820 /teams/football-men                                                    ok small:0
+webkit    820 /achievements                                                          ok small:1
+webkit    820 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:4
+webkit    820 /about                                                                 ok small:10
+webkit    820 /alumni                                                                ok small:1
+webkit    820 /members                                                               ok small:0
+webkit    820 /blog                                                                  ok small:8
+webkit    820 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+webkit    820 /contact                                                               ok small:10
+webkit   1180 /                                                                      ok
+webkit   1180 /events                                                                ok inputs<16: 2
+webkit   1180 /events/ncc/2026                                                       ok
+webkit   1180 /events/ncc/2019                                                       ok
+webkit   1180 /teams                                                                 ok
+webkit   1180 /teams/football-men                                                    ok inputs<16: 1
+webkit 1180 /achievements ERROR Error: page.goto: Navigation to "http://localhost:3000/achievements" is interrupted by another navigation to "http://loc
+webkit   1180 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok
+webkit   1180 /about                                                                 ok
+webkit   1180 /alumni                                                                ok
+webkit   1180 /members                                                               ok
+webkit   1180 /blog                                                                  ok
+webkit   1180 /blog/mridul-futsal-league-bangladesh-2026                             ok
+webkit   1180 /contact                                                               ok inputs<16: 1
+firefox   320 /                                                                      ok small:0
+firefox   320 /events                                                                ok small:9
+firefox   320 /events/ncc/2026                                                       ok small:1
+firefox   320 /events/ncc/2019                                                       ok small:1
+firefox   320 /teams                                                                 ok small:12
+firefox   320 /teams/football-men                                                    ok small:1
+firefox   320 /achievements                                                          ok small:1
+firefox   320 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:6
+firefox   320 /about                                                                 ok small:11
+firefox   320 /alumni                                                                ok small:2
+firefox   320 /members                                                               ok small:1
+firefox   320 /blog                                                                  ok small:8
+firefox   320 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+firefox   320 /contact                                                               ok small:10
+firefox   375 /                                                                      ok small:0
+firefox   375 /events                                                                ok small:9
+firefox   375 /events/ncc/2026                                                       ok small:1
+firefox   375 /events/ncc/2019                                                       ok small:1
+firefox   375 /teams                                                                 ok small:12
+firefox   375 /teams/football-men                                                    ok small:1
+firefox   375 /achievements                                                          ok small:1
+firefox   375 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:6
+firefox   375 /about                                                                 ok small:11
+firefox   375 /alumni                                                                ok small:2
+firefox   375 /members                                                               ok small:1
+firefox   375 /blog                                                                  ok small:8
+firefox   375 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+firefox   375 /contact                                                               ok small:10
+firefox   414 /                                                                      ok small:0
+firefox   414 /events                                                                ok small:9
+firefox   414 /events/ncc/2026                                                       ok small:1
+firefox   414 /events/ncc/2019                                                       ok small:1
+firefox   414 /teams                                                                 ok small:12
+firefox   414 /teams/football-men                                                    ok small:1
+firefox   414 /achievements                                                          ok small:1
+firefox   414 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:5
+firefox   414 /about                                                                 ok small:11
+firefox   414 /alumni                                                                ok small:2
+firefox   414 /members                                                               ok small:1
+firefox   414 /blog                                                                  ok small:8
+firefox   414 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+firefox   414 /contact                                                               ok small:10
+firefox   820 /                                                                      ok small:0
+firefox   820 /events                                                                ok inputs<16: 2 small:30
+firefox 820 /events/ncc/2026 ERROR Error: page.goto: NS_BINDING_ABORTED
+Call log:
+[2m  - navigating to "http://localhost:3000/events/ncc/2026", waiting un
+firefox   820 /events/ncc/2019                                                       ok small:1
+firefox   820 /teams                                                                 ok small:12
+firefox   820 /teams/football-men                                                    ok inputs<16: 1 small:1
+firefox   820 /achievements                                                          ok small:1
+firefox   820 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok small:4
+firefox   820 /about                                                                 ok small:11
+firefox   820 /alumni                                                                ok small:2
+firefox   820 /members                                                               ok small:1
+firefox   820 /blog                                                                  ok small:8
+firefox   820 /blog/mridul-futsal-league-bangladesh-2026                             ok small:1
+firefox   820 /contact                                                               ok inputs<16: 1 small:10
+firefox  1180 /                                                                      ok
+firefox  1180 /events                                                                ok inputs<16: 2
+firefox  1180 /events/ncc/2026                                                       ok
+firefox  1180 /events/ncc/2019                                                       ok
+firefox  1180 /teams                                                                 ok
+firefox  1180 /teams/football-men                                                    ok inputs<16: 1
+firefox  1180 /achievements                                                          ok
+firefox  1180 /achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026        ok
+firefox  1180 /about                                                                 ok
+firefox  1180 /alumni                                                                ok
+firefox  1180 /members                                                               ok
+firefox  1180 /blog                                                                  ok
+firefox  1180 /blog/mridul-futsal-league-bangladesh-2026                             ok
+firefox  1180 /contact                                                               ok inputs<16: 1
+
+0 overflowing pages of 140. Saved qa/results/audit-webkit-firefox.json

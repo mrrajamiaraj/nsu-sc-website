@@ -18,7 +18,7 @@ function CopyValue({ text, children, label }: { text: string; children: ReactNod
         type="button"
         onClick={() => copy(text)}
         aria-label={`${label}: ${text}. Copy`}
-        className="relative text-left text-[15px] font-medium text-[#f5f1e8] transition-colors group-hover/row:text-[#3fcfca]"
+        className="tap-44 relative text-left text-[15px] font-medium text-[#f5f1e8] transition-colors group-hover/row:text-[#3fcfca]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {copied ? (

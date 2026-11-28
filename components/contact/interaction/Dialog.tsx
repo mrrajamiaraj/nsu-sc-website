@@ -123,7 +123,7 @@ export function Dialog({
               "absolute bg-[#0b2524] text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]",
               variant === "slideover" && "inset-y-0 right-0 w-full max-w-md overflow-y-auto border-l border-white/10 p-6 sm:p-8",
               variant === "lightbox" && "inset-4 flex flex-col rounded-xl border border-white/10 p-4 sm:inset-10 sm:p-6",
-              sheet && !peek && "inset-x-0 bottom-0 top-0 overflow-y-auto md:top-6 md:rounded-t-2xl md:border-t md:border-white/10",
+              sheet && !peek && "inset-x-0 bottom-0 top-0 overflow-y-auto overscroll-contain pb-[var(--safe-b)] md:top-6 md:rounded-t-2xl md:border-t md:border-white/10",
               sheet && peek && "inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-white/10 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
             )}
           >

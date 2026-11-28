@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import { CardFront } from "@/components/members/album/Card";
 import { CardBack } from "@/components/members/album/CardBack";

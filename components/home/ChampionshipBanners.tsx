@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, animate, motion, useDragControls, useInView, useReducedMotion, useSpring, type PanInfo } from "framer-motion";
+import { AnimatePresence, animate, motion, useDragControls, useInView, useSpring, type PanInfo } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, X } from "lucide-react";
 import type { Honour } from "@/lib/honours";
 import { cn } from "@/lib/utils";
@@ -403,7 +404,7 @@ export function ChampionshipBanners({
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", stiffness: 320, damping: 34 }}
-                className="fixed inset-x-0 bottom-0 z-[61] max-h-[88vh] overflow-y-auto rounded-t-2xl border-t border-white/10 bg-[#0b2524] px-5 pb-8 pt-3"
+                className="fixed inset-x-0 bottom-0 z-[61] max-h-[88vh] max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-white/10 bg-[#0b2524] px-5 pb-[calc(2rem+var(--safe-b))] pt-3"
               >
                 {/* Drag handle: pull down to close (the rest of the sheet scrolls normally). */}
                 <div aria-hidden onPointerDown={(e) => sheetDrag.start(e)} className="-mx-5 -mt-3 mb-2 flex touch-none justify-center py-3">

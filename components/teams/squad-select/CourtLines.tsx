@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import type { ReactNode } from "react";
 
 // The sport's field or court in thin off-white strokes, drawn in when it appears. Stands in

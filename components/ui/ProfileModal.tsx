@@ -82,7 +82,7 @@ export function ProfileModal({ profile, onClose }: { profile: ProfileModalConten
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
             onClick={(event) => event.stopPropagation()}
-            className="glass-panel relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden bg-night-900/80 supports-[height:100dvh]:max-h-[90dvh]"
+            className="glass-panel relative flex max-h-[90vh] max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden bg-night-900/80 supports-[height:100dvh]:max-h-[90dvh]"
           >
             {/* Outside the scroll area, so Close stays in reach however long the profile is. */}
             <button

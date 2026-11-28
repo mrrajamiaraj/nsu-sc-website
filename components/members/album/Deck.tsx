@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CardFront, DISPLAY } from "@/components/members/album/Card";
 import type { PanelPerson } from "@/lib/members-sheet";

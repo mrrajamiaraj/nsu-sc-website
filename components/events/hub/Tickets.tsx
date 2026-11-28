@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { SeasonKey } from "@/lib/events-hub";
 import { cn } from "@/lib/utils";

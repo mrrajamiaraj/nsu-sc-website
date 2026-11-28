@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { ToFormButton } from "@/components/contact/extras/FormLinks";
 import { Magnetic } from "@/components/contact/interaction/Pointer";

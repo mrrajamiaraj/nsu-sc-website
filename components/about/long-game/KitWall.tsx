@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import type { PartnerLogo } from "@/lib/about";

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { LayoutList, Trophy } from "lucide-react";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { SportIcon } from "@/components/home/SportIcon";

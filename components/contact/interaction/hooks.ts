@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
+import { copyText } from "@/lib/clipboard";
 
 export function useMedia(query: string) {
   const [matches, setMatches] = useState(false);
@@ -30,7 +31,7 @@ export function useCopy() {
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const copy = useCallback(async (text: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (!(await copyText(text))) throw new Error("copy failed");
       setFailed(false);
       setCopied(true);
       window.clearTimeout(timer.current);

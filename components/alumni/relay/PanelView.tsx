@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Trophy } from "lucide-react";
 import { askForUpdate } from "@/components/alumni/relay/shared";
 import { Cutout, Silhouette, initials } from "@/components/teams/announcement/Cutout";
@@ -388,7 +389,7 @@ export function PanelView({
         </nav>
         <p className="mt-2 text-[13px] text-[#f5f1e8]/45">
           On this panel and something&rsquo;s wrong?{" "}
-          <button type="button" onClick={() => askForUpdate({ name: "", role: "", panel: panel.slug })} className="font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+          <button type="button" onClick={() => askForUpdate({ name: "", role: "", panel: panel.slug })} className="tap-44 font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
             Tell us
           </button>
         </p>

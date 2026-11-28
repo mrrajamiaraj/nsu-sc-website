@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, type KeyboardEvent } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Trophy } from "lucide-react";
 import { SportIcon } from "@/components/home/SportIcon";
 import { BLUR, StatusMark, eventHref } from "@/components/events/hub/shared";
@@ -258,7 +259,7 @@ export function Stadium({
               exit={reduce ? { opacity: 0 } : { scale: 0, opacity: 0, transition: { duration: 0.18 } }}
               transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 210, damping: 20, delay: i * 0.05 }}
               className={cn(
-                "absolute z-[2] -ml-[15px] -mt-[15px] flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 shadow-[0_0_14px_rgba(63,207,202,0.45)]",
+                "tap-44 absolute z-[2] -ml-[15px] -mt-[15px] flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 shadow-[0_0_14px_rgba(63,207,202,0.45)]",
                 finished ? "border-[#0b1a18] bg-[#f5f1e8] text-[#0b1a18]" : "border-[#0b1a18] bg-[#3fcfca] text-[#002e2c]",
                 hot && "ring-2 ring-[#3fcfca] ring-offset-2 ring-offset-[#13312d]",
               )}

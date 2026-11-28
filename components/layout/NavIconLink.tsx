@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, useReducedMotion, type TargetAndTransition } from "framer-motion";
+import { motion, type TargetAndTransition } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 

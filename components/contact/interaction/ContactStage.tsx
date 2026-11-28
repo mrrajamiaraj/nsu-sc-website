@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { CustomCursor, ScrollProgress } from "@/components/contact/interaction/Pointer";
 import { haptic } from "@/components/contact/interaction/hooks";
@@ -41,7 +42,7 @@ function SoundToggle() {
       aria-pressed={on}
       aria-label="Interface sounds"
       title={on ? "Sounds on" : "Sounds off"}
-      className="fixed bottom-4 left-4 z-[120] flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#082120]/85 text-[#f5f1e8]/80 backdrop-blur-sm transition hover:-translate-y-0.5 hover:text-[#f5f1e8] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0b2524]"
+      className="fixed bottom-[calc(1rem+var(--safe-b))] left-[calc(1rem+var(--safe-l))] z-[120] flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#082120]/85 text-[#f5f1e8]/80 backdrop-blur-sm transition hover:-translate-y-0.5 hover:text-[#f5f1e8] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0b2524]"
     >
       {on ? <Volume2 aria-hidden className="h-[18px] w-[18px]" /> : <VolumeX aria-hidden className="h-[18px] w-[18px]" />}
     </button>,

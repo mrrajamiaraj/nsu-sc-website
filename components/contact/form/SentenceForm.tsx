@@ -13,7 +13,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Check } from "lucide-react";
 import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
 import { SentenceSelect, type SentenceOption } from "@/components/contact/form/SentenceSelect";

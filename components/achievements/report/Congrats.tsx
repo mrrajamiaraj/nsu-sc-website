@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { Trophy } from "lucide-react";
 import { haptic } from "@/components/contact/interaction/hooks";
 import { cn } from "@/lib/utils";

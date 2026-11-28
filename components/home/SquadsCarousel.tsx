@@ -61,7 +61,7 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
             </h2>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/teams" className="text-sm font-semibold text-[#3fcfca] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
+            <Link href="/teams" className="tap-44 text-sm font-semibold text-[#3fcfca] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
               All squads
             </Link>
             <div className="hidden gap-2 sm:flex">

@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Search, X } from "lucide-react";
 import { DoubleRule, HRule, Kicker, Label, MONO, Mark, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink, VRule } from "@/components/blog/paper/Paper";
 import { CATEGORIES, categoryKey, dateline, newsDate, openingWords, pageOf, postHref, shortDate, type Category, type GazettePost } from "@/lib/blog";
@@ -150,7 +151,7 @@ function SectionIndex({ counts, q, onQ, onSection, matches }: { counts: Record<s
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const link = (key: string, label: string, onClick: () => void) => (
-    <button key={key} type="button" onClick={onClick} className={cn(MONO, "group relative shrink-0 px-2 py-2 text-[11px] hover:text-[#006663]")}>
+    <button key={key} type="button" onClick={onClick} className={cn(MONO, "tap-44 group relative shrink-0 px-2 py-2 text-[11px] hover:text-[#006663]")}>
       {label}
       <span aria-hidden className="absolute inset-x-2 bottom-1 h-px origin-left scale-x-0 bg-[#006663] transition-transform duration-200 group-hover:scale-x-100" />
     </button>
@@ -227,7 +228,7 @@ function Headline({ post, className, as: Tag = "h2", q = "" }: { post: GazettePo
 
 function Continued({ post, index, label = "Continued on Page" }: { post: GazettePost; index: number; label?: string }) {
   return (
-    <TurnLink href={postHref(post)} className={cn(MONO, SPOT, "group/c inline-flex items-center gap-1 whitespace-nowrap text-[11px] hover:underline")}>
+    <TurnLink href={postHref(post)} className={cn(MONO, SPOT, "tap-44 group/c inline-flex items-center gap-1 whitespace-nowrap text-[11px] hover:underline")}>
       {label} {pageOf(index)}
       <ArrowRight aria-hidden className="h-3 w-3 transition-transform group-hover/c:translate-x-0.5" />
     </TurnLink>
@@ -326,7 +327,7 @@ function InsideToday({ posts }: { posts: GazettePost[] }) {
         ))}
       </ol>
       {posts.length > 6 && (
-        <a href="#archive" className={cn(MONO, SPOT, "mt-2 inline-block text-[11px] hover:underline")}>
+        <a href="#archive" className={cn(MONO, SPOT, "tap-44 mt-2 inline-block text-[11px] hover:underline")}>
           More in the archive ↓
         </a>
       )}
@@ -343,7 +344,7 @@ function Scoreboard({ results }: { results: ResultGroup[] }) {
       {results.map((group) => (
         <table key={group.id} className="mt-3 w-full border-collapse font-[family-name:var(--font-type)] text-[12px] leading-snug">
           <caption className="text-left">
-            <Link href={group.href} className="font-bold uppercase tracking-[0.06em] hover:text-[#006663] hover:underline">
+            <Link href={group.href} className="tap-44 font-bold uppercase tracking-[0.06em] hover:text-[#006663] hover:underline">
               {group.event}
             </Link>
           </caption>
@@ -402,7 +403,7 @@ function PullQuote({ post, index }: { post: GazettePost; index: number }) {
       <blockquote className="px-2 py-6 text-center font-[family-name:var(--font-head)] text-[28px] italic leading-[1.2] md:px-16 md:text-[40px]">“{post.quote}”</blockquote>
       <figcaption className={cn(MONO, "pb-3 text-center text-[10px] font-normal")}>
         From{" "}
-        <TurnLink href={postHref(post)} className={cn(SPOT, "font-bold hover:underline")}>
+        <TurnLink href={postHref(post)} className={cn(SPOT, "tap-44 font-bold hover:underline")}>
           {post.title}
         </TurnLink>
         , page {pageOf(index)}
@@ -494,7 +495,7 @@ export function FrontPage({
           </div>
 
           {/* The fold of the broadsheet. */}
-          <div aria-hidden className="gz-fold my-10" />
+          <div aria-hidden className="gz-fold my-10 max-lg:my-8 max-lg:!bg-none max-lg:h-px max-lg:!bg-[#0b2524]/20" />
 
           <Row posts={row1} offset={2} />
           {quoted >= 0 && row1.length > 0 && <PullQuote post={posts[quoted]} index={quoted} />}

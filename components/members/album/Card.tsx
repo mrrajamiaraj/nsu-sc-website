@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { SportIcon } from "@/components/home/SportIcon";
 import { useRichPointer } from "@/components/contact/interaction/hooks";

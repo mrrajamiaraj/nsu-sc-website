@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { newsFont } from "@/lib/fonts";
 import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useReducedMotion, useSpring, type Variants } from "framer-motion";
+import { motion, useSpring, type Variants } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { EASE, INK, Kicker, META, PrintedPhoto, Rule, SERIF, Scribble, Wipe, stamp } from "@/components/blog/gazette/print";
 import type { ScoreLine } from "@/lib/gazette";
 import { cn } from "@/lib/utils";
@@ -248,7 +249,7 @@ export function Gazette({
             <Rule delay={0.1} />
             <Rule delay={0.18} className="mt-[3px]" />
             <div className="mt-2 flex justify-end">
-              <Link href="/blog" className={cn(META, "font-bold text-[#0b2524] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none")}>
+              <Link href="/blog" className={cn(META, "tap-44 font-bold text-[#0b2524] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none")}>
                 All stories →
               </Link>
             </div>

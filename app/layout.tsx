@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/constants";
+import { LITE_SCRIPT } from "@/lib/lite";
 import "./globals.css";
 
 // Two families on every page: Inter for text (variable, one file) and Barlow Condensed for
@@ -39,13 +40,26 @@ export const metadata: Metadata = {
   },
 };
 
+// Edge to edge on notched phones (content keeps clear of the notch and home bar through
+// env(safe-area-inset-*) in globals.css). Zoom is never disabled.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0b2524",
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Data Saver or a low-memory phone: keep motion still (html[data-lite], lib/motion.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
+      </head>
       {/* The old Geist variables still used in some class names now point at Inter and the
           system monospace, so those labels keep their look without loading Geist. */}
       <body

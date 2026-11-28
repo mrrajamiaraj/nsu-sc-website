@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { useMedia, useRichPointer } from "@/components/contact/interaction/hooks";
 import { SportIcon } from "@/components/home/SportIcon";
@@ -237,7 +238,7 @@ function Shelf({ label, events, q, id }: { label: string; events: HubEvent[]; q:
         className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0"
       >
         {events.map((e) => (
-          <li key={e.id} className="w-[75vw] shrink-0 snap-start sm:w-[260px] lg:w-[280px]">
+          <li key={e.id} className="w-[calc((100%-1rem)/1.3)] shrink-0 snap-start min-[600px]:w-[calc((100%-2rem)/2.2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]">
             <Tile e={e} q={q} />
           </li>
         ))}

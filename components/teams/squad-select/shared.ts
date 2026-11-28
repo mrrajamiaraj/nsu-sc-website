@@ -1,9 +1,9 @@
 import type { Gender, Squad } from "@/lib/squads";
 
-// Page-level event: the at-a-glance table asks Squad Select to show a squad, and Squad
+// Page-level event: the orbit's sport badges ask Squad Select to show a squad, and Squad
 // Select announces its selection so the trials band can follow it.
 export const SELECT_EVENT = "nsusc:squad-select"; // detail: { sport, gender, scroll? }
-export type SelectDetail = { sport: string; gender: Gender; scroll?: boolean; from?: "select" | "table" };
+export type SelectDetail = { sport: string; gender: Gender; scroll?: boolean; from?: "select" | "table" | "orbit" };
 
 export function selectSquad(detail: SelectDetail) {
   window.dispatchEvent(new CustomEvent<SelectDetail>(SELECT_EVENT, { detail }));

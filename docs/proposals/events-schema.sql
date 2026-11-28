@@ -71,3 +71,33 @@ alter table public.event_notify_signups enable row level security;
 create policy "event_matches_public_read" on public.event_matches for select to anon, authenticated using (true);
 create policy "event_awards_public_read" on public.event_awards for select to anon, authenticated using (true);
 create policy "notify_signups_insert" on public.event_notify_signups for insert to anon, authenticated with check (true);
+
+-- 6. The tournament hub (/events/<series>/<season>) --------------------------------------
+-- Series are grouped by code prefix in lib/events-series.ts until event_series is filled in;
+-- these columns let the admin own the series and unlock the season sections that only render
+-- when there's data (champion photos, final score, partners, organisers, video, FAQs).
+alter table public.event_series
+  add column if not exists slug text unique,                      -- "ncc" (URL)
+  add column if not exists event_type text
+    check (event_type in ('intra', 'inter-batch', 'inter-university', 'festival')),
+  add column if not exists crest text;                            -- logo/crest image URL
+alter table public.events
+  add column if not exists cover_image text,                      -- wide photo behind the header
+  add column if not exists highlights_url text,                   -- YouTube/Facebook video
+  add column if not exists spectators integer check (spectators >= 0),
+  add column if not exists final_score text,                      -- single-category final: "3 – 1"
+  add column if not exists champion_photos jsonb not null default '{}'::jsonb, -- category -> photo URL
+  add column if not exists faqs jsonb not null default '[]'::jsonb;            -- [{q, a}]
+create table if not exists public.event_partners (
+  event_id uuid not null references public.events (id) on delete cascade,
+  sponsor_id uuid not null references public.sponsors (id) on delete cascade,
+  primary key (event_id, sponsor_id)
+);
+create table if not exists public.event_organisers (
+  event_id uuid not null references public.events (id) on delete cascade,
+  member_id uuid not null references public.members (id) on delete cascade,
+  role text,
+  primary key (event_id, member_id)
+);
+-- Seed: NSU Chess & Carrom Season 1 (2019) is shown from lib/events-hub.ts (ARCHIVE_ONLY)
+-- until a real events row with code NCC'19 / season 1 exists; add it in the admin to replace it.

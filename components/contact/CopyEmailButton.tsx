@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { copyText } from "@/lib/clipboard";
 
 type State = "idle" | "copied" | "failed";
 
@@ -20,7 +21,7 @@ export function CopyEmailButton({ email, className }: { email: string; className
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(email);
+      if (!(await copyText(email))) throw new Error("copy failed");
       setState("copied");
     } catch {
       setState("failed");

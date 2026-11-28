@@ -155,7 +155,7 @@ export function MoreWins({ data }: { data: ReportData }) {
             <h2 id="more-heading" className={cn(ANTON, "text-[36px] leading-none text-[#f5f1e8] md:text-[40px]")}>
               More wins
             </h2>
-            <Link href="/achievements" className="report-link mb-1 shrink-0 text-[15px] font-semibold text-[#3fcfca]">
+            <Link href="/achievements" className="tap-44 report-link mb-1 shrink-0 text-[15px] font-semibold text-[#3fcfca]">
               See all →
             </Link>
           </div>

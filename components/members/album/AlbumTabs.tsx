@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/motion";
 import { ALBUM_PAGES, type AlbumPage } from "@/lib/members-sheet";
 import { cn } from "@/lib/utils";
 
