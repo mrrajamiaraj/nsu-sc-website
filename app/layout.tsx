@@ -1,42 +1,22 @@
 import type { Metadata } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import localFont from "next/font/local";
-import { Barlow_Condensed, Inter, Newsreader, Noto_Sans_Bengali } from "next/font/google";
+import { Barlow_Condensed, Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/constants";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
-});
-// Condensed athletic face for public-site headings and stat numbers only.
+// Two families on every page: Inter for text (variable, one file) and Barlow Condensed for
+// headings and numbers, in the three weights the site uses. The Gazette serif and Bengali
+// load only where they're used (lib/fonts.ts); mono labels use the system monospace.
 const display = Barlow_Condensed({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["600", "700", "800"],
   variable: "--font-display",
+  display: "swap",
 });
-// Homepage body text (matchday trial). Other pages keep Geist.
 const homeBody = Inter({
   subsets: ["latin"],
   variable: "--font-home",
-});
-// Newspaper serif for the homepage "Gazette" (blog) section only: headlines, decks and body.
-// Bengali script (e.g. বাংলা on the Contact page), matched to Inter's weight.
-const bangla = Noto_Sans_Bengali({
-  subsets: ["bengali"],
-  variable: "--font-bangla",
-});
-const news = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-news",
+  display: "swap",
 });
 
 const SITE_NAME = "NSU Games & Sports Club";
@@ -66,7 +46,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${homeBody.variable} ${news.variable} ${bangla.variable} font-sans text-slate-100 antialiased`}>
+      {/* The old Geist variables still used in some class names now point at Inter and the
+          system monospace, so those labels keep their look without loading Geist. */}
+      <body
+        className={`${display.variable} ${homeBody.variable} font-sans text-slate-100 antialiased`}
+        style={{ ["--font-geist-sans" as string]: "var(--font-home)", ["--font-geist-mono" as string]: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }}
+      >
         {children}
         {/* Real-user LCP, INP, CLS and TTFB by route, in Vercel's Speed Insights tab. */}
         <SpeedInsights />

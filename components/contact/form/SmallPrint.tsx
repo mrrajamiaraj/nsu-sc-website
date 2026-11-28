@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { QrPopover } from "@/components/contact/interaction/QrPopover";
 import { CONTACT_EXTRAS, REPLY_TIME } from "@/lib/contact-extras";
+import { banglaFont } from "@/lib/fonts";
 import { telHref } from "@/lib/utils";
 
 const ENGLISH_TEXT = "You can write to us in English or বাংলা.";
@@ -18,7 +19,7 @@ export function SmallPrint() {
   const { matchdayPhone } = CONTACT_EXTRAS;
 
   return (
-    <ul className="mt-6 space-y-1 text-[14px] font-normal leading-[1.7] text-[#f5f1e8]/60">
+    <ul className={`mt-6 space-y-1 text-[14px] font-normal leading-[1.7] text-[#f5f1e8]/60 ${banglaFont.variable}`}>
       <li>We usually reply within {REPLY_TIME}. During exams or major events, replies may be slower.</li>
       {matchdayPhone && (
         <li>
