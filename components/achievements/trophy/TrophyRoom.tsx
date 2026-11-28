@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
@@ -89,12 +89,25 @@ function Archive({ entries, onOpen }: { entries: TrophyEntry[]; onOpen: (id: str
 }
 
 // The room at /achievements. A story opens over it as that achievement's match report: the
+// useSearchParams() makes a static page render everything under its Suspense boundary in the
+// browser only (the room would be missing from the HTML and jump in after hydration). This
+// small bridge is the only part that reads it, and hands the query up once it's known.
+function SearchParamsBridge({ onChange }: { onChange: (params: URLSearchParams) => void }) {
+  const params = useSearchParams();
+  const key = params.toString();
+  useEffect(() => {
+    onChange(new URLSearchParams(key));
+  }, [key, onChange]);
+  return null;
+}
+
 // URL moves to /achievements/<slug> with the History API (no page load), so the link can be
 // shared and Back closes it. Loading that URL directly renders the report as a full page.
 export function TrophyRoom({ entries, reports, banners, maxYear }: { entries: TrophyEntry[]; reports: Record<string, ReportData>; banners: Honour[]; maxYear: number }) {
   const router = useRouter();
   const pathname = usePathname();
-  const params = useSearchParams();
+  // Empty on the server and the first paint (all entries); the bridge below fills it in.
+  const [params, setParams] = useState(() => new URLSearchParams());
   const initialType = params.get("type");
   const [type, setType] = useState<TypeFilter>(initialType && (TYPE_ORDER as string[]).includes(initialType) ? (initialType as TypeFilter) : "all");
   const [sport, setSport] = useState((params.get("sport") ?? "").toLowerCase());
@@ -219,6 +232,9 @@ export function TrophyRoom({ entries, reports, banners, maxYear }: { entries: Tr
 
   return (
     <LayoutGroup>
+      <Suspense fallback={null}>
+        <SearchParamsBridge onChange={setParams} />
+      </Suspense>
       {/* Hero: left-aligned title, tally board on the right. */}
       <header className="mx-auto grid max-w-[1280px] gap-10 px-6 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-8 lg:pt-16">
         <div>

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { TrophyRoom } from "@/components/achievements/trophy/TrophyRoom";
 import { YourTurn } from "@/components/about/long-game/YourTurn";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
@@ -28,9 +27,7 @@ export async function TrophyRoomPage() {
     <HomeMotionConfig>
       <div className="-mt-28 bg-[#0b2524] pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
-          <Suspense>
-            <TrophyRoom entries={entries} reports={reports} banners={banners} maxYear={maxYear} />
-          </Suspense>
+          <TrophyRoom entries={entries} reports={reports} banners={banners} maxYear={maxYear} />
           <YourTurn
             photo={joinImages[0] ?? DEFAULT_JOIN_PHOTO}
             club={clubRegistration(registration)}
