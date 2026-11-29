@@ -1,0 +1,57 @@
+name: Responsive & cross-browser
+
+# Builds the site and runs the Playwright suite (qa/e2e) in Chromium, Firefox and WebKit at
+# 360 / 390 / 768 / 1366 / 1920px plus phone and tablet presets: no sideways scroll, no
+# clipped text, 44px tap targets on touch, no serious axe issues, visible focus, and full-page
+# screenshots compared with the baselines in qa/e2e/__screenshots__ (Linux-rendered).
+#
+# First run, or after an intended visual change: run this workflow by hand with
+# "update_snapshots" ticked; it uploads new baselines as an artifact to commit.
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: "Write new screenshot baselines instead of comparing"
+        type: boolean
+        default: false
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Checks (no screenshots)
+        run: npx playwright test --grep-invert @visual
+      - name: Screenshots
+        if: ${{ !inputs.update_snapshots }}
+        run: npx playwright test --grep @visual
+      - name: Write new baselines
+        if: ${{ inputs.update_snapshots }}
+        run: npx playwright test --grep @visual --update-snapshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_snapshots }}
+        with:
+          name: screenshot-baselines
+          path: qa/e2e/__screenshots__/

@@ -162,7 +162,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
                   ))}
                   {entry.sport !== "Club" && (
                     <li>
-                      <Link href={`/achievements?sport=${sportKey(entry.sport)}`} className={cn("inline-flex items-center gap-1.5", meta)}>
+                      <Link href={`/achievements?sport=${sportKey(entry.sport)}`} className={cn("tap-44 inline-flex items-center gap-1.5", meta)}>
                         <SportIcon aria-hidden sport={entry.sport} strokeWidth={1.75} className="h-4 w-4 text-[#3fcfca]" />
                         {entry.sport.replace(/\s*\(.*\)$/, "")}
                       </Link>

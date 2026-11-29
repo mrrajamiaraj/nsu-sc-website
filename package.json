@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:responsive": "playwright test --grep-invert @visual",
+    "test:visual": "playwright test --grep @visual",
+    "audit:responsive": "node qa/audit.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1101.0",

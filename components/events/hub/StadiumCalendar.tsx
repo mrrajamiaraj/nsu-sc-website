@@ -26,7 +26,6 @@ function Chip({ e, active, onClick }: { e: HubEvent; active: boolean; onClick: (
   return (
     <button
       type="button"
-      aria-label={pinLabel(e)}
       aria-pressed={active}
       data-cursor-sport={sportIcon(e.sport)}
       onClick={onClick}
@@ -34,7 +33,7 @@ function Chip({ e, active, onClick }: { e: HubEvent; active: boolean; onClick: (
         "inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition hover:-translate-y-0.5",
         active ? "border-[#3fcfca] bg-[#3fcfca]/15 text-[#3fcfca]" : "border-white/20 text-[#f5f1e8]/85 hover:border-white/45",
       )}
-    >
+    ><span className="sr-only">{pinLabel(e)} </span>
       <span className={cn("flex h-5 w-5 items-center justify-center rounded-full", e.status === "finished" ? "bg-[#f5f1e8] text-[#0b1a18]" : "bg-[#3fcfca] text-[#002e2c]")}>
         <SportIcon aria-hidden sport={sportIcon(e.sport)} strokeWidth={2} className="h-3 w-3" />
       </span>

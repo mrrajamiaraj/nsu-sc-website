@@ -41,3 +41,11 @@ next-env.d.ts
 # Raw Lighthouse output from perf/measure.mjs (large; the summaries live in perf/*.md)
 /perf/results/lh-tmp/
 /perf/lhci/
+
+# Playwright output
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/qa/results/*.json
+/qa/results/*.log

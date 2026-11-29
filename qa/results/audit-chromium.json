@@ -9,14 +9,15 @@
   "over": [],
   "small": [
    "button.flex.h-11.w-11 39×44",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 272×44",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 272×32",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 272×8",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 272×7",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 272×28"
+   "button.relative.flex.w-full \"Finished, 2026, NSU Chess & Carrom 2026,\" 272×44",
+   "button.relative.flex.w-full \"Finished, 2026, NSU Basketball League (N\" 272×32",
+   "button.relative.flex.w-full \"Finished, 2026, NSU World Cup Fiesta 202\" 272×8",
+   "button.relative.flex.w-full \"Finished, 2026, KHAR NIGHTS, NSU Indoor \" 272×7",
+   "button.relative.flex.w-full \"Finished, 2026, NSU Inter Batch Cricket \" 272×28"
   ],
   "smallCount": 6,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -28,7 +29,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -40,7 +42,12 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
  },
  {
   "browser": "chromium",
@@ -52,7 +59,12 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
  },
  {
   "browser": "chromium",
@@ -64,7 +76,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -76,7 +89,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -88,7 +102,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -98,11 +113,10 @@
   "sw": 320,
   "overflow": false,
   "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -114,7 +128,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -125,7 +140,6 @@
   "overflow": false,
   "over": [],
   "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 288×42",
    "input#u-name.peer.max-w-full.border-0 121×38",
    "input#u-role.peer.max-w-full.border-0 111×38",
    "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
@@ -133,8 +147,9 @@
    "input#u-company.peer.max-w-full.border-0 121×38",
    "input#u-link.peer.max-w-full.border-0 222×28"
   ],
-  "smallCount": 7,
-  "inputs": []
+  "smallCount": 6,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -144,13 +159,10 @@
   "sw": 320,
   "overflow": false,
   "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -162,7 +174,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -174,7 +187,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -188,408 +202,11 @@
    "input#contact-name.peer.w-full.min-w-0 272×30",
    "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 272×36",
    "input#contact-phone.peer.w-full.min-w-0 201×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
    "input.w-full.border-0.bg-transparent 246×24"
   ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 312×41",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 312×25",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 312×8",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 312×7",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 312×25"
-  ],
-  "smallCount": 5,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/events",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/events/ncc/2026",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/events/ncc/2019",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/teams",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/teams/football-men",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/achievements",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/about",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/alumni",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 328×42",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/members",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/blog",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 360,
-  "route": "/contact",
-  "vw": 360,
-  "sw": 360,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 312×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 312×36",
-   "input#contact-phone.peer.w-full.min-w-0 241×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 285×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 327×41",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 327×25",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 327×8",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 327×7",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 327×25"
-  ],
-  "smallCount": 5,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/events",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/events/ncc/2026",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/events/ncc/2019",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/teams",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/teams/football-men",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/achievements",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/about",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/alumni",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 343×42",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/members",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/blog",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 375,
-  "route": "/contact",
-  "vw": 375,
-  "sw": 375,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 327×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 327×36",
-   "input#contact-phone.peer.w-full.min-w-0 256×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 300×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
+  "smallCount": 4,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -600,133 +217,147 @@
   "overflow": false,
   "over": [],
   "small": [
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 252×31",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 342×41",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 342×25",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 342×8",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 342×7",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 342×25"
+   "button.relative.flex.w-full \"Finished, 2026, NSU Chess & Carrom 2026,\" 342×41",
+   "button.relative.flex.w-full \"Finished, 2026, NSU Basketball League (N\" 342×25",
+   "button.relative.flex.w-full \"Finished, 2026, NSU World Cup Fiesta 202\" 342×8",
+   "button.relative.flex.w-full \"Finished, 2026, KHAR NIGHTS, NSU Indoor \" 342×7",
+   "button.relative.flex.w-full \"Finished, 2026, NSU Inter Batch Cricket \" 342×25"
+  ],
+  "smallCount": 5,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/events",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/events/ncc/2026",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/events/ncc/2019",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/teams",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/teams/football-men",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/achievements",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/about",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
+ },
+ {
+  "browser": "chromium",
+  "width": 390,
+  "route": "/alumni",
+  "vw": 390,
+  "sw": 390,
+  "overflow": false,
+  "over": [],
+  "small": [
+   "input#u-name.peer.max-w-full.border-0 121×38",
+   "input#u-role.peer.max-w-full.border-0 111×38",
+   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
+   "input#u-title.peer.max-w-full.border-0 101×38",
+   "input#u-company.peer.max-w-full.border-0 121×38",
+   "input#u-link.peer.max-w-full.border-0 222×28"
   ],
   "smallCount": 6,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/events",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/events/ncc/2026",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/events/ncc/2019",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/teams",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/teams/football-men",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/achievements",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/about",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 390,
-  "route": "/alumni",
-  "vw": 390,
-  "sw": 390,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 358×42",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -736,13 +367,10 @@
   "sw": 390,
   "overflow": false,
   "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -754,7 +382,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -766,7 +395,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -780,816 +410,11 @@
    "input#contact-name.peer.w-full.min-w-0 342×30",
    "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 342×36",
    "input#contact-phone.peer.w-full.min-w-0 271×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
    "input.w-full.border-0.bg-transparent 315×24"
   ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 252×31",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 364×33",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 364×26",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 364×10",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 364×6",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 364×23"
-  ],
-  "smallCount": 6,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/events",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/events/ncc/2026",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/events/ncc/2019",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/teams",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/teams/football-men",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/achievements",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/about",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/alumni",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 380×42",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/members",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/blog",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 412,
-  "route": "/contact",
-  "vw": 412,
-  "sw": 412,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 364×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 364×36",
-   "input#contact-phone.peer.w-full.min-w-0 293×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 337×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 252×31",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 366×33",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 366×26",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 366×10",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 366×6",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 366×23"
-  ],
-  "smallCount": 6,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/events",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/events/ncc/2026",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/events/ncc/2019",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/teams",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/teams/football-men",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/achievements",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/about",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/alumni",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 382×42",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/members",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/blog",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 414,
-  "route": "/contact",
-  "vw": 414,
-  "sw": 414,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 366×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 366×36",
-   "input#contact-phone.peer.w-full.min-w-0 295×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 339×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 252×31",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 432×30",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 432×23",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 432×6",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 432×6",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 432×20"
-  ],
-  "smallCount": 6,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/events",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/events/ncc/2026",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/events/ncc/2019",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/teams",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/teams/football-men",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/achievements",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/about",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/alumni",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 408×21",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/members",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/blog",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 480,
-  "route": "/contact",
-  "vw": 480,
-  "sw": 480,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 224×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 432×36",
-   "input#contact-phone.peer.w-full.min-w-0 220×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 357×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 252×31",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 552×29",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 551×18",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 551×7",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 551×4",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 551×18"
-  ],
-  "smallCount": 6,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/events",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/events/ncc/2026",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/events/ncc/2019",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/teams",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/teams/football-men",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/achievements",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/about",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/alumni",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 408×21",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38",
-   "input#u-link.peer.max-w-full.border-0 222×28"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/members",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/blog",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.block.focus-visible:outline-none \"2026 in review: seven tournaments, one c\" 544×40",
-   "a.block.focus-visible:outline-none \"Meet the panel running NSU SC in 2025–26\" 544×40",
-   "a.block.focus-visible:outline-none \"World Cup Fiesta 2026: BBA Elites win th\" 544×40",
-   "a.mt-2.block.focus-visible:outline-none \"Chess & Carrom Season 2: all the champio\" 544×40",
-   "a.mt-2.block.focus-visible:outline-none \"2026 in review: seven tournaments, one c\" 544×40",
-   "a.mt-2.block.focus-visible:outline-none \"Meet the panel running NSU SC in 2025–26\" 544×40"
-  ],
-  "smallCount": 6,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.mt-3.block.focus-visible:outline-none \"World Cup Fiesta 2026: BBA Elites win th\" 544×40",
-   "a.mt-3.block.focus-visible:outline-none \"Chess & Carrom Season 2: all the champio\" 544×40"
-  ],
-  "smallCount": 2,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 600,
-  "route": "/contact",
-  "vw": 600,
-  "sw": 600,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 344×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 317×36",
-   "input#contact-phone.peer.w-full.min-w-0 270×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 357×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
+  "smallCount": 4,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1601,15 +426,15 @@
   "over": [],
   "small": [
    "a.absolute.bottom-16.left-1/2 \"Scroll\" 62×40",
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 311×38",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 720×24",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 719×20",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 719×4",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 719×4",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 719×16"
+   "button.relative.flex.w-full \"Finished, 2026, NSU Chess & Carrom 2026,\" 720×24",
+   "button.relative.flex.w-full \"Finished, 2026, NSU Basketball League (N\" 719×20",
+   "button.relative.flex.w-full \"Finished, 2026, NSU World Cup Fiesta 202\" 719×4",
+   "button.relative.flex.w-full \"Finished, 2026, KHAR NIGHTS, NSU Indoor \" 719×4",
+   "button.relative.flex.w-full \"Finished, 2026, NSU Inter Batch Cricket \" 719×16"
   ],
-  "smallCount": 7,
-  "inputs": []
+  "smallCount": 6,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1634,7 +459,8 @@
    "button.group.flex.shrink-0 \"2023\" 45×36"
   ],
   "smallCount": 14,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1649,7 +475,12 @@
    "a.![font-family:var(--font-anton),Impact,sans-serif].!font-normal.uppercase \"Season 1\" 61×27"
   ],
   "smallCount": 2,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
  },
  {
   "browser": "chromium",
@@ -1663,7 +494,12 @@
    "a.![font-family:var(--font-anton),Impact,sans-serif].!font-normal.uppercase \"Season 2\" 64×27"
   ],
   "smallCount": 1,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
  },
  {
   "browser": "chromium",
@@ -1675,7 +511,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1687,7 +524,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1699,7 +537,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1709,11 +548,10 @@
   "sw": 768,
   "overflow": false,
   "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1725,7 +563,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -1747,1040 +586,68 @@
    "button.group.relative.h-full \"2020–22\" 30×95",
    "button.group.relative.h-full \"2022–25\" 38×95",
    "a.group.inline-flex.items-center \"NowPanel 2025–26\" 98×28",
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 408×21"
-  ],
-  "smallCount": 18,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 768,
-  "route": "/members",
-  "vw": 768,
-  "sw": 768,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 768,
-  "route": "/blog",
-  "vw": 768,
-  "sw": 768,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 768,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 768,
-  "sw": 768,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 768,
-  "route": "/contact",
-  "vw": 768,
-  "sw": 768,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 220×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 200×42",
-   "input#contact-phone.peer.w-full.min-w-0 240×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 357×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.absolute.bottom-16.left-1/2 \"Scroll\" 62×40",
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 311×38",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 772×23",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 771×14",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 771×6",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 771×3",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 771×15"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/events",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.group/champ.mt-1.5.flex \"Shadow Hunters\" 123×20",
-   "button.relative.shrink-0.px-2.5 \"All types\" 78×37",
-   "button.relative.shrink-0.px-2.5 \"Intra-NSU\" 87×37",
-   "button.relative.shrink-0.px-2.5 \"Inter-batch\" 94×37",
-   "button.relative.shrink-0.px-2.5 \"Inter-university\" 122×37",
-   "button.relative.shrink-0.px-2.5 \"Festivals\" 79×37",
-   "button.group.flex.shrink-0 \"2012\" 45×40",
-   "button.group.flex.shrink-0 \"2013\" 45×39",
-   "button.group.flex.shrink-0 \"2017\" 45×36",
-   "button.group.flex.shrink-0 \"2019\" 45×36",
-   "button.group.flex.shrink-0 \"2022\" 45×40",
-   "button.group.flex.shrink-0 \"2023\" 45×36"
-  ],
-  "smallCount": 14,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/events/ncc/2026",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.group/c.flex.min-w-0 \"She & Coach. Open the winners card.SHE&C\" 280×33",
-   "a.![font-family:var(--font-anton),Impact,sans-serif].!font-normal.uppercase \"Season 1\" 61×27"
-  ],
-  "smallCount": 2,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/events/ncc/2019",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.![font-family:var(--font-anton),Impact,sans-serif].!font-normal.uppercase \"Season 2\" 64×27"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/teams",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/teams/football-men",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/achievements",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/about",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 820,
-  "route": "/alumni",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.group.relative.h-full \"2009–10\" 36×95",
-   "button.group.relative.h-full \"2010–12\" 42×95",
-   "button.group.relative.h-full \"2012–13\" 33×95",
-   "button.group.relative.h-full \"2013–14\" 31×95",
-   "button.group.relative.h-full \"2014–16\" 36×95",
-   "button.group.relative.h-full \"2016–17\" 27×95",
-   "button.group.relative.h-full \"2017–19\" 33×95",
-   "button.group.relative.h-full \"2019–20\" 27×95",
-   "button.group.relative.h-full \"2020–22\" 36×95",
-   "a.group.inline-flex.items-center \"NowPanel 2025–26\" 98×28",
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 408×21",
    "input#u-name.peer.max-w-full.border-0 121×38"
   ],
   "smallCount": 17,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
-  "width": 820,
+  "width": 768,
   "route": "/members",
-  "vw": 820,
-  "sw": 820,
+  "vw": 768,
+  "sw": 768,
   "overflow": false,
   "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
+  "small": [],
+  "smallCount": 0,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
-  "width": 820,
+  "width": 768,
   "route": "/blog",
-  "vw": 820,
-  "sw": 820,
+  "vw": 768,
+  "sw": 768,
   "overflow": false,
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
-  "width": 820,
+  "width": 768,
   "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 820,
-  "sw": 820,
+  "vw": 768,
+  "sw": 768,
   "overflow": false,
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
-  "width": 820,
+  "width": 768,
   "route": "/contact",
-  "vw": 820,
-  "sw": 820,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "input#contact-name.peer.w-full.min-w-0 220×30",
-   "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 200×42",
-   "input#contact-phone.peer.w-full.min-w-0 240×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
-   "input.w-full.border-0.bg-transparent 357×24"
-  ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.absolute.bottom-16.left-1/2 \"Scroll\" 62×40",
-   "a.hover:underline.hover:decoration-1.hover:underline-offset-4 \"NSU Chess & Carrom 2026\" 311×38",
-   "button.relative.flex.w-full \"FINISHED2026NSUCHESS&CARROM2026NSUMAINPL\" 864×23",
-   "button.relative.flex.w-full \"FINISHED2026NSUBASKETBALLLEAGUE(NBL)2026\" 863×14",
-   "button.relative.flex.w-full \"FINISHED2026NSUWORLDCUPFIESTA2026NSUINDO\" 863×6",
-   "button.relative.flex.w-full \"FINISHED2026KHARNIGHTSNSUINDOOR\" 863×3",
-   "button.relative.flex.w-full \"FINISHED2026NSUINTERBATCHCRICKETTOURNAME\" 863×15"
-  ],
-  "smallCount": 7,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/events",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.group/champ.mt-1.5.flex \"Shadow Hunters\" 123×20",
-   "button.relative.shrink-0.px-2.5 \"All types\" 78×37",
-   "button.relative.shrink-0.px-2.5 \"Intra-NSU\" 87×37",
-   "button.relative.shrink-0.px-2.5 \"Inter-batch\" 94×37",
-   "button.relative.shrink-0.px-2.5 \"Inter-university\" 122×37",
-   "button.relative.shrink-0.px-2.5 \"Festivals\" 79×37",
-   "button.group.flex.shrink-0 \"2012\" 45×40",
-   "button.group.flex.shrink-0 \"2013\" 45×39",
-   "button.group.flex.shrink-0 \"2017\" 45×36",
-   "button.group.flex.shrink-0 \"2019\" 45×36",
-   "button.group.flex.shrink-0 \"2022\" 45×40",
-   "button.group.flex.shrink-0 \"2023\" 45×36"
-  ],
-  "smallCount": 14,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/events/ncc/2026",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.group/c.flex.min-w-0 \"She & Coach. Open the winners card.SHE&C\" 280×33",
-   "a.![font-family:var(--font-anton),Impact,sans-serif].!font-normal.uppercase \"Season 1\" 61×27"
-  ],
-  "smallCount": 2,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/events/ncc/2019",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.![font-family:var(--font-anton),Impact,sans-serif].!font-normal.uppercase \"Season 2\" 64×27"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/teams",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/teams/football-men",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/achievements",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.inline-flex.items-center.gap-1.5 \"Futsal\" 61×21"
-  ],
-  "smallCount": 1,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/about",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/alumni",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "button.group.relative.h-full \"2012–13\" 41×95",
-   "button.group.relative.h-full \"2013–14\" 38×95",
-   "button.group.relative.h-full \"2016–17\" 33×95",
-   "button.group.relative.h-full \"2017–19\" 42×95",
-   "button.group.relative.h-full \"2019–20\" 34×95",
-   "a.group.inline-flex.items-center \"NowPanel 2025–26\" 99×28",
-   "a.inline-flex.items-center.gap-1.5 \"Runners-up, BSL Inter-University Futsal \" 408×21",
-   "input#u-name.peer.max-w-full.border-0 121×38",
-   "input#u-role.peer.max-w-full.border-0 111×38",
-   "select#u-panel.appearance-none.border-0.border-b \"pick one2022–252020–222019–202017–192016\" 92×39",
-   "input#u-title.peer.max-w-full.border-0 101×38",
-   "input#u-company.peer.max-w-full.border-0 121×38"
-  ],
-  "smallCount": 13,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/members",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [
-   "a.relative.flex.min-h-[42px] \"Leadership\" 133×42",
-   "a.relative.flex.min-h-[42px] \"Sub-Executives\" 175×42",
-   "a.relative.flex.min-h-[42px] \"General Members\" 191×42"
-  ],
-  "smallCount": 3,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/blog",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 912,
-  "sw": 912,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 912,
-  "route": "/contact",
-  "vw": 912,
-  "sw": 912,
+  "vw": 768,
+  "sw": 768,
   "overflow": false,
   "over": [],
   "small": [
    "input#contact-name.peer.w-full.min-w-0 220×30",
    "button#contact-topic.group/select.relative.inline-flex \"choose a topic\" 200×42",
    "input#contact-phone.peer.w-full.min-w-0 240×30",
-   "button.inline-flex.items-center.text-[14px] \"Ask about trial dates\" 137×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about fees\" 100×21",
-   "button.inline-flex.items-center.text-[14px] \"Ask about venue booking\" 170×21",
-   "button.relative.inline-flex.text-left \"You can write to us in English or বাংলা.\" 252×26",
    "input.w-full.border-0.bg-transparent 357×24"
   ],
-  "smallCount": 8,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/events",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/events/ncc/2026",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/events/ncc/2019",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/teams",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/teams/football-men",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/achievements",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/about",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/alumni",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/members",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/blog",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1024,
-  "route": "/contact",
-  "vw": 1024,
-  "sw": 1024,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/events",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/events/ncc/2026",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/events/ncc/2019",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/teams",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/teams/football-men",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/achievements",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/about",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/alumni",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/members",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/blog",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1180,
-  "route": "/contact",
-  "vw": 1180,
-  "sw": 1180,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/events",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/events/ncc/2026",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/events/ncc/2019",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/teams",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/teams/football-men",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/achievements",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/about",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/alumni",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/members",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/blog",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1280,
-  "route": "/contact",
-  "vw": 1280,
-  "sw": 1280,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
+  "smallCount": 4,
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2792,7 +659,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2807,7 +675,8 @@
   "inputs": [
    "input.min-h-[40px].w-full.rounded-full 14px",
    "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
+  ],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2819,7 +688,12 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
  },
  {
   "browser": "chromium",
@@ -2831,7 +705,12 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": [
+   "th.sticky.left-0.z-[1] \"Season\"",
+   "th.sticky.left-0.z-[1] \"Season 2\"",
+   "th.sticky.left-0.z-[1] \"Season 1\""
+  ]
  },
  {
   "browser": "chromium",
@@ -2843,7 +722,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2857,7 +737,8 @@
   "smallCount": 0,
   "inputs": [
    "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
+  ],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2869,7 +750,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2881,7 +763,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2893,7 +776,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2905,7 +789,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2917,7 +802,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2929,7 +815,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2941,7 +828,8 @@
   "over": [],
   "small": [],
   "smallCount": 0,
-  "inputs": []
+  "inputs": [],
+  "stickyBroken": []
  },
  {
   "browser": "chromium",
@@ -2955,706 +843,7 @@
   "smallCount": 0,
   "inputs": [
    "input.w-full.border-0.bg-transparent 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/events",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/events/ncc/2026",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/events/ncc/2019",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/teams",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/teams/football-men",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/achievements",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/about",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/alumni",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/members",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/blog",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1440,
-  "route": "/contact",
-  "vw": 1440,
-  "sw": 1440,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/events",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/events/ncc/2026",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/events/ncc/2019",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/teams",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/teams/football-men",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/achievements",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/about",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/alumni",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/members",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/blog",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1536,
-  "route": "/contact",
-  "vw": 1536,
-  "sw": 1536,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/events",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/events/ncc/2026",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/events/ncc/2019",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/teams",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/teams/football-men",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/achievements",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/about",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/alumni",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/members",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/blog",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 1920,
-  "route": "/contact",
-  "vw": 1920,
-  "sw": 1920,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/events",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[40px].w-full.rounded-full 14px",
-   "select.min-h-[36px].rounded-full.border \"NewestOldestA–Z\" 14px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/events/ncc/2026",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/events/ncc/2019",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/teams",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/teams/football-men",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.min-h-[44px].w-full.rounded-full 15px"
-  ]
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/achievements",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/about",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/alumni",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/members",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/blog",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/blog/mridul-futsal-league-bangladesh-2026",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": []
- },
- {
-  "browser": "chromium",
-  "width": 2560,
-  "route": "/contact",
-  "vw": 2560,
-  "sw": 2560,
-  "overflow": false,
-  "over": [],
-  "small": [],
-  "smallCount": 0,
-  "inputs": [
-   "input.w-full.border-0.bg-transparent 15px"
-  ]
+  ],
+  "stickyBroken": []
  }
 ]

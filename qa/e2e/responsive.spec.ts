@@ -55,10 +55,25 @@ for (const route of ROUTES) {
           return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.opacity !== "0" && !el.closest("[aria-hidden=true], .sr-only");
         };
         const items = Array.from(document.querySelectorAll("h1, h2, h3, button, a.inline-flex, [data-nameplate]")).filter(visible);
+        // Clipped text: a visible text run that reaches outside a box that hides its overflow.
         for (const el of items) {
           const s = getComputedStyle(el);
-          const clipped = /(hidden|clip)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 2 && s.textOverflow !== "ellipsis" && !/line-clamp|truncate/.test((el as HTMLElement).className);
-          if (clipped && (el.textContent ?? "").trim()) out.push(`clipped: ${el.tagName} "${el.textContent!.trim().slice(0, 40)}"`);
+          if (!/(hidden|clip)/.test(s.overflowX) || s.textOverflow === "ellipsis" || /line-clamp|truncate/.test((el as HTMLElement).className)) continue;
+          const box = el.getBoundingClientRect();
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const parent = n.parentElement;
+            if (!n.textContent?.trim() || !parent || parent.closest(".sr-only, [aria-hidden=true]")) continue;
+            const ps = getComputedStyle(parent);
+            if (/line-clamp|truncate/.test(parent.className) || ps.textOverflow === "ellipsis" || ps.overflow !== "visible") continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            const r = range.getBoundingClientRect();
+            if (r.width && (r.right > box.right + 2 || r.left < box.left - 2)) {
+              out.push(`clipped: ${el.tagName} "${n.textContent.trim().slice(0, 40)}"`);
+              break;
+            }
+          }
         }
         // Headings that overlap each other (not nested, both visible on screen).
         const heads = items.filter((el) => /^H[1-3]$/.test(el.tagName));
