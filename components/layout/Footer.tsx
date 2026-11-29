@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClubMark } from "@/components/layout/ClubMark";
 import { BackToTop } from "@/components/layout/BackToTop";
+import { AdminFooterLink } from "@/components/layout/AdminLinks";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 import { CONTACT_EXTRAS } from "@/lib/contact-extras";
 
@@ -72,10 +73,11 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
 
       <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-1 text-xs text-slate-500 sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} NSU Games &amp; Sports Club, North South University</p>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a href={`mailto:${email}`} className="tap-target self-start transition-colors hover:text-white">
             {email}
           </a>
+          <AdminFooterLink />
         </div>
       </div>
     </footer>

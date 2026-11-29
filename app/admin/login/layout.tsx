@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
 import type { ReactNode } from "react";
+import { anton } from "@/components/achievements/report/fonts";
 
-// The lamp login uses Outfit; loaded only on this route.
-const outfit = Outfit({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-outfit" });
-
+// The heading is Anton, the club's display lettering (also on the achievement report).
 export const metadata: Metadata = {
   title: "Admin Login",
   robots: { index: false, follow: false },
 };
 
 export default function AdminLoginLayout({ children }: { children: ReactNode }) {
-  return <div className={outfit.variable}>{children}</div>;
+  return <div className={anton.variable}>{children}</div>;
 }

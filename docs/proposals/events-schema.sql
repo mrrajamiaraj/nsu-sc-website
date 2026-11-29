@@ -68,8 +68,11 @@ create table if not exists public.event_notify_signups (
 alter table public.event_matches enable row level security;
 alter table public.event_awards enable row level security;
 alter table public.event_notify_signups enable row level security;
+drop policy if exists "event_matches_public_read" on public.event_matches;
 create policy "event_matches_public_read" on public.event_matches for select to anon, authenticated using (true);
+drop policy if exists "event_awards_public_read" on public.event_awards;
 create policy "event_awards_public_read" on public.event_awards for select to anon, authenticated using (true);
+drop policy if exists "notify_signups_insert" on public.event_notify_signups;
 create policy "notify_signups_insert" on public.event_notify_signups for insert to anon, authenticated with check (true);
 
 -- 6. The tournament hub (/events/<series>/<season>) --------------------------------------

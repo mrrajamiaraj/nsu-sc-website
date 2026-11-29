@@ -20,7 +20,8 @@ const GESTURES: Record<string, TargetAndTransition> = {
   "/members": { scale: [1, 1.25, 1.15], transition: { duration: 0.35 } },
   "/blog": { rotate: [0, 8, -4, 0], x: [0, 2, 0], transition: { duration: 0.45 } },
   "/contact": { x: [0, -2, 2, -2, 0], y: -2, transition: { duration: 0.4 } },
-  "/admin/login": { x: [0, 3, 1], transition: { duration: 0.35 } },
+  "/admin/login": { y: [0, -3, 0], rotate: [0, -8, 6, 0], transition: { duration: 0.4 } },
+  "/admin": { scale: [1, 1.2, 1.1], transition: { duration: 0.35 } },
   // Join the club (an external sign-up form): a little welcoming pop.
   join: { scale: [1, 1.3, 1.15], y: -2, transition: { duration: 0.35 } },
 };
@@ -35,6 +36,7 @@ export function NavIconLink({
   external = false,
   underline,
   onHover,
+  tipAlign = "center",
   className,
 }: {
   href: string;
@@ -46,6 +48,8 @@ export function NavIconLink({
   /** Show the sliding underline here (defaults to the current page). */
   underline?: boolean;
   onHover?: () => void;
+  /** "end" right-aligns the tooltip, for the last icon in the bar (keeps it inside the window). */
+  tipAlign?: "center" | "end";
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
@@ -113,7 +117,10 @@ export function NavIconLink({
 
       <span
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 -translate-y-1 whitespace-nowrap rounded-lg border border-white/10 bg-night-900/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-panel transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+        className={cn(
+          "pointer-events-none absolute top-full mt-2 -translate-y-1 whitespace-nowrap rounded-lg border border-white/10 bg-night-900/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-panel transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100",
+          tipAlign === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
+        )}
       >
         {label}
       </span>

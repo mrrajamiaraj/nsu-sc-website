@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { ClubMark } from "@/components/layout/ClubMark";
 import { NavIconLink } from "@/components/layout/NavIconLink";
+import { AdminMenuItem, AdminNavIcon } from "@/components/layout/AdminLinks";
 import { cn } from "@/lib/utils";
 
 // Every page, shown as an animated icon in the desktop bar and as a labelled row in the mobile menu.
@@ -165,7 +166,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
           <span className="min-w-0 text-[13px] leading-tight sm:text-sm lg:whitespace-nowrap">NSU Games &amp; Sports Club</span>
         </Link>
 
-        {/* Desktop: every page as an animated icon (its name in a tooltip), then Join. Admin login is in the footer. */}
+        {/* Desktop: every page as an animated icon (its name in a tooltip), then Join, then the small admin lock. */}
         <nav aria-label="Main" className="hidden items-center gap-1 lg:flex xl:gap-1.5" onPointerLeave={() => setHoverHref(null)}>
           {[HOME, ...PRIMARY, ...MORE].map((link) => (
             <NavIconLink
@@ -193,6 +194,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
           ) : (
             <NavIconLink href="/#register" label="How to join" icon={UserPlus} className="ml-1 text-white ring-1 ring-inset ring-white/15" />
           )}
+          <AdminNavIcon />
         </nav>
 
         {/* Phones and tablets: one clearly labelled Menu button. */}
@@ -250,6 +252,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
                 How to join
               </Link>
             )}
+            <AdminMenuItem />
           </motion.div>
         )}
       </AnimatePresence>

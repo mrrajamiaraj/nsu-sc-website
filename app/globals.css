@@ -1607,3 +1607,8 @@ html[data-lite] *::after {
 .deck-bg-default {
   background: radial-gradient(circle at 50% 30%, #1a4440, #0f2724 70%);
 }
+
+/* Admin only: on a season page its own "Edit season" bar sits above the site admin toolbar. */
+body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
+  bottom: calc(4.5rem + var(--safe-b));
+}

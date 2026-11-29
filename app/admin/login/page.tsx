@@ -1,6 +1,22 @@
-import { LampLogin } from "@/components/auth/LampLogin";
+import { AdminLogin } from "@/components/auth/AdminLogin";
+import { getSiteContent } from "@/lib/data/site-content";
+import { safeNext } from "@/lib/admin/access";
 import { loginAction } from "./actions";
 
-export default function AdminLoginPage() {
-  return <LampLogin action={loginAction} />;
+const NOTICES: Record<string, string> = {
+  timeout: "You were logged out after 60 minutes of inactivity.",
+  "reset-failed": "That reset link has expired or was already used. Ask for a new one.",
+};
+
+// Signed-in visitors never get here: middleware sends them straight to /admin.
+export default async function AdminLoginPage({ searchParams }: { searchParams: { next?: string; reason?: string } }) {
+  const logoUrl = await getSiteContent("site_logo");
+  return (
+    <AdminLogin
+      action={loginAction}
+      logoUrl={logoUrl}
+      next={safeNext(searchParams.next)}
+      notice={searchParams.reason ? NOTICES[searchParams.reason] : undefined}
+    />
+  );
 }

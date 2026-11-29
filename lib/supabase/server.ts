@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createStaticClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { hardenCookie } from "@/lib/supabase/cookies";
 
 // Server Component / Server Action client, bound to the request's cookies.
 export async function createClient() {
@@ -14,7 +15,7 @@ export async function createClient() {
         },
         setAll(cookiesToSet) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, hardenCookie(options)));
           } catch {
             // Called from a Server Component render — middleware refreshes the session instead.
           }

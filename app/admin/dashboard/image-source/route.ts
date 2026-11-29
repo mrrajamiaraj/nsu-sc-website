@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isAdmin } from "@/lib/admin/access";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -25,8 +26,9 @@ export async function GET(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // Defense in depth — middleware already enforces this for /admin/dashboard/**.
+  // Defense in depth — middleware already enforces sign-in for /admin/**.
   if (!user) return new NextResponse(null, { status: 401 });
+  if (!(await isAdmin(supabase))) return new NextResponse(null, { status: 403 });
 
   const url = request.nextUrl.searchParams.get("url");
   if (!url || !isAllowedImageUrl(url)) return new NextResponse(null, { status: 400 });
