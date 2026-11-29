@@ -19,7 +19,7 @@ async function resolve(param: string) {
   const hub = await loadHub();
   const key = param.toLowerCase();
   const series = hub.series.find((s) => s.slug === key) ?? null;
-  const old = series ? null : (hub.events.find((e) => e.slug === key || (UUID.test(param) && e.id === param)) ?? null);
+  const old = series ? null : (hub.events.find((e) => e.slug === key || (UUID.test(param) && e.id === param)) ?? hub.events.find((e) => e.legacySlug === key) ?? null);
   return { ...hub, seriesHit: series, old };
 }
 

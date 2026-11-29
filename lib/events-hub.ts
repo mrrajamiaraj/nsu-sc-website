@@ -107,6 +107,8 @@ export interface HubChampion {
 export interface HubEvent {
   id: string;
   slug: string;
+  /** The address before the short-year fix; old links to it redirect. */
+  legacySlug: string;
   name: string;
   code: string;
   sport: SportKey | null;
@@ -172,7 +174,14 @@ function places(event: Event, key: "winners" | "runnersUp" | "secondRunnerUp"): 
 const days = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86400000;
 
 export function eventSlug(event: Pick<Event, "name" | "date">): string {
-  const base = slugify(event.name.replace(/\s*['’]\d{2}/g, "").replace(/[’']/g, ""));
+  const base = slugify(event.name.replace(/\s*['’]\d{2}\b/g, "").replace(/[’']/g, ""));
+  const year = event.date?.slice(0, 4);
+  return year && !base.includes(year) ? `${base}-${year}` : base;
+}
+
+/** The address an event had before the short-year fix ("…-championship-22-2022"), kept so old links still redirect. */
+export function legacyEventSlug(event: Pick<Event, "name" | "date">): string {
+  const base = slugify(event.name.replace(/[’']/g, ""));
   const year = event.date?.slice(0, 4);
   return year && !base.includes(year) ? `${base}-${year}` : base;
 }
@@ -215,6 +224,7 @@ export function hubEvents(events: Event[], today: string = todayInDhaka()): HubE
     return {
       id: event.id,
       slug,
+      legacySlug: legacyEventSlug(event),
       name: event.name,
       code: cls.code,
       sport: cls.sport,
@@ -252,6 +262,7 @@ export function hubEvents(events: Event[], today: string = todayInDhaka()): HubE
     out.push({
       id: a.id,
       slug: eventSlug({ name: a.name, date: `${a.year}-01-01` }),
+      legacySlug: legacyEventSlug({ name: a.name, date: `${a.year}-01-01` }),
       name: a.name,
       code: a.code,
       sport: a.sport,
