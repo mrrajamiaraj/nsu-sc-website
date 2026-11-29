@@ -115,7 +115,7 @@ export function ResultsBoard({ e, rows }: { e: HubEvent; rows: ResultRow[] }) {
               <span className={cn(MONO, "text-[12px] font-bold uppercase tracking-[0.16em] text-[#f5f1e8]/70")}>{r.category ?? "Champions"}</span>
               <span className="min-w-0">
                 {r.champion && (
-                  <button type="button" onClick={(ev) => open(r, ev.clientX, ev.clientY)} className="group/c flex min-w-0 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]">
+                  <button type="button" onClick={(ev) => open(r, ev.clientX, ev.clientY)} className="group/c flex min-h-[44px] min-w-0 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]">
                     <Trophy aria-hidden className="h-6 w-6 shrink-0 text-[#3fcfca] transition-transform group-hover/c:-translate-y-0.5 group-hover/c:rotate-[-8deg]" />
                     <span className="sr-only">{r.champion}. Open the winners card.</span>
                     <FlapText text={r.champion} play={seen} still={reduce} delay={i * 120} className="text-[22px] lg:text-[26px]" />

@@ -206,7 +206,7 @@ export function PlayerDeck({ groups }: { groups: SportGroup[] }) {
 
       <div className="mt-8 flex flex-col items-center [--deck-w:min(60vw,300px)]">
         {players === null ? (
-          <div className="aspect-[3/4] w-[var(--deck-w)] animate-pulse rounded-[14px] bg-[#13312d]" aria-label="Loading players" />
+          <div className="aspect-[3/4] w-[var(--deck-w)] animate-pulse rounded-[14px] bg-[#13312d]" role="status" aria-label="Loading players" />
         ) : order.length === 0 ? (
           <p className="py-16 text-[15px] text-[#f5f1e8]/60">No players on record for this squad yet.</p>
         ) : (

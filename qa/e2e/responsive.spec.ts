@@ -29,6 +29,10 @@ const TAP_EXEMPT = [
   "input#u-", // the alumni update form, also a sentence
   "select#u-",
 ];
+// Controls that are slices of one continuous bar (the alumni relay track: each panel's width is
+// its term). A bigger hit area would overlap the next year; the arrows and the strip below are
+// the large-target way to pick a panel.
+const TAP_EXEMPT_SELECTOR = "[data-relay-leg]";
 
 async function open(page: Page, route: string) {
   await page.goto(route, { waitUntil: "load" });
@@ -91,14 +95,15 @@ for (const route of ROUTES) {
     });
 
     test("tap targets are at least 44px on touch", async ({ page }, info) => {
-      test.skip(!info.project.metadata.touch, "touch projects only");
+      // Only where a touch screen is emulated (Firefox can't, and a narrow Firefox window is a mouse user).
+      test.skip(!info.project.metadata.touch || !info.project.use.hasTouch, "touch projects only");
       await open(page, route);
-      const small = await page.evaluate((exempt) => {
+      const small = await page.evaluate(({ exempt, exemptSel }) => {
         const out: string[] = [];
         for (const el of Array.from(document.querySelectorAll("a[href], button, [role=button], input:not([type=hidden]), select, textarea, summary"))) {
           const r = el.getBoundingClientRect();
           const s = getComputedStyle(el);
-          if (!r.width || !r.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]")) continue;
+          if (!r.width || !r.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]") || el.matches(exemptSel)) continue;
           // Below the fold elements may still be in their entrance animation.
           if (r.top > window.innerHeight * 3) continue;
           if (el.tagName === "A" && s.display === "inline" && /^(P|LI|SPAN|DD|TD|FIGCAPTION)$/.test(el.parentElement?.tagName ?? "")) continue;
@@ -109,7 +114,7 @@ for (const route of ROUTES) {
           if ((w < 44 || h < 44) && !exempt.some((x: string) => label.startsWith(x))) out.push(label);
         }
         return out;
-      }, TAP_EXEMPT);
+      }, { exempt: TAP_EXEMPT, exemptSel: TAP_EXEMPT_SELECTOR });
       expect(small).toEqual([]);
     });
 

@@ -94,7 +94,7 @@ export function EventCard({ e, compact = false }: { e: HubEvent; compact?: boole
           <button
             type="button"
             onClick={(ev) => confettiOnce(ev.clientX, ev.clientY)}
-            className="group/champ mt-1.5 flex max-w-full items-center gap-1.5 truncate text-[13px] font-medium text-[#f5f1e8]"
+            className="tap-44 group/champ mt-1.5 flex max-w-full items-center gap-1.5 truncate text-[13px] font-medium text-[#f5f1e8]"
           >
             <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#3fcfca] transition-transform group-hover/champ:-translate-y-0.5" />
             <span className="truncate">{e.champions[0].names}</span>

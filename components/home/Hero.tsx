@@ -74,7 +74,7 @@ export function Hero({ eyebrow, tagline, photo, club }: HeroProps) {
 
       <a
         href="#live"
-        className="absolute bottom-16 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs font-medium uppercase tracking-[0.2em] text-white/70 transition-colors hover:text-white sm:flex"
+        className="absolute bottom-16 left-1/2 hidden min-h-[44px] min-w-[44px] -translate-x-1/2 flex-col items-center justify-center gap-1 text-xs font-medium uppercase tracking-[0.2em] text-white/70 transition-colors hover:text-white sm:flex"
       >
         Scroll
         <ChevronDown aria-hidden className="h-5 w-5 motion-safe:animate-bounce" />

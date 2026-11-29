@@ -283,6 +283,7 @@ export function RelayTrack({
                       }}
                       type="button"
                       role="radio"
+                      data-relay-leg
                       aria-checked={on}
                       aria-label={`Panel ${leg.panel.label}${leg.panel.president ? `, President ${leg.panel.president.name}` : ""}`}
                       tabIndex={i === index ? 0 : -1}
@@ -345,7 +346,7 @@ export function RelayTrack({
               {/* Finish: the panel in office now. */}
               <div className="relative flex w-[150px] shrink-0 items-center justify-center pl-3">
                 <span aria-hidden className="absolute bottom-[14%] left-1 top-[14%] w-[3px] bg-[#f5f1e8]/70" />
-                <Link href="/members" className="group inline-flex items-center gap-1.5 font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.04em] text-[#3fcfca] hover:text-[#6fe0dc]">
+                <Link href="/members" className="tap-44 group inline-flex items-center gap-1.5 font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.04em] text-[#3fcfca] hover:text-[#6fe0dc]">
                   <span>
                     Now
                     <span className="block whitespace-nowrap text-[12px] text-[#f5f1e8]/70 group-hover:text-[#f5f1e8]">{current ?? "This year's panel"}</span>

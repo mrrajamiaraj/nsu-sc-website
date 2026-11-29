@@ -366,7 +366,7 @@ function Filters({
           {[{ key: "" as const, label: "All types" }, ...types].map((t) => {
             const on = state.type === t.key;
             return (
-              <button key={t.key || "all"} type="button" role="radio" aria-checked={on} onClick={() => set({ type: t.key })} className={cn("relative shrink-0 px-2.5 py-2 text-[14px] font-medium", on ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}>
+              <button key={t.key || "all"} type="button" role="radio" aria-checked={on} onClick={() => set({ type: t.key })} className={cn("tap-44 relative shrink-0 px-2.5 py-2 text-[14px] font-medium", on ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}>
                 {t.label}
                 {on && <motion.span layoutId="type-underline" aria-hidden className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-[#3fcfca]" />}
               </button>
@@ -417,7 +417,7 @@ function Filters({
       {years.length > 1 && state.sort !== "az" && state.view === "grid" && (
         <div className="no-scrollbar flex items-end gap-1 overflow-x-auto" aria-label="Jump to a year">
           {years.map((y) => (
-            <button key={y.year} type="button" onClick={() => onYear(y.year)} className="group flex shrink-0 flex-col items-center gap-1 px-2 py-1" aria-label={`${y.year}, ${y.count} events`}>
+            <button key={y.year} type="button" onClick={() => onYear(y.year)} className="tap-44 group flex shrink-0 flex-col items-center gap-1 px-2 py-1" aria-label={`${y.year}, ${y.count} events`}>
               <span aria-hidden className="block rounded-full bg-[#f5f1e8]/30 transition-colors group-hover:bg-[#3fcfca]" style={{ width: 6 + (y.count / max) * 10, height: 6 + (y.count / max) * 10 }} />
               <span className="text-[11px] tabular-nums text-[#f5f1e8]/55 group-hover:text-[#f5f1e8]">{y.year}</span>
             </button>
