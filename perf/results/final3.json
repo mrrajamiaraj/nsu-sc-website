@@ -1,0 +1,539 @@
+{
+  "base": "http://localhost:3100",
+  "at": "2026-11-29T01:51:08.064Z",
+  "results": {
+    "/": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 153,
+        "htmlGzKB": 23,
+        "r2dev": 21,
+        "opacity0": 35,
+        "fetchMs": 18
+      },
+      "mobile": {
+        "score": 71,
+        "ttfb": 12,
+        "fcp": 3311,
+        "lcp": 5864,
+        "cls": 0.005,
+        "tbt": 68,
+        "jsKB": 243,
+        "imgKB": 347,
+        "fontKB": 351,
+        "docKB": 23,
+        "totalKB": 1035,
+        "dom": 1196
+      },
+      "desktop": {
+        "score": 97,
+        "ttfb": 12,
+        "fcp": 689,
+        "lcp": 1174,
+        "cls": 0.011,
+        "tbt": 0,
+        "jsKB": 243,
+        "imgKB": 373,
+        "fontKB": 351,
+        "docKB": 23,
+        "totalKB": 1061,
+        "dom": 1194
+      }
+    },
+    "/events": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 441,
+        "htmlGzKB": 56,
+        "r2dev": 648,
+        "opacity0": 16,
+        "fetchMs": 30
+      },
+      "mobile": {
+        "score": 84,
+        "ttfb": 16,
+        "fcp": 1809,
+        "lcp": 4034,
+        "cls": 0,
+        "tbt": 146,
+        "jsKB": 260,
+        "imgKB": 78,
+        "fontKB": 63,
+        "docKB": 57,
+        "totalKB": 519,
+        "dom": 2083
+      },
+      "desktop": {
+        "score": 99,
+        "ttfb": 26,
+        "fcp": 455,
+        "lcp": 865,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 260,
+        "imgKB": 147,
+        "fontKB": 63,
+        "docKB": 57,
+        "totalKB": 630,
+        "dom": 2088
+      }
+    },
+    "/events/ncc/2026": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 141,
+        "htmlGzKB": 22,
+        "r2dev": 98,
+        "opacity0": 9,
+        "fetchMs": 11
+      },
+      "mobile": {
+        "score": 87,
+        "ttfb": 8,
+        "fcp": 1960,
+        "lcp": 3776,
+        "cls": 0,
+        "tbt": 19,
+        "jsKB": 261,
+        "imgKB": 34,
+        "fontKB": 75,
+        "docKB": 22,
+        "totalKB": 478,
+        "dom": 656
+      },
+      "desktop": {
+        "score": 99,
+        "ttfb": 9,
+        "fcp": 409,
+        "lcp": 831,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 261,
+        "imgKB": 106,
+        "fontKB": 75,
+        "docKB": 22,
+        "totalKB": 550,
+        "dom": 661
+      }
+    },
+    "/teams": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 170,
+        "htmlGzKB": 23,
+        "r2dev": 187,
+        "opacity0": 9,
+        "fetchMs": 12
+      },
+      "mobile": {
+        "score": 82,
+        "ttfb": 10,
+        "fcp": 1959,
+        "lcp": 4476,
+        "cls": 0.001,
+        "tbt": 85,
+        "jsKB": 265,
+        "imgKB": 180,
+        "fontKB": 75,
+        "docKB": 24,
+        "totalKB": 676,
+        "dom": 811
+      },
+      "desktop": {
+        "score": 98,
+        "ttfb": 8,
+        "fcp": 409,
+        "lcp": 951,
+        "cls": 0.046,
+        "tbt": 0,
+        "jsKB": 265,
+        "imgKB": 141,
+        "fontKB": 75,
+        "docKB": 24,
+        "totalKB": 637,
+        "dom": 898
+      }
+    },
+    "/teams/football-men": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 358,
+        "htmlGzKB": 39,
+        "r2dev": 93,
+        "opacity0": 9,
+        "fetchMs": 25
+      },
+      "mobile": {
+        "score": 85,
+        "ttfb": 15,
+        "fcp": 1659,
+        "lcp": 4334,
+        "cls": 0,
+        "tbt": 10,
+        "jsKB": 264,
+        "imgKB": 368,
+        "fontKB": 63,
+        "docKB": 40,
+        "totalKB": 794,
+        "dom": 1313
+      },
+      "desktop": {
+        "score": 99,
+        "ttfb": 17,
+        "fcp": 412,
+        "lcp": 890,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 264,
+        "imgKB": 293,
+        "fontKB": 63,
+        "docKB": 40,
+        "totalKB": 719,
+        "dom": 1318
+      }
+    },
+    "/achievements": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 196,
+        "htmlGzKB": 24,
+        "r2dev": 96,
+        "opacity0": 9,
+        "fetchMs": 14
+      },
+      "mobile": {
+        "score": 85,
+        "ttfb": 8,
+        "fcp": 1808,
+        "lcp": 4239,
+        "cls": 0,
+        "tbt": 4,
+        "jsKB": 247,
+        "imgKB": 402,
+        "fontKB": 63,
+        "docKB": 25,
+        "totalKB": 780,
+        "dom": 667
+      },
+      "desktop": {
+        "score": 99,
+        "ttfb": 9,
+        "fcp": 410,
+        "lcp": 914,
+        "cls": 0.005,
+        "tbt": 0,
+        "jsKB": 247,
+        "imgKB": 432,
+        "fontKB": 63,
+        "docKB": 25,
+        "totalKB": 809,
+        "dom": 673
+      }
+    },
+    "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "STALE",
+        "htmlKB": 98,
+        "htmlGzKB": 16,
+        "r2dev": 14,
+        "opacity0": 19,
+        "fetchMs": 24
+      },
+      "mobile": {
+        "score": 82,
+        "ttfb": 6,
+        "fcp": 1809,
+        "lcp": 4595,
+        "cls": 0.071,
+        "tbt": 22,
+        "jsKB": 249,
+        "imgKB": 140,
+        "fontKB": 60,
+        "docKB": 16,
+        "totalKB": 576,
+        "dom": 445
+      },
+      "desktop": {
+        "score": 100,
+        "ttfb": 6,
+        "fcp": 369,
+        "lcp": 783,
+        "cls": 0.015,
+        "tbt": 0,
+        "jsKB": 249,
+        "imgKB": 126,
+        "fontKB": 60,
+        "docKB": 16,
+        "totalKB": 563,
+        "dom": 451
+      }
+    },
+    "/about": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 423,
+        "htmlGzKB": 46,
+        "r2dev": 187,
+        "opacity0": 9,
+        "fetchMs": 21
+      },
+      "mobile": {
+        "score": 83,
+        "ttfb": 13,
+        "fcp": 1958,
+        "lcp": 4332,
+        "cls": 0,
+        "tbt": 30,
+        "jsKB": 232,
+        "imgKB": 170,
+        "fontKB": 78,
+        "docKB": 47,
+        "totalKB": 569,
+        "dom": 1154
+      },
+      "desktop": {
+        "score": 98,
+        "ttfb": 13,
+        "fcp": 449,
+        "lcp": 1011,
+        "cls": 0,
+        "tbt": 3,
+        "jsKB": 232,
+        "imgKB": 520,
+        "fontKB": 78,
+        "docKB": 47,
+        "totalKB": 919,
+        "dom": 1178
+      }
+    },
+    "/alumni": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 246,
+        "htmlGzKB": 36,
+        "r2dev": 151,
+        "opacity0": 9,
+        "fetchMs": 15
+      },
+      "mobile": {
+        "score": 86,
+        "ttfb": 10,
+        "fcp": 1659,
+        "lcp": 4145,
+        "cls": 0,
+        "tbt": 8,
+        "jsKB": 253,
+        "imgKB": 819,
+        "fontKB": 63,
+        "docKB": 37,
+        "totalKB": 1219,
+        "dom": 797
+      },
+      "desktop": {
+        "score": 99,
+        "ttfb": 9,
+        "fcp": 409,
+        "lcp": 839,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 268,
+        "imgKB": 599,
+        "fontKB": 63,
+        "docKB": 37,
+        "totalKB": 1028,
+        "dom": 802
+      }
+    },
+    "/members": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 374,
+        "htmlGzKB": 36,
+        "r2dev": 182,
+        "opacity0": 10,
+        "fetchMs": 19
+      },
+      "mobile": {
+        "score": 73,
+        "ttfb": 16,
+        "fcp": 1658,
+        "lcp": 4896,
+        "cls": 0,
+        "tbt": 362,
+        "jsKB": 229,
+        "imgKB": 413,
+        "fontKB": 63,
+        "docKB": 37,
+        "totalKB": 784,
+        "dom": 1689
+      },
+      "desktop": {
+        "score": 97,
+        "ttfb": 14,
+        "fcp": 409,
+        "lcp": 953,
+        "cls": 0,
+        "tbt": 122,
+        "jsKB": 229,
+        "imgKB": 370,
+        "fontKB": 63,
+        "docKB": 37,
+        "totalKB": 741,
+        "dom": 1694
+      }
+    },
+    "/blog": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "STALE",
+        "htmlKB": 138,
+        "htmlGzKB": 21,
+        "r2dev": 13,
+        "opacity0": 11,
+        "fetchMs": 26
+      },
+      "mobile": {
+        "score": 74,
+        "ttfb": 7,
+        "fcp": 3160,
+        "lcp": 5410,
+        "cls": 0,
+        "tbt": 20,
+        "jsKB": 235,
+        "imgKB": 114,
+        "fontKB": 302,
+        "docKB": 22,
+        "totalKB": 726,
+        "dom": 666
+      },
+      "desktop": {
+        "score": 98,
+        "ttfb": 12,
+        "fcp": 691,
+        "lcp": 1105,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 235,
+        "imgKB": 121,
+        "fontKB": 302,
+        "docKB": 22,
+        "totalKB": 777,
+        "dom": 671
+      }
+    },
+    "/blog/mridul-futsal-league-bangladesh-2026": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 91,
+        "htmlGzKB": 15,
+        "r2dev": 13,
+        "opacity0": 10,
+        "fetchMs": 8
+      },
+      "mobile": {
+        "score": 68,
+        "ttfb": 7,
+        "fcp": 3910,
+        "lcp": 6535,
+        "cls": 0,
+        "tbt": 10,
+        "jsKB": 235,
+        "imgKB": 154,
+        "fontKB": 429,
+        "docKB": 16,
+        "totalKB": 912,
+        "dom": 359
+      },
+      "desktop": {
+        "score": 97,
+        "ttfb": 6,
+        "fcp": 768,
+        "lcp": 1128,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 235,
+        "imgKB": 151,
+        "fontKB": 429,
+        "docKB": 16,
+        "totalKB": 909,
+        "dom": 364
+      }
+    },
+    "/contact": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 258,
+        "htmlGzKB": 30,
+        "r2dev": 68,
+        "opacity0": 12,
+        "fetchMs": 17
+      },
+      "mobile": {
+        "score": 82,
+        "ttfb": 12,
+        "fcp": 2409,
+        "lcp": 4301,
+        "cls": 0,
+        "tbt": 19,
+        "jsKB": 241,
+        "imgKB": 28,
+        "fontKB": 169,
+        "docKB": 30,
+        "totalKB": 511,
+        "dom": 957
+      },
+      "desktop": {
+        "score": 99,
+        "ttfb": 12,
+        "fcp": 529,
+        "lcp": 931,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 241,
+        "imgKB": 77,
+        "fontKB": 169,
+        "docKB": 30,
+        "totalKB": 561,
+        "dom": 958
+      }
+    }
+  }
+}
