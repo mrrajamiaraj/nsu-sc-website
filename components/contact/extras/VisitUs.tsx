@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand } from "lucide-react";
 import { Dialog } from "@/components/contact/interaction/Dialog";
 import { CONTACT_EXTRAS } from "@/lib/contact-extras";

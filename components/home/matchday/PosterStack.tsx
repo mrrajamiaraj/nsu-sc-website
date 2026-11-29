@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { memo, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValue, useSpring, useTransform, type PanInfo, type TargetAndTransition, type Transition } from "framer-motion";
+import { m as motion, useMotionValue, useSpring, useTransform, type PanInfo, type TargetAndTransition, type Transition } from "framer-motion";
 import type { BoardEvent, BoardStatus } from "@/lib/matchday";
 import { cn } from "@/lib/utils";
 

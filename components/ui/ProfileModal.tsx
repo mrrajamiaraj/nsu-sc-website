@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { UserRound, X } from "lucide-react";
 import { isExternal, type MemberLink } from "@/components/members/memberLinks";
 

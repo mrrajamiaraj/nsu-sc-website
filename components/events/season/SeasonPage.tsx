@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Radio } from "lucide-react";
 import { FlapText } from "@/components/home/matchday/SplitFlap";

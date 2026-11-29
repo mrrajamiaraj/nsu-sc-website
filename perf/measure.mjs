@@ -15,7 +15,7 @@ const OUT = process.argv[3] ?? "perf/results/run";
 const ROUTES = [
   "/",
   "/events",
-  "/events/nsu-chess-carrom-2026",
+  "/events/ncc/2026",
   "/teams",
   "/teams/football-men",
   "/achievements",

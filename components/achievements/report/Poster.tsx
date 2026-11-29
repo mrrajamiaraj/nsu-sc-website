@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionTemplate, useSpring } from "framer-motion";
+import { m as motion, useMotionTemplate, useSpring } from "framer-motion";
 import { Expand } from "lucide-react";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { BLUR } from "@/components/achievements/trophy/shared";

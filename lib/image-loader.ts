@@ -1,5 +1,5 @@
 // next/image loader for the club's media (Cloudflare R2). Every upload is stored as a WebP
-// original (at most 1920px) plus smaller copies next to it: <key>-w96.webp … <key>-w1280.webp
+// original (at most 1920px) plus smaller copies next to it: <key>-w96.webp … <key>-w1280.webp (96, 160, 320, 640, 960, 1280)
 // (lib/storage.ts makes them on upload; scripts/image-variants.mjs made them for older files).
 // The loader picks the smallest copy at least as wide as the browser asks for, so a 36px logo
 // loads the 96px file instead of a 1920px original. No image optimizer runs anywhere.
@@ -11,7 +11,7 @@
 // NEXT_PUBLIC_MEDIA_URL (e.g. https://media.nsusc.org, a custom domain on the bucket) replaces
 // the rate-limited pub-….r2.dev host in every URL, including ones already saved in the database.
 
-export const VARIANT_WIDTHS = [96, 160, 320, 640, 1280] as const;
+export const VARIANT_WIDTHS = [96, 160, 320, 640, 960, 1280] as const;
 
 const MEDIA = (process.env.NEXT_PUBLIC_MEDIA_URL ?? "").replace(/\/$/, "");
 const VARIANTS = process.env.NEXT_PUBLIC_IMAGE_VARIANTS === "1";

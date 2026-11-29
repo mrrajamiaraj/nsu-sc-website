@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion, type MotionValue } from "framer-motion";
+import { AnimatePresence, m as motion, type MotionValue } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Share2 } from "lucide-react";
 import { useCopy } from "@/components/contact/interaction/hooks";
 import { AchievementLink } from "@/components/achievements/report/shared";

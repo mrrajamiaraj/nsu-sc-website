@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { CustomCursor, ScrollProgress } from "@/components/contact/interaction/Pointer";

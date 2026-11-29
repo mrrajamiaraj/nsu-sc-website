@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { newsFont } from "@/lib/fonts";
 import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useSpring, type Variants } from "framer-motion";
+import { m as motion, useSpring, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { EASE, INK, Kicker, META, PrintedPhoto, Rule, SERIF, Scribble, Wipe, stamp } from "@/components/blog/gazette/print";
 import type { ScoreLine } from "@/lib/gazette";

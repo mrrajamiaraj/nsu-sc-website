@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { SlidersHorizontal } from "lucide-react";
 import { SentenceSelect, type SentenceOption } from "@/components/contact/form/SentenceSelect";
 import { Dialog } from "@/components/contact/interaction/Dialog";

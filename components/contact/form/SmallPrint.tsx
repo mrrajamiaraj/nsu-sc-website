@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { QrPopover } from "@/components/contact/interaction/QrPopover";
 import { CONTACT_EXTRAS, REPLY_TIME } from "@/lib/contact-extras";
 import { banglaFont } from "@/lib/fonts";
@@ -43,7 +43,7 @@ export function SmallPrint() {
           onBlur={() => setBangla(false)}
           onClick={() => setBangla((b) => !b)}
           aria-label={`${ENGLISH_TEXT} ${BANGLA}`}
-          className="relative inline-flex text-left [perspective:400px]"
+          className="tap-44 relative inline-flex text-left [perspective:400px]"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span

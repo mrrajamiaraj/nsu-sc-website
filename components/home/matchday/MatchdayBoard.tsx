@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
-import { AnimatePresence, motion, useInView, type Variants } from "framer-motion";
+import { AnimatePresence, m as motion, useInView, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Volume2, VolumeX } from "lucide-react";
 import { btnAccent } from "@/components/home/Hero";

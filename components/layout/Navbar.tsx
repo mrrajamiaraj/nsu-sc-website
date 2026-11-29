@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import {
   ArrowRight,
   CalendarDays,
@@ -160,7 +160,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
           )}
         />
         <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-2.5 text-sm font-bold text-white lg:shrink-0">
-          <ClubMark logoUrl={logoUrl} priority />
+          <ClubMark logoUrl={logoUrl} />
           {/* Wraps to two lines on the narrowest phones rather than being cut off. */}
           <span className="min-w-0 text-[13px] leading-tight sm:text-sm lg:whitespace-nowrap">NSU Games &amp; Sports Club</span>
         </Link>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
+import { AnimatePresence, animate, m as motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight } from "lucide-react";
 import { RoundPortrait } from "@/components/alumni/relay/shared";

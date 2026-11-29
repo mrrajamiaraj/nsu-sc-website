@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { motion, useInView, useSpring, type Variants } from "framer-motion";
+import { m as motion, useInView, useSpring, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { cn } from "@/lib/utils";

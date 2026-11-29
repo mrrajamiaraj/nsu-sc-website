@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { AnimatePresence, m as motion, useInView } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, CalendarPlus, Check, Share2 } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { useRichPointer } from "@/components/contact/interaction/hooks";

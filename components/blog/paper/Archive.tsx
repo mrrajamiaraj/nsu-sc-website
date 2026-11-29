@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { HRule, Kicker, MONO, Mark, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink } from "@/components/blog/paper/Paper";
 import { CATEGORIES, categoryKey, dateline, pageOf, postHref, type GazettePost } from "@/lib/blog";

@@ -750,20 +750,8 @@ html[data-lite] *::after {
   mix-blend-mode: overlay;
   opacity: 0.75;
 }
-/* No hover (phones): the leadership foil drifts slowly on its own. */
-@media (hover: none) {
-  .album-holo {
-    animation: album-holo-drift 7s ease-in-out infinite alternate;
-  }
-}
-@keyframes album-holo-drift {
-  from {
-    --mx: 0.15;
-  }
-  to {
-    --mx: 0.85;
-  }
-}
+/* Phones (no hover) show the foil still. A moving sheen here, even a compositor-only one,
+   blocked the main thread on mid-range phones (blend-mode layers inside every card). */
 @property --mx {
   syntax: "<number>";
   inherits: true;
@@ -796,7 +784,6 @@ html[data-lite] *::after {
     animation: none;
     background-position: 0% 0;
   }
-  .album-holo,
   .album-wobble:hover {
     animation: none;
   }
@@ -1298,11 +1285,6 @@ html[data-lite] *::after {
   }
 }
 /* A 2% film grain over the page. */
-.events-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.02;
-  mix-blend-mode: overlay;
-}
 /* Event codes stencilled on a stadium wall: two bridges cut through the letters and a little
    paint grain. */
 .events-stencil {

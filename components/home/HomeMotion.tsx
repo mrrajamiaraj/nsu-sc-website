@@ -1,6 +1,6 @@
 "use client";
 
-import { MotionConfig, animate, motion, useInView } from "framer-motion";
+import { MotionConfig, animate, m as motion, useInView } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 

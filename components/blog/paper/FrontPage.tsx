@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, type Variants } from "framer-motion";
+import { AnimatePresence, m as motion, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Search, X } from "lucide-react";
 import { DoubleRule, HRule, Kicker, Label, MONO, Mark, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink, VRule } from "@/components/blog/paper/Paper";

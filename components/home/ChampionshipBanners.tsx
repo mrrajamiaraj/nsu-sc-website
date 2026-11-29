@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, animate, motion, useDragControls, useInView, useSpring, type PanInfo } from "framer-motion";
+import { AnimatePresence, animate, m as motion, useDragControls, useInView, useSpring, type PanInfo } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, X } from "lucide-react";
 import type { Honour } from "@/lib/honours";

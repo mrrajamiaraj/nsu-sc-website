@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { PanelFaces } from "@/components/contact/PanelPeople";
 import { CONTACT_EXTRAS, REPLY_TIME } from "@/lib/contact-extras";
 import type { PanelPerson } from "@/lib/contact-panel";

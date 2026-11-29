@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, Images, Users } from "lucide-react";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
@@ -120,7 +120,7 @@ function Lineup({ players }: { players: SheetPerson[] }) {
                       transition={{ type: "spring", stiffness: 300, damping: 26 }}
                       className="relative block aspect-[3/4] w-full origin-bottom focus-visible:!outline-offset-0"
                     >
-                      <Cutout person={p} boxRatio={3 / 4} fill={0.96} priority sizes="240px" />
+                      <Cutout person={p} boxRatio={3 / 4} fill={0.96} priority={isCaptain} sizes="240px" />
                       {!p.photo && (
                         <span aria-hidden className="absolute inset-x-0 top-[38%] text-center font-display text-[28px] font-extrabold text-[#f5f1e8]/30">
                           {initials(p.name)}

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { m as motion, useInView } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";

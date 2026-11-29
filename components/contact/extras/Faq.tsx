@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowUp, Check, Link2, Plus, Search } from "lucide-react";
 import { ToFormButton } from "@/components/contact/extras/FormLinks";

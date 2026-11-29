@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Check, Copy } from "lucide-react";
 import { useCopy } from "@/components/contact/interaction/hooks";
@@ -26,9 +26,8 @@ function PullQuote({ text, attribution, url }: { text: string; attribution: stri
       <button
         type="button"
         onClick={() => copy(`“${text}” — ${attribution}\n${url}`)}
-        aria-label={`Copy quote: ${text}`}
         className="group relative block w-full border-l-[3px] border-[#3fcfca] py-1 pl-6 text-left transition hover:border-[#f5f1e8]"
-      >
+      ><span className="sr-only">{`Copy quote: ${text}`} </span>
         <blockquote className={cn(ANTON, "text-[30px] leading-[1.08] text-[#3fcfca] transition-colors group-hover:text-[#f5f1e8] md:text-[36px]")}>{text}</blockquote>
         <span
           aria-hidden

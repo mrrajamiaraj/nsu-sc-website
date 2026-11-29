@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Search, X } from "lucide-react";
 import { FacebookIcon } from "@/components/ui/SocialIcons";
 import { RoundPortrait } from "@/components/alumni/relay/shared";

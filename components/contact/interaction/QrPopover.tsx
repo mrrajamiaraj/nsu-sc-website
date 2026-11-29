@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 
 // Desktop hover/focus popover with a QR code, so a visitor at a computer can scan a phone

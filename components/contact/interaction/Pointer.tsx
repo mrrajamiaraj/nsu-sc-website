@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { motion, useScroll, useSpring, useMotionValue } from "framer-motion";
+import { m as motion, useScroll, useSpring, useMotionValue } from "framer-motion";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { useReveal } from "@/lib/use-reveal";
 import { SportIcon } from "@/components/home/SportIcon";

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m as motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Ph } from "@/components/contact/extras/shared";
 import { useRichPointer } from "@/components/contact/interaction/hooks";

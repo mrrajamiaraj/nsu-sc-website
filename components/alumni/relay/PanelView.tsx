@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Trophy } from "lucide-react";
 import { askForUpdate } from "@/components/alumni/relay/shared";
@@ -49,7 +49,9 @@ function NowCard({ person }: { person: RelayPerson }) {
  * A standing figure: the cut-out cropped by the shared rule (head top 12% down), clipped only
  * at the floor so the bust meets it. No photo: a silhouette with initials.
  */
-function Figure({ person, sizes }: { person: RelayPerson; sizes: string }) {
+// `lead`: the president, the line-up's main image. Only that one loads at high priority; the
+// rest load normally (and not at all in the layout a phone or desktop isn't showing).
+function Figure({ person, sizes, lead = false }: { person: RelayPerson; sizes: string; lead?: boolean }) {
   if (!person.photo) {
     return (
       <span className="absolute inset-0 block">
@@ -65,10 +67,10 @@ function Figure({ person, sizes }: { person: RelayPerson; sizes: string }) {
     <span className="absolute inset-0 block [clip-path:inset(-60%_-60%_0_-60%)]">
       {style ? (
         <span className="absolute block" style={style.box}>
-          <Image src={person.photo} alt="" fill sizes={sizes} priority className="select-none" style={style.img} draggable={false} />
+          <Image src={person.photo} alt="" fill sizes={sizes} priority={lead} loading={lead ? undefined : "lazy"} className="select-none" style={style.img} draggable={false} />
         </span>
       ) : (
-        <Cutout person={person} boxRatio={0.75} fill={0.95} sizes={sizes} priority />
+        <Cutout person={person} boxRatio={0.75} fill={0.95} sizes={sizes} priority={lead} />
       )}
     </span>
   );
@@ -150,7 +152,7 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
                     className="relative block aspect-[3/4] w-full origin-bottom"
                   >
                     <motion.span layoutId={`alum-${p.slug}`} className="absolute inset-0 block">
-                      <Figure person={p} sizes="(min-width: 1024px) 420px, 300px" />
+                      <Figure person={p} lead={k === 0} sizes="(min-width: 1024px) 420px, 300px" />
                     </motion.span>
                   </motion.button>
                 </motion.div>
@@ -335,7 +337,7 @@ export function PanelView({
               <li className="text-[#f5f1e8]/50">During this term:</li>
               {panel.wins.map((w) => (
                 <li key={w.id}>
-                  <Link href={w.href} className="inline-flex items-center gap-1.5 font-medium text-[#f5f1e8] underline decoration-[#3fcfca]/40 underline-offset-4 hover:text-[#3fcfca]">
+                  <Link href={w.href} className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#f5f1e8] underline decoration-[#3fcfca]/40 underline-offset-4 hover:text-[#3fcfca]">
                     <Trophy aria-hidden className="h-3.5 w-3.5 text-[#3fcfca]" />
                     {w.title}
                   </Link>

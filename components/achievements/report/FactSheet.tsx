@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowUpRight } from "lucide-react";
 import { ANTON, EASE } from "@/components/achievements/report/shared";

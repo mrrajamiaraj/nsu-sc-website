@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLive } from "@/lib/use-live";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
@@ -24,17 +25,20 @@ function Scoreboard({ results }: { results: HubEvent[] }) {
   const reduce = Boolean(useReducedMotion());
   const [i, setI] = useState(0);
   const [play, setPlay] = useState(false);
+  // Flips only once the page is idle, while the board is on screen.
+  const [box, live] = useLive<HTMLSpanElement>();
   useEffect(() => {
+    if (!live) return;
     setPlay(true);
     if (reduce || results.length < 2) return;
     const t = window.setInterval(() => setI((n) => (n + 1) % results.length), CYCLE);
     return () => window.clearInterval(t);
-  }, [reduce, results.length]);
+  }, [live, reduce, results.length]);
   const e = results[i];
   if (!e) return null;
   const rows = [e.code, sportLabel(e.sport) ?? "Tournament", e.champions[0].names];
   return (
-    <Link href={eventHref(e)} aria-label={`Latest result: ${e.name}, champions ${e.champions[0].names}`} className="group block rounded-xl border border-white/10 bg-[#071a19]/80 p-4 shadow-[inset_0_0_0_1px_rgba(245,241,232,0.03)] hover:border-[#3fcfca]/50">
+    <Link href={eventHref(e)} className="group block rounded-xl border border-white/10 bg-[#071a19]/80 p-4 shadow-[inset_0_0_0_1px_rgba(245,241,232,0.03)] hover:border-[#3fcfca]/50"><span className="sr-only">{`Latest result: ${e.name}, champions ${e.champions[0].names}`} </span>
       <span className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/55">
         Scoreboard
         <span className="flex items-center gap-1.5 text-[#3fcfca]">
@@ -42,7 +46,7 @@ function Scoreboard({ results }: { results: HubEvent[] }) {
           Latest results
         </span>
       </span>
-      <span aria-hidden className="mt-3 block space-y-1.5">
+      <span ref={box} aria-hidden className="mt-3 block space-y-1.5">
         {rows.map((text, r) => (
           <FlapText key={r} text={fit(text, r === 2 ? 18 : 12)} play={play} still={reduce} replay={i} delay={r * 120} accent={r === 0} className={cn(r === 0 ? "text-[22px]" : "text-[15px]")} />
         ))}

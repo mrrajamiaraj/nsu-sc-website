@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowUpRight, Minus, Plus, RotateCcw } from "lucide-react";
 import { CAMPUS_POINT } from "@/lib/contact-extras";
 import { cn } from "@/lib/utils";

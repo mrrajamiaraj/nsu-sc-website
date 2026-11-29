@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useSpring } from "framer-motion";
+import { m as motion, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, CalendarPlus, Check, ChevronRight, Share2 } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";

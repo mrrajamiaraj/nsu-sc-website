@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, X } from "lucide-react";
 import { DoubleRule, HRule, Kicker, Label, MONO, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink, VRule } from "@/components/blog/paper/Paper";

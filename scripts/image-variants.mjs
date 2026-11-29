@@ -15,7 +15,7 @@ const sharp = require("sharp");
 const { S3Client, ListObjectsV2Command, GetObjectCommand, PutObjectCommand, CopyObjectCommand } = require("@aws-sdk/client-s3");
 
 const APPLY = process.argv.includes("--apply");
-const WIDTHS = [96, 160, 320, 640, 1280]; // keep in step with VARIANT_WIDTHS in lib/image-loader.ts
+const WIDTHS = [96, 160, 320, 640, 960, 1280]; // keep in step with VARIANT_WIDTHS in lib/image-loader.ts
 const IMMUTABLE = "public, max-age=31536000, immutable";
 const ORIGINAL = /^[a-z0-9-]+\/[0-9a-f-]{36}\.webp$/i;
 

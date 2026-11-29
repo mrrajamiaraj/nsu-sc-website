@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { LazyMotionProvider } from "@/components/motion/LazyMotionProvider";
 import { SITE_URL } from "@/lib/constants";
 import { LITE_SCRIPT } from "@/lib/lite";
 import "./globals.css";
@@ -66,7 +67,7 @@ export default function RootLayout({
         className={`${display.variable} ${homeBody.variable} font-sans text-slate-100 antialiased`}
         style={{ ["--font-geist-sans" as string]: "var(--font-home)", ["--font-geist-mono" as string]: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }}
       >
-        {children}
+        <LazyMotionProvider>{children}</LazyMotionProvider>
         {/* Real-user LCP, INP, CLS and TTFB by route, in Vercel's Speed Insights tab. */}
         <SpeedInsights />
       </body>

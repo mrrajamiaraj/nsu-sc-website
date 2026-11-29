@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useLive } from "@/lib/use-live";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { CardFront, DISPLAY } from "@/components/members/album/Card";
@@ -53,8 +54,15 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
   const [riffle, setRiffle] = useState(false);
   const pausedUntil = useRef(0);
   const cycles = useRef(0);
+  // The deck stays still until the page is idle, and only shuffles while it's on screen.
+  const [box, live] = useLive<HTMLDivElement>();
+  const dealt = useRef(false);
 
-  useEffect(() => setOrder(shuffled(people)), [people]);
+  useEffect(() => {
+    if (!live || dealt.current) return;
+    dealt.current = true;
+    setOrder(shuffled(people));
+  }, [live, people]);
 
   const step = (d: 1 | -1) => {
     setDir(d);
@@ -63,7 +71,7 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
 
   // The shuffle loop.
   useEffect(() => {
-    if (reduce || hover || order.length < 2) return;
+    if (!live || reduce || hover || order.length < 2) return;
     const t = window.setInterval(() => {
       if (document.hidden || Date.now() < pausedUntil.current) return;
       cycles.current += 1;
@@ -75,7 +83,7 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
     }, CYCLE);
     return () => window.clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- step only reads state setters
-  }, [reduce, hover, order.length]);
+  }, [live, reduce, hover, order.length]);
 
   if (order.length === 0) return null;
   const front = order[pos];
@@ -91,6 +99,7 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
   return (
     <div className={cn("flex flex-col items-center", className)}>
       <div
+        ref={box}
         className="relative [height:calc(var(--deck-w)*4/3*1.12+56px)] w-[calc(var(--deck-w)+60px)] sm:w-[calc(var(--deck-w)+150px)]"
         onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
         onPointerLeave={() => setHover(false)}
@@ -115,7 +124,6 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
                     y: isFront ? (reduce ? 0 : [-16, 0]) : 6,
                     rotate: isFront ? 0 : rot * spread,
                     scale: isFront ? 1.12 : 1,
-                    filter: isFront ? "brightness(1)" : "brightness(0.7)",
                   }}
                   variants={{ gone: (d: 1 | -1) => (d === 1 ? { opacity: 0, x: -60, rotate: -12, scale: 1, transition: { duration: 0.45, ease: [0.4, 0, 0.2, 1] } } : { opacity: 0, transition: { duration: 0.25 } }) }}
                   exit="gone"
@@ -123,13 +131,17 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
                 >
                   {isFront ? (
                     <button type="button" data-cursor="flip" onClick={() => onOpen(person)} className="group/card absolute inset-0 block rounded-[14px] text-left"><span className="sr-only">{`Open ${person.name}'s card`} </span>
-                      <CardFront person={person} sizes="384px" />
+                      {/* The first front card (the president) is the page's main image. */}
+                      <CardFront person={person} sizes="384px" priority={pos === 0 && !dealt.current} />
                     </button>
                   ) : (
                     <span aria-hidden className="pointer-events-none absolute inset-0 block">
                       <CardFront person={person} sizes="384px" />
                     </span>
                   )}
+                  {/* Cards behind the front one sit at 70% brightness: a dark layer (opacity animates
+                      on the compositor) instead of an animated filter, which repaints every frame. */}
+                  <motion.span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] bg-black" initial={false} animate={{ opacity: isFront ? 0 : 0.3 }} transition={{ duration: 0.3 }} />
                 </motion.div>
               );
             })}

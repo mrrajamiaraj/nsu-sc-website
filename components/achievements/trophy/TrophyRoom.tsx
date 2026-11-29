@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { LayoutGroup, motion } from "framer-motion";
+import { LayoutGroup, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { ChampionshipBanners } from "@/components/home/ChampionshipBanners";

@@ -13,7 +13,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
+import { AnimatePresence, m as motion, useAnimationControls } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, Check } from "lucide-react";
 import { CopyEmailButton } from "@/components/contact/CopyEmailButton";
@@ -662,7 +662,7 @@ export const SentenceForm = forwardRef<
                     type="button"
                     disabled={count >= LIMIT}
                     onClick={() => addChip(chip.text)}
-                    className={cn(SMALL_LINK, "disabled:opacity-40")}
+                    className={cn(SMALL_LINK, "tap-44 disabled:opacity-40")}
                   >
                     {chip.label}
                   </button>

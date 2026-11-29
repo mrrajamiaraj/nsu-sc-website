@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import type { HeroTile } from "@/lib/about";
 
@@ -24,7 +24,7 @@ function Tile({ tile, index, progress }: { tile: HeroTile; index: number; progre
         alt=""
         fill
         sizes="(min-width: 768px) 34vw, 34vw"
-        priority={index < 3}
+        priority={index === 0}
         className="object-cover grayscale transition duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
       />
       {/* Teal duotone until hovered. */}

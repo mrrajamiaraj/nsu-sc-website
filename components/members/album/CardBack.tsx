@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Mail, MessageCircle, Phone } from "lucide-react";
 import { FacebookIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import { Face } from "@/components/members/album/Face";

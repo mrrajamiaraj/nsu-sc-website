@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ANTON } from "@/components/achievements/report/shared";
@@ -263,9 +263,8 @@ export function PlayerDeck({ groups }: { groups: SportGroup[] }) {
                               onPointerMove={onMove}
                               onPointerLeave={untilt}
                               onClick={(e) => open(p.slug, "card", e.currentTarget)}
-                              aria-label={`Open ${p.name}'s profile`}
                               className="group/card absolute inset-0 block rounded-[14px] text-left active:scale-[0.98]"
-                            >
+                            ><span className="sr-only">{`Open ${p.name}'s profile`} </span>
                               <PlayerCard p={p} sizes="320px" />
                             </button>
                           </div>

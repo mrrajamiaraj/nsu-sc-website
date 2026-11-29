@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, motion, useInView, useMotionValue, useSpring } from "framer-motion";
+import { AnimatePresence, m as motion, useInView, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, SlidersHorizontal, Trophy, X } from "lucide-react";
 import { useMedia, useRichPointer } from "@/components/contact/interaction/hooks";

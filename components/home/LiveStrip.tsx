@@ -142,7 +142,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
           <div className="min-w-0">
             <p className={cn("text-[13px] leading-snug", MUTED)}>{kickerLine}</p>
             <h2 id="live-title" className="mt-1 text-[26px] leading-none text-white sm:text-[32px] xl:whitespace-nowrap">
-              <Link href={`/events/${data.id}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">
+              <Link href={`/events/${data.id}`} className="tap-44 hover:underline hover:decoration-1 hover:underline-offset-4">
                 {data.name}
               </Link>
             </h2>

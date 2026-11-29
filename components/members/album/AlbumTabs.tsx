@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ALBUM_PAGES, type AlbumPage } from "@/lib/members-sheet";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export function AlbumTabs({ pages }: { pages: AlbumPage[] }) {
                   setActive(p.key);
                 }}
                 className={cn(
-                  "relative flex min-h-[42px] items-center rounded-t-[10px] border border-b-0 px-4 text-[13px] font-bold uppercase tracking-[0.14em] transition-[transform,background-color,color,border-color] duration-200",
+                  "relative flex min-h-[44px] items-center rounded-t-[10px] border border-b-0 px-4 text-[13px] font-bold uppercase tracking-[0.14em] transition-[transform,background-color,color,border-color] duration-200",
                   on
                     ? "-translate-y-1 border-[#3fcfca]/70 bg-[#0f2724] text-[#f5f1e8] shadow-[0_-3px_0_0_#3fcfca_inset]"
                     : "border-[#f5f1e8]/15 bg-[#0b2524]/95 text-[#f5f1e8]/60 hover:-translate-y-0.5 hover:text-[#f5f1e8]",

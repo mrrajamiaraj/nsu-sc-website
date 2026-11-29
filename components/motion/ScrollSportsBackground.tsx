@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { m as motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { CircleDot, Dumbbell, Flag, Medal, Target, Trophy } from "lucide-react";
 
 interface IconSpec {

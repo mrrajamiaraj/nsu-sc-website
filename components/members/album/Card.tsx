@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { SportIcon } from "@/components/home/SportIcon";
@@ -152,6 +152,9 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
   const reduce = Boolean(useReducedMotion());
   const rich = useRichPointer();
   const [hover, setHover] = useState(false);
+  // The shared-layout id that lifts this card into the dialog is only attached once someone
+  // reaches for the card (pointer, focus or touch): ninety tracked cards made the page slow to load.
+  const [armed, setArmed] = useState(false);
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 220, damping: 18 });
@@ -181,13 +184,20 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
       {!open && (
         <motion.button
           type="button"
-          layoutId={`album-card-${person.slug}`}
+          layoutId={armed ? `album-card-${person.slug}` : undefined}
           data-slug={person.slug}
           data-cursor="flip"
-          onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
+          onPointerDown={() => setArmed(true)}
+          onPointerEnter={(e) => {
+            setArmed(true);
+            if (e.pointerType === "mouse") setHover(true);
+          }}
           onPointerMove={onMove}
           onPointerLeave={reset}
-          onFocus={() => setHover(true)}
+          onFocus={() => {
+            setArmed(true);
+            setHover(true);
+          }}
           onBlur={reset}
           onClick={() => onOpen(person)}
           whileTap={{ scale: 0.97 }}

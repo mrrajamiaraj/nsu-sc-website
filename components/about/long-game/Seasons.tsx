@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { m as motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight } from "lucide-react";
 import { Ph } from "@/components/contact/extras/shared";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Cutout, Silhouette } from "@/components/teams/announcement/Cutout";
 import { ProfileDrawer } from "@/components/teams/announcement/ProfileDrawer";
@@ -30,9 +30,8 @@ function PersonCard({ person, currentId }: { person: ReportPerson; currentId: st
         <button
           type="button"
           onClick={(e) => open(p.slug, "list", e.currentTarget)}
-          aria-label={`${person.name}${person.role ? `, ${person.role}` : ""}. Open profile`}
           className="group block w-full text-left"
-        >
+        ><span className="sr-only">{`${person.name}${person.role ? `, ${person.role}` : ""}. Open profile`} </span>
           <span
             className={cn(
               "relative block aspect-[4/5] overflow-hidden rounded-[10px] bg-gradient-to-b from-[#0f302e] to-[#13312d] transition-shadow duration-200",

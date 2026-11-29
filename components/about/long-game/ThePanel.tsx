@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowRight, Mail, UserRound, X } from "lucide-react";
 import { FacebookIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import type { PanelPerson } from "@/lib/about";

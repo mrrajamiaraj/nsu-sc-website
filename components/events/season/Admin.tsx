@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { Check, Pencil, Plus, X } from "lucide-react";
 import type { RecordCheck } from "@/lib/events-series";
 import { MONO } from "@/components/events/season/parts";
