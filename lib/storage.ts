@@ -36,12 +36,13 @@ async function compressImage(buffer: Buffer): Promise<Buffer> {
 const IMMUTABLE = "public, max-age=31536000, immutable";
 
 // Smaller copies of an upload for the image loader (lib/image-loader.ts): <key>-w320.webp etc.
-// Only widths below the original's are made; the loader falls back to the original above that.
+// Every width is stored, because the loader can't know a photo's width. Sizes at or above the
+// original's width are the original itself (never enlarged).
 async function uploadVariants(key: string, image: Buffer) {
   const { width = 0 } = await sharp(image).metadata();
   await Promise.all(
-    VARIANT_WIDTHS.filter((w) => w < width).map(async (w) => {
-      const body = await sharp(image).resize({ width: w }).webp({ quality: w <= 160 ? 70 : 75, alphaQuality: 80 }).toBuffer();
+    VARIANT_WIDTHS.map(async (w) => {
+      const body = w < width ? await sharp(image).resize({ width: w }).webp({ quality: w <= 160 ? 70 : 75, alphaQuality: 80 }).toBuffer() : image;
       await r2.send(new PutObjectCommand({ Bucket: BUCKET, Key: key.replace(/\.webp$/, `-w${w}.webp`), Body: body, ContentType: "image/webp", CacheControl: IMMUTABLE }));
     }),
   );

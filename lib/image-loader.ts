@@ -1,6 +1,7 @@
 // next/image loader for the club's media (Cloudflare R2). Every upload is stored as a WebP
 // original (at most 1920px) plus smaller copies next to it: <key>-w96.webp … <key>-w1280.webp (96, 160, 320, 640, 960, 1280)
 // (lib/storage.ts makes them on upload; scripts/image-variants.mjs made them for older files).
+// Every size exists for every photo: a size wider than the photo is the original itself.
 // The loader picks the smallest copy at least as wide as the browser asks for, so a 36px logo
 // loads the 96px file instead of a 1920px original. No image optimizer runs anywhere.
 //

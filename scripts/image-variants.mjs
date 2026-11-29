@@ -55,8 +55,10 @@ async function handle(key) {
   const res = await r2.send(new GetObjectCommand({ Bucket, Key: key }));
   const image = Buffer.from(await res.Body.transformToByteArray());
   const { width = 0 } = await sharp(image).metadata();
-  for (const w of missing.filter((m) => m < width)) {
-    const body = await sharp(image).resize({ width: w }).webp({ quality: w <= 160 ? 70 : 75, alphaQuality: 80 }).toBuffer();
+  for (const w of missing) {
+    // Never enlarge: a size at or above the original's width is the original itself. The loader
+    // can't know each photo's width, so every size must exist.
+    const body = w < width ? await sharp(image).resize({ width: w }).webp({ quality: w <= 160 ? 70 : 75, alphaQuality: 80 }).toBuffer() : image;
     made++;
     bytes += body.length;
     if (APPLY) await r2.send(new PutObjectCommand({ Bucket, Key: key.replace(/\.webp$/, `-w${w}.webp`), Body: body, ContentType: "image/webp", CacheControl: IMMUTABLE }));
