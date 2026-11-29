@@ -26,9 +26,29 @@ Routes: `/`, `/events`, `/events/ncc/2026`, `/events/ncc/2019`, `/teams`, `/team
 
 ### Playwright suite (route × project)
 
-RESULTS_TABLE
+1070 checks passed, 0 failed, across 20 projects.
 
-✅ all checks pass · ⚠️ passes except the item in the notes · ❌ fails. Screenshot tests (`@visual`) are not in this table: their baselines have to be rendered on Linux in CI first (see "Screenshot baselines").
+| Route | chromium-360 | chromium-390 | chromium-768 | chromium-1366 | chromium-1920 | firefox-360 | firefox-390 | firefox-768 | firefox-1366 | firefox-1920 | webkit-360 | webkit-390 | webkit-768 | webkit-1366 | webkit-1920 | pixel-7 | galaxy-s9 | iphone-se | iphone-15 | ipad-mini |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `(overlay)` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/events` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/events/ncc/2026` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/events/ncc/2019` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/teams` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/teams/football-men` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/achievements` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/about` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/alumni` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/members` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/blog` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/blog/mridul-futsal-league-bangladesh-2026` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `/contact` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+✅ every check for that route passes in that project. `(overlay)` is the gallery lightbox test (focus stays inside, Esc closes). Tap targets are checked where a touch screen is emulated (Firefox can't emulate touch, so a narrow Firefox window is treated as a mouse user); the keyboard pass runs on desktop projects (not WebKit, where Safari only tabs to links with Option held). Screenshot tests (`@visual`) are not in this table: their baselines have to be rendered on Linux in CI first (see "Not covered").
+
+Known, deliberate tap-target exceptions (in `qa/e2e/responsive.spec.ts`): the contact and alumni-update forms, which are sentences with their blanks set in the text (WCAG 2.5.8 inline exception), and the alumni relay track, whose year segments are slices of one bar (the strip under it and the arrows are the large-target way to pick a panel).
 
 ### Accessibility (axe, serious + critical)
 

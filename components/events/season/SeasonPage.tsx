@@ -275,7 +275,7 @@ function RollOfHonour({ series, roll }: { series: SeasonProps["series"]; roll: S
                   {r.current ? (
                     <span className={cn(ANTON, "text-[18px] text-[#3fcfca]")}>{r.label}</span>
                   ) : (
-                    <Link href={r.href} className={cn(ANTON, "text-[18px] text-[#f5f1e8] hover:text-[#3fcfca]")}>
+                    <Link href={r.href} className={cn(ANTON, "tap-44 text-[18px] text-[#f5f1e8] hover:text-[#3fcfca]")}>
                       {r.label}
                     </Link>
                   )}
