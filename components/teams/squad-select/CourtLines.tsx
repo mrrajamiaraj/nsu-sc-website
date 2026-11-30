@@ -84,7 +84,7 @@ export function CourtLines({
   return (
     <div className={className ?? "absolute inset-0 bg-raised"}>
       <svg key={sport} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden className="absolute inset-0 h-full w-full p-[4%]">
-        <g fill="none" stroke="#f5f1e8" strokeOpacity={strength} strokeWidth={1.2} vectorEffect="non-scaling-stroke">
+        <g fill="none" stroke="currentColor" strokeOpacity={strength} strokeWidth={1.2} vectorEffect="non-scaling-stroke" className="text-ink">
           {shapes.map((s, i) => {
             const common = { vectorEffect: "non-scaling-stroke" as const, ...draw(i) };
             if (s.el === "rect") return <motion.rect key={i} {...common} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} />;

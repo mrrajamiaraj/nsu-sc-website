@@ -1858,3 +1858,53 @@ body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
 [data-theme="dark"] .text-accent\/45 {
   color: rgb(var(--c-accent) / 0.8);
 }
+
+/* ---- Team pages: the tactics strip ---- */
+.tactics-h {
+  height: 76px;
+  transition: height 200ms ease;
+}
+@media (min-width: 768px) {
+  .tactics-h {
+    height: 88px;
+  }
+}
+.tactics-strip[data-compact] .tactics-h {
+  height: 52px;
+}
+@media (min-width: 768px) {
+  .tactics-strip[data-compact] .tactics-h {
+    height: 56px;
+  }
+}
+.tactics-strip[data-compact] .tactics-dots {
+  display: none;
+}
+.tactics-pitch {
+  background: rgb(15 39 36); /* #0f2724 */
+}
+[data-theme="light"] .tactics-pitch {
+  background: rgb(233 228 216); /* #e9e4d8 */
+}
+/* A card the strip's dot just jumped to. */
+.player-flash {
+  animation: player-flash 1.6s ease-out;
+}
+@keyframes player-flash {
+  0%,
+  40% {
+    box-shadow: 0 0 0 3px rgb(var(--c-accent));
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tactics-h {
+    transition: none;
+  }
+  .player-flash {
+    animation: none;
+    outline: 3px solid rgb(var(--c-accent));
+  }
+}

@@ -118,9 +118,9 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
       <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage>
           <RosterFromUrl people={[...sheet.players, ...sheet.staff]}>
-            <LineupHero info={info} players={sheet.players} />
+            <LineupHero info={info} />
             {sheet.players.length > 0 || sheet.staff.length > 0 ? (
-              <TeamSheet groups={sheet.groups} officials={sheet.staff} cards={cards} />
+              <TeamSheet sport={slugify(sport)} groups={sheet.groups} officials={sheet.staff} cards={cards} />
             ) : null}
             <ProfileDrawer squadLabel={`${sport} — ${side}`} honours={honours} />
           </RosterFromUrl>

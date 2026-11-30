@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { useRoster } from "@/components/teams/announcement/RosterContext";
 import { OfficialsSection } from "@/components/teams/announcement/Officials";
+import { TacticsStrip } from "@/components/teams/announcement/TacticsStrip";
 import type { PanelPerson } from "@/lib/members-sheet";
 import type { SheetGroup, SheetPerson } from "@/lib/team-sheet";
 import { cn } from "@/lib/utils";
@@ -191,7 +192,7 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 // Order: the sticky sub-nav (Officials, then each player group), Officials, the squad
 // controls (search, Grid / List), then the player groups. Officials are never in the player
 // count, the search or the Grid / List views.
-export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; officials: SheetPerson[]; cards: Record<string, PanelPerson> }) {
+export function TeamSheet({ sport, groups, officials, cards }: { sport: string; groups: SheetGroup[]; officials: SheetPerson[]; cards: Record<string, PanelPerson> }) {
   const reduce = Boolean(useReducedMotion());
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -200,7 +201,6 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
     [groups, officials],
   );
   const [current, setCurrent] = useState(sections[0]?.id ?? "");
-  const nav = useRef<HTMLDivElement>(null);
   const players = useMemo(() => groups.flatMap((g) => g.people), [groups]);
   const q = query.trim();
   const found = players.filter((p) => matches(p, q)).length;
@@ -219,10 +219,6 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
     return () => io.disconnect();
   }, [view, sections]);
 
-  // Keep the active tab visible in the scrolling sub-nav on phones.
-  useEffect(() => {
-    nav.current?.querySelector<HTMLElement>(`[data-nav="${current}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [current]);
 
   const jump = (id: string) => {
     setCurrent(id);
@@ -232,29 +228,26 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
     window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), toGrid ? 60 : 0);
   };
 
+  // A dot on the strip: straight to that player's card, which flashes once.
+  const toPlayer = (p: SheetPerson) => {
+    const switching = view === "list" || Boolean(q);
+    if (view === "list") setView("grid");
+    if (q) setQuery("");
+    window.setTimeout(() => {
+      const card = document.getElementById(`player-${p.slug}`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      card.classList.remove("player-flash");
+      void card.offsetWidth; // restart the flash
+      card.classList.add("player-flash");
+      window.setTimeout(() => card.classList.remove("player-flash"), 1700);
+    }, switching ? 80 : 0);
+  };
+
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-      {/* Sticky sub-nav: groups with counts. */}
-      <div className="sticky top-[84px] z-30 -mx-4 border-b border-hi/10 bg-page/92 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <nav aria-label="Team sheet">
-          <div ref={nav} className="no-scrollbar flex gap-6 overflow-x-auto">
-            {sections.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                data-nav={s.id}
-                aria-current={current === s.id ? "true" : undefined}
-                onClick={() => jump(s.id)}
-                className={cn("relative shrink-0 py-4 text-[14px] font-semibold", current === s.id ? "text-accent" : "text-ink/65 hover:text-ink")}
-              >
-                {s.label}
-                {s.count !== null && <span className="tabular-nums text-ink/60"> {s.count}</span>}
-                {current === s.id && <motion.span layoutId="sheet-underline" aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#3fcfca]" />}
-              </button>
-            ))}
-          </div>
-        </nav>
-      </div>
+      {/* The tactics strip: zones per position group on the sport's field; sticks while scrolling. */}
+      <TacticsStrip sport={sport} groups={groups} officials={officials} current={current} onJump={jump} onPlayer={toPlayer} />
 
       {officials.length > 0 && (
         <div className="mt-10">
@@ -313,7 +306,7 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
                 {g.people.map((p) => {
                   const hit = matches(p, q);
                   return (
-                    <li key={p.id}>
+                    <li key={p.id} id={`player-${p.slug}`} className="scroll-mt-48 rounded-xl">
                       <PlayerCard person={p} dim={Boolean(q) && !hit} hit={Boolean(q) && hit} />
                     </li>
                   );
