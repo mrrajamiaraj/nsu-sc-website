@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { anton } from "@/components/achievements/report/fonts";
-import { PlayerDeck } from "@/components/teams/deck/PlayerDeck";
 import { TeamsPlayers } from "@/components/teams/deck/TeamsPlayers";
 import { OrbitHero } from "@/components/teams/orbit/OrbitHero";
 import { SquadsFromUrl } from "@/components/teams/FromUrl";
@@ -21,10 +20,10 @@ export const metadata: Metadata = {
 // Static; refreshed hourly and whenever a squad, player or member is saved in the admin.
 export const revalidate = 3600;
 
-// The club orbit (sports circling the crest), then "Squad select" (the squads by sport, each with
-// a Men / Women switch; the default squad is in the HTML, one asked for in the address bar is
-// picked in the browser), the player deck, and the trials band. Players for the orbit's faces
-// and the deck load after the page paints, from /api/teams/deck.
+// The club orbit (seven sports circling the crest), then "Squad select" (the squads by sport,
+// each with a Men / Women switch and its roster; the default squad is in the HTML, one asked
+// for in the address bar is picked in the browser), then the trials band. The players behind
+// the roster's player cards load after the page paints, from /api/teams/deck.
 export default async function TeamsPage() {
   const [teams, playersByTeam, staffByTeam, achievements, registration, crest] = await Promise.all([
     getTeams(),
@@ -42,11 +41,11 @@ export default async function TeamsPage() {
   return (
     <HomeMotionConfig>
       <div className={`${anton.variable} -mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
-        <ContactStage>
+        <ContactStage ring="photos">
           <TeamsPlayers>
             <OrbitHero groups={groups} crest={crest} athletes={athletes} squads={squadCount} titles={titleCount(achievements)} />
             <SquadsFromUrl groups={groups} signup={{ open: club.open, formUrl: club.formUrl }} club={club}>
-              {groups.length > 0 ? <PlayerDeck groups={groups} /> : <p className="mx-auto max-w-[1280px] px-4 text-[#f5f1e8]/60 sm:px-6 lg:px-8">No squads have been added yet.</p>}
+              {groups.length === 0 && <p className="mx-auto max-w-[1280px] px-4 text-[#f5f1e8]/60 sm:px-6 lg:px-8">No squads have been added yet.</p>}
             </SquadsFromUrl>
           </TeamsPlayers>
         </ContactStage>

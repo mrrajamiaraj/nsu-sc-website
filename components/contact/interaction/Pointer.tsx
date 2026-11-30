@@ -27,7 +27,7 @@ function modeFor(target: EventTarget | null): CursorMode {
 // ring grows over links and buttons, reads VIEW over photos, DRAG over the map, FLIP over album cards, READ over
 // Gazette stories, and
 // turns into a thin I-beam over text fields. Off on touch screens and with reduced motion.
-export function CustomCursor() {
+export function CustomCursor({ ring: ringMode = "all" }: { ring?: "all" | "photos" }) {
   const on = useRichPointer();
   const [mode, setMode] = useState<CursorMode>("default");
   // Over an event tagged with data-cursor-sport, the ring shows that sport's icon.
@@ -72,7 +72,7 @@ export function CustomCursor() {
 
   if (!on || typeof document === "undefined") return null;
   const label = mode === "view" ? "View" : mode === "drag" ? "Drag" : mode === "flip" ? "Flip" : mode === "read" ? "Read" : null;
-  const ringScale = mode === "link" || label || sport ? 1 : mode === "text" ? 0 : 36 / 56;
+  const ringScale = ringMode === "photos" ? (mode === "view" ? 1 : 0) : mode === "link" || label || sport ? 1 : mode === "text" ? 0 : 36 / 56;
 
   return createPortal(
     <div aria-hidden className={cn("pointer-events-none fixed inset-0 z-[200] transition-opacity duration-150", visible ? "opacity-100" : "opacity-0")}>

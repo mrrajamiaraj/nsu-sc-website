@@ -1,7 +1,7 @@
 import { ChessKnight, Trophy, Volleyball, type LucideProps } from "lucide-react";
 
 // Outline sport marks for squad cards that have no photo yet. Lucide has no football,
-// cricket, badminton, table tennis or basketball icons, so those are drawn here in the
+// cricket, badminton, table tennis, basketball or handball icons, so those are drawn here in the
 // same style (24px grid, round caps, stroke only) and take the same props.
 type IconProps = Omit<LucideProps, "ref">;
 
@@ -62,12 +62,24 @@ const Basketball = (props: IconProps) => (
   </Outline>
 );
 
+// A player jumping to throw: the handball shot.
+const Handball = (props: IconProps) => (
+  <Outline {...props}>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="9.5" cy="5.5" r="2" />
+    <path d="M9.5 8 8.6 14.8" />
+    <path d="m9.3 10 5.9-3.7M9.3 10 5.6 12.6" />
+    <path d="m8.6 14.8 3.6 6M8.6 14.8 5 19.6" />
+  </Outline>
+);
+
 const ICONS: [RegExp, (props: IconProps) => JSX.Element][] = [
   [/table\s*tennis|ping\s*pong/i, TableTennis],
   [/football|soccer|futsal/i, Football],
   [/cricket/i, Cricket],
   [/badminton/i, Badminton],
   [/basketball/i, Basketball],
+  [/handball/i, Handball],
   [/volleyball/i, (props) => <Volleyball {...props} />],
   [/chess/i, (props) => <ChessKnight {...props} />],
 ];

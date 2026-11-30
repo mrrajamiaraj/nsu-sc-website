@@ -44,7 +44,7 @@ export interface Squad {
   captain: { name: string; photo: string | null } | null;
   staff: SquadStaff | null;
   lastResult: { title: string; href: string } | null;
-  faces: SquadFace[]; // up to 12, photos first
+  faces: SquadFace[]; // every athlete, photos first
   /** Open places while the squad is below its target size (thin squads only). */
   spotsOpen: number | null;
 }
@@ -154,7 +154,6 @@ export function buildSquads(
       lastResult: squadHonours(team, achievements)[0] ?? null,
       faces: [...athletes]
         .sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)))
-        .slice(0, 12)
         .map((p) => ({ id: p.id, name: p.name, photo: p.photo, position: cleanPosition(p.position) })),
       spotsOpen: target && count > 0 && count < target ? target - count : null,
     };

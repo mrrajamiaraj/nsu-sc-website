@@ -2,13 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { AnimatePresence, m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { CourtLines } from "@/components/teams/squad-select/CourtLines";
+import { useRoster } from "@/components/teams/announcement/RosterContext";
+import { usePlayers } from "@/components/teams/deck/TeamsPlayers";
 import { BLUR, EASE, trialsHref } from "@/components/teams/squad-select/shared";
 import { GENDERS, GENDER_LABEL, type Gender, type SportGroup, type Squad, type SquadFace } from "@/lib/squads";
 import { cn } from "@/lib/utils";
@@ -196,40 +198,136 @@ function InfoRow({ squad }: { squad: Squad }) {
   );
 }
 
-// 40px faces overlapping by 8px; 34px on phones so twelve fit across.
-function Face({ face }: { face: SquadFace }) {
+// ---- The roster: up to 10 faces (56px, overlapping), then "+N more" opens the whole squad.
+// Faces and portraits open the player card (the same profile drawer as the squad pages).
+
+const SHOWN = 10;
+const FACE_CROP = { objectPosition: "center 20%" } as const;
+
+/** Opens a player's card by their id (the players list loads after the page paints). */
+function useOpenPlayer() {
+  const players = usePlayers();
+  const { open } = useRoster();
+  return (id: string, el: HTMLElement) => {
+    const slug = players?.find((p) => p.id === id)?.slug;
+    if (slug) open(slug, "card", el);
+  };
+}
+
+function Face({ face, openPlayer }: { face: SquadFace; openPlayer: (id: string, el: HTMLElement) => void }) {
+  const [tapped, setTapped] = useState(false);
+  const touch = useRef(false);
+  const label = [face.name, face.position].filter(Boolean).join(" · ");
   return (
-    <li className="group/face relative -ml-2 first:ml-0 hover:z-10 focus-within:z-10">
-      <span className="block h-[34px] w-[34px] overflow-hidden rounded-full ring-2 ring-[#0b2524] transition-transform duration-150 group-hover/face:-translate-y-1 sm:h-10 sm:w-10">
-        {face.photo ? (
-          <Image src={face.photo} alt={face.name} width={40} height={40} loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <span role="img" aria-label={face.name} className="flex h-full w-full items-center justify-center bg-[#123a38] text-[12px] font-semibold text-[#f5f1e8]">
-            {initials(face.name)}
-          </span>
+    <li className={cn("group/face relative -ml-[10px] first:ml-0 hover:z-20 focus-within:z-20", tapped && "z-20")}>
+      <button
+        type="button"
+        data-cursor="view"
+        aria-label={`${label}. Open the player card`}
+        onPointerDown={(e) => (touch.current = e.pointerType === "touch")}
+        onBlur={() => setTapped(false)}
+        onClick={(e) => {
+          // Touch: the first tap shows the name, the second opens the card.
+          if (touch.current && !tapped) {
+            setTapped(true);
+            return;
+          }
+          setTapped(false);
+          openPlayer(face.id, e.currentTarget);
+        }}
+        className={cn(
+          "block h-14 w-14 overflow-hidden rounded-full bg-[#123a38] ring-2 ring-[#0b1a18] transition-transform duration-150 group-hover/face:-translate-y-1.5 focus-visible:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-[#3fcfca]",
+          tapped && "-translate-y-1.5",
         )}
-      </span>
+      >
+        {face.photo ? (
+          <Image src={face.photo} alt="" width={56} height={56} loading="lazy" className="h-full w-full object-cover" style={FACE_CROP} />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center text-[14px] font-semibold text-[#f5f1e8]">{initials(face.name)}</span>
+        )}
+      </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[14rem] -translate-x-1/2 translate-y-1 rounded-md bg-[#f5f1e8] px-2.5 py-1.5 text-center text-[12px] leading-tight text-[#0b2524] opacity-0 shadow-lg transition duration-150 group-hover/face:translate-y-0 group-hover/face:opacity-100"
+        className={cn(
+          "pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[14rem] -translate-x-1/2 translate-y-1 rounded-md bg-[#f5f1e8] px-2.5 py-1.5 text-center text-[12px] font-semibold leading-tight text-[#0b2524] opacity-0 shadow-lg transition duration-150 group-hover/face:translate-y-0 group-hover/face:opacity-100 group-focus-within/face:translate-y-0 group-focus-within/face:opacity-100",
+          tapped && "translate-y-0 opacity-100",
+        )}
       >
-        <span className="block font-semibold">{face.name}</span>
-        {face.position && <span className="block text-[#0b2524]/70">{face.position}</span>}
+        {label}
       </span>
     </li>
   );
 }
 
 function Faces({ squad }: { squad: Squad }) {
-  const more = squad.athletes - squad.faces.length;
+  const reduce = Boolean(useReducedMotion());
+  const openPlayer = useOpenPlayer();
+  const [all, setAll] = useState(false);
+  const more = squad.faces.length - SHOWN;
+  const gridId = `roster-${squad.slug}`;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <ul aria-label={`Players in the ${squad.teamName} squad`} className="flex">
-        {squad.faces.map((face) => (
-          <Face key={face.id} face={face} />
-        ))}
-      </ul>
-      {more > 0 && <span className="text-[14px] font-medium text-[#f5f1e8]/70">+{more} more</span>}
+    <div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-8">
+        <ul aria-label={`Players in the ${squad.teamName} squad`} className="flex flex-wrap gap-y-2">
+          {squad.faces.slice(0, SHOWN).map((face) => (
+            <Face key={face.id} face={face} openPlayer={openPlayer} />
+          ))}
+        </ul>
+        {more > 0 && (
+          <button
+            type="button"
+            aria-expanded={all}
+            aria-controls={gridId}
+            onClick={() => setAll((v) => !v)}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-4 text-[14px] font-semibold text-[#f5f1e8]/85 hover:border-[#3fcfca] hover:text-[#3fcfca] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]"
+          >
+            {all ? "Show less" : `+${more} more`}
+          </button>
+        )}
+      </div>
+      <AnimatePresence initial={false}>
+        {all && (
+          <motion.div
+            id={gridId}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={reduce ? { duration: 0.15 } : { duration: 0.4, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <ul aria-label={`Full ${squad.teamName} squad`} className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-3 gap-y-5 pt-6">
+              {squad.faces.map((face) => (
+                <li key={face.id} className="flex flex-col items-center text-center">
+                  <button
+                    type="button"
+                    data-cursor="view"
+                    aria-label={`${[face.name, face.position].filter(Boolean).join(", ")}. Open the player card`}
+                    onClick={(e) => openPlayer(face.id, e.currentTarget)}
+                    className="group/p block h-24 w-24 overflow-hidden rounded-full bg-[#123a38] ring-2 ring-[#0b1a18] transition-transform duration-150 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-[#3fcfca]"
+                  >
+                    {face.photo ? (
+                      <Image src={face.photo} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover" style={FACE_CROP} />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-[20px] font-semibold text-[#f5f1e8]">{initials(face.name)}</span>
+                    )}
+                  </button>
+                  <span className="mt-2 block text-[14px] font-semibold leading-tight text-[#f5f1e8]">{face.name}</span>
+                  {face.position && <span className="mt-0.5 block text-[12px] text-[#f5f1e8]/60">{face.position}</span>}
+                </li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              aria-controls={gridId}
+              aria-expanded
+              onClick={() => setAll(false)}
+              className="mt-5 inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline"
+            >
+              Show less
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -384,7 +482,6 @@ export function Stage({
 
       <Tilt className="relative">
         <div
-          data-cursor={squad.photo && squad.athletes > 0 ? "view" : undefined}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipe.current = null)}

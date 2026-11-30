@@ -8,22 +8,32 @@ import { ArrowUpRight } from "lucide-react";
 import { ANTON } from "@/components/achievements/report/shared";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { SportIcon } from "@/components/home/SportIcon";
-import { initials } from "@/components/teams/announcement/Cutout";
-import { useRoster } from "@/components/teams/announcement/RosterContext";
-import { usePlayers } from "@/components/teams/deck/TeamsPlayers";
 import { selectSquad } from "@/components/teams/squad-select/shared";
 import { GENDERS, GENDER_LABEL, type SportGroup } from "@/lib/squads";
-import type { DeckPlayer } from "@/lib/teams-deck";
 import { cn } from "@/lib/utils";
 
-// ---- Geometry, as fractions of the orbit's size (--o): lane radius 205/520, inner ring 120/520.
-const LANE = 205 / 520;
-const INNER = 120 / 520;
-const pos = (deg: number, r: number) => ({ x: Math.sin((deg * Math.PI) / 180) * r, y: -Math.cos((deg * Math.PI) / 180) * r });
-const at = (deg: number, r: number): CSSProperties => {
-  const p = pos(deg, r);
-  return { left: `${50 + p.x * 100}%`, top: `${50 + p.y * 100}%` };
+// ---- The seven sports on the orbit, clockwise from the top. Each matches a squad group by
+// slug; a sport without squads yet invites interest instead.
+const ORBIT_SPORTS = [
+  { slug: "football", name: "Football" },
+  { slug: "cricket", name: "Cricket" },
+  { slug: "volleyball", name: "Volleyball" },
+  { slug: "basketball", name: "Basketball" },
+  { slug: "table-tennis", name: "Table Tennis" },
+  { slug: "handball", name: "Handball" },
+  { slug: "badminton", name: "Badminton" },
+];
+const STEP = 360 / ORBIT_SPORTS.length; // about 51.4 degrees
+
+// A point on the lane (radius --r), as offsets from the orbit's centre.
+const unit = (deg: number) => ({ x: Math.sin((deg * Math.PI) / 180), y: -Math.cos((deg * Math.PI) / 180) });
+const at = (deg: number): CSSProperties => {
+  const p = unit(deg);
+  return { left: `calc(50% + var(--r) * ${p.x.toFixed(4)})`, top: `calc(50% + var(--r) * ${p.y.toFixed(4)})` };
 };
+
+// "Register interest": the trials enquiry on the contact form, opening with "About Handball squad: ".
+const interestHref = (name: string) => `/contact?topic=trials&about=${encodeURIComponent(`${name} squad`)}#contact-form`;
 
 // ---- Stats under the title (split-flap; the server renders the real figures)
 
@@ -65,32 +75,13 @@ function lastLine(g: SportGroup) {
   return { counts: counts.join(" · "), result: result?.title ?? null };
 }
 
-// Two players per sport for the inner ring, picked at random on each visit (photos only).
-function pickFaces(players: DeckPlayer[], sports: string[]): DeckPlayer[] {
-  const out: DeckPlayer[] = [];
-  for (const s of sports) {
-    const pool = players.filter((p) => p.squad.sportSlug === s && p.photo);
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    out.push(...pool.slice(0, 2));
-  }
-  return out.slice(0, 10);
-}
-
 function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }) {
-  const players = usePlayers();
-  const { open } = useRoster();
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(null);
-  const [face, setFace] = useState<string | null>(null);
   const [offscreen, setOffscreen] = useState(false);
   const [spin, setSpin] = useState<string | null>(null);
   const lastPointer = useRef<string>("mouse");
-  const sports = groups.slice(0, 5);
-  const step = 360 / Math.max(1, sports.length);
-  const faces = useMemo(() => (players ? pickFaces(players, sports.map((g) => g.slug)) : []), [players, sports]);
+  const bySlug = useMemo(() => new Map(groups.map((g) => [g.slug, g])), [groups]);
 
   // Pause off-screen and in a hidden tab.
   useEffect(() => {
@@ -103,115 +94,108 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
     return () => (io.disconnect(), document.removeEventListener("visibilitychange", vis));
   }, []);
 
-  const choose = (g: SportGroup) => {
-    // Phones: the first tap shows the card, the second goes to the squad.
-    if (lastPointer.current === "touch" && active !== g.slug) {
-      setActive(g.slug);
+  // A tapped-open tooltip closes on a tap anywhere else.
+  useEffect(() => {
+    if (!active) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest(`[data-orbit-badge="${active}"]`)) setActive(null);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [active]);
+
+  const choose = (slug: string) => {
+    const g = bySlug.get(slug);
+    // No squad yet: the click shows "Squad coming soon".
+    if (!g) {
+      setActive(slug);
       return;
     }
-    setSpin(g.slug);
+    // Phones: the first tap shows the card, the second goes to the squad.
+    if (lastPointer.current === "touch" && active !== slug) {
+      setActive(slug);
+      return;
+    }
+    setSpin(slug);
     window.setTimeout(() => setSpin(null), 520);
     const gender = GENDERS.find((x) => g.squads[x]) ?? "men";
     selectSquad({ sport: g.slug, gender, scroll: true, from: "orbit" });
     document.getElementById("squad-select")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   };
-  const paused = offscreen || active !== null || face !== null;
+  const paused = offscreen || active !== null;
 
   return (
     <div ref={root} className="orbit mx-auto" data-paused={paused} onPointerDown={(e) => (lastPointer.current = e.pointerType)}>
-      {/* Lanes: two hairlines with dashed markings between, and the inner ring. */}
-      <svg aria-hidden viewBox="0 0 520 520" className="absolute inset-0 h-full w-full overflow-visible">
-        <circle cx="260" cy="260" r="210" fill="none" stroke="#f5f1e8" strokeOpacity="0.1" pathLength={1} className="orbit-draw" />
-        <circle cx="260" cy="260" r="200" fill="none" stroke="#f5f1e8" strokeOpacity="0.1" pathLength={1} className="orbit-draw" />
-        <circle cx="260" cy="260" r="205" fill="none" stroke="#f5f1e8" strokeOpacity="0.07" strokeDasharray="3 9" />
-        <circle cx="260" cy="260" r="120" fill="none" stroke="#f5f1e8" strokeOpacity="0.06" pathLength={1} className="orbit-draw" />
+      {/* The lane: two hairlines with dashed markings between, on the badge circle. */}
+      <svg aria-hidden viewBox="0 0 400 400" className="absolute left-[38px] top-[38px] h-[calc(100%-76px)] w-[calc(100%-76px)] overflow-visible">
+        <circle cx="200" cy="200" r="204" fill="none" stroke="#f5f1e8" strokeOpacity="0.1" pathLength={1} className="orbit-draw" />
+        <circle cx="200" cy="200" r="196" fill="none" stroke="#f5f1e8" strokeOpacity="0.1" pathLength={1} className="orbit-draw" />
+        <circle cx="200" cy="200" r="200" fill="none" stroke="#f5f1e8" strokeOpacity="0.07" strokeDasharray="3 9" />
       </svg>
 
-      {/* Outer ring: spokes, trails and the sport badges. */}
+      {/* The ring of sport badges, turning clockwise. */}
       <div className="orbit-ring orbit-anim absolute inset-0">
-        <svg aria-hidden viewBox="0 0 520 520" className="absolute inset-0 h-full w-full">
-          {sports.map((g, i) => {
-            const p = pos(i * step, 205);
-            return <line key={g.slug} x1="260" y1="260" x2={260 + p.x} y2={260 + p.y} stroke={active === g.slug ? "#3fcfca" : "#f5f1e8"} strokeOpacity={active === g.slug ? 0.8 : 0.06} strokeWidth={active === g.slug ? 1.5 : 1} className={active === g.slug ? "orbit-spoke-on" : undefined} />;
-          })}
-        </svg>
-        {sports.map((g, i) => (
-          <span key={`t-${g.slug}`} aria-hidden className="orbit-trail" style={{ "--a": `${i * step}deg` } as CSSProperties} />
+        {ORBIT_SPORTS.map((s, i) => (
+          <span key={`t-${s.slug}`} aria-hidden className="orbit-trail" style={{ "--a": `${i * STEP}deg` } as CSSProperties} />
         ))}
-        {sports.map((g, i) => {
-          const p = pos(i * step, LANE);
-          const on = active === g.slug;
-          const info = lastLine(g);
+        {ORBIT_SPORTS.map((s, i) => {
+          const g = bySlug.get(s.slug);
+          const p = unit(i * STEP);
+          const on = active === s.slug;
+          const info = g ? lastLine(g) : null;
           return (
             <div
-              key={g.slug}
-              className="orbit-launch absolute z-[2] h-[calc(var(--o)*0.17)] w-[calc(var(--o)*0.17)] -translate-x-1/2 -translate-y-1/2"
-              style={{ ...at(i * step, LANE), "--from-x": `calc(var(--o) * ${(-p.x).toFixed(4)})`, "--from-y": `calc(var(--o) * ${(-p.y).toFixed(4)})`, animationDelay: `${600 + i * 90}ms` } as CSSProperties}
+              key={s.slug}
+              className={cn("orbit-launch absolute h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2", on ? "z-[5]" : "z-[2]")}
+              style={{ ...at(i * STEP), "--from-x": `calc(var(--r) * ${(-p.x).toFixed(4)})`, "--from-y": `calc(var(--r) * ${(-p.y).toFixed(4)})`, animationDelay: `${600 + i * 90}ms` } as CSSProperties}
             >
-              <div className="orbit-upright relative h-full w-full">
+              {/* Upright wrapper: the badge, its label and its tooltip turn back together. */}
+              <div
+                data-orbit-badge={s.slug}
+                className="orbit-upright relative h-full w-full"
+                onPointerEnter={(e) => e.pointerType === "mouse" && setActive(s.slug)}
+                onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
+                onFocus={() => setActive(s.slug)}
+                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setActive(null)}
+              >
                 <button
                   type="button"
-                  aria-label={`${g.name}: ${info.counts}${info.result ? `. Last result: ${info.result}` : ""}. Show the squad.`}
-                  aria-describedby={on ? `orbit-tip-${g.slug}` : undefined}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setActive(g.slug)}
-                  onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-                  onFocus={() => setActive(g.slug)}
-                  onBlur={() => setActive(null)}
-                  onClick={() => choose(g)}
+                  aria-label={info ? `${s.name}: ${info.counts}${info.result ? `. Last result: ${info.result}` : ""}. Show the squad.` : `${s.name}: squad coming soon`}
+                  aria-describedby={on ? `orbit-tip-${s.slug}` : undefined}
+                  aria-expanded={g ? undefined : on}
+                  onClick={() => choose(s.slug)}
                   className={cn(
-                    "flex h-full w-full flex-col items-center justify-center rounded-full border-[1.5px] bg-[#13312d] text-[#f5f1e8] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] transition-[transform,border-color,box-shadow] duration-300 focus-visible:outline-none active:scale-[0.97]",
-                    on ? "scale-125 border-[#3fcfca] shadow-[0_0_24px_rgba(63,207,202,0.45)]" : "border-[#3fcfca]/40",
-                    spin === g.slug && "orbit-spin-once",
+                    "flex h-full w-full flex-col items-center justify-center gap-[2px] rounded-full border-[1.5px] bg-[#13312d] px-1 text-[#f5f1e8] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] transition-[transform,border-color,box-shadow] duration-300 focus-visible:outline-none active:scale-[0.97]",
+                    on ? "scale-[1.2] border-[#3fcfca] shadow-[0_0_24px_rgba(63,207,202,0.45)]" : "border-[#3fcfca]/40",
+                    spin === s.slug && "orbit-spin-once",
                   )}
                 >
-                  <span aria-hidden className={`orbit-icon-${g.slug} block`}>
-                    <SportIcon sport={g.name} strokeWidth={1.6} className="h-[calc(var(--o)*0.07)] w-[calc(var(--o)*0.07)]" />
+                  <span aria-hidden className={`orbit-icon-${s.slug} block`}>
+                    <SportIcon sport={s.name} strokeWidth={1.6} className="h-[18px] w-[18px]" />
+                  </span>
+                  <span aria-hidden className="block max-w-[70px] text-center text-[11px] font-medium uppercase leading-none tracking-[-0.03em] text-[#f5f1e8]/85 [font-family:var(--font-home),system-ui,sans-serif]">
+                    {s.name}
                   </span>
                 </button>
-                <span aria-hidden className="pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f5f1e8]/75 md:text-[11px]">
-                  {g.name}
-                </span>
                 {on && (
-                  <span id={`orbit-tip-${g.slug}`} role="tooltip" className="absolute left-1/2 top-[calc(100%+28px)] z-10 w-[220px] -translate-x-1/2 rounded-lg border border-white/15 bg-[#0b1a18]/95 p-3 text-left shadow-2xl backdrop-blur">
-                    <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-[#3fcfca]">{g.name}</span>
-                    <span className="mt-1 block text-[13px] text-[#f5f1e8]">{info.counts}</span>
-                    {info.result && <span className="mt-1 block text-[12px] leading-snug text-[#f5f1e8]/70">Last result: {info.result}</span>}
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Inner ring: two players per sport, the other way round. */}
-      <div className="orbit-inner orbit-anim absolute inset-0">
-        {faces.map((p, i) => {
-          const dim = active && p.squad.sportSlug !== active;
-          const lit = (active && p.squad.sportSlug === active) || face === p.slug;
-          return (
-            <div key={p.slug} className="absolute z-[1] h-[calc(var(--o)*0.069)] w-[calc(var(--o)*0.069)] -translate-x-1/2 -translate-y-1/2" style={at(i * (360 / faces.length) + 18, INNER)}>
-              <div className="orbit-upright relative h-full w-full">
-                <button
-                  type="button"
-                  aria-label={`${p.name}, ${p.role ?? "player"}, ${p.squad.label}`}
-                  onPointerEnter={() => setFace(p.slug)}
-                  onPointerLeave={() => setFace(null)}
-                  onFocus={() => setFace(p.slug)}
-                  onBlur={() => setFace(null)}
-                  onClick={(e) => open(p.slug, "card", e.currentTarget)}
-                  className={cn("tap-44 relative block h-full w-full overflow-hidden rounded-full bg-[#13312d] ring-1 ring-[#3fcfca]/70 transition duration-300 hover:scale-125 focus-visible:scale-125", lit ? "grayscale-0" : "grayscale", dim && "opacity-30")}
-                >
-                  {p.photo ? (
-                    <Image src={p.photo} alt="" fill sizes="48px" className="object-cover object-top" />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center text-[10px] font-bold text-[#f5f1e8]/70">{initials(p.name)}</span>
-                  )}
-                </button>
-                {face === p.slug && (
-                  <span role="tooltip" className="pointer-events-none absolute left-1/2 top-[calc(100%+8px)] z-20 w-max max-w-[200px] -translate-x-1/2 rounded-md border border-white/15 bg-[#0b1a18]/95 px-2.5 py-1.5 text-left shadow-xl">
-                    <span className="block text-[12px] font-semibold text-[#f5f1e8]">{p.name}</span>
-                    <span className="block text-[11px] text-[#f5f1e8]/65">{[p.role, p.squad.label].filter(Boolean).join(" · ")}</span>
+                  // The 14px top padding bridges the gap, so the mouse can reach the link.
+                  <span id={`orbit-tip-${s.slug}`} role="tooltip" className="absolute left-1/2 top-full z-10 block w-[220px] -translate-x-1/2 pt-[14px] text-left">
+                    <span className="block rounded-lg border border-white/15 bg-[#0b1a18]/95 p-3 shadow-2xl backdrop-blur">
+                      <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-[#3fcfca]">{s.name}</span>
+                      {info ? (
+                        <>
+                          <span className="mt-1 block text-[13px] text-[#f5f1e8]">{info.counts}</span>
+                          {info.result && <span className="mt-1 block text-[12px] leading-snug text-[#f5f1e8]/70">Last result: {info.result}</span>}
+                        </>
+                      ) : (
+                        <>
+                          <span className="mt-1 block text-[13px] text-[#f5f1e8]">Squad coming soon</span>
+                          <Link href={interestHref(s.name)} className="mt-2 inline-flex min-h-[32px] items-center text-[13px] font-semibold text-[#3fcfca] hover:text-[#6fe0dc]">
+                            Register interest →
+                          </Link>
+                        </>
+                      )}
+                    </span>
                   </span>
                 )}
               </div>
@@ -225,11 +209,11 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
         type="button"
         onClick={() => document.getElementById("squad-select")?.scrollIntoView({ behavior: "smooth", block: "start" })}
         aria-label="NSU Games & Sports Club: go to the squads"
-        className="orbit-crest-in group absolute left-1/2 top-1/2 z-[3] h-[calc(var(--o)*0.27)] w-[calc(var(--o)*0.27)] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        className="orbit-crest-in group absolute left-1/2 top-1/2 z-[3] h-[calc(var(--r)*0.68)] w-[calc(var(--r)*0.68)] -translate-x-1/2 -translate-y-1/2 rounded-full"
       >
         <span className="orbit-breathe absolute inset-0 rounded-full bg-[#0f2724]" />
         <span className="absolute inset-[16%] block transition-transform duration-300 group-hover:rotate-[8deg]">
-          {crest ? <Image src={crest} alt="" fill sizes="96px" className="object-contain" priority /> : <span className={cn(ANTON, "flex h-full items-center justify-center text-[28px] text-[#3fcfca]")}>NSU</span>}
+          {crest ? <Image src={crest} alt="" fill sizes="140px" className="object-contain" priority /> : <span className={cn(ANTON, "flex h-full items-center justify-center text-[28px] text-[#3fcfca]")}>NSU</span>}
         </span>
       </button>
     </div>

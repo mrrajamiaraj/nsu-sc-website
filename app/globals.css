@@ -1364,20 +1364,22 @@ html[data-lite] *::after {
     transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ==== Teams: the club orbit (hero) and the player deck ==== */
-/* The orbit is CSS only: one ring turns clockwise (40s), its badges turn back the other way so
-   they stay upright; an inner ring of faces turns the other way (60s). Everything is in the
-   server HTML at its resting place; pausing is `data-paused` on .orbit. */
+/* ==== Teams: the club orbit (hero) ==== */
+/* The orbit is CSS only: one ring of 76px sport badges turns clockwise (40s) and each badge
+   turns back the other way so it stays upright. Everything is in the server HTML at its
+   resting place; pausing is `data-paused` on .orbit. --r is the lane radius; the box is
+   (radius + half a badge) x 2, overflow visible, so no badge is ever clipped. */
 .orbit {
   /* Above the title, centred, below 1024px; beside it from 1024px. */
-  --o: min(88vw, 360px);
+  --r: calc(min(88vw, 360px) / 2 - 38px);
   position: relative;
-  width: var(--o);
-  height: var(--o);
+  overflow: visible;
+  width: calc(var(--r) * 2 + 76px);
+  height: calc(var(--r) * 2 + 76px);
 }
 @media (min-width: 1024px) {
   .orbit {
-    --o: 520px;
+    --r: 205px;
   }
 }
 .orbit-anim {
@@ -1392,12 +1394,6 @@ html[data-lite] *::after {
 }
 .orbit-ring .orbit-upright {
   animation: orbit-spin 40s linear 1.5s infinite reverse;
-}
-.orbit-inner {
-  animation: orbit-spin 60s linear 1.5s infinite reverse;
-}
-.orbit-inner .orbit-upright {
-  animation: orbit-spin 60s linear 1.5s infinite;
 }
 @media (max-width: 767px) {
   .orbit-ring,
@@ -1461,18 +1457,8 @@ html[data-lite] *::after {
   inset: 0;
   border-radius: 9999px;
   background: conic-gradient(from calc(var(--a) - 62deg), transparent 0deg, rgb(63 207 202 / 0.28) 58deg, transparent 60deg);
-  -webkit-mask: radial-gradient(circle, transparent calc(var(--o) * 0.383), #000 calc(var(--o) * 0.386), #000 calc(var(--o) * 0.402), transparent calc(var(--o) * 0.405));
-  mask: radial-gradient(circle, transparent calc(var(--o) * 0.383), #000 calc(var(--o) * 0.386), #000 calc(var(--o) * 0.402), transparent calc(var(--o) * 0.405));
-}
-/* The spoke to the chosen badge pulses toward the crest. */
-.orbit-spoke-on {
-  stroke-dasharray: 6 6;
-  animation: orbit-spoke 0.8s linear infinite;
-}
-@keyframes orbit-spoke {
-  to {
-    stroke-dashoffset: 12;
-  }
+  -webkit-mask: radial-gradient(circle, transparent calc(var(--r) - 6px), #000 calc(var(--r) - 5px), #000 calc(var(--r) + 5px), transparent calc(var(--r) + 6px));
+  mask: radial-gradient(circle, transparent calc(var(--r) - 6px), #000 calc(var(--r) - 5px), #000 calc(var(--r) + 5px), transparent calc(var(--r) + 6px));
 }
 /* Each sport's small motion. */
 .orbit-icon-football {
@@ -1548,13 +1534,10 @@ html[data-lite] *::after {
 @media (prefers-reduced-motion: reduce) {
   .orbit-ring,
   .orbit-ring .orbit-upright,
-  .orbit-inner,
-  .orbit-inner .orbit-upright,
   .orbit-draw,
   .orbit-launch,
   .orbit-crest-in,
   .orbit-breathe,
-  .orbit-spoke-on,
   .orbit-drift,
   .orbit-spin-once,
   [class*="orbit-icon-"] {
@@ -1566,46 +1549,6 @@ html[data-lite] *::after {
   .orbit-trail {
     display: none;
   }
-}
-
-/* Player deck: a background per sport. */
-.deck-bg-football {
-  background: repeating-linear-gradient(90deg, #14402f 0 22px, #113727 22px 44px);
-}
-.deck-bg-cricket {
-  background:
-    linear-gradient(rgb(214 196 150 / 0.2), rgb(214 196 150 / 0.2)) 50% 50% / 34% 100% no-repeat,
-    radial-gradient(circle at 50% 40%, #1b4a35, #123426 75%);
-}
-.deck-bg-cricket::before {
-  content: "";
-  position: absolute;
-  inset: 16% 33%;
-  border-top: 2px solid rgb(245 241 232 / 0.4);
-  border-bottom: 2px solid rgb(245 241 232 / 0.4);
-}
-.deck-bg-volleyball {
-  background:
-    repeating-linear-gradient(0deg, rgb(245 241 232 / 0.09) 0 1px, transparent 1px 14px),
-    repeating-linear-gradient(90deg, rgb(245 241 232 / 0.09) 0 1px, transparent 1px 14px),
-    #10303a;
-}
-.deck-bg-table-tennis {
-  background:
-    linear-gradient(rgb(245 241 232 / 0.45), rgb(245 241 232 / 0.45)) 50% 0 / 2px 100% no-repeat,
-    linear-gradient(rgb(245 241 232 / 0.5), rgb(245 241 232 / 0.5)) 0 62% / 100% 3px no-repeat,
-    #123452;
-}
-.deck-bg-badminton {
-  background:
-    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 50% 0 / 2px 100% no-repeat,
-    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 0 30% / 100% 2px no-repeat,
-    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 12% 0 / 2px 100% no-repeat,
-    linear-gradient(rgb(245 241 232 / 0.3), rgb(245 241 232 / 0.3)) 88% 0 / 2px 100% no-repeat,
-    #134339;
-}
-.deck-bg-default {
-  background: radial-gradient(circle at 50% 30%, #1a4440, #0f2724 70%);
 }
 
 /* Admin only: on a season page its own "Edit season" bar sits above the site admin toolbar. */

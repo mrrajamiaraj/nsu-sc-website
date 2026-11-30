@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDeckPlayers } from "@/lib/teams-deck";
 
-// The Teams page's player deck as a small JSON: built from the cached data layer, refreshed
+// Every Teams page player as a small JSON (for the roster's player cards): built from the cached data layer, refreshed
 // hourly and whenever a squad or player is saved (the data reads carry the "teams" tag).
 export const revalidate = 3600;
 

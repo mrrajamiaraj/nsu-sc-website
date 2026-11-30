@@ -8,8 +8,8 @@ import { ProfileDrawer } from "@/components/teams/announcement/ProfileDrawer";
 import { FacebookIcon } from "@/components/ui/SocialIcons";
 import type { DeckPlayer } from "@/lib/teams-deck";
 
-// Every player, loaded once after the page paints (a small cached JSON), shared by the orbit's
-// faces and the player deck. Both open the same profile drawer.
+// Every player, loaded once after the page paints (a small cached JSON), so the Squad Select
+// roster faces can open their player cards in the profile drawer.
 
 const Ctx = createContext<DeckPlayer[] | null>(null);
 /** null while loading. */

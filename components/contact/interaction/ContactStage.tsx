@@ -51,7 +51,17 @@ function SoundToggle() {
 }
 
 // Wraps a whole page (About, Achievements, Teams): cursor, progress line, sounds and easter egg.
-export function ContactStage({ children, progress = true }: { children: ReactNode; /** The 2px reading line along the top of the viewport. */ progress?: boolean }) {
+export function ContactStage({
+  children,
+  progress = true,
+  ring = "all",
+}: {
+  children: ReactNode;
+  /** The 2px reading line along the top of the viewport. */
+  progress?: boolean;
+  /** "photos": the cursor ring shows only over clickable photos (data-cursor="view"), never over text or labels. */
+  ring?: "all" | "photos";
+}) {
   const reduce = useReducedMotion();
   const [ripples, setRipples] = useState<Ripple[]>([]);
   const [balls, setBalls] = useState<Ball[]>([]);
@@ -83,7 +93,7 @@ export function ContactStage({ children, progress = true }: { children: ReactNod
   return (
     <div onClick={onClick} onPointerDown={onPointerDown} className="contact-page relative isolate">
       <div className="relative z-10">{children}</div>
-      <CustomCursor />
+      <CustomCursor ring={ring} />
       {progress && <ScrollProgress />}
       <SoundToggle />
       {mounted &&

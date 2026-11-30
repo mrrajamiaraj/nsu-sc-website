@@ -3,7 +3,7 @@ import { getAllTeamStaff, getPlayersGroupedByTeam, getTeams } from "@/lib/data/t
 import { GENDER_LABEL, slugify, teamSlug, teamSport, type Gender } from "@/lib/squads";
 import { buildTeamSheet, type SheetPerson } from "@/lib/team-sheet";
 
-// Every player in NSU colours, for the Teams page's player deck and the orbit's inner ring.
+// Every player in NSU colours, for the player cards behind the Teams page's squad rosters.
 // Staff are left out; contact details are never included (only a Facebook link, as on the
 // squad pages).
 
