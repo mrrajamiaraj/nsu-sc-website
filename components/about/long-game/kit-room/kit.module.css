@@ -1,0 +1,489 @@
+/* "The kit room": the club's numbers as jerseys hanging on a rail in a tiled dressing room.
+   Each jersey is a stack of wrappers so every motion has its own transform:
+     .slot > .drop (entrance) > .swing (clink pendulum) > .sway (idle air) > .tilt (scroll)
+           > .hang (the link: hover lift, press tug) > .flip (turn to the front)
+   Sizes are container units (cqw) of the jersey's slot, so one design scales from 150 to 220px. */
+
+.room {
+  --tile: #0f2724;
+  --tile-line: rgb(255 255 255 / 0.04);
+  --gloss: rgb(255 255 255 / 0.035);
+  --bench: #13312d;
+  --bench-top: rgb(255 255 255 / 0.12);
+  --floor: #0a1d1b;
+  --steel-1: #8c9a97;
+  --steel-2: #dfe6e4;
+  --steel-3: #5d6a67;
+  --label: rgb(63 207 202 / 0.7);
+  --tag: rgb(244 241 234 / 0.6);
+  --cone: rgb(255 255 255 / 0.06);
+
+  position: relative;
+  overflow: hidden;
+  background-color: var(--tile);
+  background-image:
+    linear-gradient(180deg, var(--gloss), transparent 45%),
+    repeating-linear-gradient(90deg, transparent 0 47px, var(--tile-line) 47px 48px),
+    repeating-linear-gradient(180deg, transparent 0 47px, var(--tile-line) 47px 48px);
+  transition: background-color 250ms ease;
+}
+:global([data-theme="light"]) .room {
+  --tile: #e3e8e4;
+  --tile-line: rgb(11 26 24 / 0.07);
+  --gloss: rgb(255 255 255 / 0.5);
+  --bench: #b9c4be;
+  --bench-top: rgb(255 255 255 / 0.7);
+  --floor: #cfd7d2;
+  --steel-1: #56625f;
+  --steel-2: #a9b4b1;
+  --steel-3: #3a4441;
+  --label: #006663;
+  --tag: rgb(11 26 24 / 0.7);
+  --cone: rgb(255 255 255 / 0.45);
+}
+
+.inner {
+  position: relative;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 26px 0 0;
+}
+
+/* ---- Rail with brackets, and the label */
+
+.label {
+  position: relative;
+  z-index: 2;
+  margin: 0 24px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+.rail {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 70px; /* level with the hooks' curl */
+  height: 7px;
+  z-index: 1;
+  pointer-events: none;
+}
+.rail::before,
+.rail::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--steel-2), var(--steel-1) 55%, var(--steel-3));
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+}
+.rail::before {
+  top: 0;
+  height: 4px;
+}
+.rail::after {
+  top: 5px;
+  height: 2px;
+  opacity: 0.8;
+}
+.bracket {
+  position: absolute;
+  top: -10px;
+  width: 10px;
+  height: 22px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--steel-3), var(--steel-2) 50%, var(--steel-3));
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.4);
+}
+.bracket:first-child {
+  left: 0;
+}
+.bracket:last-child {
+  right: 0;
+}
+
+/* ---- The row */
+
+.row {
+  position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+}
+@media (max-width: 767px) {
+  /* Phones: the rail scrolls, two jerseys in view and a peek of the third. */
+  .row {
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 0 16px;
+  }
+  .row::-webkit-scrollbar {
+    display: none;
+  }
+  .rail {
+    left: 0;
+    right: 0;
+  }
+}
+
+.slot {
+  position: relative;
+  flex: 0 0 auto;
+  width: 220px;
+  container-type: inline-size;
+  scroll-snap-align: start;
+  scroll-margin-left: 16px;
+  padding-top: 14px; /* hook sits on the rail */
+}
+@media (max-width: 1023px) {
+  .slot {
+    width: 170px;
+  }
+}
+@media (max-width: 767px) {
+  .slot {
+    width: 41vw;
+    max-width: 170px;
+    min-width: 140px;
+  }
+}
+
+/* Spotlight cone from above. */
+.cone {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  width: 150%;
+  height: 128%;
+  transform: translateX(-50%);
+  background: radial-gradient(48% 62% at 50% 8%, var(--cone), transparent 72%);
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+.slot:hover .cone,
+.slot:focus-within .cone,
+.slot[data-turned] .cone {
+  opacity: 1.8;
+  filter: brightness(1.8);
+}
+
+/* ---- Motion wrappers (pivot = the hook, top centre) */
+
+.drop,
+.swing,
+.sway,
+.tilt {
+  transform-origin: 50% 0;
+}
+.room[data-armed]:not([data-in]) .drop {
+  opacity: 0;
+  transform: translateY(-120px);
+}
+.room[data-in] .drop {
+  animation: drop 620ms cubic-bezier(0.25, 1.35, 0.45, 1) calc(var(--i) * 120ms) backwards;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-120px);
+  }
+  30% {
+    opacity: 1;
+  }
+}
+.room[data-in] .swing {
+  animation: clink 1400ms ease-out calc(var(--i) * 120ms + 380ms) backwards;
+}
+@keyframes clink {
+  0% {
+    transform: rotate(6deg);
+  }
+  20% {
+    transform: rotate(-4.2deg);
+  }
+  40% {
+    transform: rotate(2.6deg);
+  }
+  60% {
+    transform: rotate(-1.4deg);
+  }
+  80% {
+    transform: rotate(0.6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+.sway {
+  animation: sway var(--sway, 6s) ease-in-out var(--phase, 0s) infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-1deg);
+  }
+  to {
+    transform: rotate(1deg);
+  }
+}
+.room[data-off] .sway,
+.slot:hover .sway,
+.slot:focus-within .sway,
+.slot[data-turned] .sway {
+  animation-play-state: paused;
+}
+.tilt {
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 700ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* ---- The jersey link */
+
+.hang {
+  position: relative;
+  display: block;
+  perspective: 900px;
+  outline: none;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.slot:hover .hang,
+.slot:focus-within .hang,
+.slot[data-turned] .hang {
+  transform: translateY(-8px);
+}
+.hang:active {
+  transform: translateY(6px) !important;
+  transition-duration: 90ms;
+}
+.hang:focus-visible .face {
+  filter: drop-shadow(0 0 0 #3fcfca) drop-shadow(0 0 6px rgb(63 207 202 / 0.8));
+}
+
+.flip {
+  position: relative;
+  display: block;
+  aspect-ratio: 220 / 300;
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.slot:hover .flip,
+.slot:focus-within .flip,
+.slot[data-turned] .flip {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45));
+}
+.front {
+  transform: rotateY(180deg);
+}
+.face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Back: name and number are SVG text (real text, scales with the shirt). */
+.name {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: #f4f1ea;
+}
+.number {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 120px;
+  letter-spacing: -0.01em;
+}
+.numberOutline {
+  fill: #3fcfca;
+  stroke: #3fcfca;
+  stroke-width: 9px;
+  stroke-linejoin: round;
+}
+.numberFill {
+  fill: url(#kit-vinyl);
+  stroke: #13312d;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.numberGroup {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.35));
+}
+.pressed .numberGroup {
+  animation: press 260ms ease-out;
+}
+@keyframes press {
+  0% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.shine {
+  transform: translateX(-160px);
+}
+.printing .shine {
+  animation: shine 700ms ease-in-out;
+}
+@keyframes shine {
+  from {
+    transform: translateX(-160px);
+  }
+  to {
+    transform: translateX(200px);
+  }
+}
+
+/* Front: crest on the chest, a sponsor-style band with the breakdown, "View" at the hem. */
+.band {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 46%;
+  display: flex;
+  min-height: 15%;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5cqw 2cqw;
+  border-block: 1px solid rgb(63 207 202 / 0.6);
+  background: rgb(7 26 25 / 0.55);
+  color: #f4f1ea;
+  font-size: max(10.5px, 5.9cqw);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+.view {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9%;
+  text-align: center;
+  font-size: max(11px, 5.4cqw);
+  font-weight: 700;
+  color: #3fcfca;
+}
+
+/* ---- Bench, floor, kit tags */
+
+/* Full width of the room; the padding keeps the tags under their jerseys. */
+.bench {
+  position: relative;
+  margin-top: 18px;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  min-height: 46px;
+  background: linear-gradient(180deg, var(--bench), color-mix(in srgb, var(--bench) 80%, black));
+  box-shadow:
+    inset 0 1px 0 var(--bench-top),
+    0 8px 0 var(--floor);
+}
+.tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--tag);
+  background: color-mix(in srgb, var(--bench) 65%, black 10%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  white-space: nowrap;
+}
+.tagRow {
+  display: flex;
+  justify-content: space-evenly;
+  padding: 0 8px;
+}
+.tagSlot {
+  width: 220px;
+  padding: 11px 0 12px;
+  text-align: center;
+}
+@media (max-width: 1023px) {
+  .tagSlot {
+    width: 170px;
+  }
+}
+.breakdown {
+  display: none;
+}
+
+/* Phones: the tags ride with their jersey (the row scrolls), so they live in the slot. */
+.slotTag {
+  display: none;
+}
+@media (max-width: 767px) {
+  .tagRow {
+    display: none;
+  }
+  .slotTag {
+    display: block;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .slotTag .tag {
+    white-space: normal;
+  }
+  .bench {
+    min-height: 22px;
+    margin-top: 10px;
+  }
+}
+
+/* ---- Reduced motion: hanging still, numbers shown, breakdown printed under each tag */
+
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .swing,
+  .sway,
+  .numberGroup,
+  .shine {
+    animation: none !important;
+  }
+  .room[data-armed]:not([data-in]) .drop {
+    opacity: 1;
+    transform: none;
+  }
+  .tilt,
+  .hang,
+  .flip {
+    transition: none;
+    transform: none !important;
+  }
+  .front {
+    display: none;
+  }
+  .breakdown {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--tag);
+    text-align: center;
+  }
+}
+:global(html[data-lite="1"]) .sway {
+  animation: none;
+}

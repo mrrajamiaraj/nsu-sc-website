@@ -1,4 +1,5 @@
 import { TrophyRoom } from "@/components/achievements/trophy/TrophyRoom";
+import { anton } from "@/components/achievements/report/fonts";
 import { YourTurn } from "@/components/about/long-game/YourTurn";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
@@ -25,13 +26,14 @@ export async function TrophyRoomPage() {
 
   return (
     <HomeMotionConfig>
-      <div className="-mt-28 bg-page pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage>
           <TrophyRoom entries={entries} reports={reports} banners={banners} maxYear={maxYear} />
           <YourTurn
             photo={joinImages[0] ?? DEFAULT_JOIN_PHOTO}
             club={clubRegistration(registration)}
-            title="Your name could be next."
+            title="Your name"
+            outline="could be next."
             secondary={{ label: "See fixtures & results", href: "/events" }}
           />
         </ContactStage>

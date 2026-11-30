@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { LayoutGroup, m as motion } from "framer-motion";
-import { useReducedMotion } from "@/lib/motion";
-import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { ChampionshipBanners } from "@/components/home/ChampionshipBanners";
 import { FilterBar, type TypeFilter, type YearFilter } from "@/components/achievements/trophy/FilterBar";
 import { FOUNDED } from "@/lib/gazette";
 import { Ledger } from "@/components/achievements/trophy/Ledger";
+import { TrophyShelf } from "@/components/achievements/trophy/TrophyShelf";
+import { ANTON } from "@/components/achievements/report/shared";
 import { BLUR } from "@/components/achievements/trophy/shared";
 import { MatchReport, TROPHY_QUERY_KEY } from "@/components/achievements/report/MatchReport";
 import { Dialog } from "@/components/contact/interaction/Dialog";
@@ -19,7 +19,6 @@ import type { ReportData } from "@/lib/report";
 import { TYPE_LABEL, TYPE_ORDER, entryPath, sportKey, type EntryType, type TrophyEntry } from "@/lib/trophy";
 import { cn } from "@/lib/utils";
 
-const TALLY: EntryType[] = ["title", "podium", "individual", "milestone"];
 
 // The type in the address bar: ?type=titles (the singular, ?type=title, still works).
 const TYPE_SLUG: Record<EntryType, string> = { title: "titles", podium: "podiums", individual: "individual", milestone: "milestones", moment: "moments" };
@@ -33,39 +32,6 @@ function yearFromParam(value: string | null): YearFilter {
   if (value.toLowerCase() === "undated") return "undated";
   const n = Number(value);
   return Number.isInteger(n) && n > 1900 ? n : null;
-}
-
-// Tally board: split-flap counts (the server renders the real numbers; they flip on load).
-// Clicking a counter filters the page to that type.
-function Tally({ counts, type, onType }: { counts: Record<TypeFilter, number>; type: TypeFilter; onType: (t: TypeFilter) => void }) {
-  const reduce = Boolean(useReducedMotion());
-  const [play, setPlay] = useState(false);
-  useEffect(() => setPlay(true), []);
-  return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:gap-x-10">
-      {TALLY.map((t, i) => {
-        const active = type === t;
-        return (
-          <button
-            key={t}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onType(active ? "all" : t)}
-            className="group relative flex flex-col items-start pb-3 text-left"
-          >
-            <span className="sr-only">
-              {counts[t]} {TYPE_LABEL[t].tally}. Show only these.
-            </span>
-            <FlapText text={String(counts[t])} charset="0123456789" play={play} still={reduce} delay={i * 140} className="text-[44px] md:text-[56px]" />
-            <span aria-hidden className="mt-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/70 transition-colors group-hover:text-ink">
-              {TYPE_LABEL[t].tally}
-            </span>
-            <span aria-hidden className={cn("absolute bottom-0 left-0 h-[2px] bg-[#3fcfca] transition-all duration-300", active ? "w-full" : "w-0 group-hover:w-6")} />
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 // Undated entries as a strip of prints, slightly askew; they straighten on hover.
@@ -289,18 +255,18 @@ export function TrophyRoom({ entries, reports, banners }: { entries: TrophyEntry
       <Suspense fallback={null}>
         <SearchParamsBridge onChange={setParams} />
       </Suspense>
-      {/* Hero: left-aligned title, tally board on the right. */}
+      {/* Hero: left-aligned two-line title (solid, then teal outline), the trophy shelf on the
+          right (under the title below 1024px). */}
       <header className="mx-auto grid max-w-[1280px] gap-10 px-6 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-8 lg:pt-16">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent/80">Record book</p>
-          <h1 className="mt-3 text-[56px] !font-extrabold uppercase leading-[0.88] text-ink md:text-[88px] lg:text-[104px]">
+          <p className="font-mono text-[12px] font-semibold uppercase tracking-[0.18em] text-accent/80">Record book</p>
+          <h1 className={cn(ANTON, "mt-3 text-[clamp(3rem,1.8rem+6vw,7rem)] !leading-[0.9] text-ink")}>
             The trophy
-            <br />
-            room
+            <span className="block text-transparent [-webkit-text-stroke:2px_rgb(var(--c-accent))]">room</span>
           </h1>
           <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-ink/70">Every title, podium and personal award won in NSU colours.</p>
         </div>
-        <Tally counts={counts} type={type} onType={pickType} />
+        <TrophyShelf counts={counts} type={type} onType={pickType} />
       </header>
 
       {banners.length > 0 && <ChampionshipBanners honours={banners} eyebrow="The real wins" title="Titles" showAllLink={false} onSelect={open} />}

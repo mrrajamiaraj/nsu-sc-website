@@ -8,7 +8,7 @@ import { useReveal } from "@/lib/use-reveal";
 import { SportIcon } from "@/components/home/SportIcon";
 import { cn } from "@/lib/utils";
 
-type CursorMode = "default" | "link" | "text" | "view" | "drag" | "flip" | "read" | "native";
+type CursorMode = "default" | "link" | "text" | "view" | "drag" | "flip" | "read" | "native" | "tip";
 
 const INTERACTIVE = "a, button, select, summary, label, [role='button'], [role='tab'], [role='option'], [role='switch']";
 const TEXT_FIELD = "textarea, input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit'])";
@@ -17,6 +17,8 @@ function modeFor(target: EventTarget | null): CursorMode {
   if (!(target instanceof Element)) return "default";
   const tagged = target.closest<HTMLElement>("[data-cursor]");
   if (tagged?.dataset.cursor === "native") return "native";
+  // "tip": a small ring at the pointer and no dot, for small targets the big ring would cover (faces).
+  if (tagged?.dataset.cursor === "tip") return "tip";
   if (tagged?.dataset.cursor === "view" || tagged?.dataset.cursor === "drag" || tagged?.dataset.cursor === "flip" || tagged?.dataset.cursor === "read") return tagged.dataset.cursor;
   if (target.closest(TEXT_FIELD)) return "text";
   if (target.closest(INTERACTIVE)) return "link";
@@ -72,7 +74,7 @@ export function CustomCursor({ ring: ringMode = "all" }: { ring?: "all" | "photo
 
   if (!on || typeof document === "undefined") return null;
   const label = mode === "view" ? "View" : mode === "drag" ? "Drag" : mode === "flip" ? "Flip" : mode === "read" ? "Read" : null;
-  const ringScale = ringMode === "photos" ? (mode === "view" ? 1 : 0) : mode === "link" || label || sport ? 1 : mode === "text" ? 0 : 36 / 56;
+  const ringScale = mode === "tip" ? 16 / 56 : ringMode === "photos" ? (mode === "view" ? 1 : 0) : mode === "link" || label || sport ? 1 : mode === "text" ? 0 : 36 / 56;
 
   return createPortal(
     <div aria-hidden className={cn("pointer-events-none fixed inset-0 z-[200] transition-opacity duration-150", visible ? "opacity-100" : "opacity-0")}>
@@ -93,7 +95,7 @@ export function CustomCursor({ ring: ringMode = "all" }: { ring?: "all" | "photo
           <div className="-ml-px -mt-[11px] h-[22px] w-[2px] rounded-full bg-[#3fcfca]" />
         ) : (
           <div
-            className={cn("-ml-[5px] -mt-[5px] h-[10px] w-[10px] rounded-full bg-[#3fcfca] transition-transform duration-150", (mode === "link" || label) && "scale-0")}
+            className={cn("-ml-[5px] -mt-[5px] h-[10px] w-[10px] rounded-full bg-[#3fcfca] transition-transform duration-150", (mode === "link" || mode === "tip" || label) && "scale-0")}
           />
         )}
       </div>

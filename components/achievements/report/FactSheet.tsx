@@ -61,24 +61,30 @@ function Cell({ fact, index }: { fact: Fact; index: number }) {
   );
 }
 
-// Scoreboard-style fact grid: hairline rules, label over value, 2 columns on phones, 3 above.
+// Scoreboard-style fact grid: hairline rules, label over value. Only filled cells show: the
+// column count follows the number of facts (4 facts make a 2 x 2 board) and the last cell
+// stretches over any space left in its row, so no blank box ever closes a row.
+const SM_COLS = { 1: "sm:grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" } as const;
+const SM_SPAN = { 1: "sm:col-span-1", 2: "sm:col-span-2", 3: "sm:col-span-3" } as const;
+
 export function FactSheet({ facts }: { facts: Fact[] }) {
-  // Blank cells close off a short last row so the hairlines stay a clean grid.
-  const fillTwo = (2 - (facts.length % 2)) % 2;
-  const fillThree = (3 - (facts.length % 3)) % 3;
+  const n = facts.length;
+  const cols = (n <= 3 ? Math.max(1, n) : n === 4 ? 2 : 3) as 1 | 2 | 3;
+  const lastSm = (cols - ((n - 1) % cols)) as 1 | 2 | 3;
+  const lastPhoneWide = n % 2 === 1; // phones: 2 columns, an odd last cell takes the row
   return (
-    <dl className="grid grid-cols-2 gap-px border border-hi/10 bg-hi/10 sm:grid-cols-3">
-      {facts.map((fact, i) => (
-        <div key={fact.label} className="contents">
-          <dt className="sr-only">{fact.label}</dt>
-          <dd className="relative flex flex-col [&>*]:flex-1">
-            <Cell fact={fact} index={i} />
-          </dd>
-        </div>
-      ))}
-      {Array.from({ length: Math.max(fillTwo, fillThree) }, (_, i) => (
-        <span key={i} aria-hidden className={cn("bg-page", i < fillTwo ? "block" : "hidden", i < fillThree ? "sm:block" : "sm:hidden")} />
-      ))}
+    <dl className={cn("grid grid-cols-2 gap-px border border-hi/10 bg-hi/10", SM_COLS[cols])}>
+      {facts.map((fact, i) => {
+        const last = i === n - 1;
+        return (
+          <div key={fact.label} className={cn("relative flex flex-col bg-page [&>dd]:flex-1", last && lastPhoneWide && "col-span-2", last && SM_SPAN[lastSm])}>
+            <dt className="sr-only">{fact.label}</dt>
+            <dd className="relative flex flex-col [&>*]:flex-1">
+              <Cell fact={fact} index={i} />
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

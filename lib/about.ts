@@ -44,21 +44,68 @@ export function heroTiles(teams: Team[], events: Event[]): HeroTile[] {
 
 // ---- Scoreboard
 
-export interface ScoreStat {
+/** One jersey in "The kit room": the stat on its back, the breakdown on its front. */
+export interface KitStat {
+  key: "seasons" | "squads" | "panel" | "events";
   value: number;
-  label: string;
-  detail: string;
+  name: string; // the name bar above the number: "SEASONS"
+  tag: string; // the kit tag under it: "Since 1995"
+  front: string; // across the chest when it turns: "Men 5 · Women 5"
+  href: string;
+  label: string; // for screen readers: "31 seasons, since 1995"
 }
 
-export function scoreboard(teams: Team[], members: Member[], events: Event[], year: number, panelName: string | null): ScoreStat[] {
-  const sports = Array.from(new Set(teams.map((t) => sportOf(t.name).toLowerCase())));
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export function kitStats(teams: Team[], members: Member[], events: Event[], year: number, panelName: string | null): KitStat[] {
+  const sports = new Set(teams.map((t) => sportOf(t.name).toLowerCase()));
+  const men = teams.filter((t) => /\sMale$/i.test(t.name)).length;
+  const women = teams.filter((t) => /\sFemale$/i.test(t.name)).length;
+  const tier = (t: MemberTier) => members.filter((m) => m.tier === t).length;
   const years = events.map((e) => e.date?.slice(0, 4)).filter(Boolean).sort() as string[];
-  const list = (items: string[]) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}` : items[0] ?? "");
+  // Events this year, or the latest year that had some.
+  const latest = years.includes(String(year)) ? String(year) : years[years.length - 1];
+  const inLatest = latest ? years.filter((y) => y === latest).length : 0;
+  // "Panel 2025-26" -> "2025–26"
+  const term = panelName?.match(/(\d{4})\s*[-–]\s*(\d{2,4})/);
+  const seasons = year - FOUNDED;
+
   return [
-    { value: year - FOUNDED, label: "Seasons", detail: `Playing since ${FOUNDED}.` },
-    { value: teams.length, label: "Squads", detail: `Men's and women's ${list(sports)}.` },
-    { value: members.length, label: "Panel members", detail: `${panelName ?? "The current panel"}, including the faculty advisor.` },
-    { value: events.length, label: "Events on record", detail: years.length ? `From ${years[0]} to ${years[years.length - 1]}, on the events page.` : "On the events page." },
+    { key: "seasons", value: seasons, name: "Seasons", tag: `Since ${FOUNDED}`, front: `Founded ${FOUNDED}`, href: "/about#seasons-heading", label: `${seasons} seasons, since ${FOUNDED}` },
+    {
+      key: "squads",
+      value: teams.length,
+      name: "Squads",
+      tag: `Across ${plural(sports.size, "sport")}`,
+      front: men || women ? `Men ${men} · Women ${women}` : `${plural(teams.length, "squad")}`,
+      href: "/teams",
+      label: `${teams.length} squads, across ${plural(sports.size, "sport")}`,
+    },
+    {
+      key: "panel",
+      value: members.length,
+      name: "Panel",
+      tag: term ? `Members in ${term[1]}–${term[2]}` : "Members this term",
+      front: [
+        tier("Faculty Advisor") && `${tier("Faculty Advisor")} advisor`,
+        tier("Executive") && `${tier("Executive")} exec`,
+        tier("Sub-Executive") && `${tier("Sub-Executive")} sub-exec`,
+        tier("General") && `${tier("General")} general`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      href: "/members",
+      label: `${members.length} panel members${term ? ` in ${term[1]}–${term[2]}` : ""}`,
+    },
+    {
+      key: "events",
+      value: events.length,
+      name: "Events",
+      tag: years.length ? `On record since ${years[0]}` : "On record",
+      front: latest ? `${plural(inLatest, "tournament")} in ${latest}` : "On the events page",
+      href: "/events",
+      label: `${events.length} events on record${years.length ? ` since ${years[0]}` : ""}`,
+    },
   ];
 }
 

@@ -91,9 +91,8 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
                   sizes="(min-width: 768px) 160px, 100vw"
                   placeholder="blur"
                   blurDataURL={BLUR}
-                  className={cn("object-cover transition duration-300", hover ? "grayscale-0" : "grayscale")}
+                  className="object-cover"
                 />
-                <span aria-hidden className={cn("absolute inset-0 bg-page mix-blend-color transition-opacity duration-300", hover ? "opacity-0" : "opacity-100")} />
               </>
             )}
           </motion.span>

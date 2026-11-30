@@ -184,7 +184,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
                 >
                   {entry.headline}
                   {entry.kicker && (
-                    <span className={cn(ANTON, "mt-2 block !leading-[1.05] text-accent", long ? "text-[22px] md:text-[28px]" : "text-[24px] md:text-[32px]")}>{entry.kicker}</span>
+                    <span className={cn(ANTON, "mt-2 block !leading-[1.05] text-transparent [-webkit-text-stroke:1.25px_rgb(var(--c-accent))] md:[-webkit-text-stroke-width:1.5px]", long ? "text-[24px] md:text-[30px]" : "text-[26px] md:text-[34px]")}>{entry.kicker}</span>
                   )}
                 </Heading>
 

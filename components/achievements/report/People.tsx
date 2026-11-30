@@ -39,7 +39,7 @@ function PersonCard({ person, currentId }: { person: ReportPerson; currentId: st
             )}
           >
             {p.photo ? (
-              <Cutout person={p} boxRatio={4 / 5} sizes="220px" className={cn("transition duration-300", hover ? "grayscale-0" : "grayscale")} />
+              <Cutout person={p} boxRatio={4 / 5} sizes="220px" />
             ) : (
               <>
                 <Silhouette />

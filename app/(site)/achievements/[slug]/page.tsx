@@ -5,6 +5,7 @@ import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { findReport, getReports } from "@/lib/report";
 import { detailPageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/lib/constants";
 
 // Static: every report is built ahead, refreshed hourly and on admin saves (or a congrats).
 // Old /achievements/<uuid> links render on demand and redirect.
@@ -29,8 +30,24 @@ export default async function AchievementPage({ params }: { params: { slug: stri
   if (!report) notFound();
   if (params.slug !== report.entry.slug) permanentRedirect(report.href);
 
+  const { entry } = report;
+  // schema.org: the report as an article about the club's result.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: entry.title,
+    description: entry.summary,
+    url: `${SITE_URL}${report.href}`,
+    ...(entry.photos[0] ? { image: [entry.photos[0]] } : {}),
+    ...(entry.year ? { datePublished: `${entry.year}` } : {}),
+    about: { "@type": "SportsOrganization", name: "NSU Games & Sports Club", url: `${SITE_URL}/` },
+    publisher: { "@type": "SportsOrganization", name: "NSU Games & Sports Club", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.png` } },
+    ...(entry.people.length ? { mentions: entry.people.map((name) => ({ "@type": "Person", name })) } : {}),
+  };
+
   return (
     <HomeMotionConfig>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div className="contact-page -mt-28 bg-page pt-28 text-ink [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage progress={false}>
           <MatchReport data={report} mode="page" />

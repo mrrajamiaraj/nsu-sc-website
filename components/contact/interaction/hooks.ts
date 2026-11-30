@@ -47,6 +47,3 @@ export function useCopy() {
 export function haptic() {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(10);
 }
-
-// Page-level event other parts of the page use to start a message in the contact form.
-export const PREFILL_EVENT = "nsusc:contact-prefill"; // detail: { greeting: string }

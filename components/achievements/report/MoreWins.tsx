@@ -85,7 +85,7 @@ function RelatedRow({ items }: { items: ReportLink[] }) {
               <span className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-md bg-raised">
                 {item.photo && (
                   <>
-                    <Image src={item.photo} alt="" fill sizes="84px" loading="lazy" placeholder="blur" blurDataURL={BLUR} draggable={false} className="object-cover grayscale transition duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0" />
+                    <Image src={item.photo} alt="" fill sizes="84px" loading="lazy" placeholder="blur" blurDataURL={BLUR} draggable={false} className="object-cover" />
                     {/* Duotone at rest: teal over the grey image; it clears to colour on hover. */}
                     <span aria-hidden className="absolute inset-0 bg-page mix-blend-color transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
                   </>

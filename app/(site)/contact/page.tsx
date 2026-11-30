@@ -8,7 +8,6 @@ import { PartnerBand } from "@/components/contact/extras/PartnerBand";
 import { TrialsStrip } from "@/components/contact/extras/TrialsStrip";
 import { VisitUs, type VisitPhoto } from "@/components/contact/extras/VisitUs";
 import { InPageNav, type NavSection } from "@/components/contact/InPageNav";
-import { WhoToContact } from "@/components/contact/PanelPeople";
 import { TopicShortcuts } from "@/components/contact/TopicShortcuts";
 import { Reveal } from "@/components/contact/interaction/Pointer";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
@@ -20,7 +19,7 @@ import { getAllEvents } from "@/lib/data/events";
 import { partnerRows } from "@/lib/about";
 import { getActivePanel, getPanelMembers } from "@/lib/data/members";
 import { getCutoutFrames } from "@/lib/data/cutouts";
-import { contactLeads, contactPeople, panelPeople } from "@/lib/contact-panel";
+import { panelPeople } from "@/lib/contact-panel";
 import { getRegistrationSettings } from "@/lib/data/registration";
 import { clubRegistration, type ClubRegistration } from "@/lib/registration";
 import { DEFAULT_CONTACT_EMAIL } from "@/lib/constants";
@@ -142,11 +141,9 @@ function visitPhotos(events: Event[], joinPhoto: string): VisitPhoto[] {
 // Static; refreshed hourly and on admin saves.
 export const revalidate = 3600;
 
-// "Get your question to the panel": header, direct line + map beside the form, who to
-// contact, a short FAQ, and a follow / visit band. Real data only; nothing unconfirmed shows.
-// Every section is back, in one rhythm: hero, an in-page nav, topic shortcuts and the form,
-// who to contact, visit, trials, FAQ, partners and follow. Real data only: a row or section
-// whose details aren't confirmed uses its real fallback line or stays hidden.
+// "Get your question to the panel", in one rhythm: hero, an in-page nav, topic shortcuts and
+// the form, visit, trials, FAQ, partners and follow. Real data only: a row or section whose
+// details aren't confirmed uses its real fallback line or stays hidden.
 export default async function ContactPage() {
   const [teams, address, phone, emailSetting, hours, registration, panel, sponsors, events, joinImages] = await Promise.all([
     getTeams(),
@@ -161,12 +158,11 @@ export default async function ContactPage() {
     getSiteContentImages("home_join_image"),
   ]);
   const email = emailSetting ?? DEFAULT_CONTACT_EMAIL;
-  // The panel (names and photos only) for the header faces and Who to contact.
+  // The panel (names and photos only) for the header faces.
   const members = panel ? await getPanelMembers(panel.id) : [];
-  const listed = [...members.filter((m) => m.tier === "Executive"), ...contactLeads(members)];
-  const frames = await getCutoutFrames(listed.map((m) => m.photo).filter(Boolean) as string[]);
+  const executives = members.filter((m) => m.tier === "Executive");
+  const frames = await getCutoutFrames(executives.map((m) => m.photo).filter(Boolean) as string[]);
   const faces = panelPeople(members, frames);
-  const people = contactPeople(members, frames);
   const club = clubRegistration(registration);
   const partners = partnerRows(sponsors);
   const logos = [...partners.corporate, ...partners.media];
@@ -179,15 +175,14 @@ export default async function ContactPage() {
 
   const nav: NavSection[] = [
     { id: "message", label: "Message" },
-    ...(people.length ? [{ id: "who", label: "Who to contact" }] : []),
     { id: "visit", label: "Visit" },
     { id: "trials", label: "Trials" },
     { id: "faq", label: "FAQ" },
     { id: "partner", label: "Partner" },
     ...(socials.length ? [{ id: "follow", label: "Follow" }] : []),
   ];
-  // One rhythm: 96px between sections with a hairline halfway.
-  const section = "scroll-mt-[136px] border-t border-hi/10 py-12";
+  // One rhythm: 96px between sections on desktop, 56px on phones, with a hairline halfway.
+  const section = "scroll-mt-[136px] border-t border-hi/10 py-7 md:py-12";
   const container = "mx-auto w-full max-w-[1200px] px-6 lg:px-8";
 
   return (
@@ -199,7 +194,7 @@ export default async function ContactPage() {
         </div>
         <InPageNav sections={nav} />
         <div className={`${container} overflow-x-clip`}>
-          <section id="message" aria-label="Send a message" className="scroll-mt-[136px] pb-12 pt-8">
+          <section id="message" aria-label="Send a message" className="scroll-mt-[136px] pb-7 pt-8 md:pb-12">
             <TopicShortcuts />
             <div className="mt-12">
               <ContactPanelFromUrl
@@ -211,13 +206,6 @@ export default async function ContactPage() {
               />
             </div>
           </section>
-          {people.length > 0 && (
-            <section id="who" aria-labelledby="who-heading" className={section}>
-              <Reveal>
-                <WhoToContact people={people} />
-              </Reveal>
-            </section>
-          )}
           <section id="visit" aria-labelledby="visit-heading" className={section}>
             <Reveal>
               <VisitUs photos={visitPhotos(events, joinImages[0] ?? DEFAULT_JOIN_PHOTO)} />

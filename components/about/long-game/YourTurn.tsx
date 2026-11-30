@@ -11,11 +11,14 @@ export function YourTurn({
   photo,
   club,
   title = "Your turn to play for NSU.",
+  outline,
   secondary = { label: "Talk to the panel", href: "/contact" },
 }: {
   photo: string;
   club: ClubRegistration;
   title?: string;
+  /** A second title line in teal outline (the site's two-line title style). */
+  outline?: string;
   secondary?: { label: string; href: string };
 }) {
   return (
@@ -25,6 +28,7 @@ export function YourTurn({
       <div className="relative mx-auto max-w-[1280px] px-6 py-28 lg:px-8 lg:py-36">
         <h2 id="your-turn-heading" className="max-w-4xl text-[48px] !font-extrabold uppercase leading-[0.92] text-ink md:text-[96px]">
           {title}
+          {outline && <span className="block text-transparent [-webkit-text-stroke:2px_rgb(var(--c-accent))]">{outline}</span>}
         </h2>
         <p className="mt-6 inline-flex items-center gap-2.5 text-[15px] font-medium text-ink/85">
           <span aria-hidden className="relative flex h-2.5 w-2.5">

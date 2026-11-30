@@ -59,25 +59,6 @@ export const CONTACT_EXTRAS = {
   ] as SocialAccount[],
 };
 
-// "Ask about" lines under the panel people on the Contact page, matched against each
-// executive's designation. A role that isn't listed shows no line.
-export const ASK_ABOUT: [RegExp, string][] = [
-  [/^president$/i, "partnerships, the club"],
-  [/general secretary/i, "events, fees"],
-];
-
-// Topic tags (and filters) under each person in "Who to contact", from their role. The
-// executives' tags follow the "Ask about" lines above; squad leads and department heads get
-// theirs from the words in their title once they're added in the admin.
-export const ROLE_TOPICS: [RegExp, DirectoryTopic[]][] = [
-  [/^president$/i, ["partnerships"]],
-  [/general secretary/i, ["events"]],
-  [/trial|selection|captain|squad|coach/i, ["trials", "squads"]],
-  [/event|tournament|fixture/i, ["events"]],
-  [/partner|sponsor/i, ["partnerships"]],
-  [/media|photo|design|content/i, ["media"]],
-];
-
 // Reply time promised on the Contact page until the club sets its own.
 export const REPLY_TIME = CONTACT_EXTRAS.replyTime ?? "2 working days";
 
@@ -87,14 +68,6 @@ export const CAMPUS_POINT = { lat: 23.8151, lon: 90.4256 };
 // Topics a directory row can be filtered by.
 export const DIRECTORY_FILTERS = ["trials", "events", "partnerships", "media", "squads"] as const;
 export type DirectoryTopic = (typeof DIRECTORY_FILTERS)[number];
-
-export const DIRECTORY_LABELS: Record<DirectoryTopic, string> = {
-  trials: "Trials",
-  events: "Events",
-  partnerships: "Partnerships",
-  media: "Media",
-  squads: "Squads",
-};
 
 // Directory roles and how to find their holder on the active panel (by designation).
 export const DIRECTORY_ROLES: { role: string; match: RegExp | null; topics: DirectoryTopic[] }[] = [

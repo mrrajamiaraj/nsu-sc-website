@@ -1,0 +1,22 @@
+/* The trophy shelf's glint: a light sweep across an award when it's hovered or focused. */
+.glint {
+  transform: translateX(0);
+}
+:global(.group):hover .glint,
+:global(.group):focus-visible .glint {
+  animation: glint 700ms ease-in-out;
+}
+@keyframes glint {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(140px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(.group):hover .glint,
+  :global(.group):focus-visible .glint {
+    animation: none;
+  }
+}

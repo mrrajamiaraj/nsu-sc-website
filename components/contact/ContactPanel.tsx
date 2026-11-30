@@ -5,7 +5,6 @@ import { CampusMap } from "@/components/contact/CampusMap";
 import { DirectLines } from "@/components/contact/DirectLines";
 import { CONTACT_FOCUS_EVENT, CONTACT_TOPIC_EVENT } from "@/components/contact/extras/shared";
 import { SentenceForm, type SentenceFormHandle } from "@/components/contact/form/SentenceForm";
-import { PREFILL_EVENT } from "@/components/contact/interaction/hooks";
 import type { ContactTopic } from "@/lib/contact";
 import type { Team } from "@/lib/types";
 
@@ -51,14 +50,11 @@ export function ContactPanel({
       });
     };
     const onFocus = () => form.current?.goTo("auto", { fromBelow: true });
-    const onPrefill = (e: Event) => form.current?.prefill((e as CustomEvent<{ greeting: string }>).detail.greeting);
     window.addEventListener(CONTACT_TOPIC_EVENT, onTopic);
     window.addEventListener(CONTACT_FOCUS_EVENT, onFocus);
-    window.addEventListener(PREFILL_EVENT, onPrefill);
     return () => {
       window.removeEventListener(CONTACT_TOPIC_EVENT, onTopic);
       window.removeEventListener(CONTACT_FOCUS_EVENT, onFocus);
-      window.removeEventListener(PREFILL_EVENT, onPrefill);
     };
   }, []);
 
