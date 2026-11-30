@@ -1,10 +1,12 @@
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { ALUMNI_COLUMNS, readPublic } from "@/lib/data/public-columns";
 import { mapAlumniClassYearRow, mapAlumniRow } from "@/lib/mappers";
 import type { AlumniClassYear, AlumniProfile } from "@/lib/types";
 
 const alumniRows = cached(
-  async () => (await publicClient().from("alumni").select("*, alumni_class_years(label)").order("sort_order")).data ?? [],
+  // No phone numbers: alumni contact details are never public.
+  async () => readPublic((cols) => publicClient().from("alumni").select(`${cols}, alumni_class_years(label)`).order("sort_order"), ALUMNI_COLUMNS),
   "alumni-v1",
   [TAGS.alumni],
 );

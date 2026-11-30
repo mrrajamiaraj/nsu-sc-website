@@ -157,12 +157,10 @@ export function parsePosition(position: string) {
   };
 }
 
-function linksOf(person: { facebook?: string | null; email?: string | null; phone?: string | null }): SheetLink[] {
-  const links: SheetLink[] = [];
-  if (person.facebook) links.push({ key: "facebook", href: person.facebook });
-  if (person.email) links.push({ key: "email", href: `mailto:${person.email}` });
-  if (person.phone) links.push({ key: "phone", href: `tel:${person.phone.replace(/[^\d+]/g, "")}` });
-  return links;
+// Public profiles link to Facebook only. Emails and phone numbers are personal data and never
+// go into a page (security/REPORT.md, S-02); a member's chosen contacts are on their card.
+function linksOf(person: { facebook?: string | null }): SheetLink[] {
+  return person.facebook ? [{ key: "facebook", href: person.facebook }] : [];
 }
 
 // Club write-ups like "NSU MAIN CRICKET TEAM PLAYER" or "." say nothing about the player.

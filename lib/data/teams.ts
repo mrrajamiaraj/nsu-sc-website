@@ -1,24 +1,35 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { MEMBER_COLUMNS, PLAYER_COLUMNS, readPublic } from "@/lib/data/public-columns";
 import { mapMemberRow, mapPlayerRow, mapTeamRow } from "@/lib/mappers";
 import type { OfficialRole, Player, Team, TeamOfficial } from "@/lib/types";
 
 const teamRows = cached(async () => (await publicClient().from("teams").select("*").order("name")).data ?? [], "teams-v1", [TAGS.teams]);
-const playerRows = cached(async () => (await publicClient().from("players").select("*").order("sort_order")).data ?? [], "players-v1", [TAGS.teams]);
+// No players' emails or phone numbers: they are never shown publicly.
+const playerRows = cached(async () => readPublic((cols) => publicClient().from("players").select(cols).order("sort_order"), PLAYER_COLUMNS), "players-v1", [TAGS.teams]);
 // Officials: the team_officials table (docs/proposals/team-officials.sql), each linked to a
 // member or named for an outsider. Until that table exists, the older team_staff links (role
 // from the member's tier). Members saves refresh them too, since names and photos live there.
 const officialRows = cached(
   async () => {
-    const { data, error } = await publicClient().from("team_officials").select("id, team_id, member_id, name, photo, role, sort_order, member:members(*)").order("sort_order");
-    return error ? null : (data ?? []);
+    const run = (cols: string) => publicClient().from("team_officials").select(`id, team_id, member_id, name, photo, role, sort_order, member:members(${cols})`).order("sort_order");
+    let { data, error } = await run(MEMBER_COLUMNS);
+    // Album columns not added yet: the member's own fields, without contact details.
+    if (error?.code === "42703") ({ data, error } = await run("id, panel_id, name, photo, designation, tier, facebook, linkedin, sort_order"));
+    // A computed column list: the rows are plain records.
+    return error ? null : ((data as unknown as Record<string, unknown>[] | null) ?? []);
   },
   "team-officials-v1",
   [TAGS.teams, TAGS.members],
 );
 const staffRows = cached(
-  async () => (await publicClient().from("team_staff").select("team_id, member:members(*)")).data ?? [],
+  async () => {
+    const run = (cols: string) => publicClient().from("team_staff").select(`team_id, member:members(${cols})`);
+    const first = await run(MEMBER_COLUMNS);
+    const rows = first.error ? (await run("id, panel_id, name, photo, designation, tier, facebook, linkedin, sort_order")).data : first.data;
+    return (rows as unknown as Record<string, unknown>[] | null) ?? [];
+  },
   "team-staff-v1",
   [TAGS.teams, TAGS.members],
 );

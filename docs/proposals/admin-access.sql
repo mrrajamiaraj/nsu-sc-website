@@ -31,7 +31,7 @@ returns boolean
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select exists (select 1 from public.admin_users where user_id = auth.uid());
 $$;
@@ -63,7 +63,7 @@ returns integer
 language plpgsql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   n integer;
@@ -87,7 +87,7 @@ create or replace function public.admin_login_ip_fail(p_key text)
 returns void
 language sql
 security definer
-set search_path = public
+set search_path = ''
 as $$
   delete from public.admin_login_ip_failures where at < now() - interval '1 day';
   insert into public.admin_login_ip_failures (key) values (p_key);

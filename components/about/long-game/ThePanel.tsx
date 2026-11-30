@@ -19,8 +19,9 @@ function Links({ person, card = false }: { person: PanelPerson; card?: boolean }
   const cls = card ? cardIcon : iconLink;
   return (
     <span className={cn("flex items-center", card && "gap-2")}>
-      {person.email && (
-        <a href={`mailto:${person.email}`} aria-label={`Email ${person.name}`} className={cls}>
+      {/* Executives: a message through the contact form (no email address in the page). */}
+      {person.tier === "Executive" && (
+        <a href={`/contact?to=${encodeURIComponent(person.firstName)}#contact-form`} aria-label={`Message ${person.name}`} className={cls}>
           <Mail aria-hidden className="h-4 w-4" />
         </a>
       )}
@@ -41,7 +42,7 @@ function Links({ person, card = false }: { person: PanelPerson; card?: boolean }
 // Large portrait: always in colour. Hover zooms the photo a touch from the bottom and lifts
 // the card's background. Name, role and links each get their own line under the photo.
 function Portrait({ person }: { person: PanelPerson }) {
-  const hasLinks = Boolean(person.email || person.linkedin || person.facebook);
+  const hasLinks = Boolean(person.tier === "Executive" || person.linkedin || person.facebook);
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface transition-colors duration-200 hover:bg-surface-2 focus-within:bg-surface-2">
       <div data-cursor="view" className="relative aspect-[3/4] overflow-hidden">

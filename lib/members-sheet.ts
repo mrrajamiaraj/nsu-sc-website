@@ -169,7 +169,7 @@ function waNumber(phone: string): string | null {
   return digits.length >= 11 && digits.length <= 15 ? digits : null;
 }
 
-function contactsOf(m: Member): PanelContact[] {
+export function contactsOf(m: Member): PanelContact[] {
   const out: PanelContact[] = [];
   const social = (key: "facebook" | "instagram" | "linkedin", raw: string | null) => {
     const href = canonicalSocial(raw, key);

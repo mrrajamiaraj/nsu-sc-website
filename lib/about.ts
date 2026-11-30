@@ -285,7 +285,9 @@ export function panelPeople(members: Member[]): PanelPerson[] {
       role: m.designation ? titleCase(m.designation) : m.tier,
       tier: m.tier,
       photo: m.photo,
-      email: m.email,
+      // No email addresses in the page (security/REPORT.md, S-02); the executives' cards link
+      // to the contact form instead.
+      email: null,
       linkedin: m.linkedin,
       facebook: m.facebook,
     }));

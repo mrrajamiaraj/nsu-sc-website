@@ -194,7 +194,7 @@ create or replace function public.clap_blog_post(p_post uuid)
 returns integer
 language sql
 security definer
-set search_path = public
+set search_path = ''
 as $$
   insert into public.blog_claps (post_id, count)
   select id, 1 from public.blog_posts where id = p_post
