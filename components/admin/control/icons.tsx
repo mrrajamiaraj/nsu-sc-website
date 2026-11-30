@@ -1,0 +1,37 @@
+import {
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  GraduationCap,
+  Handshake,
+  Home,
+  Layers,
+  MonitorPlay,
+  Newspaper,
+  Phone,
+  ScrollText,
+  Shirt,
+  Trophy,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import type { NavIcon } from "@/lib/admin/nav";
+
+export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
+  control: MonitorPlay,
+  events: CalendarDays,
+  series: Layers,
+  teams: Shirt,
+  members: Users,
+  panels: UserCog,
+  alumni: GraduationCap,
+  achievements: Trophy,
+  blog: Newspaper,
+  partners: Handshake,
+  home: Home,
+  about: BookOpen,
+  contact: Phone,
+  registration: ClipboardList,
+  logs: ScrollText,
+};

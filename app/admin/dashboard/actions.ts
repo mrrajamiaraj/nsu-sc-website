@@ -77,7 +77,7 @@ export async function updateHomeContent(
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: "home" });
   revalidateTag(TAGS.site);
-  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/dashboard/home");
   revalidatePath("/");
   return { success: true };
 }
@@ -87,7 +87,7 @@ function revalidateSitewide() {
   revalidateTag(TAGS.site);
   // The logo renders in the Navbar/Footer shared by every page under app/(site)/layout.tsx.
   revalidatePath("/", "layout");
-  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/dashboard/home");
 }
 
 export async function updateSiteLogo(_prevState: { error?: string } | undefined, formData: FormData) {
