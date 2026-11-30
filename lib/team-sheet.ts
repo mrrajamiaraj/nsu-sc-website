@@ -104,7 +104,9 @@ type GroupRule = { key: string; label: string; match: RegExp };
 
 const GROUPS: Record<string, GroupRule[]> = {
   cricket: [
-    { key: "batters", label: "Batters", match: /batter|keeper|opener/i },
+    // Keepers first in the matching (a "Wicket-Keeper Batter" is a keeper), second on the sheet.
+    { key: "batters", label: "Batters", match: /^(?!.*keeper).*(batter|opener)/i },
+    { key: "wicketkeepers", label: "Wicketkeepers", match: /keeper/i },
     { key: "all-rounders", label: "All-Rounders", match: /all-rounder/i },
     { key: "bowlers", label: "Bowlers", match: /bowl|spin|seam|pace/i },
   ],
@@ -116,14 +118,18 @@ const GROUPS: Record<string, GroupRule[]> = {
   ],
   volleyball: [
     { key: "setters", label: "Setters", match: /setter/i },
-    { key: "outside-hitters", label: "Outside Hitters", match: /outside/i },
+    { key: "hitters", label: "Outside & Opposite Hitters", match: /outside|opposite/i },
     { key: "middle-blockers", label: "Middle Blockers", match: /middle/i },
-    { key: "opposites", label: "Opposites", match: /opposite/i },
     { key: "liberos", label: "Liberos", match: /libero/i },
     { key: "defensive-specialists", label: "Defensive Specialists", match: /defensive/i },
   ],
 };
 GROUPS.futsal = GROUPS.football;
+GROUPS.basketball = [
+  { key: "guards", label: "Guards", match: /guard/i },
+  { key: "forwards", label: "Forwards", match: /forward/i },
+  { key: "centres", label: "Centres", match: /cent(er|re)/i },
+];
 
 const PLAYERS: GroupRule = { key: "players", label: "Players", match: /.*/ };
 

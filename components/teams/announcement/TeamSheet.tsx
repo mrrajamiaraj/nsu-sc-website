@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
-import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, Users, X } from "lucide-react";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { useRoster } from "@/components/teams/announcement/RosterContext";
 import { OfficialsSection } from "@/components/teams/announcement/Officials";
 import { TacticsStrip } from "@/components/teams/announcement/TacticsStrip";
+import { GroupStage } from "@/components/teams/announcement/GroupStage";
+import { ANTON } from "@/components/achievements/report/shared";
 import type { PanelPerson } from "@/lib/members-sheet";
 import type { SheetGroup, SheetPerson } from "@/lib/team-sheet";
 import { cn } from "@/lib/utils";
@@ -195,7 +197,8 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 export function TeamSheet({ sport, groups, officials, cards }: { sport: string; groups: SheetGroup[]; officials: SheetPerson[]; cards: Record<string, PanelPerson> }) {
   const reduce = Boolean(useReducedMotion());
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<"grid" | "list">("grid");
+  // "Line-up": each group on its own stage (the default); "Grid": cards; "List": a table.
+  const [view, setView] = useState<"lineup" | "grid" | "list">("lineup");
   const sections = useMemo(
     () => [...(officials.length ? [{ id: "officials", label: "Officials", count: null }] : []), ...groups.map((g) => ({ id: g.key, label: g.label, count: g.people.length as number | null }))],
     [groups, officials],
@@ -222,19 +225,20 @@ export function TeamSheet({ sport, groups, officials, cards }: { sport: string; 
 
   const jump = (id: string) => {
     setCurrent(id);
-    // The list view is one table, so a group link switches back to the grid first.
+    // The list view is one table, so a group link switches back to the line-up first.
     const toGrid = view === "list" && id !== "officials";
-    if (toGrid) setView("grid");
+    if (toGrid) setView("lineup");
     window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), toGrid ? 60 : 0);
   };
 
   // A dot on the strip: straight to that player's card, which flashes once.
   const toPlayer = (p: SheetPerson) => {
     const switching = view === "list" || Boolean(q);
-    if (view === "list") setView("grid");
+    if (view === "list") setView("lineup");
     if (q) setQuery("");
     window.setTimeout(() => {
-      const card = document.getElementById(`player-${p.slug}`);
+      // The visible one (line-up stages render a phone and a desktop layout).
+      const card = Array.from(document.querySelectorAll<HTMLElement>(`[data-player="${p.slug}"]`)).find((el) => el.offsetParent !== null);
       if (!card) return;
       card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
       card.classList.remove("player-flash");
@@ -276,6 +280,7 @@ export function TeamSheet({ sport, groups, officials, cards }: { sport: string; 
         <div role="group" aria-label="View" className="inline-flex rounded-full border border-hi/15 bg-well p-1">
           {(
             [
+              { v: "lineup", text: "Line-up", Icon: Users },
               { v: "grid", text: "Grid", Icon: LayoutGrid },
               { v: "list", text: "List", Icon: List },
             ] as const
@@ -299,14 +304,29 @@ export function TeamSheet({ sport, groups, officials, cards }: { sport: string; 
       </p>
 
       <div className="mt-10 space-y-16">
-        {view === "grid" ? (
+        {view === "lineup" ? (
+          groups.map((g) => (
+            // One stage per group; the tactics strip jumps to these ids.
+            <section key={g.key} id={g.key} aria-labelledby={`${g.key}-heading`} data-spy={g.key} className="scroll-mt-44">
+              <h2 id={`${g.key}-heading`} className="flex items-baseline gap-3">
+                <span className={cn(ANTON, "text-[32px] leading-none text-ink")}>{g.label}</span>
+                <span className="text-[14px] text-ink/60">
+                  {g.people.length} player{g.people.length === 1 ? "" : "s"}
+                </span>
+              </h2>
+              <div className="mt-5">
+                <GroupStage people={g.people} query={q} matches={matches} />
+              </div>
+            </section>
+          ))
+        ) : view === "grid" ? (
           groups.map((g) => (
             <Section key={g.key} id={g.key} title={g.label} count={g.people.length}>
               <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
                 {g.people.map((p) => {
                   const hit = matches(p, q);
                   return (
-                    <li key={p.id} id={`player-${p.slug}`} className="scroll-mt-48 rounded-xl">
+                    <li key={p.id} data-player={p.slug} className="scroll-mt-48 rounded-xl">
                       <PlayerCard person={p} dim={Boolean(q) && !hit} hit={Boolean(q) && hit} />
                     </li>
                   );
