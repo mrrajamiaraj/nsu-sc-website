@@ -1,5 +1,5 @@
 import { getCutoutFrames } from "@/lib/data/cutouts";
-import { getAllTeamStaff, getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
+import { getAllTeamOfficials, getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
 import { GENDER_LABEL, slugify, teamSlug, teamSport, type Gender } from "@/lib/squads";
 import { buildTeamSheet, type SheetPerson } from "@/lib/team-sheet";
 
@@ -12,14 +12,14 @@ export interface DeckPlayer extends SheetPerson {
 }
 
 export async function getDeckPlayers(): Promise<DeckPlayer[]> {
-  const [teams, byTeam, staff] = await Promise.all([getTeams(), getPlayersGroupedByTeam(), getAllTeamStaff()]);
+  const [teams, byTeam, staff] = await Promise.all([getTeams(), getPlayersGroupedByTeam(), getAllTeamOfficials()]);
   const photos = Array.from(byTeam.values()).flatMap((list) => list.map((p) => p.photo)).filter(Boolean) as string[];
   const frames = await getCutoutFrames(photos);
   const out: DeckPlayer[] = [];
   for (const team of teams) {
     const { sport, gender } = teamSport(team);
     const side: Gender = gender ?? "men";
-    const sheet = buildTeamSheet(slugify(sport), byTeam.get(team.id) ?? [], staff.get(team.id) ?? { managers: [], inCharges: [] }, frames);
+    const sheet = buildTeamSheet(slugify(sport), byTeam.get(team.id) ?? [], staff.get(team.id) ?? [], frames);
     const squad = { slug: teamSlug(team), sport, sportSlug: slugify(sport), gender: side, label: `${sport} · ${GENDER_LABEL[side]}` };
     for (const p of sheet.players) {
       out.push({

@@ -11,7 +11,7 @@ import { TeamSheet } from "@/components/teams/announcement/TeamSheet";
 import { getAchievements } from "@/lib/data/achievements";
 import { getCutoutFrames } from "@/lib/data/cutouts";
 import { getRegistrationSettings } from "@/lib/data/registration";
-import { getPlayersByTeam, getPlayersGroupedByTeam, getTeamById, getTeamStaff, getTeams } from "@/lib/data/teams";
+import { getPlayersByTeam, getPlayersGroupedByTeam, getTeamById, getTeamOfficials, getTeams } from "@/lib/data/teams";
 import { getActivePanel, getPanelMembers } from "@/lib/data/members";
 import { getHeadFrames } from "@/lib/data/cutouts";
 import { panelSheet, rosterKey, rosterSquads, type PanelPerson } from "@/lib/members-sheet";
@@ -67,7 +67,7 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
 
   const [roster, staff, achievements, registration, panel, teams, rosters] = await Promise.all([
     getPlayersByTeam(team.id),
-    getTeamStaff(team.id),
+    getTeamOfficials(team.id),
     getAchievements(),
     getRegistrationSettings(),
     getActivePanel(),
@@ -75,7 +75,7 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
     getPlayersGroupedByTeam(),
   ]);
   const { sport, gender, side } = names(team);
-  const frames = await getCutoutFrames([...roster.map((p) => p.photo), ...staff.managers.map((m) => m.photo), ...staff.inCharges.map((m) => m.photo)].filter(Boolean) as string[]);
+  const frames = await getCutoutFrames([...roster.map((p) => p.photo), ...staff.map((o) => o.photo)].filter(Boolean) as string[]);
   const sheet = buildTeamSheet(slugify(sport), roster, staff, frames);
   const honours = squadHonours(team, achievements);
   const club = clubRegistration(registration);

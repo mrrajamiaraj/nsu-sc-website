@@ -8,7 +8,7 @@ import { SquadsFromUrl } from "@/components/teams/FromUrl";
 import { getAchievements } from "@/lib/data/achievements";
 import { getRegistrationSettings } from "@/lib/data/registration";
 import { getSiteContent } from "@/lib/data/site-content";
-import { getAllTeamStaff, getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
+import { getAllTeamOfficials, getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
 import { clubRegistration } from "@/lib/registration";
 import { buildSquads, titleCount } from "@/lib/squads";
 
@@ -28,7 +28,7 @@ export default async function TeamsPage() {
   const [teams, playersByTeam, staffByTeam, achievements, registration, crest] = await Promise.all([
     getTeams(),
     getPlayersGroupedByTeam(),
-    getAllTeamStaff(),
+    getAllTeamOfficials(),
     getAchievements(),
     getRegistrationSettings(),
     getSiteContent("site_logo"),

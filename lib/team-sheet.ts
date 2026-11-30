@@ -1,5 +1,5 @@
 import { slugify } from "@/lib/squads";
-import type { Member, Player } from "@/lib/types";
+import type { Player, TeamOfficial } from "@/lib/types";
 
 // "Team announcement": one squad as a role-grouped team sheet. Built on the server from the
 // roster; role text is normalised to one Title Case vocabulary and staff are kept apart
@@ -176,7 +176,7 @@ export interface TeamSheet {
 export function buildTeamSheet(
   sportSlug: string,
   roster: Player[],
-  teamStaff: { managers: Member[]; inCharges: Member[] },
+  officials: TeamOfficial[],
   frames: Record<string, CutoutFrame>,
 ): TeamSheet {
   const rules = GROUPS[sportSlug] ?? [PLAYERS];
@@ -215,32 +215,32 @@ export function buildTeamSheet(
     players.push({ ...base, role: parsed.role, mark: markFor(parsed.role, parsed.code), group });
   }
 
-  // Panel staff for the squad (club Executives manage it; Sub-Executives are its in-charges),
-  // unless they're already on the roster.
-  const known = new Set(staff.map((s) => s.name.toLowerCase()));
-  const addMember = (m: Member, role: string) => {
-    const name = normaliseName(m.name);
-    if (known.has(name.toLowerCase())) return;
+  // The squad's officials (team_officials, already in role and admin order). A member's id is
+  // the card's id, so the page can open their members album card. Anyone still typed into
+  // the roster as an official follows, unless they're already listed.
+  const fromRoster = staff.splice(0, staff.length);
+  const known = new Set<string>();
+  for (const o of officials) {
+    const name = normaliseName(o.name);
     known.add(name.toLowerCase());
     staff.push({
-      id: m.id,
+      id: o.memberId ?? o.id,
       slug: slugOf(name),
       name,
-      role,
-      mark: markFor(role, null),
+      role: o.role,
+      mark: markFor(o.role, null),
       number: null,
       group: "Officials",
       captain: null,
-      photo: m.photo,
-      frame: m.photo ? (frames[m.photo] ?? null) : null,
+      photo: o.photo,
+      frame: o.photo ? (frames[o.photo] ?? null) : null,
       bio: null,
-      links: linksOf(m),
+      links: o.member ? linksOf(o.member) : [],
     });
-  };
-  teamStaff.managers.forEach((m) => addMember(m, "Team Manager"));
-  teamStaff.inCharges.forEach((m) => addMember(m, "Team In-Charge"));
-  // Officials: Team Manager, then Coach, then Team In-Charge, then any other role. Within a
-  // role, the order on record (roster order, then the admin's member order) is kept.
+  }
+  staff.push(...fromRoster.filter((s) => !known.has(s.name.toLowerCase())));
+  // Team Manager, then Coach, then Team In-Charge, then any other role; the order on record
+  // is kept within a role.
   staff.sort((a, b) => officialRank(a.role) - officialRank(b.role));
 
   const order = ["Captain", ...rules.map((r) => r.label), "Squad", PLAYERS.label];

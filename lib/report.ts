@@ -125,7 +125,7 @@ export const getReports = cache(async (): Promise<{ entries: TrophyEntry[]; repo
     const player = hit ? playersByTeam.get(hit.teamId)?.find((p) => p.id === hit.playerId) : undefined;
     if (team && player) {
       const { sport, gender } = teamSport(team);
-      const sheet = buildTeamSheet(teamSlug(team).replace(/-(men|women)$/, ""), [player], { managers: [], inCharges: [] }, frames);
+      const sheet = buildTeamSheet(teamSlug(team).replace(/-(men|women)$/, ""), [player], [], frames);
       const person = sheet.players[0] ?? sheet.staff[0];
       if (person) return { person, squad: { label: `NSU ${sport}${gender ? ` ${GENDER_LABEL[gender]}` : ""}`, href: `/teams/${teamSlug(team)}?player=${person.slug}` } };
     }

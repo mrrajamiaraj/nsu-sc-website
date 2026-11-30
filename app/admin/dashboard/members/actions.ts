@@ -41,6 +41,24 @@ async function saveTeamStaff(
       .insert(teamIds.map((teamId) => ({ team_id: teamId, member_id: memberId })));
     if (error) return error.message;
   }
+
+  // The officials table (docs/proposals/team-officials.sql), once it exists: the same teams,
+  // keeping any role and order already set on the team's page.
+  const { data: current, error: missing } = await supabase.from("team_officials").select("team_id").eq("member_id", memberId);
+  if (!missing) {
+    const have = new Set((current ?? []).map((row) => row.team_id as string));
+    const drop = Array.from(have).filter((teamId) => !teamIds.includes(teamId));
+    if (drop.length) {
+      const { error } = await supabase.from("team_officials").delete().eq("member_id", memberId).in("team_id", drop);
+      if (error) return error.message;
+    }
+    const add = teamIds.filter((teamId) => !have.has(teamId));
+    if (add.length) {
+      const role = tier === "Executive" ? "Team Manager" : "Team In-Charge";
+      const { error } = await supabase.from("team_officials").insert(add.map((teamId) => ({ team_id: teamId, member_id: memberId, role, sort_order: 1000 })));
+      if (error) return error.message;
+    }
+  }
   return null;
 }
 

@@ -2,11 +2,21 @@ import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
 import { mapMemberRow, mapPlayerRow, mapTeamRow } from "@/lib/mappers";
-import type { Member, Player, Team } from "@/lib/types";
+import type { OfficialRole, Player, Team, TeamOfficial } from "@/lib/types";
 
 const teamRows = cached(async () => (await publicClient().from("teams").select("*").order("name")).data ?? [], "teams-v1", [TAGS.teams]);
 const playerRows = cached(async () => (await publicClient().from("players").select("*").order("sort_order")).data ?? [], "players-v1", [TAGS.teams]);
-// Staff come from the members table, so a members save refreshes them too.
+// Officials: the team_officials table (docs/proposals/team-officials.sql), each linked to a
+// member or named for an outsider. Until that table exists, the older team_staff links (role
+// from the member's tier). Members saves refresh them too, since names and photos live there.
+const officialRows = cached(
+  async () => {
+    const { data, error } = await publicClient().from("team_officials").select("id, team_id, member_id, name, photo, role, sort_order, member:members(*)").order("sort_order");
+    return error ? null : (data ?? []);
+  },
+  "team-officials-v1",
+  [TAGS.teams, TAGS.members],
+);
 const staffRows = cached(
   async () => (await publicClient().from("team_staff").select("team_id, member:members(*)")).data ?? [],
   "team-staff-v1",
@@ -32,28 +42,55 @@ export const getPlayersGroupedByTeam = cache(async (): Promise<Map<string, Playe
   return byTeam;
 });
 
-// Team staff come from the members table: Executives are the team's managers,
-// Sub-Executives its in-charges. Members RLS hides non-active panels publicly,
-// so those rows come back with a null member and are dropped.
-export async function getTeamStaff(teamId: string): Promise<{ managers: Member[]; inCharges: Member[] }> {
-  return (await getAllTeamStaff()).get(teamId) ?? { managers: [], inCharges: [] };
+const ROLE_RANK: Record<OfficialRole, number> = { "Team Manager": 0, Coach: 1, "Team In-Charge": 2 };
+
+/** A squad's officials: Team Manager, then Coach, then Team In-Charges, each in the admin's order. */
+export async function getTeamOfficials(teamId: string): Promise<TeamOfficial[]> {
+  return (await getAllTeamOfficials()).get(teamId) ?? [];
 }
 
-// Every team's staff in one query, keyed by team id (same split as getTeamStaff).
-export const getAllTeamStaff = cache(async (): Promise<Map<string, { managers: Member[]; inCharges: Member[] }>> => {
-  const byTeam = new Map<string, { managers: Member[]; inCharges: Member[] }>();
-  for (const row of await staffRows()) {
-    const raw = row.member as unknown as Record<string, unknown> | null;
-    if (!raw) continue;
-    const member = mapMemberRow(raw);
-    const entry = byTeam.get(row.team_id as string) ?? { managers: [], inCharges: [] };
-    if (member.tier === "Executive") entry.managers.push(member);
-    else if (member.tier === "Sub-Executive") entry.inCharges.push(member);
-    byTeam.set(row.team_id as string, entry);
+// Every team's officials in one query, keyed by team id. A linked member who isn't on the
+// active panel comes back without a member record (members RLS) and is left out.
+export const getAllTeamOfficials = cache(async (): Promise<Map<string, TeamOfficial[]>> => {
+  const byTeam = new Map<string, TeamOfficial[]>();
+  const add = (official: TeamOfficial) => byTeam.set(official.teamId, [...(byTeam.get(official.teamId) ?? []), official]);
+
+  const rows = await officialRows();
+  if (rows) {
+    for (const row of rows) {
+      const raw = row.member as unknown as Record<string, unknown> | null;
+      const member = raw ? mapMemberRow(raw) : null;
+      if (row.member_id && !member) continue;
+      add({
+        id: row.id as string,
+        teamId: row.team_id as string,
+        memberId: (row.member_id as string | null) ?? null,
+        member,
+        name: member?.name ?? (row.name as string),
+        photo: member ? member.photo : ((row.photo as string | null) ?? null),
+        role: row.role as OfficialRole,
+        sortOrder: (row.sort_order as number) ?? 0,
+      });
+    }
+  } else {
+    // Before the officials table: Executives manage, Sub-Executives are in-charges.
+    for (const row of await staffRows()) {
+      const raw = row.member as unknown as Record<string, unknown> | null;
+      if (!raw) continue;
+      const member = mapMemberRow(raw);
+      if (member.tier !== "Executive" && member.tier !== "Sub-Executive") continue;
+      add({
+        id: `${row.team_id}-${member.id}`,
+        teamId: row.team_id as string,
+        memberId: member.id,
+        member,
+        name: member.name,
+        photo: member.photo,
+        role: member.tier === "Executive" ? "Team Manager" : "Team In-Charge",
+        sortOrder: member.sortOrder,
+      });
+    }
   }
-  for (const entry of Array.from(byTeam.values())) {
-    entry.managers.sort((a, b) => a.sortOrder - b.sortOrder);
-    entry.inCharges.sort((a, b) => a.sortOrder - b.sortOrder);
-  }
+  for (const list of Array.from(byTeam.values())) list.sort((a, b) => ROLE_RANK[a.role] - ROLE_RANK[b.role] || a.sortOrder - b.sortOrder);
   return byTeam;
 });

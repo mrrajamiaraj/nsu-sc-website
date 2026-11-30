@@ -22,14 +22,14 @@ export function PlayerForm({ player, action }: { player?: Player; action: FormAc
       <FormField
         label="Position"
         htmlFor="position"
-        hint='Use "Coach", "Team Manager", or "Captain" to have them show in the team header.'
+        hint='Use "Captain" or "Vice-Captain" to mark the captaincy. Team Managers, Coaches and In-Charges go under Officials on the team page instead.'
       >
         <Input
           id="position"
           name="position"
           required
           defaultValue={player?.position}
-          placeholder="e.g. Coach, Team Manager, Captain, Forward"
+          placeholder="e.g. Captain, Forward"
         />
       </FormField>
       <FormField

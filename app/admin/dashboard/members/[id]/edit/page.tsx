@@ -12,10 +12,13 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
   if (!row) notFound();
   const member = mapMemberRow(row);
 
-  const [{ data: teams }, { data: staffRows }] = await Promise.all([
+  const [{ data: teams }, { data: staffRows }, officials] = await Promise.all([
     supabase.from("teams").select("id, name").order("name"),
     supabase.from("team_staff").select("team_id").eq("member_id", id),
+    // The officials table, once it exists, is the record (see docs/proposals/team-officials.sql).
+    supabase.from("team_officials").select("team_id").eq("member_id", id),
   ]);
+  const teamRows = officials.error ? staffRows : officials.data;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -25,7 +28,7 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
           member={member}
           action={updateMember.bind(null, id)}
           teams={teams ?? []}
-          staffTeamIds={(staffRows ?? []).map((staff) => staff.team_id as string)}
+          staffTeamIds={(teamRows ?? []).map((staff) => staff.team_id as string)}
         />
       </GlassCard>
     </div>

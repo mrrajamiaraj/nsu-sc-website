@@ -1,6 +1,6 @@
 import { countAthletes } from "@/lib/roster";
 import { entryPath, sportKey, trophyEntries } from "@/lib/trophy";
-import type { Achievement, Member, Player, Team } from "@/lib/types";
+import type { Achievement, Player, Team, TeamOfficial } from "@/lib/types";
 
 // "Squad select": the Teams page organised by sport, each with a Men / Women squad.
 // Teams are stored one per side ("Football Male", "Football Female"); everything here
@@ -88,12 +88,13 @@ function captainOf(players: Player[]) {
 
 // Prefer a coach, then a manager (staff Executives or a "Manager" on the roster), then the
 // panel's in-charges for the squad.
-function staffOf(players: Player[], staff: { managers: Member[]; inCharges: Member[] } | undefined): SquadStaff | null {
-  const coaches = players.filter((p) => /coach/i.test(p.position)).map((p) => p.name);
+function staffOf(players: Player[], officials: TeamOfficial[] = []): SquadStaff | null {
+  const named = (role: string, fromRoster: RegExp) => Array.from(new Set([...officials.filter((o) => o.role === role).map((o) => o.name), ...players.filter((p) => fromRoster.test(p.position)).map((p) => p.name)]));
+  const coaches = named("Coach", /coach/i);
   if (coaches.length) return { role: "Head coach", names: coaches };
-  const managers = [...(staff?.managers ?? []).map((m) => m.name), ...players.filter((p) => /manager/i.test(p.position)).map((p) => p.name)];
-  if (managers.length) return { role: "Team manager", names: Array.from(new Set(managers)) };
-  const inCharges = (staff?.inCharges ?? []).map((m) => m.name);
+  const managers = named("Team Manager", /manager/i);
+  if (managers.length) return { role: "Team manager", names: managers };
+  const inCharges = officials.filter((o) => o.role === "Team In-Charge").map((o) => o.name);
   if (inCharges.length) return { role: inCharges.length > 1 ? "Team in-charges" : "Team in-charge", names: inCharges };
   return null;
 }
@@ -136,7 +137,7 @@ export function squadHonours(team: Team, achievements: Achievement[]): SquadHono
 export function buildSquads(
   teams: Team[],
   playersByTeam: Map<string, Player[]>,
-  staffByTeam: Map<string, { managers: Member[]; inCharges: Member[] }>,
+  staffByTeam: Map<string, TeamOfficial[]>,
   achievements: Achievement[],
 ): SportGroup[] {
   const groups = new Map<string, SportGroup>();

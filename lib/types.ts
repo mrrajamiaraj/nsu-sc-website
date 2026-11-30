@@ -101,6 +101,24 @@ export interface Member {
   sortOrder: number;
 }
 
+export type OfficialRole = "Team Manager" | "Coach" | "Team In-Charge";
+export const OFFICIAL_ROLES: OfficialRole[] = ["Team Manager", "Coach", "Team In-Charge"];
+
+/**
+ * One of a squad's officials. A club member is linked (memberId): name and photo come from the
+ * member record. Someone outside the club has a name and photo of their own.
+ */
+export interface TeamOfficial {
+  id: string;
+  teamId: string;
+  memberId: string | null;
+  member: Member | null;
+  name: string;
+  photo: string | null;
+  role: OfficialRole;
+  sortOrder: number;
+}
+
 export interface RegistrationSettings {
   isOpen: boolean;
   googleFormUrl: string | null;
