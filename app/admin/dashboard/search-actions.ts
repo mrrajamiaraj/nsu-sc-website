@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { createClient } from "@/lib/supabase/server";
 
 export interface SearchHit {
   id: string;
@@ -22,7 +23,8 @@ const SOURCES: Array<{ table: string; column: string; extra: string; detail: str
 
 /** ⌘K record search: names and titles across the content tables, admins only. */
 export async function searchRecords(query: string): Promise<SearchHit[]> {
-  const supabase = await requireAdmin();
+  await requireAdmin();
+  const supabase = await createClient();
   const q = query.trim().slice(0, 60);
   if (q.length < 2) return [];
   // ilike with the user's text as a literal: escape the wildcard characters.

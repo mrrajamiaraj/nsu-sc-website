@@ -8,7 +8,7 @@ import { NAV_ICONS } from "@/components/admin/control/icons";
 import { cn } from "@/lib/utils";
 
 /**
- * The Dugout rail: the Control Room's grouped navigation. The active section has an emerald
+ * The Dugout rail: the Control Room's grouped navigation. The active section has a teal
  * "on air" light. From md up it can shrink to icons (remembered per browser); on phones it
  * slides in over the page from the Broadcast bar's menu button.
  */
@@ -29,8 +29,8 @@ export function DugoutRail({ open, collapsed, onToggleCollapsed }: { open: boole
     >
       <div className={cn("flex items-center gap-2 border-b border-hi/10 px-4 py-4", collapsed && "md:justify-center md:px-2")}>
         <span aria-hidden className="relative flex h-2.5 w-2.5 shrink-0">
-          <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/60 motion-reduce:animate-none" />
-          <span className="relative h-2.5 w-2.5 rounded-full bg-emerald-400" />
+          <span className="absolute inset-0 animate-ping rounded-full bg-accent/60 motion-reduce:animate-none" />
+          <span className="relative h-2.5 w-2.5 rounded-full bg-accent" />
         </span>
         <div className={cn("min-w-0", collapsed && "md:hidden")}>
           <p className="font-display text-lg font-semibold uppercase leading-none tracking-wide text-hi">Control Room</p>
@@ -55,11 +55,11 @@ export function DugoutRail({ open, collapsed, onToggleCollapsed }: { open: boole
                       className={cn(
                         "group relative flex min-h-[40px] items-center gap-3 rounded-lg px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                         collapsed && "md:justify-center md:px-0",
-                        on ? "bg-emerald-400/10 font-semibold text-hi" : "text-ink/70 hover:bg-hi/5 hover:text-hi",
+                        on ? "bg-accent/10 font-semibold text-hi" : "text-ink/70 hover:bg-hi/5 hover:text-hi",
                       )}
                     >
-                      {on && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-emerald-400 shadow-[0_0_10px_2px_rgba(52,211,153,0.55)]" />}
-                      <Icon aria-hidden className={cn("h-4 w-4 shrink-0", on && "text-emerald-300")} />
+                      {on && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-accent shadow-[0_0_10px_2px_rgba(63,207,202,0.55)]" />}
+                      <Icon aria-hidden className={cn("h-4 w-4 shrink-0", on && "text-accent")} />
                       <span className={cn("truncate", collapsed && "md:sr-only")}>{item.label}</span>
                     </Link>
                   </li>

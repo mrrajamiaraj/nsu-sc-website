@@ -55,10 +55,10 @@ export function BroadcastBar({ email, menuOpen, onMenuClick, onSearch }: { email
         href="/"
         target="_blank"
         rel="noopener"
-        className="ml-auto hidden items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-emerald-300 hover:bg-emerald-400/15 sm:flex"
+        className="ml-auto hidden items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-accent hover:bg-accent/15 sm:flex"
         title="Open the public site in a new tab"
       >
-        <span aria-hidden className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
+        <span aria-hidden className="h-2 w-2 rounded-full bg-accent shadow-[0_0_8px_2px_rgba(63,207,202,0.6)]" />
         Live
         <ExternalLink aria-hidden className="h-3 w-3" />
       </a>
@@ -78,7 +78,7 @@ export function BroadcastBar({ email, menuOpen, onMenuClick, onSearch }: { email
         </button>
         <div role="menu" className={cn("absolute right-0 top-12 w-64 rounded-xl border border-hi/15 bg-surface p-2 shadow-xl", !profile && "hidden")}>
           <p className="truncate px-3 pt-2 text-sm text-hi">{email}</p>
-          <p className="flex items-center gap-1.5 px-3 pb-2 pt-1 text-xs text-emerald-300">
+          <p className="flex items-center gap-1.5 px-3 pb-2 pt-1 text-xs text-accent">
             <ShieldCheck aria-hidden className="h-3.5 w-3.5" />
             Two-step sign-in on
           </p>

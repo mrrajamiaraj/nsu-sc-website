@@ -143,9 +143,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
                 aria-selected={i === cursor}
                 onMouseEnter={() => setCursor(i)}
                 onClick={() => go(entry)}
-                className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5", i === cursor ? "bg-emerald-400/10 text-hi" : "text-ink/80")}
+                className={cn("flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5", i === cursor ? "bg-accent/10 text-hi" : "text-ink/80")}
               >
-                <Icon aria-hidden className={cn("h-4 w-4 shrink-0", i === cursor ? "text-emerald-300" : "text-ink/50")} />
+                <Icon aria-hidden className={cn("h-4 w-4 shrink-0", i === cursor ? "text-accent" : "text-ink/50")} />
                 <span className="min-w-0 flex-1 truncate text-sm">{entry.label}</span>
                 <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink/45">{entry.kind === "recent" ? "Recent" : entry.detail}</span>
                 {i === cursor && <CornerDownLeft aria-hidden className="h-3.5 w-3.5 shrink-0 text-ink/50" />}

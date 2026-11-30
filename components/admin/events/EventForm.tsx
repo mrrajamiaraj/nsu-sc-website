@@ -12,9 +12,9 @@ import type { Event, EventSeries } from "@/lib/types";
 
 type FormAction = (prevState: { error?: string } | undefined, formData: FormData) => Promise<{ error?: string }>;
 
-function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
+function Fieldset({ legend, children, id }: { legend: string; children: ReactNode; id?: string }) {
   return (
-    <fieldset className="space-y-5 border-t border-hi/10 pt-6">
+    <fieldset id={id} className="scroll-mt-20 space-y-5 border-t border-hi/10 pt-6">
       <legend className="pr-3 text-sm font-semibold uppercase tracking-wide text-ink/85">{legend}</legend>
       {children}
     </fieldset>
@@ -154,7 +154,7 @@ export function EventForm({
         </div>
       </Fieldset>
 
-      <Fieldset legend="Results">
+      <Fieldset legend="Results" id="results">
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Champion" htmlFor="winners">
             <Textarea id="winners" name="winners" rows={2} defaultValue={event?.winners ?? ""} />
