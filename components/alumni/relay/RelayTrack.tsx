@@ -10,7 +10,6 @@ import { RoundPortrait } from "@/components/alumni/relay/shared";
 import type { RelayPanel } from "@/lib/alumni-relay";
 import { cn } from "@/lib/utils";
 
-const TILT = 35; // the track lies back this many degrees
 const MAX_RUN = 1.2; // seconds for the longest run
 
 type Leg = { panel: RelayPanel; start: number; end: number }; // % of the legs area
@@ -68,7 +67,7 @@ function LegCard({ leg, at }: { leg: Leg; at: { x: number; y: number } }) {
 /**
  * "The relay track": each panel is one leg of a stadium track, as wide as its term, with
  * handover zones between legs. A runner carries the baton to the end of the chosen leg.
- * Click or hover a leg, drag the runner, or use ←/→. Phones get a flat scrolling strip.
+ * Flat and straight. Click or hover a leg, drag the runner, or use ←/→. Phones get a scrolling strip.
  */
 export function RelayTrack({
   panels,
@@ -253,108 +252,111 @@ export function RelayTrack({
 
   return (
     <div className="border-y border-white/10 bg-[#0b1a18]">
-      {/* ---- Desktop: the track in perspective. */}
-      <div className="mx-auto hidden h-[170px] max-w-[1280px] items-center gap-5 px-6 md:flex lg:px-8">
+      {/* ---- Tablet and desktop: a flat, straight track. "All alumni" sits above it on
+          tablets and beside it from 1024px, so neither is ever squeezed off the edge. */}
+      <div className="mx-auto hidden w-full max-w-[1280px] flex-col items-start gap-4 px-6 py-6 md:flex lg:flex-row lg:items-center lg:gap-5 lg:px-8">
         {allButton}
-        <div className="relative h-full min-w-0 flex-1 [perspective:900px] [perspective-origin:50%_20%]">
-          <div className="absolute inset-x-0 bottom-[22px] top-[34px] origin-bottom [transform-style:preserve-3d]" style={{ transform: `rotateX(${TILT}deg)` }}>
-            {/* Surface, with four lane lines that curve round the ends like a stadium bend. */}
-            <div aria-hidden className="absolute inset-0 rounded-full bg-[#13312d] shadow-[inset_0_0_0_1px_rgba(245,241,232,0.08),0_30px_40px_-20px_rgba(0,0,0,0.8)]" />
-            {[1, 2, 3, 4].map((k) => (
-              <span key={k} aria-hidden className="absolute rounded-full border border-[#f5f1e8]/15" style={{ inset: `${k * 12}%`, left: `${k * 1.4}%`, right: `${k * 1.4}%` }} />
+        <div className="relative flex h-[100px] w-full min-w-0 max-w-full items-stretch overflow-hidden rounded-2xl bg-[#13312d] shadow-[inset_0_0_0_1px_rgba(245,241,232,0.08)] lg:flex-1">
+          {/* Lane lines, straight along the band. */}
+          <span aria-hidden className="pointer-events-none absolute inset-0 [background:repeating-linear-gradient(180deg,transparent_0_24px,rgba(245,241,232,0.08)_24px_25px)]" />
+
+          {/* Start: the founding year, then the chequered line to its right. */}
+          <div aria-hidden className="relative flex shrink-0 items-center gap-3 pl-4 pr-2">
+            <span className="whitespace-nowrap font-display text-[14px] font-extrabold uppercase tracking-[0.06em] text-[#f5f1e8]/55">Est. {founded}</span>
+            <span className="h-[72%] w-[10px] opacity-70 [background:repeating-conic-gradient(#f5f1e8_0_25%,#0b1a18_0_50%)_0_0/10px_10px]" />
+          </div>
+
+          {/* The legs. */}
+          <div ref={area} role="radiogroup" aria-label="Panel" onKeyDown={onKey} className="relative flex min-w-0 flex-1">
+            {legs.map((leg, i) => {
+              const on = view === "panel" && i === index;
+              return (
+                <button
+                  key={leg.panel.slug}
+                  ref={(el) => {
+                    legRefs.current[i] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  data-relay-leg
+                  aria-checked={on}
+                  aria-label={`Panel ${leg.panel.label}${leg.panel.president ? `, President ${leg.panel.president.name}` : ""}`}
+                  tabIndex={i === index ? 0 : -1}
+                  onClick={() => onPanel(leg.panel.slug)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && showCard(i, e.currentTarget)}
+                  onPointerLeave={() => setHover(null)}
+                  onFocus={(e) => showCard(i, e.currentTarget)}
+                  onBlur={() => setHover(null)}
+                  style={{ width: `${leg.end - leg.start}%` }}
+                  className={cn(
+                    "group relative h-full min-w-0 shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3fcfca]",
+                    i > 0 && "border-l border-[#0b1a18]/60",
+                    on ? "bg-[#3fcfca]/15 shadow-[inset_0_0_26px_rgba(63,207,202,0.3)]" : "hover:bg-white/[0.05]",
+                  )}
+                >
+                  {/* Painted on the surface, like a lane number. */}
+                  <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-[12px] text-center font-display font-extrabold not-italic leading-none tabular-nums transition-colors", on ? "text-[#f5f1e8]" : "text-[#f5f1e8]/60 group-hover:text-[#f5f1e8]/85")}>
+                    <span className="block text-[15px] lg:text-[18px]">{leg.panel.start}</span>
+                    <span className="mt-0.5 block text-[11px] tracking-[0.06em] lg:text-[12px]">–{String(leg.panel.end).slice(-2)}</span>
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Handover arrows, each centred on the line between two legs. */}
+            {legs.slice(0, -1).map((leg) => (
+              <span
+                key={leg.panel.slug}
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 z-[1] h-[12px] w-[12px] -translate-x-1/2 -translate-y-1/2 bg-[#3fcfca] [clip-path:polygon(0_0,100%_50%,0_100%)]"
+                style={{ left: `${leg.end}%` }}
+              />
             ))}
 
-            <div className="absolute inset-y-0 left-[5.5%] right-[5.5%] flex [transform-style:preserve-3d]">
-              {/* Start: chequered blocks and the founding year. */}
-              <div aria-hidden className="relative flex w-[78px] shrink-0 items-center justify-center [transform-style:preserve-3d]">
-                <span className="absolute bottom-[14%] right-1 top-[14%] w-[10px] [background:repeating-conic-gradient(#f5f1e8_0_25%,#0b1a18_0_50%)_0_0/10px_10px] opacity-70" />
-                <span className="font-display text-[15px] font-extrabold uppercase tracking-[0.06em] text-[#f5f1e8]/55">Est. {founded}</span>
-              </div>
+            {/* Baton flashes at each handover the runner passes. */}
+            <AnimatePresence>
+              {flashes.map((f) => (
+                <motion.span
+                  key={f.id}
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#f5f1e8,rgba(63,207,202,0.6)_45%,transparent_70%)]"
+                  style={{ left: `${f.at}%` }}
+                  initial={{ opacity: 0, scale: 0.3 }}
+                  animate={{ opacity: [0, 1, 0], scale: [0.3, 1.4, 1.8] }}
+                  transition={{ duration: 0.35, delay: f.delay }}
+                  onAnimationComplete={() => setFlashes((list) => list.filter((g) => g.id !== f.id))}
+                />
+              ))}
+            </AnimatePresence>
 
-              {/* The legs. */}
-              <div ref={area} role="radiogroup" aria-label="Panel" onKeyDown={onKey} className="relative flex min-w-0 flex-1 [transform-style:preserve-3d]">
-                {legs.map((leg, i) => {
-                  const on = view === "panel" && i === index;
-                  return (
-                    <button
-                      key={leg.panel.slug}
-                      ref={(el) => {
-                        legRefs.current[i] = el;
-                      }}
-                      type="button"
-                      role="radio"
-                      data-relay-leg
-                      aria-checked={on}
-                      aria-label={`Panel ${leg.panel.label}${leg.panel.president ? `, President ${leg.panel.president.name}` : ""}`}
-                      tabIndex={i === index ? 0 : -1}
-                      onClick={() => onPanel(leg.panel.slug)}
-                      onPointerEnter={(e) => e.pointerType === "mouse" && showCard(i, e.currentTarget)}
-                      onPointerLeave={() => setHover(null)}
-                      onFocus={(e) => showCard(i, e.currentTarget)}
-                      onBlur={() => setHover(null)}
-                      style={{ width: `${leg.end - leg.start}%`, transform: hover?.i === i ? "translateZ(10px)" : "translateZ(0)" }}
-                      className={cn(
-                        "group relative h-full shrink-0 border-x border-[#0b1a18]/40 transition-[transform,background-color,box-shadow] duration-200",
-                        on ? "bg-[#3fcfca]/15 shadow-[inset_0_0_26px_rgba(63,207,202,0.3)]" : "hover:bg-white/[0.04]",
-                      )}
-                    >
-                      {/* Painted on the surface, like a lane number. */}
-                      <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-[10%] text-center font-display font-extrabold leading-none tabular-nums transition-colors", on ? "text-[#f5f1e8]" : "text-[#f5f1e8]/60 group-hover:text-[#f5f1e8]/85")}>
-                        <span className="block text-[17px] lg:text-[20px]">{leg.panel.start}</span>
-                        <span className="block text-[11px] tracking-[0.06em] lg:text-[12px]">–{String(leg.panel.end).slice(-2)}</span>
-                      </span>
-                      {/* Handover zone at the end of every leg but the last. */}
-                      {i < legs.length - 1 && <span aria-hidden className="absolute -right-[7px] bottom-[18%] z-[1] h-[14px] w-[14px] bg-[#3fcfca] [clip-path:polygon(0_0,100%_50%,0_100%)]" />}
-                    </button>
-                  );
-                })}
+            {/* The runner, on the lower lanes. */}
+            <motion.span className="absolute bottom-[4px] z-[2] block" style={{ left, x: "-50%" }}>
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden
+                data-cursor="drag"
+                onPointerDown={onDown}
+                onPointerMove={onMove}
+                onPointerUp={onUp}
+                onPointerCancel={onUp}
+                className={cn("block touch-none", dragging ? "cursor-grabbing" : "cursor-grab")}
+              >
+                <Runner running={running} className="h-10 w-8 drop-shadow-[0_4px_6px_rgba(0,0,0,0.6)]" />
+              </button>
+            </motion.span>
+          </div>
 
-                {/* Baton flashes at each handover zone the runner passes. */}
-                <AnimatePresence>
-                  {flashes.map((f) => (
-                    <motion.span
-                      key={f.id}
-                      aria-hidden
-                      className="pointer-events-none absolute bottom-[16%] h-6 w-6 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#f5f1e8,rgba(63,207,202,0.6)_45%,transparent_70%)]"
-                      style={{ left: `${f.at}%` }}
-                      initial={{ opacity: 0, scale: 0.3 }}
-                      animate={{ opacity: [0, 1, 0], scale: [0.3, 1.4, 1.8] }}
-                      transition={{ duration: 0.35, delay: f.delay }}
-                      onAnimationComplete={() => setFlashes((list) => list.filter((g) => g.id !== f.id))}
-                    />
-                  ))}
-                </AnimatePresence>
-
-                {/* The runner stands up off the tilted track. */}
-                <motion.span className="absolute bottom-[22%] z-[2] block -translate-x-1/2" style={{ left, transform: `translateX(-50%) rotateX(${-TILT}deg)`, transformOrigin: "50% 100%" }}>
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    aria-hidden
-                    data-cursor="drag"
-                    onPointerDown={onDown}
-                    onPointerMove={onMove}
-                    onPointerUp={onUp}
-                    onPointerCancel={onUp}
-                    className={cn("block touch-none", dragging ? "cursor-grabbing" : "cursor-grab")}
-                  >
-                    <Runner running={running} className="h-12 w-10 drop-shadow-[0_6px_8px_rgba(0,0,0,0.6)]" />
-                  </button>
-                </motion.span>
-              </div>
-
-              {/* Finish: the panel in office now. */}
-              <div className="relative flex w-[150px] shrink-0 items-center justify-center pl-3">
-                <span aria-hidden className="absolute bottom-[14%] left-1 top-[14%] w-[3px] bg-[#f5f1e8]/70" />
-                <Link href="/members" className="tap-44 group inline-flex items-center gap-1.5 font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.04em] text-[#3fcfca] hover:text-[#6fe0dc]">
-                  <span>
-                    Now
-                    <span className="block whitespace-nowrap text-[12px] text-[#f5f1e8]/70 group-hover:text-[#f5f1e8]">{current ?? "This year's panel"}</span>
-                  </span>
-                  <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-            </div>
+          {/* Finish line, then (24px clear of it) the panel in office now. */}
+          <div className="relative flex shrink-0 items-center gap-6 pr-5">
+            <span aria-hidden className="h-[72%] w-[3px] bg-[#f5f1e8]/70" />
+            <Link href="/members" className="tap-44 group inline-flex items-center gap-1.5 font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.04em] text-[#3fcfca] hover:text-[#6fe0dc]">
+              <span>
+                Now
+                <span className="block whitespace-nowrap text-[12px] text-[#f5f1e8]/70 group-hover:text-[#f5f1e8]">{current ?? "This year's panel"}</span>
+              </span>
+              <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
         </div>
       </div>

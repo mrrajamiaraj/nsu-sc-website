@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Trophy } from "lucide-react";
@@ -45,6 +45,49 @@ function NowCard({ person }: { person: RelayPerson }) {
   );
 }
 
+const FADE_GRADIENT = "linear-gradient(to bottom, #000 92.5%, transparent 100%)";
+const FADE: CSSProperties = { maskImage: FADE_GRADIENT, WebkitMaskImage: FADE_GRADIENT };
+
+/**
+ * The "Now" card for the hovered person: centred just above the head (12% down the figure,
+ * 6.7% once it scales to 1.06), nudged sideways to stay inside the stage, and moved beside the
+ * head when there isn't room above it.
+ */
+function NowBubble({ person, stage }: { person: RelayPerson; stage: RefObject<HTMLDivElement> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<{ mode: "above" | "left" | "right"; dx: number }>({ mode: "above", dx: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const box = stage.current?.getBoundingClientRect();
+    const slot = el?.parentElement?.getBoundingClientRect();
+    if (!el || !box || !slot) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < box.top + 8) {
+      setPlace({ mode: slot.left + slot.width / 2 < box.left + box.width / 2 ? "right" : "left", dx: 0 });
+    } else {
+      setPlace({ mode: "above", dx: Math.max(0, box.left + 8 - r.left) + Math.min(0, box.right - 8 - r.right) });
+    }
+  }, [stage]);
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      data-now-bubble={place.mode}
+      className={cn(
+        "pointer-events-none absolute z-10",
+        place.mode === "above" && "bottom-[calc(93.5%+10px)] left-1/2",
+        place.mode === "right" && "left-[74%] top-[4%]",
+        place.mode === "left" && "right-[74%] top-[4%]",
+      )}
+      style={place.mode === "above" ? { transform: `translateX(calc(-50% + ${place.dx}px))` } : undefined}
+    >
+      <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} transition={{ duration: 0.18 }}>
+        <NowCard person={person} />
+      </motion.div>
+    </div>
+  );
+}
+
 /**
  * A standing figure: the cut-out cropped by the shared rule (head top 12% down), clipped only
  * at the floor so the bust meets it. No photo: a silhouette with initials.
@@ -63,15 +106,20 @@ function Figure({ person, sizes, lead = false }: { person: RelayPerson; sizes: s
     );
   }
   const style = portraitStyle(person.head, null, 0.75, 1);
+  // The mask box reaches 60% past the figure on the top and sides (hair and shoulders may
+  // overflow there) and stops at the floor. Its gradient fades the cut-out's flat bottom edge
+  // over the figure's last 12% (88% of the figure = 92.5% of this taller box).
   return (
-    <span className="absolute inset-0 block [clip-path:inset(-60%_-60%_0_-60%)]">
-      {style ? (
-        <span className="absolute block" style={style.box}>
-          <Image src={person.photo} alt="" fill sizes={sizes} priority={lead} loading={lead ? undefined : "lazy"} className="select-none" style={style.img} draggable={false} />
-        </span>
-      ) : (
-        <Cutout person={person} boxRatio={0.75} fill={0.95} sizes={sizes} priority={lead} />
-      )}
+    <span aria-hidden className="absolute -left-[60%] -right-[60%] -top-[60%] bottom-0 block" style={FADE}>
+      <span className="absolute left-[27.2727%] top-[37.5%] block h-[62.5%] w-[45.4545%]">
+        {style ? (
+          <span className="absolute block" style={style.box}>
+            <Image src={person.photo} alt="" fill sizes={sizes} priority={lead} loading={lead ? undefined : "lazy"} className="select-none" style={style.img} draggable={false} />
+          </span>
+        ) : (
+          <Cutout person={person} boxRatio={0.75} fill={0.95} sizes={sizes} priority={lead} />
+        )}
+      </span>
     </span>
   );
 }
@@ -83,6 +131,7 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
   const reduce = Boolean(useReducedMotion());
   const [active, setActive] = useState<number | null>(null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const stage = useRef<HTMLDivElement>(null);
   const slots = arrange(people);
   const n = slots.length;
   const centre = slots.findIndex((s) => s.k === 0);
@@ -115,7 +164,7 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
 
   return (
     <div className="[container-type:inline-size]">
-      <div style={vars} onPointerLeave={() => setActive(null)} className="relative rounded-xl bg-[#0f2724] pb-[84px]">
+      <div ref={stage} style={vars} onPointerLeave={() => setActive(null)} className="relative rounded-xl bg-[#0f2724] pb-[84px]">
         {/* Spotlight above the president; the floor fades the busts in. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(ellipse_32%_80%_at_50%_0%,rgba(245,241,232,0.13),transparent_72%)]" />
         <ul aria-label="Executive committee" onKeyDown={onKey} className="relative flex items-end justify-center px-6 pt-[calc(40px+56px)]" style={{ height: "calc(var(--pw) * 4 / 3 + 96px)" }}>
@@ -147,9 +196,11 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
                     onFocus={() => setActive(i)}
                     onBlur={() => setActive(null)}
                     onClick={(e) => onOpen(p, "lineup", e.currentTarget)}
-                    animate={{ scale: isActive && !reduce ? 1.06 : 1, y: isActive && !reduce ? -8 : 0, opacity: dimmed ? 0.5 : 1 }}
+                    // Grows from the feet, so nobody leaves the stage line.
+                    style={{ originY: 1 }}
+                    animate={{ scale: isActive && !reduce ? 1.06 : 1, opacity: dimmed ? 0.5 : 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 26 }}
-                    className="relative block aspect-[3/4] w-full origin-bottom"
+                    className="relative block aspect-[3/4] w-full"
                   >
                     <motion.span layoutId={`alum-${p.slug}`} className="absolute inset-0 block">
                       <Figure person={p} lead={k === 0} sizes="(min-width: 1024px) 420px, 300px" />
@@ -157,21 +208,8 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
                   </motion.button>
                 </motion.div>
 
-                {/* "Now" right above this person's head (the head top sits 12% down the figure). */}
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.div
-                      aria-hidden
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 4 }}
-                      transition={{ duration: 0.18 }}
-                      className="pointer-events-none absolute bottom-[calc(88%+14px)] left-1/2 z-10 -translate-x-1/2"
-                    >
-                      <NowCard person={p} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* "Now" right above this person's head. */}
+                <AnimatePresence>{isActive && <NowBubble person={p} stage={stage} />}</AnimatePresence>
 
                 {/* Name and role under the figure, centred on it, sized by the same step. */}
                 <div
@@ -245,57 +283,61 @@ function SwipeRow({ people, onOpen }: { people: RelayPerson[]; onOpen: OpenPerso
   );
 }
 
-// ---- Sub-executives: large alumni cards, black and white until hovered.
+// ---- Sub-executives: alumni cards in full colour, all the same size, "Now" inside the card.
 
 function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; panel: RelayPanel; index: number; onOpen: OpenPerson }) {
   const style = portraitStyle(person.head, null);
   const role = person.role !== "Sub-Executive" ? person.role : null;
   return (
-    <motion.li
-      variants={{ in: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0 } }}
-      transition={{ duration: 0.3, delay: 0.2 + Math.min(index, 12) * 0.03 }}
-      className="w-[calc((100cqw-16px)/2)] shrink-0 md:w-[min(220px,calc((100cqw-48px)/3))] lg:w-[220px]"
-    >
+    <motion.li variants={{ in: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0 } }} transition={{ duration: 0.3, delay: 0.2 + Math.min(index, 12) * 0.03 }} className="w-full min-w-0">
       <button
         type="button"
         data-cursor="view"
         onClick={(e) => onOpen(person, "grid", e.currentTarget)}
-        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] bg-[#0f2724] text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition-transform duration-200 hover:-translate-y-1.5 focus-visible:-translate-y-1.5"
-      ><span className="sr-only">{`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}`} </span>
-        <motion.span layoutId={`alum-${person.slug}`} className="absolute inset-0 block grayscale-[0.9] contrast-[1.05] transition-[filter] duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0">
-          {person.photo ? (
-            style ? (
-              <span className="absolute block" style={style.box}>
-                <Image src={person.photo} alt="" fill sizes="(min-width: 768px) 420px, 90vw" className="select-none" style={style.img} draggable={false} />
-              </span>
-            ) : (
-              <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes="(min-width: 768px) 420px, 90vw" />
-            )
-          ) : (
-            <>
-              <Silhouette />
-              <span aria-hidden className="absolute inset-x-0 top-[36%] text-center font-display text-[36px] font-extrabold text-[#f5f1e8]/45">
-                {initials(person.name)}
-              </span>
-            </>
-          )}
-        </motion.span>
-        <span aria-hidden className="alumni-grain pointer-events-none absolute inset-0" />
-        <span aria-hidden className="pointer-events-none absolute inset-[6px] rounded-[8px] border border-[#f5f1e8]/40" />
-        <span className="absolute right-[6px] top-3 rounded-l-[4px] bg-[#3fcfca] px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.14em] text-[#002e2c] transition-transform duration-200 group-hover:-translate-x-1.5">
+        title={person.now ? `Now: ${person.now}` : undefined}
+        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] bg-[#0f2724] text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] [isolation:isolate] focus-visible:outline-none"
+      >
+        <span className="sr-only">{`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}${person.now ? `. Now: ${person.now}` : ""}`} </span>
+        {/* The photo is clipped to the card's own rounded edge. */}
+        <span aria-hidden className="absolute inset-0 block overflow-hidden rounded-[12px]">
+          <motion.span layoutId={`alum-${person.slug}`} className="absolute inset-0 block">
+            <span className="absolute inset-0 block transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none">
+              {person.photo ? (
+                style ? (
+                  <span className="absolute block" style={style.box}>
+                    <Image src={person.photo} alt="" fill sizes="(min-width: 768px) 220px, 50vw" className="select-none" style={style.img} draggable={false} />
+                  </span>
+                ) : (
+                  <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes="(min-width: 768px) 220px, 50vw" />
+                )
+              ) : (
+                <>
+                  <Silhouette />
+                  <span className="absolute inset-x-0 top-[36%] text-center font-display text-[36px] font-extrabold text-[#f5f1e8]/45">{initials(person.name)}</span>
+                </>
+              )}
+            </span>
+          </motion.span>
+          <span className="alumni-grain pointer-events-none absolute inset-0" />
+          {/* Readable text on every photo: clear above 45% of the height, solid from 90%. */}
+          <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_45%,#0b1a18_90%)]" />
+        </span>
+        <span aria-hidden className="absolute right-0 top-3 rounded-l-[4px] bg-[#3fcfca] px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.14em] text-[#002e2c]">
           Alumni
         </span>
-        <span className="absolute inset-x-[6px] bottom-[6px] block rounded-b-[8px] bg-gradient-to-t from-[#0b1a18] via-[#0b1a18]/92 to-[#0b1a18]/0 px-3 pb-3 pt-8">
+        <span aria-hidden className="absolute inset-x-0 bottom-0 block px-3 pb-3">
           <span className="line-clamp-2 font-display text-[20px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8]">{person.name}</span>
           {role && <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.1em] text-[#3fcfca]/80">{role}</span>}
           <span className="mt-1 block font-mono text-[11px] text-[#f5f1e8]/50">Panel {panel.label}</span>
+          {person.now && (
+            <span className="mt-1 block truncate text-[12px] leading-snug text-[#f5f1e8]/60 [font-family:var(--font-home),system-ui,sans-serif] group-hover:whitespace-normal group-focus-visible:whitespace-normal">
+              Now: {person.now}
+            </span>
+          )}
         </span>
+        {/* One frame only: a 2px teal edge on hover or focus, exactly on the card's edge. */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[12px] ring-2 ring-inset ring-transparent transition-[box-shadow] duration-200 group-hover:ring-[#3fcfca] group-focus-visible:ring-[#3fcfca]" />
       </button>
-      {person.now && (
-        <p title={`Now: ${person.now}`} className="mt-2 truncate text-[12px] text-[#f5f1e8]/60">
-          Now: {person.now}
-        </p>
-      )}
     </motion.li>
   );
 }
@@ -362,7 +404,7 @@ export function PanelView({
           <div className="mt-14">
             <h3 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">Sub-executive committee</h3>
             <div className="mt-6 [container-type:inline-size]">
-              <ul className="mx-auto flex flex-wrap justify-center gap-x-4 gap-y-8 md:gap-x-6 lg:max-w-[952px]">
+              <ul className="grid grid-cols-2 justify-center gap-4 md:grid-cols-[repeat(3,minmax(0,220px))] md:gap-6 lg:grid-cols-[repeat(4,220px)]">
                 {panel.subExecutives.map((p, i) => (
                   <AlumniCard key={p.id} person={p} panel={panel} index={i} onOpen={onOpen} />
                 ))}
