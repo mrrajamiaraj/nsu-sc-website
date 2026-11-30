@@ -1,10 +1,16 @@
 version: 2
+# Minor and patch updates only. Major versions (Next 16, TypeScript 7, Tailwind 4, ESLint 9…)
+# change how the site is built and are planned upgrades, not weekly pull requests; their
+# security advisories still show in the Security workflow's npm audit step.
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
