@@ -1930,3 +1930,93 @@ body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
     box-shadow: 0 0 0 8px rgb(63 207 202 / 0);
   }
 }
+
+/* ---- About: the club reel (old film through a projector) ---- */
+.reel-sepia {
+  filter: sepia(0.85) saturate(0.7) brightness(0.6) contrast(1.05);
+}
+.reel-lit {
+  filter: sepia(0) saturate(1) brightness(1.04) contrast(1);
+}
+.reel-grain {
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+/* Two or three quick dips in brightness as a frame arrives in the beam. */
+.reel-flicker {
+  opacity: 0;
+  animation: reel-flicker 520ms steps(1) 1;
+}
+@keyframes reel-flicker {
+  0% { opacity: 0.03; }
+  20% { opacity: 0; }
+  40% { opacity: 0.03; }
+  60% { opacity: 0; }
+  80% { opacity: 0.02; }
+  100% { opacity: 0; }
+}
+/* 35mm film base: rounded sprocket holes along both edges, a hairline between frames. */
+.reel-film {
+  position: relative;
+  background-color: #0a0f0e;
+}
+.reel-film-h {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='5' y='2' width='12' height='8' rx='2' fill='%23f5f1e8' fill-opacity='0.12'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Crect x='5' y='2' width='12' height='8' rx='2' fill='%23f5f1e8' fill-opacity='0.12'/%3E%3C/svg%3E"),
+    linear-gradient(to right, rgba(245, 241, 232, 0.08) 1px, transparent 1px);
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 6px, 0 calc(100% - 6px), 0 0;
+  background-size: 22px 12px, 22px 12px, 1px 100%;
+}
+.reel-film-v {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='22'%3E%3Crect x='2' y='5' width='8' height='12' rx='2' fill='%23f5f1e8' fill-opacity='0.12'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='22'%3E%3Crect x='2' y='5' width='8' height='12' rx='2' fill='%23f5f1e8' fill-opacity='0.12'/%3E%3C/svg%3E");
+  background-repeat: repeat-y, repeat-y;
+  background-position: 8px 0, calc(100% - 8px) 0;
+  background-size: 12px 22px, 12px 22px;
+}
+/* The projector's light: a cone from the left edge to the centred frame. */
+.reel-beam {
+  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.035));
+}
+.reel-dust {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: rgba(245, 241, 232, 0.45);
+  animation: reel-dust 9s linear infinite;
+}
+@keyframes reel-dust {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.8; }
+  85% { opacity: 0.6; }
+  100% { transform: translate(60px, -24px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-flicker,
+  .reel-dust {
+    animation: none;
+    display: none;
+  }
+  .reel-sepia {
+    filter: none;
+  }
+}
+
+/* The interface-sound switch sits bottom-right, clear of content; it moves up above an admin
+   toolbar or a page's fixed bottom bar when one is showing. */
+body:has([data-site-admin-toolbar]) .sound-toggle,
+body:has([data-page-admin-toolbar]) .sound-toggle {
+  bottom: calc(4.75rem + var(--safe-b));
+}
+body:has([data-site-admin-toolbar]):has([data-page-admin-toolbar]) .sound-toggle {
+  bottom: calc(8.5rem + var(--safe-b));
+}
+body:has([data-bottom-bar]) .sound-toggle {
+  bottom: calc(5rem + var(--safe-b));
+}

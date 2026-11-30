@@ -20,22 +20,25 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 const iconLink = "flex h-9 w-9 items-center justify-center rounded-full text-ink/70 transition-colors hover:text-accent";
+// The portrait cards' social row: 32px targets, 8px apart.
+const cardIcon = "flex h-8 w-8 items-center justify-center rounded-full border border-hi/10 text-ink/70 transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
-function Links({ person }: { person: PanelPerson }) {
+function Links({ person, card = false }: { person: PanelPerson; card?: boolean }) {
+  const cls = card ? cardIcon : iconLink;
   return (
-    <span className="flex items-center">
+    <span className={cn("flex items-center", card && "gap-2")}>
       {person.email && (
-        <a href={`mailto:${person.email}`} aria-label={`Email ${person.name}`} className={iconLink}>
+        <a href={`mailto:${person.email}`} aria-label={`Email ${person.name}`} className={cls}>
           <Mail aria-hidden className="h-4 w-4" />
         </a>
       )}
       {person.linkedin && (
-        <a href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${person.name} on LinkedIn`} className={iconLink}>
+        <a href={person.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${person.name} on LinkedIn`} className={cls}>
           <LinkedinIcon className="h-4 w-4" />
         </a>
       )}
       {person.facebook && (
-        <a href={person.facebook} target="_blank" rel="noopener noreferrer" aria-label={`${person.name} on Facebook`} className={iconLink}>
+        <a href={person.facebook} target="_blank" rel="noopener noreferrer" aria-label={`${person.name} on Facebook`} className={cls}>
           <FacebookIcon className="h-4 w-4" />
         </a>
       )}
@@ -43,29 +46,34 @@ function Links({ person }: { person: PanelPerson }) {
   );
 }
 
-// Large portrait: grayscale until hovered or focused.
+// Large portrait: always in colour. Hover zooms the photo a touch from the bottom and lifts
+// the card's background. Name, role and links each get their own line under the photo.
 function Portrait({ person }: { person: PanelPerson }) {
+  const hasLinks = Boolean(person.email || person.linkedin || person.facebook);
   return (
-    <article className="group w-[72vw] shrink-0 snap-start sm:w-auto">
-      <div data-cursor="view" className="relative aspect-[4/5] overflow-hidden rounded-lg bg-raised">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl bg-surface transition-colors duration-200 hover:bg-surface-2 focus-within:bg-surface-2">
+      <div data-cursor="view" className="relative aspect-[3/4] overflow-hidden">
         {person.photo ? (
           <Image
             src={person.photo}
             alt={person.name}
             fill
-            sizes="(min-width: 1024px) 300px, 72vw"
-            className="object-cover grayscale transition duration-500 group-hover:scale-[1.03] group-hover:grayscale-0 group-focus-within:grayscale-0"
+            sizes="(min-width: 1024px) 300px, (min-width: 360px) 50vw, 100vw"
+            className="origin-bottom object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+            style={{ objectPosition: "50% 20%" }}
           />
         ) : (
           <UserRound aria-hidden className="absolute inset-0 m-auto h-12 w-12 text-ink/30" />
         )}
       </div>
-      <div className="mt-3 flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="text-[18px] font-semibold leading-snug text-ink">{person.name}</h3>
-          <p className="text-[14px] text-ink/60">{person.role}</p>
-        </div>
-        <Links person={person} />
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-[18px] font-semibold leading-snug text-ink">{person.name}</h3>
+        <p className="mt-1 text-[13px] font-semibold uppercase tracking-[0.1em] text-accent/80">{person.role}</p>
+        {hasLinks && (
+          <div className="mt-3">
+            <Links person={person} card />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -162,7 +170,7 @@ export function ThePanel({ people, panelName }: { people: PanelPerson[]; panelNa
   const students = people.length - advisors;
 
   return (
-    <section aria-labelledby="panel-heading" className="mx-auto max-w-[1280px] px-6 pt-28 lg:px-8">
+    <section aria-labelledby="panel-heading" className="mx-auto max-w-[1280px] px-[clamp(16px,4vw,32px)] pt-28">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="panel-heading" className="text-[44px] !font-extrabold uppercase leading-none text-ink md:text-[64px]">
@@ -184,14 +192,16 @@ export function ThePanel({ people, panelName }: { people: PanelPerson[]; panelNa
         </div>
       </div>
 
-      {/* Executive panel as portraits; swipe on phones. */}
-      <div className="no-scrollbar -mx-6 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+      {/* Executive panel as portraits: 4 across on desktop, 2 on tablets and phones, 1 under 360px. */}
+      <ul className="mt-10 grid grid-cols-2 gap-4 max-[359px]:grid-cols-1 sm:gap-5 lg:grid-cols-4">
         {executives.map((person) => (
-          <Portrait key={person.id} person={person} />
+          <li key={person.id}>
+            <Portrait person={person} />
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div role="tablist" aria-label="Filter the panel" className="no-scrollbar -mx-6 mt-14 flex gap-1 overflow-x-auto px-6 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Filter the panel" className="no-scrollbar mt-14 flex gap-1 overflow-x-auto">
         {FILTERS.map((f) => {
           const active = filter === f.value;
           return (

@@ -189,7 +189,7 @@ function Registration({ e }: { e: HubEvent }) {
       </aside>
       {/* Phones: a bar along the bottom while registration is open. */}
       {open && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-hi/10 bg-deep/95 px-4 pt-3 safe-bottom backdrop-blur lg:hidden">
+        <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-hi/10 bg-deep/95 px-4 pt-3 safe-bottom backdrop-blur lg:hidden">
           <span className="text-[13px] text-ink/80">{e.registration.closes ? `Closes ${dateRange({ start: e.registration.closes, end: null, yearOnly: false })}` : "Registration open"}</span>
           <a href={e.registration.url!} target="_blank" rel="noopener noreferrer" className={cn(BTN_PRIMARY, "min-h-[40px]")}>
             Register

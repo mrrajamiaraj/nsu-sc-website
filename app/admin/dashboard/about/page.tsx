@@ -5,6 +5,9 @@ import { AboutHistoryForm } from "@/components/admin/about/AboutHistoryForm";
 import { AboutGalleryManager } from "@/components/admin/about/AboutGalleryManager";
 import type { CoreValueContent } from "@/components/about/CoreValues";
 import { updateAboutPageContent, updateAboutContent, addAboutImage, removeAboutImage } from "./actions";
+import { ReelEditor } from "@/components/admin/about/ReelEditor";
+import { importBuiltInFrames, removeReelFrame, saveReelFrame } from "./reel-actions";
+import { REEL_KEY, parseStoredFrames } from "@/lib/reel";
 
 const CONTENT_KEYS = [
   "about_hero_subtitle",
@@ -54,6 +57,8 @@ export default async function AdminAboutPage() {
     .in("page_key", CONTENT_KEYS);
 
   const get = (key: string) => contentRows?.find((row) => row.page_key === key)?.content ?? "";
+  const { data: reelRow } = await supabase.from("site_content").select("content").eq("page_key", REEL_KEY).maybeSingle();
+  const reelFrames = parseStoredFrames((reelRow?.content as string | null) ?? null).sort((a, b) => a.year.localeCompare(b.year));
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
@@ -94,6 +99,14 @@ export default async function AdminAboutPage() {
             onAdd={addAboutImage}
             onRemove={removeAboutImage}
           />
+        </GlassCard>
+      </div>
+
+      <div>
+        <h2 className="text-xl font-bold text-hi">The club reel</h2>
+        <p className="mt-1 text-sm text-ink/60">The club&rsquo;s history on the About page, one film frame per milestone, in year order.</p>
+        <GlassCard className="mt-4">
+          <ReelEditor frames={reelFrames} onSave={saveReelFrame} onRemove={removeReelFrame} onImport={importBuiltInFrames} />
         </GlassCard>
       </div>
     </div>
