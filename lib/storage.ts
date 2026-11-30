@@ -1,6 +1,7 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 import { validateImageFile, validateVideoFile } from "@/lib/validation/shared";
+import { sniffImage, sniffVideo } from "@/lib/file-signature";
 import { VARIANT_WIDTHS } from "@/lib/image-loader";
 
 // Cloudflare R2 (S3-compatible).
@@ -54,6 +55,11 @@ export async function uploadImage(entityFolder: string, file: File): Promise<str
   if (invalid) throw new Error(invalid);
 
   const originalBuffer = Buffer.from(await file.arrayBuffer());
+  // The content must really be a JPG, PNG or WebP (not an SVG or HTML file with an image
+  // name), and stay under 40 megapixels; sharp then re-encodes it, dropping metadata.
+  if (!sniffImage(originalBuffer)) throw new Error("Image must be JPG, PNG, or WebP.");
+  const meta = await sharp(originalBuffer, { limitInputPixels: 40_000_000 }).metadata().catch(() => null);
+  if (!meta?.width) throw new Error("That image file couldn't be read.");
   const compressed = await compressImage(originalBuffer);
   const key = `${entityFolder}/${crypto.randomUUID()}.webp`;
 
@@ -76,15 +82,18 @@ export async function uploadVideo(entityFolder: string, file: File): Promise<str
   const invalid = validateVideoFile(file);
   if (invalid) throw new Error(invalid);
 
-  const extension = file.type === "video/webm" ? "webm" : "mp4";
-  const key = `${entityFolder}/${crypto.randomUUID()}.${extension}`;
+  // The type comes from the file's content, not the label the browser sent.
+  const body = Buffer.from(await file.arrayBuffer());
+  const kind = sniffVideo(body);
+  if (!kind) throw new Error("Video must be MP4 or WebM.");
+  const key = `${entityFolder}/${crypto.randomUUID()}.${kind}`;
 
   await r2.send(
     new PutObjectCommand({
       Bucket: BUCKET,
       Key: key,
-      Body: Buffer.from(await file.arrayBuffer()),
-      ContentType: file.type,
+      Body: body,
+      ContentType: kind === "webm" ? "video/webm" : "video/mp4",
       CacheControl: IMMUTABLE,
     }),
   );
