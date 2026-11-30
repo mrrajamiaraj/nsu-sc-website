@@ -111,6 +111,14 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
     manager: managers.length ? managers.map((s) => s.name).join(", ") : null,
     lastResult: honours[0] ?? null,
     teamPhoto: team.bannerImage,
+    board: {
+      label: `${sport} · ${side}`,
+      players: sheet.players.length,
+      groups: sheet.groups.map((g) => ({ key: g.key, label: g.label, count: g.people.length })),
+      captain: sheet.captain ? { name: sheet.captain.name, photo: sheet.captain.photo, slug: sheet.captain.slug } : null,
+      manager: managers[0] ? { name: managers[0].name, photo: managers[0].photo, slug: managers[0].slug, card: cards[managers[0].id] ?? null } : null,
+      lastResult: honours[0] ?? null,
+    },
   };
 
   return (

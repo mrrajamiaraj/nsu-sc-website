@@ -1908,3 +1908,25 @@ body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
     outline: 3px solid rgb(var(--c-accent));
   }
 }
+
+/* ---- Team pages: the squad board (a small stadium scoreboard, dark in both themes) ---- */
+.squad-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.4px);
+  background-size: 4px 4px;
+}
+.squad-board-pulse {
+  animation: squad-board-pulse 1.1s ease-out 0.3s 1;
+}
+@keyframes squad-board-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(63 207 202 / 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(63 207 202 / 0);
+  }
+}
