@@ -54,7 +54,7 @@ export function MemberForm({
         <FormField
           label={`${staffRole} of (optional)`}
           htmlFor="staffTeamIds"
-          hint={`Shown on each selected team's roster as its ${staffRole}, above the players.`}
+          hint={`Shown in the Officials section of each selected team's page as its ${staffRole}, above the players.`}
         >
           <div id="staffTeamIds" className="grid gap-2 sm:grid-cols-2">
             {teams.map((team) => (

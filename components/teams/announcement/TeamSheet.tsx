@@ -7,6 +7,8 @@ import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, X } from "lu
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { useRoster } from "@/components/teams/announcement/RosterContext";
+import { OfficialsSection } from "@/components/teams/announcement/Officials";
+import type { PanelPerson } from "@/lib/members-sheet";
 import type { SheetGroup, SheetPerson } from "@/lib/team-sheet";
 import { cn } from "@/lib/utils";
 
@@ -172,36 +174,6 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
   );
 }
 
-// ---- Staff
-
-function StaffStrip({ staff }: { staff: SheetPerson[] }) {
-  const { open } = useRoster();
-  return (
-    <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-      {staff.map((s) => (
-        <li key={s.id} className="w-[280px] shrink-0 snap-start">
-          <button
-            type="button"
-            data-cursor="view"
-            onClick={(e) => open(s.slug, "staff", e.currentTarget)}
-            className="group flex w-full items-center gap-4 overflow-hidden rounded-xl bg-gradient-to-r from-[#0f302e] to-[#13312d] pr-4 text-left ring-1 ring-inset ring-white/[0.06] hover:-translate-y-0.5 hover:ring-[#3fcfca]/30"
-          ><span className="sr-only">{`${s.name}, ${s.role ?? "Staff"}`} </span>
-            <span className="relative block h-[104px] w-[92px] shrink-0 overflow-hidden">
-              <span className="absolute inset-0 block origin-bottom transition-transform duration-300 group-hover:scale-105">
-                <Cutout person={s} boxRatio={92 / 104} fill={0.9} sizes="120px" />
-              </span>
-            </span>
-            <span className="min-w-0 py-3">
-              <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]/80">{s.role ?? "Staff"}</span>
-              <span className="mt-1 block font-display text-[22px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8]">{s.name}</span>
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 // ---- Sheet
 
 function Section({ id, title, count, children }: { id: string; title: string; count: number; children: ReactNode }) {
@@ -216,13 +188,16 @@ function Section({ id, title, count, children }: { id: string; title: string; co
   );
 }
 
-export function TeamSheet({ groups, staff }: { groups: SheetGroup[]; staff: SheetPerson[] }) {
+// Order: the sticky sub-nav (Officials, then each player group), Officials, the squad
+// controls (search, Grid / List), then the player groups. Officials are never in the player
+// count, the search or the Grid / List views.
+export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; officials: SheetPerson[]; cards: Record<string, PanelPerson> }) {
   const reduce = Boolean(useReducedMotion());
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
   const sections = useMemo(
-    () => [...groups.map((g) => ({ id: g.key, label: g.label, count: g.people.length })), ...(staff.length ? [{ id: "staff", label: "Staff", count: staff.length }] : [])],
-    [groups, staff],
+    () => [...(officials.length ? [{ id: "officials", label: "Officials", count: null }] : []), ...groups.map((g) => ({ id: g.key, label: g.label, count: g.people.length as number | null }))],
+    [groups, officials],
   );
   const [current, setCurrent] = useState(sections[0]?.id ?? "");
   const nav = useRef<HTMLDivElement>(null);
@@ -252,7 +227,7 @@ export function TeamSheet({ groups, staff }: { groups: SheetGroup[]; staff: Shee
   const jump = (id: string) => {
     setCurrent(id);
     // The list view is one table, so a group link switches back to the grid first.
-    const toGrid = view === "list" && id !== "staff";
+    const toGrid = view === "list" && id !== "officials";
     if (toGrid) setView("grid");
     window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }), toGrid ? 60 : 0);
   };
@@ -272,7 +247,8 @@ export function TeamSheet({ groups, staff }: { groups: SheetGroup[]; staff: Shee
                 onClick={() => jump(s.id)}
                 className={cn("relative shrink-0 py-4 text-[14px] font-semibold", current === s.id ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}
               >
-                {s.label} <span className="tabular-nums opacity-60">{s.count}</span>
+                {s.label}
+                {s.count !== null && <span className="tabular-nums opacity-60"> {s.count}</span>}
                 {current === s.id && <motion.span layoutId="sheet-underline" aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#3fcfca]" />}
               </button>
             ))}
@@ -280,8 +256,14 @@ export function TeamSheet({ groups, staff }: { groups: SheetGroup[]; staff: Shee
         </nav>
       </div>
 
-      {/* Search and view. */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+      {officials.length > 0 && (
+        <div className="mt-10">
+          <OfficialsSection officials={officials} cards={cards} />
+        </div>
+      )}
+
+      {/* Search and view (players only). */}
+      <div className={cn("flex flex-wrap items-center justify-between gap-3", officials.length > 0 ? "mt-16" : "mt-8")}>
         <label className="relative flex min-w-0 flex-1 items-center sm:max-w-sm">
           <span className="sr-only">Search players</span>
           <Search aria-hidden className="pointer-events-none absolute left-4 h-4 w-4 text-[#f5f1e8]/45" />
@@ -342,11 +324,6 @@ export function TeamSheet({ groups, staff }: { groups: SheetGroup[]; staff: Shee
         ) : (
           <Section id={groups[0]?.key ?? "players"} title="Players" count={players.length}>
             <RosterTable players={players} query={q} />
-          </Section>
-        )}
-        {staff.length > 0 && (
-          <Section id="staff" title="Staff" count={staff.length}>
-            <StaffStrip staff={staff} />
           </Section>
         )}
       </div>

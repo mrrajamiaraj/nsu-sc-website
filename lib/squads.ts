@@ -101,6 +101,8 @@ function staffOf(players: Player[], staff: { managers: Member[]; inCharges: Memb
 export interface SquadHonour {
   id: string;
   type: "title" | "podium";
+  /** The competition's sport ("Futsal"), shown with the result: it may be a related sport. */
+  sport: string;
   title: string;
   year: number | null;
   href: string;
@@ -108,6 +110,14 @@ export interface SquadHonour {
 
 // This squad's titles and podiums, newest first: linked to the team, or filed under its
 // sport. Records filed under a sport without a side ("Cricket") are historic men's squads.
+// The sport a result was won in: the competition's name says it when it differs from the squad's
+// own ("BSL Inter-University Futsal Tournament" for the football squad); else the record's sport.
+const NAMED_SPORTS = ["Futsal", "Table Tennis", "Football", "Cricket", "Volleyball", "Basketball", "Handball", "Badminton", "Chess", "Carrom"];
+function honourSport(title: string, sport: string) {
+  const words = ` ${title.toLowerCase().replace(/[^a-z]+/g, " ")} `;
+  return NAMED_SPORTS.find((name) => words.includes(` ${name.toLowerCase()} `)) ?? sport.replace(/\s*\(.*\)$/, "").trim();
+}
+
 export function squadHonours(team: Team, achievements: Achievement[]): SquadHonour[] {
   const { sport, gender } = teamSport(team);
   const byId = new Map(achievements.map((a) => [a.id, a]));
@@ -120,7 +130,7 @@ export function squadHonours(team: Team, achievements: Achievement[]): SquadHono
       return side === (gender ?? "men");
     })
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
-    .map((entry) => ({ id: entry.id, type: entry.type as "title" | "podium", title: entry.title, year: entry.year, href: entryPath(entry) }));
+    .map((entry) => ({ id: entry.id, type: entry.type as "title" | "podium", sport: honourSport(entry.title, entry.sport), title: entry.title, year: entry.year, href: entryPath(entry) }));
 }
 
 export function buildSquads(

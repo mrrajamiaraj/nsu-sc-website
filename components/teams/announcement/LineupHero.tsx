@@ -22,7 +22,8 @@ export type HeroInfo = {
   backHref: string;
   players: number;
   captain: string | null;
-  staff: { label: string; names: string } | null;
+  /** The Team Manager(s), by name. */
+  manager: string | null;
   lastResult: SquadHonour | null;
   teamPhoto: string | null;
 };
@@ -235,13 +236,17 @@ export function LineupHero({ info, players }: { info: HeroInfo; players: SheetPe
           <div className="lg:col-span-4">
             <dl className="grid grid-cols-2 divide-white/10 border-y border-white/10 lg:grid-cols-1 lg:divide-y [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/10 [&>*:nth-child(odd)]:pr-3 [&>*:nth-child(even)]:pl-4 lg:[&>*]:!border-r-0 lg:[&>*]:!px-0">
               <Stat label="Players">{info.players}</Stat>
-              <Stat label="Captain">{info.captain ?? tba}</Stat>
-              <Stat label={info.staff?.label ?? "Manager"}>{info.staff?.names ?? tba}</Stat>
+              <Stat label="Captain">{info.captain ?? <span className="text-[#f5f1e8]/50">Named after trials</span>}</Stat>
+              <Stat label="Team Manager">{info.manager ?? tba}</Stat>
               <Stat label="Last result">
                 {info.lastResult ? (
-                  <Link href={info.lastResult.href} className="underline decoration-[#3fcfca]/50 underline-offset-4 hover:text-[#3fcfca]">
-                    {info.lastResult.title}
-                  </Link>
+                  <>
+                    {/* The result's own sport, since it can come from a related competition (futsal for football). */}
+                    <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]/80">{info.lastResult.sport}</span>
+                    <Link href={info.lastResult.href} className="underline decoration-[#3fcfca]/50 underline-offset-4 hover:text-[#3fcfca]">
+                      {info.lastResult.title}
+                    </Link>
+                  </>
                 ) : (
                   <span className="text-[#f5f1e8]/55">No results yet</span>
                 )}

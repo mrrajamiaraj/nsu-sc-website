@@ -6,8 +6,7 @@ import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { getCutoutFrames, getHeadFrames } from "@/lib/data/cutouts";
 import { getActivePanel, getPanelMembers } from "@/lib/data/members";
 import { getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
-import { panelSheet, rosterKey, type PanelSquad } from "@/lib/members-sheet";
-import { teamSlug, teamSport } from "@/lib/squads";
+import { panelSheet, rosterSquads } from "@/lib/members-sheet";
 
 const TITLE = "Members: the Panel Album";
 const DESCRIPTION = "The NSU Games & Sports Club panel this year as a sticker album: the faculty advisor, the executives, the sub-executives and the general members.";
@@ -57,15 +56,7 @@ export default async function MembersPage() {
   const [frames, heads] = await Promise.all([getCutoutFrames(photos), getHeadFrames(photos)]);
 
   // A member who is also on a squad's roster (same full name) gets its sport and team link.
-  const squads = new Map<string, PanelSquad[]>();
-  for (const team of teams) {
-    for (const player of rosters.get(team.id) ?? []) {
-      const key = rosterKey(player.name);
-      const list = squads.get(key) ?? [];
-      if (!list.some((s) => s.href === `/teams/${teamSlug(team)}`)) list.push({ sport: teamSport(team).sport, href: `/teams/${teamSlug(team)}` });
-      squads.set(key, list);
-    }
-  }
+  const squads = rosterSquads(teams, rosters);
   // Contact details stay off the page; a card fetches its own when opened.
   const people = panelSheet(members, frames, squads, heads).map(({ contacts, ...person }) => {
     void contacts;

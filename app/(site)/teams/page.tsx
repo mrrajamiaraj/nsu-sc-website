@@ -14,7 +14,7 @@ import { buildSquads, titleCount } from "@/lib/squads";
 
 export const metadata: Metadata = {
   title: "Teams",
-  description: "Every NSU Games & Sports Club squad by sport, men's and women's, with captains, staff and results.",
+  description: "Every NSU Games & Sports Club squad by sport, men's and women's, with captains, officials and results.",
 };
 
 // Static; refreshed hourly and whenever a squad, player or member is saved in the admin.

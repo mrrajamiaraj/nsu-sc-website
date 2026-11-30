@@ -162,10 +162,14 @@ function linksOf(person: { facebook?: string | null; email?: string | null; phon
 // Club write-ups like "NSU MAIN CRICKET TEAM PLAYER" or "." say nothing about the player.
 const usefulBio = (bio: string) => (bio.trim().length >= 30 && !/main\s+.*team\s+(player|manager)/i.test(bio) ? bio.trim() : null);
 
+/** Where a role sits among the officials: Team Manager, Coach, Team In-Charge, the rest. */
+export const officialRank = (role: string | null) =>
+  /manager/i.test(role ?? "") ? 0 : /coach/i.test(role ?? "") ? 1 : /in-?\s*charge/i.test(role ?? "") ? 2 : 3;
+
 export interface TeamSheet {
   groups: SheetGroup[];
-  players: SheetPerson[]; // team-sheet order
-  staff: SheetPerson[];
+  players: SheetPerson[]; // team-sheet order; officials are never counted as players
+  staff: SheetPerson[]; // the officials, in officialRank order
   captain: SheetPerson | null;
 }
 
@@ -202,7 +206,7 @@ export function buildTeamSheet(
       links: linksOf(p),
     };
     if (parsed.staff) {
-      staff.push({ ...base, role: parsed.role, mark: markFor(parsed.role, null), group: "Staff" });
+      staff.push({ ...base, role: parsed.role, mark: markFor(parsed.role, null), group: "Officials" });
       continue;
     }
     const rule = parsed.role ? rules.find((r) => r.match.test(parsed.role ?? "")) : undefined;
@@ -225,7 +229,7 @@ export function buildTeamSheet(
       role,
       mark: markFor(role, null),
       number: null,
-      group: "Staff",
+      group: "Officials",
       captain: null,
       photo: m.photo,
       frame: m.photo ? (frames[m.photo] ?? null) : null,
@@ -235,6 +239,9 @@ export function buildTeamSheet(
   };
   teamStaff.managers.forEach((m) => addMember(m, "Team Manager"));
   teamStaff.inCharges.forEach((m) => addMember(m, "Team In-Charge"));
+  // Officials: Team Manager, then Coach, then Team In-Charge, then any other role. Within a
+  // role, the order on record (roster order, then the admin's member order) is kept.
+  staff.sort((a, b) => officialRank(a.role) - officialRank(b.role));
 
   const order = ["Captain", ...rules.map((r) => r.label), "Squad", PLAYERS.label];
   const labels = Array.from(new Set(order)).filter((label) => players.some((p) => p.group === label));

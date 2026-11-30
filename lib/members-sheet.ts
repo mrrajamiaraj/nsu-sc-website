@@ -1,7 +1,8 @@
 import type { HeadFrame } from "@/lib/data/cutouts";
 import { FOCUS_DEFAULT, type PortraitFocus } from "@/lib/portrait";
 import type { CutoutFrame } from "@/lib/team-sheet";
-import type { Member, MemberTier } from "@/lib/types";
+import { teamSlug, teamSport } from "@/lib/squads";
+import type { Member, MemberTier, Player, Team } from "@/lib/types";
 
 // "The Panel Album": the active panel shaped for the Members page, built on the server.
 // Each card back shows the details the member has on record. Phone and WhatsApp leave this
@@ -198,6 +199,20 @@ export const rosterKey = (name: string) =>
     .replace(/[^a-z]/g, "");
 
 // ---- Portrait thumbnails
+
+/** rosterKey(player name) -> the squads they play for, so a member on a squad gets its sport and link. */
+export function rosterSquads(teams: Team[], rosters: Map<string, Player[]>): Map<string, PanelSquad[]> {
+  const squads = new Map<string, PanelSquad[]>();
+  for (const team of teams) {
+    for (const player of rosters.get(team.id) ?? []) {
+      const key = rosterKey(player.name);
+      const list = squads.get(key) ?? [];
+      if (!list.some((s) => s.href === `/teams/${teamSlug(team)}`)) list.push({ sport: teamSport(team).sport, href: `/teams/${teamSlug(team)}` });
+      squads.set(key, list);
+    }
+  }
+  return squads;
+}
 
 export const thumbUrl = (photo: string | null, size = 176) => (photo ? `/api/portrait?src=${encodeURIComponent(photo)}&s=${size}` : null);
 

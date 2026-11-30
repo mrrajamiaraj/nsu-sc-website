@@ -3,10 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { SheetPerson } from "@/lib/team-sheet";
 
-export type Origin = "hero" | "card" | "list" | "staff" | "url";
+export type Origin = "hero" | "card" | "list" | "officials" | "url";
 
 type RosterState = {
-  /** Everyone the drawer can cycle through: players in team-sheet order, then staff. */
+  /** Everyone the drawer can cycle through: players in team-sheet order, then officials. */
   people: SheetPerson[];
   current: SheetPerson | null;
   origin: { slug: string; from: Origin } | null;

@@ -193,7 +193,7 @@ export function ProfileDrawer({
                       <>
                         <dl className="mt-6 grid grid-cols-2 border-y border-white/10">
                           <div className="border-r border-white/10 py-3 pr-3">
-                            <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{current.group === "Staff" ? "Role" : "Position"}</dt>
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{current.group === "Officials" ? "Role" : "Position"}</dt>
                             <dd className="mt-1 text-[15px] font-medium">{current.role ?? "To be confirmed"}</dd>
                           </div>
                           <div className="py-3 pl-4">
@@ -202,7 +202,7 @@ export function ProfileDrawer({
                           </div>
                         </dl>
 
-                        {current.group !== "Staff" && (
+                        {current.group !== "Officials" && (
                           <div className="mt-6">
                             <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Stats</h3>
                             <p className="mt-2 text-[14px] text-[#f5f1e8]/60">Stats coming soon.</p>
@@ -211,7 +211,7 @@ export function ProfileDrawer({
 
                         {current.bio && <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-[#f5f1e8]/80">{current.bio}</p>}
 
-                        {honours.length > 0 && current.group !== "Staff" && (
+                        {honours.length > 0 && current.group !== "Officials" && (
                           <div className="mt-6">
                             <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{honoursTitle}</h3>
                             <ul className="mt-3 flex flex-wrap gap-2">
