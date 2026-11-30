@@ -1,98 +1,323 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { m as motion } from "framer-motion";
-import { SlidersHorizontal } from "lucide-react";
-import { SentenceSelect, type SentenceOption } from "@/components/contact/form/SentenceSelect";
-import { Dialog } from "@/components/contact/interaction/Dialog";
+import { Award, Camera, Flag, Medal, Trophy, type LucideIcon } from "lucide-react";
+import { useReducedMotion } from "@/lib/motion";
+import { ANTON } from "@/components/achievements/report/shared";
 import { SportIcon } from "@/components/home/SportIcon";
 import { TYPE_LABEL, TYPE_ORDER, type EntryType } from "@/lib/trophy";
 import { cn } from "@/lib/utils";
 
 export type TypeFilter = EntryType | "all";
+export type YearFilter = number | "undated" | null;
 
-const MIN_YEAR = 1990;
+const MONO = "font-mono";
+const CREST = "/images/branding/nsu-sc-logo.png";
+// Each award token's icon and its little hover motion (app/globals.css).
+const TOKEN: Record<EntryType, { icon: LucideIcon; motion: string }> = {
+  title: { icon: Trophy, motion: "cab-tilt" },
+  podium: { icon: Medal, motion: "cab-swing" },
+  individual: { icon: Award, motion: "cab-tilt" },
+  milestone: { icon: Flag, motion: "cab-wave" },
+  moment: { icon: Camera, motion: "cab-flash" },
+};
+const MAX_CHIPS = 8;
 
-// Mini timeline from 1990 to this year. Years with entries are teal dots (bigger = more
-// entries); dragging, clicking or the arrow keys jump the ledger to a year.
-function YearScrubber({ years, active, max, onJump }: { years: Map<number, number>; active: number | null; max: number; onJump: (year: number) => void }) {
-  const track = useRef<HTMLDivElement>(null);
-  const list = Array.from(years.keys()).sort((a, b) => a - b);
-  const pct = (y: number) => ((y - MIN_YEAR) / (max - MIN_YEAR)) * 100;
-  const current = active ?? list[list.length - 1] ?? max;
+// ---- Row 1: the type tabs as award tokens.
 
-  const nearest = (clientX: number) => {
-    const box = track.current!.getBoundingClientRect();
-    const year = MIN_YEAR + ((clientX - box.left) / box.width) * (max - MIN_YEAR);
-    return list.reduce((best, y) => (Math.abs(y - year) < Math.abs(best - year) ? y : best), list[0]);
-  };
-  const onPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.type === "pointerdown") e.currentTarget.setPointerCapture(e.pointerId);
-    else if (!(e.buttons & 1)) return;
-    if (list.length) onJump(nearest(e.clientX));
-  };
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = list.indexOf(current);
-    let next: number | undefined;
-    if (e.key === "ArrowLeft" || e.key === "ArrowDown") next = list[Math.max(0, i - 1)];
-    else if (e.key === "ArrowRight" || e.key === "ArrowUp") next = list[Math.min(list.length - 1, i + 1)];
-    else if (e.key === "Home") next = list[0];
-    else if (e.key === "End") next = list[list.length - 1];
-    if (next === undefined) return;
+function Tokens({ type, counts, onType, compact }: { type: TypeFilter; counts: Record<TypeFilter, number>; onType: (t: TypeFilter) => void; compact: boolean }) {
+  const tabs: TypeFilter[] = ["all", ...TYPE_ORDER];
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    onJump(next);
+    const enabled = tabs.filter((t) => t === "all" || counts[t] > 0);
+    const i = enabled.indexOf(type);
+    const next = enabled[(i + (e.key === "ArrowRight" ? 1 : -1) + enabled.length) % enabled.length];
+    onType(next);
+    refs.current[next]?.focus();
+  };
+  return (
+    <div role="tablist" aria-label="Type of achievement" onKeyDown={onKey} className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1 pt-1 md:gap-3">
+      {tabs.map((t) => {
+        const active = type === t;
+        const empty = t !== "all" && counts[t] === 0;
+        const label = t === "all" ? "All" : TYPE_LABEL[t].tab;
+        const Icon = t === "all" ? null : TOKEN[t].icon;
+        return (
+          <button
+            key={t}
+            ref={(el) => {
+              refs.current[t] = el;
+            }}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-label={`${label}, ${counts[t]}`}
+            tabIndex={active ? 0 : -1}
+            disabled={empty}
+            onClick={() => onType(t)}
+            className={cn("group relative flex shrink-0 flex-col items-center gap-1.5 pb-2 disabled:cursor-not-allowed disabled:opacity-35", compact ? "w-12" : "min-w-[60px] px-1")}
+          >
+            <span
+              className={cn(
+                "cab-token flex items-center justify-center rounded-full border transition-[transform,box-shadow,color] duration-200",
+                compact ? "h-10 w-10" : "h-11 w-11 md:h-14 md:w-14",
+                active ? "-translate-y-[3px] text-accent shadow-[0_0_0_2px_rgb(var(--c-accent))]" : "text-ink/75 group-hover:text-ink",
+              )}
+            >
+              {Icon ? (
+                <Icon aria-hidden strokeWidth={1.75} className={cn("h-5 w-5 md:h-6 md:w-6", TOKEN[t as EntryType].motion)} />
+              ) : (
+                <Image src={CREST} alt="" width={28} height={28} className={cn("h-6 w-6 object-contain transition md:h-7 md:w-7", !active && "opacity-80 grayscale-[0.4]")} />
+              )}
+            </span>
+            {!compact && (
+              <span className="whitespace-nowrap text-[13px] font-semibold leading-none text-ink">
+                {label}
+                <span className={cn(MONO, "ml-1 text-[11px] font-normal text-ink/50")}>· {counts[t]}</span>
+              </span>
+            )}
+            {active && <motion.span layoutId="cab-bar" aria-hidden className="absolute bottom-0 h-[2px] w-8 rounded-full bg-[#3fcfca]" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---- Row 1, right: sport chips (toggle buttons); more than 8 go into a "+N" popover.
+
+function SportChips({ sports, sport, onSport }: { sports: { key: string; label: string }[]; sport: string; onSport: (key: string) => void }) {
+  const [more, setMore] = useState(false);
+  const shown = sports.slice(0, MAX_CHIPS);
+  const rest = sports.slice(MAX_CHIPS);
+  const chip = (s: { key: string; label: string }) => {
+    const on = sport === s.key;
+    return (
+      <button
+        key={s.key}
+        type="button"
+        aria-pressed={on}
+        aria-label={s.label}
+        onClick={() => onSport(on ? "" : s.key)}
+        className={cn("group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors", on ? "border-accent bg-accent/[0.18] text-accent" : "border-hi/10 text-ink/70 hover:border-hi/30 hover:text-ink")}
+      >
+        <SportIcon sport={s.label} strokeWidth={1.75} aria-hidden className="h-[18px] w-[18px]" />
+        <span className="pointer-events-none absolute top-[calc(100%+6px)] z-20 hidden whitespace-nowrap rounded-md bg-deep px-2 py-1 text-[12px] font-semibold text-ink shadow-panel group-hover:block group-focus-visible:block">{s.label}</span>
+      </button>
+    );
+  };
+  return (
+    <div role="group" aria-label="Sport" className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 pt-1">
+      {shown.map(chip)}
+      {rest.length > 0 && (
+        <div className="relative">
+          <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className={cn(MONO, "flex h-10 min-w-10 items-center justify-center rounded-full border border-hi/10 px-2 text-[12px] font-semibold text-ink/75 hover:text-ink")}>
+            +{rest.length}
+          </button>
+          {more && <div className="absolute right-0 top-[calc(100%+8px)] z-30 flex gap-2 rounded-xl border border-hi/10 bg-deep p-2 shadow-panel">{rest.map(chip)}</div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---- Row 2: the year rail, like the edge of a trophy shelf.
+
+type Slot = { kind: "year"; year: number; titles: number; others: number } | { kind: "gap"; years: number } | { kind: "undated"; count: number };
+
+function YearRail({
+  founded,
+  years,
+  undated,
+  value,
+  spy,
+  onYear,
+  compact,
+}: {
+  founded: number;
+  years: { year: number; titles: number; others: number }[];
+  undated: number;
+  value: YearFilter;
+  spy: number | null;
+  onYear: (y: YearFilter) => void;
+  compact: boolean;
+}) {
+  const reduce = Boolean(useReducedMotion());
+  const rail = useRef<HTMLDivElement>(null);
+  const notchRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [x, setX] = useState<number | null>(null);
+
+  // Notches for the years that have entries, evenly spaced; long gaps fold into a break.
+  const slots: Slot[] = [];
+  years.forEach((y, i) => {
+    const prev = i === 0 ? founded : years[i - 1].year;
+    if (y.year - prev > 3) slots.push({ kind: "gap", years: y.year - prev });
+    slots.push({ kind: "year", ...y });
+  });
+  if (undated > 0) slots.push({ kind: "undated", count: undated });
+  const values: (number | "undated")[] = slots.flatMap((s): (number | "undated")[] => (s.kind === "year" ? [s.year] : s.kind === "undated" ? ["undated"] : []));
+  const signature = slots.map((x) => (x.kind === "year" ? x.year : x.kind)).join();
+  // The handle: the chosen year, or (no year filter) the year in view in the ledger.
+  const at = value ?? spy;
+  const key = (v: number | "undated") => String(v);
+
+  // Where the handle and the fill end: the centre of the active notch.
+  useEffect(() => {
+    const measure = () => {
+      const el = at !== null ? notchRefs.current[key(at)] : null;
+      const box = rail.current?.getBoundingClientRect();
+      if (!el || !box) return setX(null);
+      const r = el.getBoundingClientRect();
+      setX(r.left + r.width / 2 - box.left + (rail.current?.scrollLeft ?? 0));
+    };
+    measure();
+    // Fonts arriving or the bar folding change where the notches are.
+    const ro = new ResizeObserver(measure);
+    if (rail.current) ro.observe(rail.current);
+    return () => ro.disconnect();
+    // Re-measure whenever the notches themselves change (a filter can swap years, same count).
+  }, [at, signature, compact]);
+
+  // Drag along the rail: snaps to the nearest notch.
+  const nearest = (clientX: number) => {
+    let best: number | "undated" | null = null;
+    let d = Infinity;
+    for (const v of values) {
+      const r = notchRefs.current[key(v)]?.getBoundingClientRect();
+      if (!r) continue;
+      const dist = Math.abs(r.left + r.width / 2 - clientX);
+      if (dist < d) {
+        d = dist;
+        best = v;
+      }
+    }
+    return best;
+  };
+  const dragging = useRef(false);
+  const onDown = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    dragging.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    if (!dragging.current) return;
+    const v = nearest(e.clientX);
+    if (v !== null && v !== value) onYear(v);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const i = at === null ? -1 : values.indexOf(at);
+    const next = e.key === "Home" ? values[0] : e.key === "End" ? values[values.length - 1] : values[Math.max(0, Math.min(values.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))];
+    if (next !== undefined) onYear(next);
+  };
+  const countOf = (v: number | "undated" | null) => {
+    if (v === null) return 0;
+    const s = slots.find((slot) => (v === "undated" ? slot.kind === "undated" : slot.kind === "year" && slot.year === v));
+    return !s ? 0 : s.kind === "undated" ? s.count : s.kind === "year" ? s.titles + s.others : 0;
   };
 
-  if (list.length === 0) return null;
   return (
-    <div className="w-full min-w-[220px] max-w-[360px]">
+    <div className="flex items-start gap-3">
+      <button
+        type="button"
+        aria-pressed={value === null}
+        onClick={() => onYear(null)}
+        className={cn(MONO, "mt-[22px] shrink-0 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors", compact ? "mt-0 min-h-[28px]" : "min-h-[32px]", value === null ? "border-accent text-accent" : "border-hi/15 text-ink/70 hover:text-ink")}
+      >
+        All years
+      </button>
       <div
-        ref={track}
+        ref={rail}
         role="slider"
         tabIndex={0}
-        aria-label="Jump to year"
-        aria-valuemin={MIN_YEAR}
-        aria-valuemax={max}
-        aria-valuenow={current}
-        aria-valuetext={`${current}, ${years.get(current) ?? 0} ${years.get(current) === 1 ? "entry" : "entries"}`}
-        onPointerDown={onPointer}
-        onPointerMove={onPointer}
+        aria-label="Year"
+        aria-valuemin={0}
+        aria-valuemax={Math.max(0, values.length - 1)}
+        aria-valuenow={at === null ? 0 : values.indexOf(at)}
+        aria-valuetext={at === null ? "All years" : `${at === "undated" ? "Undated" : at}, ${countOf(at)} achievement${countOf(at) === 1 ? "" : "s"}`}
         onKeyDown={onKey}
-        data-cursor="drag"
-        className="relative h-10 cursor-pointer touch-none select-none"
+        className="no-scrollbar relative min-w-0 flex-1 snap-x overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-ink/20" />
-        {Array.from({ length: max - MIN_YEAR + 1 }, (_, k) => MIN_YEAR + k).map((y) => (
-          <span key={y} aria-hidden className={cn("absolute top-1/2 w-px -translate-y-1/2 bg-ink/20", y % 10 === 0 ? "h-3" : "h-1.5")} style={{ left: `${pct(y)}%` }} />
-        ))}
-        {list.map((y) => {
-          const size = 6 + (years.get(y) ?? 1) * 3;
-          return (
-            <span
-              key={y}
+        <div className={cn("relative flex min-w-max md:min-w-0", compact ? "h-8" : "h-[76px]")}>
+          {/* The shelf edge: a thin rail on a slightly thicker base, filled up to the chosen year. */}
+          <span aria-hidden className={cn("absolute inset-x-0 rounded-full bg-hi/15", compact ? "top-4 h-[3px]" : "top-[38px] h-[3px]")} />
+          <span aria-hidden className={cn("absolute inset-x-0 rounded-b bg-hi/[0.06]", compact ? "hidden" : "top-[41px] h-[3px]")} />
+          {x !== null && <span aria-hidden className={cn("absolute left-0 rounded-full bg-[#3fcfca] transition-[width] duration-300", compact ? "top-4 h-[3px]" : "top-[38px] h-[3px]")} style={{ width: x }} />}
+
+          {slots.map((s, i) => {
+            if (s.kind === "gap")
+              return (
+                <span key={`gap-${i}`} aria-hidden className="flex min-w-[96px] flex-1 items-start justify-center">
+                  {!compact && <span className={cn(MONO, "mt-[50px] whitespace-nowrap text-[10px] tracking-[0.18em] text-ink/40")}>· · · {s.years} yrs · · ·</span>}
+                </span>
+              );
+            const v: number | "undated" = s.kind === "year" ? s.year : "undated";
+            const on = at === v;
+            const label = s.kind === "year" ? String(s.year) : "Undated";
+            return (
+              <button
+                key={label}
+                ref={(el) => {
+                  notchRefs.current[key(v)] = el;
+                }}
+                type="button"
+                tabIndex={-1}
+                onClick={() => onYear(v)}
+                aria-label={`${label}: ${countOf(v)} achievement${countOf(v) === 1 ? "" : "s"}`}
+                className="relative flex min-w-[72px] flex-1 snap-center flex-col items-center"
+              >
+                {!compact && (
+                  // One dot per achievement that year: teal for a title, off-white for the rest.
+                  <span aria-hidden className="mt-[22px] flex h-2 gap-[3px]">
+                    {s.kind === "year" &&
+                      [...Array(s.titles).fill("t"), ...Array(s.others).fill("o")].slice(0, 8).map((d, k) => <span key={k} className={cn("h-1.5 w-1.5 rounded-full", d === "t" ? "bg-[#3fcfca]" : "bg-ink/55")} />)}
+                    {s.kind === "undated" && <span className="h-1.5 w-1.5 rounded-full bg-ink/30" />}
+                  </span>
+                )}
+                <span aria-hidden className={cn("absolute w-px bg-hi/30", compact ? "top-[13px] h-[9px]" : "top-[34px] h-[11px]")} />
+                {/* The active year moves above the rail, so the handle never covers it. */}
+                {!compact &&
+                  (on ? (
+                    <span className={cn(ANTON, "absolute -top-1 text-[18px] leading-none text-accent")}>{label}</span>
+                  ) : (
+                    <span className={cn(MONO, "absolute top-[52px] text-[12px] text-ink/60")}>{label}</span>
+                  ))}
+              </button>
+            );
+          })}
+
+          {/* The handle: a small trophy on the active notch; drag it along the rail. */}
+          {x !== null && (
+            <motion.span
               aria-hidden
-              className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3fcfca]"
-              style={{ left: `${pct(y)}%`, width: size, height: size }}
-            />
-          );
-        })}
-        <motion.span
-          aria-hidden
-          className="absolute top-1/2 -ml-[9px] -mt-[9px] h-[18px] w-[18px] rounded-full border-2 border-ink bg-page"
-          animate={{ left: `${pct(current)}%` }}
-          transition={{ type: "spring", stiffness: 400, damping: 32 }}
-        >
-          <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[12px] font-bold tabular-nums text-ink">{current}</span>
-        </motion.span>
-      </div>
-      <div aria-hidden className="flex justify-between text-[11px] text-ink/40">
-        <span>{MIN_YEAR}</span>
-        <span>{max}</span>
+              data-cursor="drag"
+              onPointerDown={onDown}
+              onPointerMove={onMove}
+              onPointerUp={() => (dragging.current = false)}
+              onPointerCancel={() => (dragging.current = false)}
+              initial={false}
+              animate={{ left: x }}
+              transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
+              className={cn("absolute -ml-[11px] flex h-[22px] w-[22px] cursor-grab touch-none items-center justify-center rounded-full border-2 border-accent bg-deep text-accent active:cursor-grabbing", compact ? "top-[5px]" : "top-[29px]", value === null && "opacity-70")}
+            >
+              <Trophy className="h-3 w-3" strokeWidth={2.25} />
+            </motion.span>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
+/**
+ * "Trophy cabinet controls": the type tabs as award tokens and the sports as chips (row 1),
+ * and the years as a rail along a trophy shelf (row 2). Sticks under the header and folds into
+ * one slim row (40px tokens, no labels, a thin rail) once it's stuck.
+ */
 export function FilterBar({
   type,
   counts,
@@ -100,10 +325,12 @@ export function FilterBar({
   sport,
   sports,
   onSport,
+  founded,
   years,
-  activeYear,
-  maxYear,
-  onJump,
+  undated,
+  year,
+  spyYear,
+  onYear,
 }: {
   type: TypeFilter;
   counts: Record<TypeFilter, number>;
@@ -111,100 +338,37 @@ export function FilterBar({
   sport: string;
   sports: { key: string; label: string }[];
   onSport: (key: string) => void;
-  years: Map<number, number>;
-  activeYear: number | null;
-  maxYear: number;
-  onJump: (year: number) => void;
+  founded: number;
+  years: { year: number; titles: number; others: number }[];
+  undated: number;
+  year: YearFilter;
+  spyYear: number | null;
+  onYear: (y: YearFilter) => void;
 }) {
-  const [sheet, setSheet] = useState(false);
-  const tabs: TypeFilter[] = ["all", ...TYPE_ORDER];
-  const sportOptions: SentenceOption[] = [
-    { value: "", label: "All sports" },
-    ...sports.map((s) => ({ value: s.key, label: s.label, icon: <SportIcon sport={s.label} className="h-4 w-4" /> })),
-  ];
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setCompact(!e.isIntersecting), { rootMargin: "-100px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className="sticky top-[84px] z-30 border-y border-hi/10 bg-page/95 backdrop-blur-sm md:top-[92px]">
-      <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-6 lg:px-8">
-        <div role="group" aria-label="Filter by type" className="no-scrollbar -mx-2 flex min-w-0 flex-1 gap-1 overflow-x-auto px-2">
-          {tabs.map((t) => {
-            const active = type === t;
-            return (
-              <button
-                key={t}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onType(t)}
-                className={cn("relative min-h-[52px] shrink-0 px-3 text-[15px] font-medium transition-colors", active ? "text-accent" : "text-ink/70 hover:text-ink")}
-              >
-                {t === "all" ? "All" : TYPE_LABEL[t].tab}
-                <span className="ml-1.5 text-[13px] tabular-nums text-ink/45">{counts[t]}</span>
-                {active && <motion.span layoutId="trophy-type" className="absolute inset-x-2 bottom-2 h-[2px] rounded-full bg-[#3fcfca]" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
-              </button>
-            );
-          })}
+    <>
+      <div ref={sentinel} aria-hidden className="h-px" />
+      <div className="sticky top-[84px] z-30 border-y border-hi/10 bg-page/95 backdrop-blur-sm md:top-[92px]">
+        <div className={cn("mx-auto max-w-[1280px] px-[clamp(16px,4vw,32px)] transition-[padding] duration-200", compact ? "py-1.5" : "py-4")}>
+          <div className={cn("flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between", compact && "gap-1.5 lg:gap-6")}>
+            <Tokens type={type} counts={counts} onType={onType} compact={compact} />
+            {sports.length > 0 && <SportChips sports={sports} sport={sport} onSport={onSport} />}
+          </div>
+          <div className={cn(compact ? "mt-1" : "mt-3")}>
+            <YearRail founded={founded} years={years} undated={undated} value={year} spy={spyYear} onYear={onYear} compact={compact} />
+          </div>
         </div>
-
-        <div className="hidden items-center gap-6 py-2 text-[15px] lg:flex">
-          <SentenceSelect id="trophy-sport" name="sport" label="Sport" value={sport} options={sportOptions} placeholder="All sports" onChange={onSport} />
-          <YearScrubber years={years} active={activeYear} max={maxYear} onJump={onJump} />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setSheet(true)}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-hi/20 px-4 text-[14px] font-semibold text-ink lg:hidden"
-        >
-          <SlidersHorizontal aria-hidden className="h-4 w-4" />
-          Filters
-        </button>
       </div>
-
-      {/* Phones and tablets: sport and year in a bottom sheet. */}
-      <Dialog open={sheet} onClose={() => setSheet(false)} labelledBy="filters-title" variant="sheet">
-        <div className="px-5 pb-10">
-          <h2 id="filters-title" className="text-[28px] !font-extrabold uppercase text-ink">
-            Filters
-          </h2>
-          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.16em] text-ink/50">Sport</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {sportOptions.map((o) => (
-              <button
-                key={o.value || "all"}
-                type="button"
-                aria-pressed={sport === o.value}
-                onClick={() => onSport(o.value)}
-                className={cn(
-                  "inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3.5 text-[15px] transition",
-                  sport === o.value ? "border-accent text-accent" : "border-hi/15 text-ink/80",
-                )}
-              >
-                {o.icon}
-                {o.label}
-              </button>
-            ))}
-          </div>
-          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.16em] text-ink/50">Jump to year</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {Array.from(years.keys())
-              .sort((a, b) => b - a)
-              .map((y) => (
-                <button
-                  key={y}
-                  type="button"
-                  onClick={() => {
-                    setSheet(false);
-                    window.setTimeout(() => onJump(y), 350);
-                  }}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-hi/15 px-3.5 text-[15px] font-semibold text-ink"
-                >
-                  {y}
-                  <span className="ml-1.5 text-[13px] font-normal text-ink/45">{years.get(y)}</span>
-                </button>
-              ))}
-          </div>
-        </div>
-      </Dialog>
-    </div>
+    </>
   );
 }

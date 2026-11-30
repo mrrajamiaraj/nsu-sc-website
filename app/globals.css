@@ -2020,3 +2020,71 @@ body:has([data-site-admin-toolbar]):has([data-page-admin-toolbar]) .sound-toggle
 body:has([data-bottom-bar]) .sound-toggle {
   bottom: calc(5rem + var(--safe-b));
 }
+
+/* ---- Achievements: trophy cabinet controls ---- */
+.cab-token {
+  background: rgb(19 49 45); /* #13312d */
+  border-color: rgba(255, 255, 255, 0.1);
+}
+[data-theme="light"] .cab-token {
+  background: #fff;
+  border-color: rgba(11, 26, 24, 0.12);
+}
+/* Each token's icon moves a little on hover: the trophy tilts, the medal swings, the flag
+   waves, the camera flashes. */
+.group:hover .cab-tilt,
+.group:focus-visible .cab-tilt {
+  animation: cab-tilt 0.5s ease-in-out;
+}
+.group:hover .cab-swing,
+.group:focus-visible .cab-swing {
+  transform-origin: 50% 0;
+  animation: cab-swing 0.7s ease-in-out;
+}
+.group:hover .cab-wave,
+.group:focus-visible .cab-wave {
+  transform-origin: 20% 100%;
+  animation: cab-wave 0.6s ease-in-out;
+}
+.group:hover .cab-flash,
+.group:focus-visible .cab-flash {
+  animation: cab-flash 0.45s ease-out;
+}
+@keyframes cab-tilt {
+  30% { rotate: -14deg; }
+  65% { rotate: 9deg; }
+}
+@keyframes cab-swing {
+  25% { rotate: 16deg; }
+  55% { rotate: -10deg; }
+  80% { rotate: 4deg; }
+}
+@keyframes cab-wave {
+  30% { transform: skewY(-8deg) scaleX(0.94); }
+  60% { transform: skewY(5deg); }
+}
+@keyframes cab-flash {
+  20% { filter: drop-shadow(0 0 6px rgb(var(--c-accent))) brightness(1.8); }
+}
+/* A year shelf the rail just jumped to. */
+.year-flash {
+  animation: year-flash 1.5s ease-out;
+}
+@keyframes year-flash {
+  0%,
+  35% {
+    background-color: rgb(var(--c-accent) / 0.12);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cab-tilt,
+  .cab-swing,
+  .cab-wave,
+  .cab-flash,
+  .year-flash {
+    animation: none !important;
+  }
+}
