@@ -1,4 +1,4 @@
-import { AdminLogin } from "@/components/auth/AdminLogin";
+import { FloodlightLogin } from "@/components/auth/floodlight/FloodlightLogin";
 import { getSiteContent } from "@/lib/data/site-content";
 import { safeNext } from "@/lib/admin/access";
 import { loginAction } from "./actions";
@@ -12,7 +12,7 @@ const NOTICES: Record<string, string> = {
 export default async function AdminLoginPage({ searchParams }: { searchParams: { next?: string; reason?: string } }) {
   const logoUrl = await getSiteContent("site_logo");
   return (
-    <AdminLogin
+    <FloodlightLogin
       action={loginAction}
       logoUrl={logoUrl}
       next={safeNext(searchParams.next)}

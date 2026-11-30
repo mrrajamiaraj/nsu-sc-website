@@ -1,0 +1,524 @@
+/* "Floodlight login": a night stadium where pulling a cord switches on a floodlight and the
+   login card fades in inside its beam. Always dark, whatever the site theme.
+   The lamp position (--lx/--ly, in % of the first screen) and the beam's cone change per
+   breakpoint: phones hang the lamp at the top centre and shine straight down, tablets put
+   it top-left, desktops stand it on a mast in the left third shining right.
+   State lives on the root: data-lights="on|off", data-flick (a wrong password), data-success. */
+
+.scene {
+  --warm: 255 246 220; /* #fff6dc lamp light */
+  --tint: 63 207 202; /* the club teal, faint at the beam's edges */
+  --paper: 244 241 234; /* #f4f1ea */
+  --lx: 50%;
+  --ly: 10%;
+  --head-scale: 0.8;
+  --head-turn: 0deg;
+  --head-tilt: 42deg; /* phones: tipped forward, facing down */
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #050b0a;
+  color: rgb(var(--paper));
+  font-family: var(--font-home), system-ui, sans-serif;
+  isolation: isolate;
+}
+
+/* ---- The first screen: every piece of scenery is positioned in it, in % */
+
+.stage {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: none;
+  z-index: 0;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(90% 60% at 50% 100%, #0b1a18 0%, rgba(11, 26, 24, 0.35) 45%, transparent 75%);
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.02;
+}
+
+/* Stands and the pitch line, faint until the light reaches them. */
+.stadium {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 26%;
+  color: rgb(var(--paper) / 0.04);
+  transition: color 500ms ease 350ms;
+}
+.floorGlow {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 45%;
+  background: radial-gradient(40% 55% at var(--fx, 68%) 100%, rgb(var(--warm) / 0.1), transparent 70%);
+  opacity: 0;
+  transition: opacity 500ms ease 350ms;
+}
+
+/* ---- Mast and floodlight head */
+
+.pole {
+  position: absolute;
+  left: var(--lx);
+  width: 6px;
+  margin-left: -3px;
+  background: linear-gradient(90deg, #121a19, #1f2a28 45%, #101716);
+  border-inline: 1px solid rgb(var(--paper) / 0.05);
+  /* phones: from the top edge down to the lamp */
+  top: 0;
+  height: var(--ly);
+}
+.head {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: 132px;
+  height: 96px;
+  margin: -48px 0 0 -66px;
+  transform: perspective(500px) rotateX(var(--head-tilt, 0deg)) scale(var(--head-scale)) rotate(var(--head-turn));
+  overflow: visible;
+}
+.frame {
+  fill: #1a2321;
+  stroke: rgb(var(--paper) / 0.14);
+  stroke-width: 1.5;
+}
+.cell {
+  fill: #0c1312;
+  stroke: rgb(var(--paper) / 0.06);
+  stroke-width: 1;
+  transition: fill 200ms ease;
+}
+.cellGlow {
+  fill: rgb(var(--warm));
+  opacity: 0;
+  filter: blur(4px);
+}
+
+/* ---- The beam: a cone (clip-path) lit from the lamp outward. The cone and its teal edge sit
+   in one blurred layer that never changes, so the edges are soft and the blur is drawn once;
+   the moving motes have their own clipped layer above it. */
+
+.glow {
+  position: absolute;
+  inset: 0;
+  filter: blur(14px);
+}
+.beam,
+.beamEdge {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 450ms ease;
+}
+.beam,
+.particles {
+  /* phones: straight down onto the card */
+  clip-path: polygon(44% 12%, 56% 12%, 100% 62%, 100% 100%, 0 100%, 0 62%);
+}
+.beam {
+  background: radial-gradient(120% 95% at var(--lx) calc(var(--ly) + 2%), rgb(var(--warm) / 0.35) 0%, rgb(var(--warm) / 0.16) 28%, rgb(var(--warm) / 0.05) 60%, transparent 85%);
+}
+.beamEdge {
+  clip-path: polygon(42% 11.5%, 58% 11.5%, 100% 56%, 100% 100%, 0 100%, 0 56%);
+  background: radial-gradient(120% 95% at var(--lx) var(--ly), rgb(var(--tint) / 0.08), transparent 80%);
+}
+
+/* Dust and fireflies drifting up through the light. */
+/* Clipped to the same cone as the beam. */
+.particles {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity 600ms ease 450ms,
+    transform 400ms ease-out;
+}
+.mote {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: rgb(var(--warm) / 0.9);
+  box-shadow: 0 0 6px rgb(var(--warm) / 0.6);
+  animation:
+    drift var(--d) linear var(--delay) infinite,
+    twinkle 2.4s ease-in-out var(--delay) infinite alternate;
+  will-change: transform, opacity;
+}
+.moteTeal {
+  background: rgb(var(--tint) / 0.9);
+  box-shadow: 0 0 6px rgb(var(--tint) / 0.6);
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--dx), -140px, 0);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Phones: 12 motes. */
+@media (max-width: 767px) {
+  .mote:nth-child(n + 13) {
+    display: none;
+  }
+}
+.paused .mote {
+  animation-play-state: paused;
+}
+
+/* ---- Pull cord */
+
+.cord {
+  position: absolute;
+  z-index: 3;
+  /* phones: from the right end of the head, beside the lamp */
+  left: calc(var(--lx) + 40px);
+  top: calc(var(--ly) + 26px);
+  --cord: 84px;
+  width: 44px;
+  margin-left: -22px;
+  transform-origin: 50% 0;
+  animation: sway 3s ease-in-out infinite;
+}
+.cord[data-dragging] {
+  animation-play-state: paused;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+.string {
+  display: block;
+  width: 1.5px;
+  margin-inline: auto;
+  height: calc(var(--cord, 96px) + var(--pull, 0px));
+  background: linear-gradient(rgb(var(--paper) / 0.15), rgb(var(--paper) / 0.4));
+}
+.bead {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin-top: -12px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bead::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 14px;
+  height: 20px;
+  margin-left: -7px;
+  border-radius: 7px;
+  background: linear-gradient(#6fe0dc, #3fcfca 55%, #20b6b1);
+  box-shadow:
+    0 0 0 1px rgb(0 46 44 / 0.6),
+    0 0 14px rgb(var(--tint) / 0.45);
+}
+.bead:active {
+  cursor: grabbing;
+}
+.bead:focus-visible {
+  outline: 2px solid #3fcfca;
+  outline-offset: 2px;
+}
+/* The pull: the string stretches, the bead follows; releasing springs back. */
+.spring .string {
+  transition: height 520ms cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.hint {
+  position: absolute;
+  top: calc(var(--cord, 96px) + 40px);
+  left: 50%;
+  width: max-content;
+  max-width: 44vw;
+  transform: translateX(-50%);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  color: rgb(var(--paper) / 0.55);
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+/* ---- Card */
+
+.cardSlot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(10svh + 196px) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+}
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 16px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(15 39 36 / 0.85);
+  box-shadow:
+    0 -20px 60px rgb(var(--warm) / 0.08),
+    0 30px 60px -20px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition:
+    opacity 300ms ease,
+    transform 300ms ease;
+}
+.shake {
+  animation: shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16%,
+  50%,
+  83% {
+    transform: translateX(-8px);
+  }
+  33%,
+  66% {
+    transform: translateX(8px);
+  }
+}
+
+/* ---- Lights on */
+
+.scene[data-lights="on"] .cellGlow {
+  animation: warm-up 460ms steps(1, end) calc(var(--i) * 32ms) both;
+}
+.scene[data-lights="on"] .cell {
+  fill: rgb(var(--warm));
+  transition-delay: calc(var(--i) * 32ms + 300ms);
+}
+@keyframes warm-up {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  24% {
+    opacity: 0.1;
+  }
+  40% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 0.25;
+  }
+  70%,
+  100% {
+    opacity: 0.85;
+  }
+}
+.scene[data-lights="on"] .beam {
+  opacity: 1;
+  transition-delay: 300ms;
+}
+.scene[data-lights="on"] .beamEdge {
+  opacity: 1;
+  transition-delay: 380ms;
+}
+.scene[data-lights="on"] .floorGlow {
+  opacity: 1;
+}
+.scene[data-lights="on"] .stadium {
+  color: rgb(var(--paper) / 0.08);
+}
+.scene[data-lights="on"] .particles {
+  opacity: 1;
+}
+.scene[data-lights="on"] .card {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition:
+    opacity 500ms ease 400ms,
+    transform 500ms cubic-bezier(0.2, 0.7, 0.3, 1) 400ms;
+}
+/* Lights off: everything goes at once, quicker. */
+.scene[data-lights="off"] .beam,
+.scene[data-lights="off"] .beamEdge,
+.scene[data-lights="off"] .particles,
+.scene[data-lights="off"] .floorGlow,
+.scene[data-lights="off"] .stadium {
+  transition-delay: 0ms;
+  transition-duration: 300ms;
+}
+
+/* A wrong password: the lamp stutters once. */
+.scene[data-flick] .glow,
+.scene[data-flick] .cellGlow {
+  animation: stutter 320ms steps(1, end);
+}
+@keyframes stutter {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.8;
+  }
+  60% {
+    opacity: 0.35;
+  }
+}
+
+/* Signed in: full power, motes rush up. */
+.scene[data-success] .beam {
+  filter: brightness(1.6) saturate(1.1);
+  transition: filter 400ms ease;
+}
+.scene[data-success] .particles {
+  transform: translateY(-40px);
+}
+
+/* ---- Tablets: lamp top-left, beam down-right onto a centred card */
+
+@media (min-width: 768px) {
+  .scene {
+    --lx: 12%;
+    --ly: 13%;
+    --head-scale: 0.78;
+    --head-turn: 38deg;
+    --head-tilt: 0deg;
+    --fx: 55%;
+  }
+  .pole {
+    top: var(--ly);
+    height: auto;
+    bottom: 0;
+  }
+  .beam,
+  .particles {
+    clip-path: polygon(13.5% 9%, 11% 17.5%, 18% 100%, 100% 100%, 100% 26%);
+  }
+  .beamEdge {
+    clip-path: polygon(13.5% 8%, 10% 18%, 15% 100%, 100% 100%, 100% 22%);
+  }
+  .cord {
+    left: calc(var(--lx) - 14px);
+    top: calc(var(--ly) + 34px);
+  }
+  .cardSlot {
+    align-items: center;
+    padding-top: calc(12svh + 48px);
+  }
+}
+
+/* ---- Desktops: mast in the left third, beam to the right */
+
+@media (min-width: 1024px) {
+  .scene {
+    --lx: 17%;
+    --ly: 24%;
+    --head-scale: 1;
+    --head-turn: 22deg;
+    --head-tilt: 0deg;
+    --fx: 70%;
+  }
+  .beam,
+  .particles {
+    clip-path: polygon(19% 18.5%, 18% 30%, 78% 100%, 100% 100%, 100% 0, 90% 0);
+  }
+  .beamEdge {
+    clip-path: polygon(19% 17.5%, 17.5% 31%, 74% 100%, 100% 100%, 100% 0, 86% 0);
+  }
+  .cord {
+    left: calc(var(--lx) - 22px);
+    top: calc(var(--ly) + 40px);
+    --cord: 120px;
+  }
+  .cardSlot {
+    justify-content: center;
+    padding: 48px 6vw 48px 46vw;
+  }
+  .card {
+    box-shadow:
+      -20px 0 60px rgb(var(--warm) / 0.08),
+      0 30px 60px -20px rgb(0 0 0 / 0.7);
+  }
+}
+
+/* ---- Reduced motion (and low-end phones): lights already on, a still beam, no motes */
+
+@media (prefers-reduced-motion: reduce) {
+  .cord,
+  .mote,
+  .scene[data-lights="on"] .cellGlow,
+  .scene[data-flick] .glow,
+  .scene[data-flick] .cellGlow,
+  .shake {
+    animation: none !important;
+  }
+  .particles {
+    display: none;
+  }
+  .scene * {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+:global(html[data-lite="1"]) .particles {
+  display: none;
+}
+/* Before scripts run, reduced-motion visitors already see the lit scene. */
+@media (prefers-reduced-motion: reduce) {
+  .scene:not([data-ready]) .beam,
+  .scene:not([data-ready]) .beamEdge,
+  .scene:not([data-ready]) .card {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .scene:not([data-ready]) .cell {
+    fill: rgb(var(--warm));
+  }
+}
+.scene[data-lights="on"] .cellGlow {
+  opacity: 0.85;
+}

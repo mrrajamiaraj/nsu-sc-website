@@ -7,8 +7,9 @@ import { Gazette } from "@/components/home/Gazette";
 import { ChampionshipBanners } from "@/components/home/ChampionshipBanners";
 import { JoinBand } from "@/components/home/JoinBand";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
+import { ClubClock } from "@/components/home/clock/ClubClock";
 import { getQuickStats } from "@/lib/data/stats";
-import { getEventsGroupedByStatus, getFeaturedEvent } from "@/lib/data/events";
+import { getAllEvents, getEventsGroupedByStatus, getFeaturedEvent } from "@/lib/data/events";
 import { getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
 import { getAchievements } from "@/lib/data/achievements";
 import { getSiteContent, getSiteContentImages } from "@/lib/data/site-content";
@@ -18,6 +19,8 @@ import { clubRegistration } from "@/lib/registration";
 import { eventResults, registrationState, todayInDhaka } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
 import { boardEvents } from "@/lib/matchday";
+import { hubEvents } from "@/lib/events-hub";
+import { clockData } from "@/lib/club-clock";
 import { FOUNDED, scoreLines } from "@/lib/gazette";
 import { gazettePosts } from "@/lib/blog";
 import { honourBanners } from "@/lib/honours";
@@ -80,7 +83,7 @@ function stripData(next: Event | null, latest: Event | null): LiveStripData | nu
 }
 
 export default async function Home() {
-  const [eyebrow, tagline, heroImages, joinImages, stats, featured, grouped, recentPosts, registration, teams, playersByTeam, achievements] =
+  const [eyebrow, tagline, heroImages, joinImages, stats, featured, grouped, recentPosts, registration, teams, playersByTeam, achievements, allEvents, logoUrl] =
     await Promise.all([
       getSiteContent("home_badge"),
       getSiteContent("home_tagline"),
@@ -94,6 +97,8 @@ export default async function Home() {
       getTeams(),
       getPlayersGroupedByTeam(),
       getAchievements(),
+      getAllEvents(),
+      getSiteContent("site_logo"),
     ]);
 
   const club = clubRegistration(registration);
@@ -106,6 +111,7 @@ export default async function Home() {
   const strip = stripData(next, latest);
   const board = boardEvents(grouped, featured);
   const now = new Date();
+  const clock = clockData(hubEvents(allEvents, todayInDhaka()), achievements);
   // Published stories only (a post with no body never shows), linked by their readable slug.
   const stories = gazettePosts(recentPosts)
     .slice(0, 3)
@@ -132,6 +138,7 @@ export default async function Home() {
           photo={heroImages[0] ?? DEFAULT_HERO_PHOTO}
           club={club}
         />
+        <ClubClock data={clock} renderedAt={now.getTime()} logoUrl={logoUrl} />
         {strip && <LiveStrip data={strip} />}
         <QuickStats stats={stats} />
         <SquadsCarousel sports={sportCards(teams, playersByTeam)} squadCount={teams.length} />

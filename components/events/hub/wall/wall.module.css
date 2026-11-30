@@ -1,0 +1,684 @@
+/* "The poster wall": each archive year is a stretch of stadium concrete with that year's
+   tournaments pasted up as street posters. Dark concrete on the dark theme, light concrete
+   on the light one; the posters themselves look the same on both. */
+
+.wall {
+  --wall: #13312d;
+  --wall-ink: rgb(244 241 234 / 0.85);
+  --chalk: rgb(244 241 234 / 0.6);
+  --joint: rgb(0 0 0 / 0.22);
+  --scrap: rgb(244 241 234 / 0.05);
+  --top-shade: rgb(0 0 0 / 0.38);
+  --paper-back: #efe9dc;
+
+  position: relative;
+  /* full-bleed band out of the 1280px archive column (the page clips horizontal overflow) */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: 18px;
+  background-color: var(--wall);
+  background-image:
+    linear-gradient(to bottom, var(--top-shade), transparent 72px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(to bottom, transparent 0 119px, var(--joint) 119px 120px, rgb(255 255 255 / 0.03) 120px 121px, transparent 121px),
+    repeating-linear-gradient(to right, transparent 0 359px, rgb(0 0 0 / 0.1) 359px 360px);
+  scroll-margin-top: 12rem;
+  transition: background-color 250ms ease;
+}
+:global([data-theme="light"]) .wall {
+  --wall: #d9d3c5;
+  --wall-ink: #0b1a18;
+  --chalk: rgb(11 26 24 / 0.6);
+  --joint: rgb(0 0 0 / 0.1);
+  --scrap: rgb(255 255 255 / 0.45);
+  --top-shade: rgb(0 0 0 / 0.12);
+}
+
+.inner {
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: 36px 16px 32px;
+}
+@media (min-width: 768px) {
+  .inner {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    min-height: 460px;
+    padding: 40px 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .inner {
+    grid-template-columns: 230px minmax(0, 1fr);
+    padding-inline: 32px;
+  }
+}
+
+/* ---- Year: spray stencil with drips, chalk count under it */
+
+.year {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 84px;
+  line-height: 0.85;
+  letter-spacing: 0.01em;
+  color: var(--wall-ink);
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--wall-ink) 30%, transparent),
+    0 0 26px color-mix(in srgb, var(--wall-ink) 14%, transparent);
+}
+@media (min-width: 768px) {
+  .year {
+    font-size: 104px;
+  }
+}
+@media (min-width: 1024px) {
+  .year {
+    font-size: 120px;
+  }
+}
+.drip {
+  position: absolute;
+  top: 82%;
+  left: var(--x);
+  width: 4px;
+  height: var(--h);
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(var(--wall-ink), color-mix(in srgb, var(--wall-ink) 60%, transparent));
+  transform-origin: top;
+  pointer-events: none;
+}
+.drip::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: -1.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--wall-ink) 70%, transparent);
+}
+.wall[data-in] .drip {
+  animation: drip 1400ms cubic-bezier(0.3, 0.6, 0.4, 1) 300ms backwards;
+}
+@keyframes drip {
+  from {
+    transform: scaleY(0);
+  }
+}
+.chalk {
+  margin-top: 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--chalk);
+  text-shadow: 0 0 1px var(--chalk);
+  transform: rotate(-1.5deg);
+  transform-origin: left;
+}
+.arrows {
+  display: none;
+  gap: 8px;
+  margin-top: 18px;
+}
+@media (min-width: 768px) {
+  .arrows {
+    display: flex;
+  }
+}
+.arrow {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--wall-ink) 30%, transparent);
+  color: var(--wall-ink);
+  background: color-mix(in srgb, var(--wall) 70%, transparent);
+}
+.arrow:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--wall-ink) 12%, transparent);
+}
+.arrow:disabled {
+  opacity: 0.35;
+}
+
+/* ---- The row of posters */
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 18px -16px 0;
+  padding: 26px 16px 34px;
+  list-style: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+/* From tablets up the row runs out to the screen's right edge (the column is 1280px at most). */
+@media (min-width: 768px) {
+  .track {
+    --gutter: 24px;
+    --bleed: max(var(--gutter), calc(50vw - 640px + var(--gutter)));
+    margin: 0 calc(var(--bleed) * -1) 0 0;
+    padding: 26px var(--bleed) 34px 10px;
+  }
+}
+@media (min-width: 1024px) {
+  .track {
+    --gutter: 32px;
+  }
+}
+
+.item {
+  position: relative;
+  flex: 0 0 auto;
+  width: 70vw;
+  max-width: 300px;
+  scroll-snap-align: start;
+  scroll-margin-left: 16px;
+  transition: opacity 200ms ease;
+}
+.item + .item {
+  margin-left: -14px;
+}
+@media (min-width: 768px) {
+  .item {
+    width: 250px;
+  }
+}
+/* Hovering or focusing one poster dims its neighbours. */
+.track:hover .item:not(:hover),
+.track:has(.item:focus-within) .item:not(:focus-within) {
+  opacity: 0.7;
+}
+.item:hover,
+.item:focus-within,
+.item[data-hot] {
+  z-index: 3;
+}
+
+.lift {
+  position: relative;
+  transform: rotate(var(--rot));
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    filter 260ms ease;
+}
+.item:hover .lift,
+.item:focus-within .lift,
+.item[data-hot] .lift {
+  transform: rotate(0deg) translateY(-8px);
+  filter: drop-shadow(0 22px 24px rgb(0 0 0 / 0.45)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+}
+
+/* Pasted one by one as the wall comes into view: a slap, a tiny bounce, tape last. */
+.wall[data-armed]:not([data-in]) .lift {
+  opacity: 0;
+}
+.wall[data-in] .lift {
+  animation: paste 460ms cubic-bezier(0.2, 1.5, 0.45, 1) calc(var(--i) * 50ms) backwards;
+}
+@keyframes paste {
+  from {
+    opacity: 0;
+    transform: rotate(var(--rot)) scale(1.05);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.wall[data-armed]:not([data-in]) .tape {
+  opacity: 0;
+}
+.wall[data-in] .tape {
+  animation: tape 300ms ease-out calc(var(--i) * 50ms + 380ms) backwards;
+}
+@keyframes tape {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(var(--tr));
+  }
+}
+
+/* ---- One poster */
+
+.paper {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #0f2724;
+  color: #f4f1ea;
+  outline: none;
+}
+.art {
+  object-fit: cover;
+}
+/* Printed posters are landscape: shown whole near the top, over a blurred, darkened copy. */
+.posterBack {
+  filter: blur(16px) brightness(0.45) saturate(1.2);
+  transform: scale(1.15);
+}
+.posterFace {
+  position: absolute;
+  inset: 30px 8px auto;
+  height: 46%;
+}
+/* Photos (no printed poster): grayscale, then mapped to club green-black. */
+.duotone .art {
+  filter: grayscale(1) contrast(1.15) brightness(0.95);
+}
+.duoDark,
+.duoLight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.duoDark {
+  background: #071a19;
+  mix-blend-mode: lighten;
+}
+.duoLight {
+  background: #3fcfca;
+  mix-blend-mode: multiply;
+}
+.crest {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  opacity: 0.9;
+}
+/* No picture at all: a printed type poster. */
+.typePoster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(135deg, rgb(63 207 202 / 0.07) 0 14px, transparent 14px 28px),
+    linear-gradient(160deg, #13312d, #071a19);
+  color: rgb(244 241 234 / 0.18);
+}
+
+/* Wheat-paste wrinkles and worn edges, over everything printed. */
+.wrinkle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='333'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.03' numOctaves='3' seed='4'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='3'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='250' height='333' filter='url(%23w)'/%3E%3C/svg%3E")
+    center / cover;
+}
+.worn {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    inset 0 0 18px rgb(0 0 0 / 0.45);
+}
+.shadeTop,
+.shadeBottom {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+.shadeTop {
+  top: 0;
+  height: 34%;
+  background: linear-gradient(rgb(7 26 25 / 0.8), transparent);
+}
+.shadeBottom {
+  bottom: 0;
+  height: 62%;
+  background: linear-gradient(transparent, rgb(7 26 25 / 0.92) 62%);
+}
+
+.kicker {
+  position: absolute;
+  inset: 12px 14px auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4f1ea;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+.front {
+  position: absolute;
+  inset: auto 14px 18px;
+}
+.code {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 0.82;
+  text-transform: uppercase;
+  color: #f4f1ea;
+  text-shadow:
+    0 0 8px rgb(244 241 234 / 0.35),
+    0 0 18px rgb(244 241 234 / 0.15);
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+}
+@media (max-width: 767px) {
+  .code {
+    font-size: 58px;
+  }
+}
+.name {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #f4f1ea;
+  text-wrap: balance;
+}
+.status {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 6px;
+  border: 1.5px solid #3fcfca;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #3fcfca;
+}
+
+/* ---- The peel: the corner curls (~70px) and the back of the paper folds up with the facts */
+
+.curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(315deg, var(--wall) 0 49%, #c8bfad 50%, #ece6d8 68%, #f8f4ea 82%, #d6cdbb 100%);
+  box-shadow: -6px -6px 12px rgb(0 0 0 / 0.28);
+  border-top-left-radius: 70% 70%;
+  transition:
+    width 280ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    height 280ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.back {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  min-height: 34%;
+  padding: 16px 16px 26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(#f5f0e4, var(--paper-back));
+  color: #0b1a18;
+  font-size: 12.5px;
+  line-height: 1.4;
+  transform-origin: bottom;
+  transform: perspective(700px) rotateX(-88deg);
+  opacity: 0;
+  transition:
+    transform 320ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 120ms ease 0ms;
+  box-shadow: 0 -10px 18px rgb(0 0 0 / 0.25);
+}
+.back b {
+  font-weight: 700;
+}
+.backMeta {
+  color: rgb(11 26 24 / 0.72);
+}
+.backList {
+  margin-top: 8px;
+  display: grid;
+  gap: 2px;
+}
+.backOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-weight: 700;
+  color: #006663;
+}
+.item:hover .curl,
+.item:focus-within .curl {
+  width: 70px;
+  height: 70px;
+}
+.item:hover .back,
+.item:focus-within .back,
+.item[data-hot] .back {
+  transform: perspective(700px) rotateX(0deg);
+  opacity: 1;
+  transition:
+    transform 360ms cubic-bezier(0.25, 0.8, 0.3, 1) 60ms,
+    opacity 80ms ease 60ms;
+}
+/* Touch screens: no peel, the facts simply cover the lower poster on the first tap. */
+@media (hover: none) {
+  .curl {
+    display: none;
+  }
+  .back {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+}
+
+/* ---- Tape */
+
+.tape {
+  position: absolute;
+  top: -11px;
+  width: 64px;
+  height: 22px;
+  z-index: 4;
+  background: rgb(239 234 224 / 0.55);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+  transform: rotate(var(--tr));
+  clip-path: polygon(3% 0, 97% 4%, 100% 30%, 96% 55%, 100% 82%, 95% 100%, 4% 96%, 0 70%, 4% 44%, 0 18%);
+  pointer-events: none;
+}
+
+/* ---- Stickers */
+
+/* Just under the poster's top line, so the sport and type stay readable, and inside the corner:
+   the next poster overlaps this one's right 14px and would cover an overhang. */
+.sticker {
+  position: absolute;
+  top: 32px;
+  right: 18px;
+  z-index: 5;
+  display: flex;
+  width: 72px;
+  height: 72px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7fe7e3, #3fcfca 55%, #2fb9b4);
+  color: #002e2c;
+  text-align: center;
+  transform: rotate(8deg);
+  box-shadow:
+    2px 3px 0 rgb(0 0 0 / 0.18),
+    0 6px 10px -4px rgb(0 0 0 / 0.45);
+  outline: none;
+}
+.sticker:focus-visible {
+  box-shadow:
+    0 0 0 3px #f4f1ea,
+    0 0 0 5px #3fcfca;
+}
+.sticker::after {
+  /* the peeling edge */
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 9px;
+  width: 16px;
+  height: 10px;
+  border-radius: 50% 50% 50% 50% / 100% 100% 0 0;
+  background: linear-gradient(rgb(255 255 255 / 0.55), rgb(0 46 44 / 0.15));
+  transform: rotate(-38deg);
+}
+.stickerLabel {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.stickerName {
+  display: -webkit-box;
+  max-width: 100%;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+.stickerMore {
+  font-size: 9px;
+  font-weight: 800;
+}
+.item:hover .sticker,
+.item:focus-within .sticker {
+  animation: wobble 520ms ease-in-out;
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  30% {
+    transform: rotate(-2deg) scale(1.04);
+  }
+  60% {
+    transform: rotate(13deg);
+  }
+}
+.stamp {
+  position: absolute;
+  top: 40px;
+  right: 20px;
+  z-index: 5;
+  padding: 4px 8px;
+  border: 2px solid #3fcfca;
+  border-radius: 4px;
+  color: #3fcfca;
+  background: rgb(7 26 25 / 0.55);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  transform: rotate(9deg);
+  pointer-events: none;
+}
+
+/* ---- Facts under the poster (reduced motion only) */
+
+.below {
+  display: none;
+}
+
+/* ---- Old scraps and paste marks where the wall is bare */
+
+.scraps {
+  position: relative;
+  flex: 1 0 220px;
+  min-height: 300px;
+  pointer-events: none;
+}
+.scrap {
+  position: absolute;
+  background: var(--scrap);
+}
+.scrap:nth-child(1) {
+  left: 30px;
+  top: 30px;
+  width: 120px;
+  height: 150px;
+  transform: rotate(-4deg);
+  clip-path: polygon(0 6%, 22% 0, 58% 4%, 100% 0, 96% 38%, 100% 61%, 82% 72%, 64% 100%, 30% 90%, 8% 100%, 0 70%);
+}
+.scrap:nth-child(2) {
+  left: 170px;
+  top: 150px;
+  width: 90px;
+  height: 70px;
+  transform: rotate(7deg);
+  clip-path: polygon(0 0, 100% 10%, 88% 60%, 100% 100%, 40% 86%, 0 100%, 10% 50%);
+}
+.scrap:nth-child(3) {
+  left: 60px;
+  top: 220px;
+  width: 70px;
+  height: 46px;
+  transform: rotate(-12deg);
+  clip-path: polygon(6% 0, 100% 0, 92% 100%, 0 80%);
+}
+.paste {
+  position: absolute;
+  left: 210px;
+  top: 40px;
+  width: 140px;
+  height: 90px;
+  border-radius: 40%;
+  background: radial-gradient(closest-side, var(--scrap), transparent);
+  transform: rotate(18deg);
+}
+
+/* ---- Reduced motion: posters straight, nothing animates, facts printed underneath */
+
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    transform: none !important;
+    animation: none !important;
+    transition: none;
+  }
+  .wall .tape,
+  .wall .drip,
+  .sticker {
+    animation: none !important;
+  }
+  .wall[data-armed]:not([data-in]) .lift,
+  .wall[data-armed]:not([data-in]) .tape {
+    opacity: 1;
+  }
+  .curl,
+  .back {
+    display: none;
+  }
+  .below {
+    display: block;
+    margin-top: 12px;
+    padding-right: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--chalk);
+  }
+}

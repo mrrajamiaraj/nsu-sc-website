@@ -1,17 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { AnimatePresence, m as motion, useInView, useMotionValue, useSpring } from "framer-motion";
-import { useReducedMotion } from "@/lib/motion";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, SlidersHorizontal, Trophy, X } from "lucide-react";
-import { useMedia, useRichPointer } from "@/components/contact/interaction/hooks";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, m as motion } from "framer-motion";
+import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
+import { useMedia } from "@/components/contact/interaction/hooks";
 import { SportIcon } from "@/components/home/SportIcon";
-import { BLUR, SportType, StatusMark, eventHref, resultLine } from "@/components/events/hub/shared";
-import { confettiOnce } from "@/components/events/hub/confetti";
-import { SPORTS, TYPES, dateRange, sportIcon, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
+import { eventHref, resultLine } from "@/components/events/hub/shared";
+import { SPORTS, TYPES, dateRange, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { cn } from "@/lib/utils";
+import { PosterWall } from "@/components/events/hub/wall/PosterWall";
 
 type Sort = "newest" | "oldest" | "az";
 type View = "grid" | "list";
@@ -32,226 +30,6 @@ function Highlight({ text, q }: { text: string; q: string }) {
         ),
       )}
     </>
-  );
-}
-
-// ---- Tile
-
-function Tile({ e, q }: { e: HubEvent; q: string }) {
-  const rich = useRichPointer();
-  const reduce = Boolean(useReducedMotion());
-  const touch = useMedia("(hover: none)");
-  const [hot, setHot] = useState(false);
-  const [slide, setSlide] = useState(0);
-  const [shot, setShot] = useState(0); // a camera flash each time the tile is hovered
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 200, damping: 18 });
-  const sry = useSpring(ry, { stiffness: 200, damping: 18 });
-  // Up to three photos for the hover slideshow, loaded only once hovered.
-  const shots = useMemo(() => Array.from(new Set([e.poster, ...e.gallery].filter(Boolean) as string[])).slice(0, 3), [e]);
-
-  useEffect(() => {
-    if (!hot || reduce || shots.length < 2) return;
-    const t = window.setInterval(() => setSlide((s) => (s + 1) % shots.length), 1400);
-    return () => window.clearInterval(t);
-  }, [hot, reduce, shots.length]);
-
-  const move = (ev: ReactPointerEvent<HTMLAnchorElement>) => {
-    if (!rich || ev.pointerType !== "mouse") return;
-    const box = ev.currentTarget.getBoundingClientRect();
-    ry.set(((ev.clientX - box.left) / box.width - 0.5) * 8);
-    rx.set(-((ev.clientY - box.top) / box.height - 0.5) * 8);
-  };
-  const leave = () => {
-    rx.set(0);
-    ry.set(0);
-    setHot(false);
-    setSlide(0);
-  };
-  const result = resultLine(e);
-  const details = [dateRange(e), e.venue, e.teams ? `${e.teams} teams` : null].filter(Boolean).join(" · ");
-
-  return (
-    <div className="[perspective:900px]">
-      <motion.div style={rich ? { rotateX: srx, rotateY: sry } : undefined} whileHover={rich && !reduce ? { y: -6 } : undefined}>
-        <Link
-          href={eventHref(e)}
-          data-cursor="view"
-          data-cursor-sport={sportIcon(e.sport)}
-          onPointerEnter={(ev) => {
-            if (ev.pointerType !== "mouse") return;
-            setHot(true);
-            setShot((n) => n + 1);
-          }}
-          onPointerMove={move}
-          onPointerLeave={leave}
-          onFocus={() => setHot(true)}
-          onBlur={() => setHot(false)}
-          onClick={(ev) => {
-            // Phones: the first tap opens the details panel, the second goes to the event.
-            if (touch && !hot) {
-              ev.preventDefault();
-              setHot(true);
-            }
-          }}
-          data-theme="dark"
-          className="group relative block aspect-[4/5] w-full overflow-hidden rounded-lg bg-raised"
-        ><span className="sr-only">{`${e.name}${dateRange(e) ? `, ${dateRange(e)}` : ""}${result ? `. Champions: ${result}` : ""}`} </span>
-          {shots.length === 0 ? (
-            <span aria-hidden className="absolute inset-0 flex items-center justify-center">
-              <SportIcon sport={SPORTS.find((s) => s.key === e.sport)?.icon ?? "Trophy"} strokeWidth={1} className="h-16 w-16 text-ink/15" />
-            </span>
-          ) : (
-            shots.map((src, i) =>
-              i === 0 || hot ? (
-                <Image
-                  key={src}
-                  src={src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 768px) 280px, 75vw"
-                  placeholder="blur"
-                  blurDataURL={BLUR}
-                  className={cn("object-cover transition-opacity duration-500", i === slide ? "opacity-100" : "opacity-0")}
-                />
-              ) : null,
-            )
-          )}
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-well via-well/30 to-well/50" />
-          {/* Camera flash (120ms) before the slideshow starts. */}
-          {shot > 0 && !reduce && <motion.span key={shot} aria-hidden className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.75 }} animate={{ opacity: 0 }} transition={{ duration: 0.12, ease: "easeOut" }} />}
-
-          <span className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-            <SportType event={e} className="events-draw text-[11px] [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]" />
-            <StatusMark status={e.status} className="text-[11px]" />
-          </span>
-
-          <span className={cn("absolute inset-x-3 bottom-3 block transition-transform duration-300 ease-out", hot && "-translate-y-[92px]")}>
-            <span className="events-stencil block font-display text-[52px] font-extrabold uppercase leading-[0.85] text-ink md:text-[60px]">
-              <Highlight text={e.code} q={q} />
-            </span>
-            <span className="mt-1.5 block truncate text-[14px] font-medium text-ink/85">
-              <Highlight text={e.name} q={q} />
-            </span>
-            {result && (
-              <span className="mt-1 flex items-center gap-1.5 truncate text-[13px] text-ink/75" onClickCapture={(ev) => confettiOnce(ev.clientX, ev.clientY)}>
-                <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent group-hover:[animation:bounce_0.6s_ease-out_1] motion-reduce:!animate-none" />
-                <span className="truncate">{result}</span>
-              </span>
-            )}
-          </span>
-
-          {/* Details slide up from the bottom on hover / first tap. */}
-          <span className={cn("absolute inset-x-0 bottom-0 block translate-y-full bg-well/95 px-3 py-3 transition-transform duration-300 ease-out", hot && "translate-y-0")}>
-            <span className="block truncate text-[12px] text-ink/70">{details || "Date not on record"}</span>
-            {e.champions[0] && <span className="mt-0.5 block truncate text-[13px] text-ink">Champions: {e.champions[0].names}</span>}
-            <span className="mt-1.5 inline-flex items-center gap-1 text-[13px] font-semibold text-accent">
-              Results &amp; photos <ArrowRight aria-hidden className="h-3.5 w-3.5" />
-            </span>
-          </span>
-        </Link>
-      </motion.div>
-    </div>
-  );
-}
-
-// ---- Shelf: one year, scrolling sideways (drag, arrows, keys, snap).
-
-function Shelf({ label, events, q, id }: { label: string; events: HubEvent[]; q: string; id: string }) {
-  const scroller = useRef<HTMLUListElement>(null);
-  const head = useRef<HTMLHeadingElement>(null);
-  const filled = useInView(head, { amount: 1, margin: "0px 0px -35% 0px" });
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
-  const [progress, setProgress] = useState(0); // 0–1 along the shelf, for the lane runner
-
-  const update = () => {
-    const el = scroller.current;
-    if (!el) return;
-    setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
-    const max = el.scrollWidth - el.clientWidth;
-    setProgress(max > 0 ? el.scrollLeft / max : 0);
-  };
-  useEffect(update, [events.length]);
-  const by = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.8, behavior: "smooth" });
-
-  const down = (e: ReactPointerEvent<HTMLUListElement>) => {
-    if (e.pointerType !== "mouse") return;
-    drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false };
-  };
-  const move = (e: ReactPointerEvent<HTMLUListElement>) => {
-    const d = drag.current;
-    if (!d) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 5) d.moved = true;
-    e.currentTarget.scrollLeft = d.left - dx;
-  };
-  const up = () => {
-    window.setTimeout(() => (drag.current = null), 0);
-  };
-  const onKey = (e: ReactKeyboardEvent) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      by(e.key === "ArrowRight" ? 1 : -1);
-    }
-  };
-
-  return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-48 border-t border-hi/10 py-8 md:grid md:grid-cols-[180px_minmax(0,1fr)] md:gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-      <div className="mb-4 flex items-end justify-between md:mb-0 md:block">
-        <h3 ref={head} id={`${id}-h`} className="relative font-display text-[72px] font-extrabold leading-[0.85] text-transparent [-webkit-text-stroke:1.5px_rgba(245,241,232,0.45)] md:text-[96px] lg:text-[120px]">
-          {label}
-          {/* Stadium-seat dots fill the outline from left to right as the shelf comes into view. */}
-          <span
-            aria-hidden
-            className="events-seats absolute inset-0 [-webkit-text-stroke:0] transition-[clip-path] duration-[1200ms] ease-out motion-reduce:transition-none"
-            style={{ clipPath: filled ? "inset(0 0 0 0)" : "inset(0 100% 0 0)" }}
-          >
-            {label}
-          </span>
-        </h3>
-        <p className="text-[13px] text-ink/55 md:mt-2">
-          {events.length} event{events.length === 1 ? "" : "s"}
-        </p>
-        <div className="mt-4 hidden gap-2 md:flex">
-          <button type="button" onClick={() => by(-1)} disabled={edges.start} aria-label={`Earlier in ${label}`} className="flex h-10 w-10 items-center justify-center rounded-full border border-hi/20 hover:bg-hi/10 disabled:opacity-40">
-            <ArrowLeft aria-hidden className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={() => by(1)} disabled={edges.end} aria-label={`More from ${label}`} className="flex h-10 w-10 items-center justify-center rounded-full border border-hi/20 hover:bg-hi/10 disabled:opacity-40">
-            <ArrowRight aria-hidden className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-      <ul
-        ref={scroller}
-        tabIndex={0}
-        aria-label={`${label} events`}
-        data-cursor="drag"
-        onScroll={update}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerLeave={up}
-        onClickCapture={(e) => drag.current?.moved && e.preventDefault()}
-        onKeyDown={onKey}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0"
-      >
-        {events.map((e) => (
-          <li key={e.id} className="w-[calc((100%-1rem)/1.3)] shrink-0 snap-start min-[600px]:w-[calc((100%-2rem)/2.2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]">
-            <Tile e={e} q={q} />
-          </li>
-        ))}
-      </ul>
-      {/* A track lane under the shelf: a tick per event, and a runner that follows the scroll. */}
-      <div aria-hidden className="relative mt-3 h-4 md:col-start-2">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-ink/15" />
-        {events.map((e, i) => (
-          <span key={e.id} className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-ink/35" style={{ left: `${((i + 0.5) / events.length) * 100}%` }} />
-        ))}
-        <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3fcfca] shadow-[0_0_10px_rgba(63,207,202,0.7)] transition-[left] duration-150" style={{ left: `${3 + progress * 94}%` }} />
-      </div>
-    </section>
   );
 }
 
@@ -336,6 +114,7 @@ function Filters({
   onYear: (y: number) => void;
   searchRef: React.RefObject<HTMLInputElement>;
 }) {
+  const [emptyYear, setEmptyYear] = useState<number | null>(null);
   const sports = SPORTS.filter((s) => events.some((e) => e.sport === s.key));
   const types = TYPES.filter((t) => events.some((e) => e.type === t.key));
   const max = Math.max(1, ...years.map((y) => y.count));
@@ -416,13 +195,34 @@ function Filters({
       </div>
       {/* Year scrubber: one dot per year, sized by how many events it had. */}
       {years.length > 1 && state.sort !== "az" && state.view === "grid" && (
-        <div className="no-scrollbar flex items-end gap-1 overflow-x-auto" aria-label="Jump to a year">
-          {years.map((y) => (
-            <button key={y.year} type="button" onClick={() => onYear(y.year)} className="tap-44 group flex shrink-0 flex-col items-center gap-1 px-2 py-1" aria-label={`${y.year}, ${y.count} events`}>
-              <span aria-hidden className="block rounded-full bg-ink/30 transition-colors group-hover:bg-[#3fcfca]" style={{ width: 6 + (y.count / max) * 10, height: 6 + (y.count / max) * 10 }} />
-              <span className="text-[11px] tabular-nums text-ink/55 group-hover:text-ink">{y.year}</span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-1">
+          <div className="no-scrollbar flex items-end gap-1 overflow-x-auto" aria-label="Jump to a year">
+            {years.map((y) =>
+              y.count > 0 ? (
+                <button key={y.year} type="button" onClick={() => onYear(y.year)} className="tap-44 group flex shrink-0 flex-col items-center gap-1 px-2 py-1" aria-label={`${y.year}, ${y.count} events`}>
+                  <span aria-hidden className="block rounded-full bg-ink/30 transition-colors group-hover:bg-[#3fcfca]" style={{ width: 6 + (y.count / max) * 10, height: 6 + (y.count / max) * 10 }} />
+                  <span className="text-[11px] tabular-nums text-ink/60 group-hover:text-ink">{y.year}</span>
+                </button>
+              ) : (
+                // No wall for an empty year: the year stays here with a note instead.
+                <button
+                  key={y.year}
+                  type="button"
+                  onClick={() => setEmptyYear(y.year)}
+                  onBlur={() => setEmptyYear(null)}
+                  className="tap-44 flex shrink-0 flex-col items-center gap-1 px-2 py-1"
+                  aria-label={`${y.year}: no tournaments on record`}
+                  title="No tournaments on record"
+                >
+                  <span aria-hidden className="block h-1.5 w-1.5 rounded-full border border-ink/30" />
+                  <span className="text-[11px] tabular-nums text-ink/40">{y.year}</span>
+                </button>
+              ),
+            )}
+          </div>
+          <p aria-live="polite" className="min-h-[16px] text-[12px] text-ink/60">
+            {emptyYear ? `${emptyYear}: No tournaments on record` : ""}
+          </p>
         </div>
       )}
     </div>
@@ -488,9 +288,12 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
   const years = useMemo(() => {
     const map = new Map<number, number>();
     for (const e of shown) if (e.year) map.set(e.year, (map.get(e.year) ?? 0) + 1);
-    return Array.from(map.entries())
-      .sort((a, b) => a[0] - b[0])
-      .map(([year, count]) => ({ year, count }));
+    // Every year from the first to the last: years with nothing on record stay in the scrubber.
+    const keys = Array.from(map.keys());
+    if (keys.length === 0) return [];
+    const out: { year: number; count: number }[] = [];
+    for (let y = Math.min(...keys); y <= Math.max(...keys); y++) out.push({ year: y, count: map.get(y) ?? 0 });
+    return out;
   }, [shown]);
   const since = Math.min(...events.map((e) => e.year ?? 9999));
   const active = [state.sport, state.type, q].filter(Boolean).length;
@@ -579,7 +382,7 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
       ) : (
         <div className="mt-4">
           {shelves.map((s) => (
-            <Shelf key={s.key} id={`year-${s.key}`} label={s.label} events={s.events} q={q} />
+            <PosterWall key={s.key} id={`year-${s.key}`} label={s.label} events={s.events} q={q} />
           ))}
         </div>
       )}
