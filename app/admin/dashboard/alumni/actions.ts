@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -48,6 +49,7 @@ async function nextSortOrder(
 }
 
 export async function createAlumni(_prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -88,6 +90,7 @@ export async function createAlumni(_prevState: { error?: string } | undefined, f
 }
 
 export async function updateAlumni(id: string, _prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -126,6 +129,7 @@ export async function updateAlumni(id: string, _prevState: { error?: string } | 
 }
 
 export async function deleteAlumni(id: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("alumni").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -135,6 +139,7 @@ export async function deleteAlumni(id: string) {
 }
 
 export async function reorderAlumni(classYearId: string, tier: AlumniProfile["tier"], orderedIds: string[]) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.rpc("reorder_alumni", {
     p_class_year_id: classYearId,
@@ -148,6 +153,7 @@ export async function reorderAlumni(classYearId: string, tier: AlumniProfile["ti
 }
 
 export async function createClassYear(_prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = alumniClassYearSchema.safeParse({ label: formData.get("label") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -171,6 +177,7 @@ export async function createClassYear(_prevState: { error?: string } | undefined
 }
 
 export async function updateClassYear(id: string, _prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = alumniClassYearSchema.safeParse({ label: formData.get("label") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -188,6 +195,7 @@ export async function updateClassYear(id: string, _prevState: { error?: string }
 }
 
 export async function deleteClassYear(id: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("alumni_class_years").delete().eq("id", id);
   if (error) {
@@ -206,6 +214,7 @@ export async function deleteClassYear(id: string) {
 }
 
 export async function reorderClassYears(orderedIds: string[]) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.rpc("reorder_alumni_class_years", { p_ordered_ids: orderedIds });
   if (error) throw new Error(error.message);

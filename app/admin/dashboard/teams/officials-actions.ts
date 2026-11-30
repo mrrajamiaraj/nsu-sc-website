@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,7 @@ const roleOf = (value: FormDataEntryValue | null): OfficialRole | null =>
   OFFICIAL_ROLES.includes(value as OfficialRole) ? (value as OfficialRole) : null;
 
 export async function addOfficial(teamId: string, _prev: Result | undefined, formData: FormData): Promise<Result> {
+  await requireAdmin();
   const role = roleOf(formData.get("role"));
   if (!role) return { error: "Choose a role." };
   const memberId = String(formData.get("memberId") ?? "").trim() || null;
@@ -61,6 +63,7 @@ export async function addOfficial(teamId: string, _prev: Result | undefined, for
 }
 
 export async function setOfficialRole(teamId: string, id: string, formData: FormData) {
+  await requireAdmin();
   const role = roleOf(formData.get("role"));
   if (!role) return;
   const supabase = await createClient();
@@ -72,6 +75,7 @@ export async function setOfficialRole(teamId: string, id: string, formData: Form
 
 /** Saves the order shown in the editor (ids top to bottom). */
 export async function reorderOfficials(teamId: string, ids: string[]) {
+  await requireAdmin();
   const supabase = await createClient();
   for (let index = 0; index < ids.length; index++) {
     const { error } = await supabase.from("team_officials").update({ sort_order: index + 1 }).eq("id", ids[index]).eq("team_id", teamId);
@@ -82,6 +86,7 @@ export async function reorderOfficials(teamId: string, ids: string[]) {
 }
 
 export async function removeOfficial(teamId: string, id: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { data } = await supabase.from("team_officials").select("photo, member_id").eq("id", id).maybeSingle();
   const { error } = await supabase.from("team_officials").delete().eq("id", id).eq("team_id", teamId);

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -78,6 +79,7 @@ function revalidateEventPaths(id?: string) {
 }
 
 export async function createEvent(_prevState: FormState, formData: FormData) {
+  await requireAdmin();
   const parsed = parseFormData(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
@@ -111,6 +113,7 @@ export async function createEvent(_prevState: FormState, formData: FormData) {
 }
 
 export async function updateEvent(id: string, _prevState: FormState, formData: FormData) {
+  await requireAdmin();
   const parsed = parseFormData(formData);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
@@ -144,6 +147,7 @@ export async function updateEvent(id: string, _prevState: FormState, formData: F
 }
 
 export async function deleteEvent(id: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("events").delete().eq("id", id);
   if (error) {
@@ -168,6 +172,7 @@ async function loadGallery(id: string) {
 }
 
 export async function addEventPhotos(id: string, _prevState: FormState, formData: FormData) {
+  await requireAdmin();
   const files = formData.getAll("photos").filter((file): file is File => file instanceof File && file.size > 0);
   if (files.length === 0) return { error: "Choose at least one photo." };
 
@@ -190,6 +195,7 @@ export async function addEventPhotos(id: string, _prevState: FormState, formData
 }
 
 export async function removeEventPhoto(id: string, url: string) {
+  await requireAdmin();
   const { supabase, gallery, captions, banner } = await loadGallery(id);
   const nextCaptions = { ...captions };
   delete nextCaptions[url];
@@ -208,6 +214,7 @@ export async function removeEventPhoto(id: string, url: string) {
 }
 
 export async function saveEventCaptions(id: string, _prevState: FormState, formData: FormData) {
+  await requireAdmin();
   const { supabase, gallery } = await loadGallery(id);
   const captions: Record<string, string> = {};
   gallery.forEach((url, index) => {

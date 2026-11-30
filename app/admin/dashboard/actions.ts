@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +11,7 @@ export async function updateHomeContent(
   _prevState: { error?: string; success?: boolean } | undefined,
   formData: FormData,
 ) {
+  await requireAdmin();
   const tagline = (formData.get("tagline") as string)?.trim();
   const orgName = (formData.get("orgName") as string)?.trim();
   let videoUrl = (formData.get("videoUrl") as string)?.trim() ?? "";
@@ -89,6 +91,7 @@ function revalidateSitewide() {
 }
 
 export async function updateSiteLogo(_prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const file = formData.get("logo") as File | null;
   if (!file || file.size === 0) return { error: "Choose an image to upload." };
 
@@ -122,6 +125,7 @@ export async function updateSiteLogo(_prevState: { error?: string } | undefined,
 }
 
 export async function removeSiteLogo() {
+  await requireAdmin();
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("site_content")

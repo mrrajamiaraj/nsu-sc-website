@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -110,6 +111,7 @@ async function getActivePanelId(supabase: Awaited<ReturnType<typeof createClient
 }
 
 export async function createMember(_prevState: { error?: string; notice?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = parseMemberForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -168,6 +170,7 @@ export async function createMember(_prevState: { error?: string; notice?: string
 }
 
 export async function updateMember(id: string, _prevState: { error?: string; notice?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = parseMemberForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -210,6 +213,7 @@ export async function updateMember(id: string, _prevState: { error?: string; not
 }
 
 export async function deleteMember(id: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.from("members").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -219,6 +223,7 @@ export async function deleteMember(id: string) {
 }
 
 export async function reorderMembers(panelId: string, tier: MemberTier, orderedIds: string[]) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.rpc("reorder_members", {
     p_panel_id: panelId,
@@ -232,6 +237,7 @@ export async function reorderMembers(panelId: string, tier: MemberTier, orderedI
 }
 
 export async function createPanel(_prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const parsed = panelSchema.safeParse({ name: formData.get("name") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -250,6 +256,7 @@ export async function createPanel(_prevState: { error?: string } | undefined, fo
 }
 
 export async function activatePanel(panelId: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { error } = await supabase.rpc("activate_panel", { p_panel_id: panelId });
   if (error) throw new Error(error.message);

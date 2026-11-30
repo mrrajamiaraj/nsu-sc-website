@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ export async function updateAboutContent(
   _prevState: { error?: string; success?: boolean } | undefined,
   formData: FormData,
 ) {
+  await requireAdmin();
   const history = (formData.get("history") as string) ?? "";
   const supabase = await createClient();
 
@@ -48,6 +50,7 @@ export async function updateAboutPageContent(
   _prevState: { error?: string; success?: boolean } | undefined,
   formData: FormData,
 ) {
+  await requireAdmin();
   const heroSubtitle = (formData.get("heroSubtitle") as string)?.trim();
   const storyHeading = (formData.get("storyHeading") as string)?.trim();
   const storyHighlights = parseLines((formData.get("storyHighlights") as string) ?? "");
@@ -106,6 +109,7 @@ export async function updateAboutPageContent(
 }
 
 export async function addAboutImage(_prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin();
   const file = formData.get("image") as File | null;
   if (!file || file.size === 0) return { error: "Choose an image to upload." };
 
@@ -138,6 +142,7 @@ export async function addAboutImage(_prevState: { error?: string } | undefined, 
 }
 
 export async function removeAboutImage(url: string) {
+  await requireAdmin();
   const supabase = await createClient();
   const { data: existing } = await supabase
     .from("site_content")
