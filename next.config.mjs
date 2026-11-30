@@ -11,12 +11,43 @@ const r2Host = r2PublicUrl ? new URL(r2PublicUrl).hostname : undefined;
 const mediaUrl = process.env.NEXT_PUBLIC_MEDIA_URL;
 const mediaHost = mediaUrl ? new URL(mediaUrl).hostname : undefined;
 
+// Content Security Policy (security/REPORT.md, S-07). Pages are static and cached, so there
+// is no per-request nonce: scripts are limited to this site ('unsafe-inline' covers Next's
+// inline bootstrap, the theme script and JSON-LD). The rules that can't break anything are
+// enforced; the full policy runs in Report-Only first (violations show in the browser
+// console) and can be switched to enforcing once a few days pass without reports.
+const dev = process.env.NODE_ENV !== "production";
+const imageHosts = [r2Host, mediaHost, "media.nsusc.org", supabaseHost].filter(Boolean).map((h) => `https://${h}`);
+const unique = (xs) => [...new Set(xs)].join(" ");
+const cspEnforced = ["frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"].join("; ");
+const cspReportOnly = [
+  "default-src 'self'",
+  // Vercel Speed Insights: same-origin (/_vercel) in production, va.vercel-scripts.com in dev.
+  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${unique(imageHosts)}`,
+  `media-src 'self' blob: ${unique(imageHosts)}`,
+  "font-src 'self' data:",
+  `connect-src 'self' https://va.vercel-scripts.com ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}${dev ? " ws:" : ""}`,
+  "frame-src https://www.openstreetmap.org",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+  // "preload" only takes effect if the domain is submitted to hstspreload.org (REPORT.md).
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Content-Security-Policy", value: cspEnforced },
+  { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
 ];
 
 /** @type {import('next').NextConfig} */
