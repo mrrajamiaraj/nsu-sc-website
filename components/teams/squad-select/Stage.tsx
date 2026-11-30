@@ -219,7 +219,7 @@ function Face({ face, openPlayer }: { face: SquadFace; openPlayer: (id: string, 
   const touch = useRef(false);
   const label = [face.name, face.position].filter(Boolean).join(" · ");
   return (
-    <li className={cn("group/face relative -ml-[10px] first:ml-0 hover:z-20 focus-within:z-20", tapped && "z-20")}>
+    <li className={cn("group/face relative -ml-[10px] hover:z-20 focus-within:z-20", tapped && "z-20")}>
       <button
         type="button"
         data-cursor="view"
@@ -268,7 +268,7 @@ function Faces({ squad }: { squad: Squad }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-8">
-        <ul aria-label={`Players in the ${squad.teamName} squad`} className="flex flex-wrap gap-y-2">
+        <ul aria-label={`Players in the ${squad.teamName} squad`} className="flex flex-wrap gap-y-2 pl-[10px]">
           {squad.faces.slice(0, SHOWN).map((face) => (
             <Face key={face.id} face={face} openPlayer={openPlayer} />
           ))}
