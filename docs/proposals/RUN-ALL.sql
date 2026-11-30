@@ -382,8 +382,9 @@ as $$
   on conflict (post_id) do update set count = public.blog_claps.count + 1, updated_at = now()
   returning count;
 $$;
-revoke all on function public.clap_blog_post(uuid) from public;
-grant execute on function public.clap_blog_post(uuid) to anon, authenticated;
+-- Called only by the site's server (service role), never by visitors directly.
+revoke all on function public.clap_blog_post(uuid) from public, anon, authenticated;
+grant execute on function public.clap_blog_post(uuid) to service_role;
 
 commit;
 

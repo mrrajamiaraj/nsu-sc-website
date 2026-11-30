@@ -124,12 +124,15 @@ for (const sql of [
   "select public.activate_panel(gen_random_uuid())",
   "select * from admin_security",
   "select * from admins",
+  "select public.clap_blog_post(gen_random_uuid())",
 ]) {
   r = await as("anon", null, sql);
   ok(Boolean(r.error), `anon refused: ${sql.slice(0, 60)}  (${r.error?.slice(0, 50)})`);
 }
 
 // Non-admin signed-in account
+r = await as("authenticated", OTHER, "select count(*)::int c from admins");
+ok(r.rows && r.rows[0].c === 0, "non-admin: the admin list is empty to them");
 r = await as("authenticated", OTHER, "select public.is_admin() a");
 ok(r.rows && r.rows[0].a === false, "non-admin: is_admin() is false");
 for (const t of ["achievements", "alumni", "alumni_class_years", "blog_posts", "event_series", "events", "members", "panels", "players", "registration_settings", "site_content", "sponsors", "team_staff", "teams", "contact_details"]) {

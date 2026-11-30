@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { TAGS } from "@/lib/data/cache";
-import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/supabase/admin";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -14,7 +14,9 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
   const cookie = `clap_${id.slice(0, 8)}`;
   if (request.cookies.get(cookie)) return NextResponse.json({ error: "Already sent", already: true }, { status: 409 });
 
-  const supabase = await createClient();
+  // clap_blog_post() is server-only (supabase/migrations/0035): visitors can't call it directly.
+  const supabase = serviceClient();
+  if (!supabase) return NextResponse.json({ error: "Congrats aren't available yet" }, { status: 503 });
   const { data, error } = await supabase.rpc("clap_blog_post", { p_post: id });
   if (error) return NextResponse.json({ error: "Congrats aren't available yet" }, { status: 503 });
   if (data === null) return NextResponse.json({ error: "Unknown story" }, { status: 404 });

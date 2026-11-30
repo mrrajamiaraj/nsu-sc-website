@@ -11,18 +11,20 @@ It moves contact details into `contact_details`, adds the admin list (`admins`),
 write admin-only, and moves the login lockout to the server. **Order matters**: the new app code
 needs the migration and the key, so do steps 1–4 before pushing the code.
 
-| # | What | Where | Fixes |
+Status 2026-12-01 (evening): done by Claude: sign-ups off, minimum password length 12, migrations
+0034 + 0035 and RUN-ALL applied to production, the four major-upgrade Dependabot PRs closed,
+`NEXT_PUBLIC_IMAGE_VARIANTS` on Preview. Security Advisor: only "leaked password protection"
+(Pro plan only) is left.
+
+| # | Still to do (only you can) | Where | Fixes |
 |---|------|-------|-------|
-| 1 | **Turn off public sign-ups.** Authentication → Sign In / Providers → Email → untick "Allow new users to sign up". Add admins later with "Invite user", then add their id to `public.admins`. | Supabase dashboard | S-10 |
-| 2 | **Add `SUPABASE_SERVICE_ROLE_KEY`** to Vercel (Settings → Environment Variables), type **Sensitive**, Production only. Copy it from Supabase → Project Settings → API Keys (`service_role`). Never prefix it with `NEXT_PUBLIC_`. | Vercel | S-13 |
-| 3 | **Run `supabase/migrations/0034_security_hardening.sql`** in the SQL Editor. It is one transaction and refuses to drop the old columns unless every email and phone was copied. Then run `docs/proposals/RUN-ALL.sql` and check the admin list it prints. | Supabase SQL Editor | S-01, S-10, S-13 |
-| 4 | Push the code. On your next admin login you set up an authenticator app (QR code); every login after that asks for its 6-digit code. | — | S-12 |
-| 5 | **Turnstile**: Cloudflare → Turnstile → add a widget for `nsusc.org`. Put the **site key** in Vercel as `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Production, redeploy), and the **secret key** in Supabase → Authentication → Attack Protection → CAPTCHA (provider Turnstile). Do the Vercel part first: once Supabase requires it, logins without the widget fail. | Cloudflare, Vercel, Supabase | S-13 |
-| 6 | Auth settings: minimum password length 12. Leaked-password protection needs the Supabase Pro plan; on Free, use a password manager instead. | Supabase → Authentication | S-12 |
-| 7 | Run the **Security Advisor** (Advisors → Security) after step 3 and send me what it lists. Expected to remain: leaked-password protection (Free plan) and "authenticated can execute SECURITY DEFINER function `is_admin`" (intended: the rules need it). | Supabase dashboard | A2 |
-| 8 | Add `NEXT_PUBLIC_MEDIA_URL=https://media.nsusc.org` (Production and Preview) and redeploy. After a week, turn off the bucket's public `r2.dev` address in Cloudflare. | Vercel, Cloudflare R2 | S-11 |
-| 9 | Optional: a second free Supabase project for Preview deployments (Free plan has no branches), with its own URL, anon key and service key in Vercel's **Preview** environment. | Supabase, Vercel | — |
-| 10 | Optional: submit nsusc.org to hstspreload.org. Check first that every subdomain serves HTTPS; this is hard to undo. | hstspreload.org | S-07 |
+| 1 | **Add `SUPABASE_SERVICE_ROLE_KEY`** to Vercel (Settings → Environment Variables), type **Sensitive**, Production only. Copy it from Supabase → Project Settings → API Keys (`service_role`). Never prefix it with `NEXT_PUBLIC_`. Then the code can be pushed. | Vercel | S-13 |
+| 2 | After the push: log in and set up the authenticator app (QR code). | nsusc.org/admin | S-12 |
+| 3 | **Turnstile**: Cloudflare → Turnstile → add a widget for `nsusc.org`. Site key → Vercel `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Production, redeploy). Secret key → Supabase → Authentication → Attack Protection → CAPTCHA (Turnstile). Vercel first, or logins fail. | Cloudflare, Vercel, Supabase | S-13 |
+| 4 | Add `NEXT_PUBLIC_MEDIA_URL=https://media.nsusc.org` (Production and Preview), redeploy; after a week turn off the bucket's `r2.dev` address. | Vercel, Cloudflare R2 | S-11 |
+| 5 | A preview database needs a free project slot (the organisation is at its 2 free projects) or the Pro plan. | Supabase | — |
+| 6 | After 0034 retired an official's player photo: `node scripts/delete-retired-photos.mjs --apply`. | terminal | — |
+| 7 | Optional: hstspreload.org (check every subdomain serves HTTPS first; hard to undo). | hstspreload.org | S-07 |
 
 ## Findings
 
