@@ -22,6 +22,13 @@ const OPTIONS: sanitize.IOptions = {
   allowedClasses: { ul: ["events", "people"], aside: ["callout"] },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowedSchemesByTag: { img: ["http", "https"] },
+  // A link opening a new tab can't reach back into this page (S-08).
+  transformTags: {
+    a: (tagName, attribs) => ({
+      tagName,
+      attribs: attribs.target === "_blank" ? { ...attribs, rel: "noopener noreferrer" } : attribs,
+    }),
+  },
 };
 
 export function sanitizeHtml(html: string) {

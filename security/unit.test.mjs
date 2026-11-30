@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { safeNext } from "../lib/admin/access.ts";
 import { sniffImage, sniffVideo } from "../lib/file-signature.ts";
 import { stripPrivate } from "../lib/data/public-columns.ts";
+import { httpsUrl } from "../lib/safe-url.ts";
 
 test("?next= only accepts same-site paths (no open redirect)", () => {
   assert.equal(safeNext("/admin/dashboard/teams"), "/admin/dashboard/teams");
@@ -34,4 +35,28 @@ test("uploads are typed by content, not by name", () => {
 test("public rows never carry email, phone or WhatsApp", () => {
   const [row] = stripPrivate([{ id: 1, name: "A", email: "a@b.c", phone: "01700000000", whatsapp: "x", facebook: "f" }]);
   assert.deepEqual(row, { id: 1, name: "A", facebook: "f" });
+});
+
+
+test("CMS links: web addresses only", () => {
+  assert.equal(httpsUrl("https://www.facebook.com/x"), "https://www.facebook.com/x");
+  assert.equal(httpsUrl("http://facebook.com/x"), "https://facebook.com/x");
+  for (const bad of ["javascript:alert(1)", " JavaScript:alert(1)", "data:text/html,<script>alert(1)</script>", "vbscript:x", "//evil.com", "https://", "facebook.com/x", null, 5]) {
+    assert.equal(httpsUrl(bad), null, String(bad));
+  }
+});
+
+test("blog HTML: script payloads are removed", async () => {
+  const { sanitizeHtml } = await import("../lib/sanitize.ts");
+  const dirty = [
+    '<img src=x onerror=alert(1)>',
+    '<a href="javascript:alert(1)">x</a>',
+    '<svg><script>alert(1)</script></svg>',
+    '<p onclick="alert(1)">x</p>',
+    '<iframe src="https://evil.com"></iframe>',
+    '<a href="https://evil.com" target="_blank">x</a>',
+    '<img src="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=">',
+  ].map(sanitizeHtml).join("\n");
+  for (const bad of [/onerror/i, /javascript:/i, /<script/i, /<svg/i, /onclick/i, /<iframe/i, /data:image/i]) assert.doesNotMatch(dirty, bad);
+  assert.match(dirty, /target="_blank" rel="noopener noreferrer"/);
 });

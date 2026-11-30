@@ -1,4 +1,5 @@
 // Maps snake_case Supabase rows to the camelCase types in lib/types.ts.
+import { httpsUrl } from "@/lib/safe-url";
 import type {
   Achievement,
   AlumniClassYear,
@@ -32,7 +33,7 @@ export function mapEventRow(row: Record<string, unknown>): Event {
     seasonNumber: (row.season_number as number | null) ?? null,
     registrationOpens: (row.registration_opens as string | null) ?? null,
     registrationDeadline: (row.registration_deadline as string | null) ?? null,
-    registrationUrl: (row.registration_url as string | null) ?? null,
+    registrationUrl: httpsUrl(row.registration_url), // web links only (S-08)
     matchCount: (row.match_count as number | null) ?? null,
     prizeFirst: (row.prize_first as string | null) ?? null,
     prizeSecond: (row.prize_second as string | null) ?? null,
@@ -75,7 +76,7 @@ export function mapPlayerRow(row: Record<string, unknown>): Player {
     photo: (row.photo as string | null) ?? null,
     email: row.email as string,
     phone: (row.phone as string | null) ?? null,
-    facebook: (row.facebook as string | null) ?? null,
+    facebook: httpsUrl(row.facebook), // web links only (S-08)
     position: row.position as string,
     bio: row.bio as string,
     sortOrder: row.sort_order as number,
@@ -101,13 +102,13 @@ export function mapMemberRow(row: Record<string, unknown>): Member {
     tier: row.tier as Member["tier"],
     email: (row.email as string | null) ?? null,
     phone: (row.phone as string | null) ?? null,
-    facebook: (row.facebook as string | null) ?? null,
-    linkedin: (row.linkedin as string | null) ?? null,
+    facebook: httpsUrl(row.facebook), // web links only (S-08)
+    linkedin: httpsUrl(row.linkedin), // web links only (S-08)
     additionalInfo: (row.additional_info as string | null) ?? null,
     department: (row.department as string | null) ?? null,
     batch: (row.batch as string | null) ?? null,
     sport: (row.sport as string | null) ?? null,
-    instagram: (row.instagram as string | null) ?? null,
+    instagram: httpsUrl(row.instagram), // web links only (S-08)
     whatsapp: (row.whatsapp as string | null) ?? null,
     showPhonePublicly: row.show_phone_publicly === true,
     photoFocusX: row.photo_focus_x == null ? null : Number(row.photo_focus_x),
@@ -120,7 +121,7 @@ export function mapMemberRow(row: Record<string, unknown>): Member {
 export function mapRegistrationRow(row: Record<string, unknown>): RegistrationSettings {
   return {
     isOpen: row.is_open as boolean,
-    googleFormUrl: (row.google_form_url as string | null) ?? null,
+    googleFormUrl: httpsUrl(row.google_form_url), // web links only (S-08)
     nextIntakeDate: (row.next_intake_date as string | null) ?? null,
   };
 }
@@ -139,7 +140,7 @@ export function mapAlumniRow(row: Record<string, unknown>): AlumniProfile {
     team: (row.team as string | null) ?? null,
     currentRole: (row.current_role_title as string | null) ?? null,
     quote: (row.quote as string | null) ?? null,
-    facebook: (row.facebook as string | null) ?? null,
+    facebook: httpsUrl(row.facebook), // web links only (S-08)
     phone: (row.phone as string | null) ?? null,
     sortOrder: row.sort_order as number,
   };

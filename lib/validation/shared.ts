@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { httpsUrl } from "@/lib/safe-url";
 
 export const emailSchema = z.string().trim().min(1, "Email is required").email("Enter a valid email address");
 
@@ -28,7 +29,9 @@ export const optionalUrlSchema = z
   .trim()
   .optional()
   .nullable()
-  .refine((value) => !value || z.string().url().safeParse(value).success, "Enter a valid URL");
+  // Web links only (no "javascript:" / "data:"); http:// is saved as https://.
+  .transform((value) => (value ? value.replace(/^http:\/\//i, "https://") : value))
+  .refine((value) => !value || httpsUrl(value) !== null, "Enter a link starting with https://");
 
 // Rejects impossible dates (e.g. 2026-02-30) that `new Date()` would silently roll forward.
 function isValidCalendarDate(value: string): boolean {

@@ -1,4 +1,5 @@
 import { slugify } from "@/lib/squads";
+import { httpsUrl } from "@/lib/safe-url";
 import type { Player, TeamOfficial } from "@/lib/types";
 
 // "Team announcement": one squad as a role-grouped team sheet. Built on the server from the
@@ -160,7 +161,8 @@ export function parsePosition(position: string) {
 // Public profiles link to Facebook only. Emails and phone numbers are personal data and never
 // go into a page (security/REPORT.md, S-02); a member's chosen contacts are on their card.
 function linksOf(person: { facebook?: string | null }): SheetLink[] {
-  return person.facebook ? [{ key: "facebook", href: person.facebook }] : [];
+  const href = httpsUrl(person.facebook);
+  return href ? [{ key: "facebook", href }] : [];
 }
 
 // Club write-ups like "NSU MAIN CRICKET TEAM PLAYER" or "." say nothing about the player.
