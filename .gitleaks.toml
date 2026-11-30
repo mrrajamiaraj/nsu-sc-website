@@ -1,0 +1,6 @@
+# Lighthouse reports embed screenshots as base64, which contains look-alike AWS key IDs.
+[extend]
+useDefault = true
+
+[allowlist]
+paths = ['''perf/results/.*\.json''', '''qa/.*\.json''']
