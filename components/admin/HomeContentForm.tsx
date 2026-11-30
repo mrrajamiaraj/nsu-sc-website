@@ -60,7 +60,7 @@ export function HomeContentForm({
           name="videoFile"
           type="file"
           accept="video/mp4,video/webm"
-          className="w-full text-sm text-slate-400 file:mr-4 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-white/20"
+          className="w-full text-sm text-ink/60 file:mr-4 file:rounded-full file:border-0 file:bg-hi/10 file:px-4 file:py-2 file:text-sm file:text-hi hover:file:bg-hi/20"
         />
       </FormField>
       <FormField label="Featured Event" htmlFor="featuredEventId">

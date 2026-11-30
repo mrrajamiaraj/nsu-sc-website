@@ -46,12 +46,12 @@ export function QrPopover({ value, label, children }: { value: string; label: st
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
-            className="absolute left-0 top-full z-30 mt-2 w-44 rounded-lg border border-white/15 bg-[#082120] p-3 shadow-[0_16px_30px_-12px_rgba(0,0,0,0.8)]"
+            className="absolute left-0 top-full z-30 mt-2 w-44 rounded-lg border border-hi/15 bg-shade p-3 shadow-[0_16px_30px_-12px_rgba(0,0,0,0.8)]"
           >
             <span className="block aspect-square w-full overflow-hidden rounded bg-[#f5f1e8]">
               {svg && <span className="block h-full w-full [&>svg]:h-full [&>svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />}
             </span>
-            <span className="mt-2 block text-[12px] leading-snug text-[#f5f1e8]/70">{label}</span>
+            <span className="mt-2 block text-[12px] leading-snug text-ink/70">{label}</span>
           </motion.span>
         )}
       </AnimatePresence>

@@ -70,7 +70,7 @@ export function ContactPanel({
     <div className="flex flex-col gap-16 lg:grid lg:grid-cols-12 lg:gap-x-16">
       {/* The left column stretches to the form's height; the map fills what's left, so both end together. */}
       <section aria-labelledby="reach-heading" className="order-2 flex flex-col lg:order-1 lg:col-span-4">
-        <h2 id="reach-heading" className="![font-family:inherit] text-[13px] !font-semibold uppercase !leading-normal tracking-[0.16em] text-[#f5f1e8]/60">
+        <h2 id="reach-heading" className="![font-family:inherit] text-[13px] !font-semibold uppercase !leading-normal tracking-[0.16em] text-ink/60">
           Direct line
         </h2>
         <div className="mt-4">

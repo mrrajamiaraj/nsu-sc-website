@@ -31,7 +31,7 @@ export default async function AchievementPage({ params }: { params: { slug: stri
 
   return (
     <HomeMotionConfig>
-      <div className="contact-page -mt-28 bg-[#0b2524] pt-28 text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="contact-page -mt-28 bg-page pt-28 text-ink [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage progress={false}>
           <MatchReport data={report} mode="page" />
         </ContactStage>

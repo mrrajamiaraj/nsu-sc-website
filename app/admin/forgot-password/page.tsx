@@ -14,10 +14,10 @@ export default function ForgotPasswordPage() {
   const [state, formAction] = useFormState(requestPasswordResetAction, initialState);
 
   return (
-    <div className="flex min-h-screen min-h-dvh items-center justify-center bg-night-950 px-4">
+    <div className="flex min-h-screen min-h-dvh items-center justify-center bg-page px-4">
       <GlassCard className="w-full max-w-md">
-        <h1 className="text-2xl font-bold text-white">Forgot Password</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <h1 className="text-2xl font-bold text-hi">Forgot Password</h1>
+        <p className="mt-1 text-sm text-ink/60">
           Enter your admin email and we&apos;ll send a password reset link.
         </p>
 
@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
           </SubmitButton>
         </form>
 
-        <Link href="/admin/login" className="tap-target mt-4 block text-center text-sm text-slate-400 hover:text-white">
+        <Link href="/admin/login" className="tap-target mt-4 block text-center text-sm text-ink/60 hover:text-hi">
           Back to login
         </Link>
       </GlassCard>

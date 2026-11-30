@@ -32,9 +32,9 @@ export type LiveStripData =
 // Editorial result box, like a newspaper sports page: hierarchy from size and weight, no boxes.
 // The lime accent appears in exactly two places: the champion's trophy and the "Full results" link.
 // Background: the site's deep teal, the same colour the hero fades into, so there's no seam.
-const BAND = "bg-[#0b2524]";
+const BAND = "bg-page";
 const LIME = "text-[#C6FF3D]";
-const MUTED = "text-white/60";
+const MUTED = "text-hi/60";
 
 // Results are typed in capitals ("SHADOW HUNTERS"); show them as names ("Shadow Hunters").
 const ACRONYMS = new Set(["NSU", "NSUSC", "SC", "BD", "ULAB", "BUET", "IUB", "DU", "AIUB", "BRAC"]);
@@ -76,7 +76,7 @@ function Countdown({ date }: { date: string }) {
   }, [date]);
   if (!left) return null;
   return (
-    <p className="text-[22px] font-semibold leading-tight text-white" aria-label={`Starts in ${left.d} days, ${left.h} hours, ${left.m} minutes`}>
+    <p className="text-[22px] font-semibold leading-tight text-hi" aria-label={`Starts in ${left.d} days, ${left.h} hours, ${left.m} minutes`}>
       {left.d} days, {left.h} hours <span className={cn("text-[13px] font-normal", MUTED)}>to go</span>
     </p>
   );
@@ -105,7 +105,7 @@ function StripLink({ href, external, children }: { href: string; external?: bool
   );
 }
 
-const divider = "hidden h-16 w-px shrink-0 bg-white/15 xl:block";
+const divider = "hidden h-16 w-px shrink-0 bg-hi/15 xl:block";
 
 export function LiveStrip({ data }: { data: LiveStripData }) {
   const kicker = data.kind === "result" ? "Latest result" : data.live ? "Live now" : "Next up";
@@ -117,7 +117,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
   const others = winners.filter((_, index) => index !== star);
 
   return (
-    <section id="live" aria-labelledby="live-title" className={cn("scroll-mt-24", BAND)}>
+    <section data-theme="dark" id="live" aria-labelledby="live-title" className={cn("scroll-mt-24", BAND)}>
       <div
         className="mx-auto flex max-w-[1280px] flex-col gap-6 p-5 sm:px-8 xl:h-[120px] xl:flex-row xl:items-center xl:gap-10 xl:py-0"
       >
@@ -141,7 +141,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
           )}
           <div className="min-w-0">
             <p className={cn("text-[13px] leading-snug", MUTED)}>{kickerLine}</p>
-            <h2 id="live-title" className="mt-1 text-[26px] leading-none text-white sm:text-[32px] xl:whitespace-nowrap">
+            <h2 id="live-title" className="mt-1 text-[26px] leading-none text-hi sm:text-[32px] xl:whitespace-nowrap">
               <Link href={`/events/${data.id}`} className="tap-44 hover:underline hover:decoration-1 hover:underline-offset-4">
                 {data.name}
               </Link>
@@ -156,7 +156,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
                 <span aria-hidden className={divider} />
                 <div className="xl:shrink-0">
                   <p className={cn("text-[13px]", MUTED)}>{champion.category ? `${asCategory(champion.category)} champion` : "Champion"}</p>
-                  <p className="mt-0.5 flex items-center gap-2 text-[22px] font-semibold leading-tight text-white xl:whitespace-nowrap">
+                  <p className="mt-0.5 flex items-center gap-2 text-[22px] font-semibold leading-tight text-hi xl:whitespace-nowrap">
                     <Trophy aria-hidden className={cn("h-[18px] w-[18px] shrink-0", LIME)} strokeWidth={2.25} />
                     {asName(champion.names)}
                   </p>
@@ -171,13 +171,13 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
                 {others.map((winner, index) => (
                   <div key={`${winner.category}-${index}`} className="flex items-baseline gap-2.5 xl:whitespace-nowrap">
                     <dt className={cn("shrink-0 text-[13px]", MUTED)}>{winner.category ? asCategory(winner.category) : "Winner"}</dt>
-                    <dd className="text-[15px] font-medium text-white">{asName(winner.names)}</dd>
+                    <dd className="text-[15px] font-medium text-hi">{asName(winner.names)}</dd>
                   </div>
                 ))}
               </dl>
             )}
 
-            <div className="border-t border-white/10 pt-4 xl:ml-auto xl:border-0 xl:pt-0">
+            <div className="border-t border-hi/10 pt-4 xl:ml-auto xl:border-0 xl:pt-0">
               <StripLink href={`/events/${data.id}`}>Full results &amp; photos</StripLink>
             </div>
           </>
@@ -192,7 +192,7 @@ export function LiveStrip({ data }: { data: LiveStripData }) {
                 </div>
               </>
             )}
-            <div className="border-t border-white/10 pt-4 xl:ml-auto xl:border-0 xl:pt-0">
+            <div className="border-t border-hi/10 pt-4 xl:ml-auto xl:border-0 xl:pt-0">
               {data.registerUrl ? (
                 <StripLink href={data.registerUrl} external>
                   Register

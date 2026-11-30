@@ -31,7 +31,7 @@ export function Modal({
             className="glass-panel w-full max-w-md p-6"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 className="text-lg font-semibold text-white">{title}</h2>
+            <h2 className="text-lg font-semibold text-hi">{title}</h2>
             <div className="mt-4">{children}</div>
           </motion.div>
         </motion.div>

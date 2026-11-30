@@ -8,7 +8,7 @@ export default async function NewAchievementPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Add Achievement</h1>
+      <h1 className="text-2xl font-bold text-hi">Add Achievement</h1>
       <GlassCard className="mt-6">
         <AchievementForm teams={teams} action={createAchievement} />
       </GlassCard>

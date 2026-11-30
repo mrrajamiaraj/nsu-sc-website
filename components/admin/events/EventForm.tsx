@@ -14,8 +14,8 @@ type FormAction = (prevState: { error?: string } | undefined, formData: FormData
 
 function Fieldset({ legend, children }: { legend: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-5 border-t border-white/10 pt-6">
-      <legend className="pr-3 text-sm font-semibold uppercase tracking-wide text-slate-200">{legend}</legend>
+    <fieldset className="space-y-5 border-t border-hi/10 pt-6">
+      <legend className="pr-3 text-sm font-semibold uppercase tracking-wide text-ink/85">{legend}</legend>
       {children}
     </fieldset>
   );
@@ -79,7 +79,7 @@ export function EventForm({
             <Input id="endDate" name="endDate" type="date" defaultValue={event?.endDate ?? ""} />
           </FormField>
         </div>
-        <label className="-mt-2 flex items-center gap-2 text-sm text-slate-400">
+        <label className="-mt-2 flex items-center gap-2 text-sm text-ink/60">
           <input type="checkbox" name="yearOnly" defaultChecked={event?.yearOnly} className="h-4 w-4 accent-blue-500" />
           Only the year is known — show just the year. Leave Date empty if even the year is unknown.
         </label>

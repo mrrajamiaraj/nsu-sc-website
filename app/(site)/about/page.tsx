@@ -49,7 +49,7 @@ export default async function AboutPage() {
 
   return (
     <HomeMotionConfig>
-      <div className="-mt-28 bg-[#0b2524] pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="-mt-28 bg-page pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
           <OpeningWhistle tiles={heroTiles(teams, events)} founded={FOUNDED} />
           <Scoreboard stats={scoreboard(teams, members, events, year, panel?.name ?? null)} />

@@ -8,11 +8,11 @@ export const BLUR =
 
 // Scoreboard-style result tag: boxed caps, no fill. Wins in teal, everything else quieter.
 const TAG_TONE: Record<EntryType, string> = {
-  title: "border-[#3fcfca] text-[#3fcfca]",
-  individual: "border-[#3fcfca] text-[#3fcfca]",
-  podium: "border-[#f5f1e8]/70 text-[#f5f1e8]",
-  milestone: "border-[#f5f1e8]/30 text-[#f5f1e8]/60",
-  moment: "border-[#f5f1e8]/25 text-[#f5f1e8]/45",
+  title: "border-accent text-accent",
+  individual: "border-accent text-accent",
+  podium: "border-ink/70 text-ink",
+  milestone: "border-ink/30 text-ink/60",
+  moment: "border-ink/25 text-ink/45",
 };
 
 export function ResultTag({ type, className }: { type: EntryType; className?: string }) {
@@ -25,7 +25,7 @@ export function ResultTag({ type, className }: { type: EntryType; className?: st
 
 export function SportLabel({ sport }: { sport: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] text-[#f5f1e8]/60">
+    <span className="inline-flex items-center gap-1.5 text-[13px] text-ink/60">
       <SportIcon aria-hidden sport={sport} strokeWidth={1.75} className="h-4 w-4" />
       {sport}
     </span>

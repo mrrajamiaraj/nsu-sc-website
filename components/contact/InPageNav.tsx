@@ -71,7 +71,7 @@ export function InPageNav({ sections }: { sections: NavSection[] }) {
       className={cn(
         "sticky z-40 border-b transition-[top,background-color,border-color] duration-300 ease-out motion-reduce:transition-none",
         headerShown ? "top-[84px]" : "top-0",
-        stuck ? "border-white/10 bg-[#0b2524]/95 backdrop-blur-md" : "border-transparent bg-transparent",
+        stuck ? "border-hi/10 bg-page/95 backdrop-blur-md" : "border-transparent bg-transparent",
       )}
     >
       <ul ref={row} className="no-scrollbar mx-auto flex max-w-[1200px] gap-1 overflow-x-auto px-6 py-1 md:gap-2 lg:px-8">
@@ -88,7 +88,7 @@ export function InPageNav({ sections }: { sections: NavSection[] }) {
                 }}
                 className={cn(
                   "relative flex min-h-[44px] items-center px-3 text-[14px] font-semibold transition-colors max-md:my-1 max-md:rounded-full max-md:border md:px-3.5",
-                  on ? "text-[#3fcfca] max-md:border-[#3fcfca]/60 max-md:bg-[#3fcfca]/10" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8] max-md:border-white/15",
+                  on ? "text-accent max-md:border-accent/60 max-md:bg-accent/10" : "text-ink/65 hover:text-ink max-md:border-hi/15",
                 )}
               >
                 {s.label}

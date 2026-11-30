@@ -20,7 +20,7 @@ export type ClubSignup = { open: boolean; formUrl: string | null };
 const PRIMARY =
   "group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#3fcfca] px-6 text-[15px] font-semibold text-[#002e2c] hover:bg-[#6fe0dc]";
 const OUTLINE =
-  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-[#f5f1e8]/40 px-6 text-[15px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/[0.06]";
+  "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-ink/40 px-6 text-[15px] font-semibold text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-hi/[0.06]";
 
 const athletesLabel = (n: number) => `${n} athlete${n === 1 ? "" : "s"}`;
 const initials = (name: string) =>
@@ -46,7 +46,7 @@ function GenderSwitch({ group, gender, onChange, idBase }: { group: SportGroup; 
     refs.current[next]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={`${group.name} squad`} onKeyDown={onKey} className="relative inline-flex rounded-full border border-white/15 bg-[#071a19] p-1">
+    <div role="radiogroup" aria-label={`${group.name} squad`} onKeyDown={onKey} className="relative inline-flex rounded-full border border-hi/15 bg-well p-1">
       {GENDERS.map((g) => {
         const squad = group.squads[g];
         const active = g === gender;
@@ -64,7 +64,7 @@ function GenderSwitch({ group, gender, onChange, idBase }: { group: SportGroup; 
             onClick={() => squad && onChange(g)}
             className={cn(
               "relative z-0 min-h-[40px] rounded-full px-4 text-[14px] font-semibold disabled:opacity-40 sm:px-5",
-              active ? "text-[#002e2c]" : "text-[#f5f1e8]/75 hover:text-[#f5f1e8]",
+              active ? "text-[#002e2c]" : "text-ink/75 hover:text-ink",
             )}
           >
             {active && (
@@ -75,7 +75,7 @@ function GenderSwitch({ group, gender, onChange, idBase }: { group: SportGroup; 
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
-            {GENDER_LABEL[g]} <span className={cn("tabular-nums", active ? "text-[#002e2c]/70" : "text-[#f5f1e8]/45")}>{squad?.athletes ?? 0}</span>
+            {GENDER_LABEL[g]} <span className={cn("tabular-nums", active ? "text-[#002e2c]/70" : "text-ink/45")}>{squad?.athletes ?? 0}</span>
           </button>
         );
       })}
@@ -116,9 +116,9 @@ function PhotoContent({ squad, group, signup }: { squad: Squad; group: SportGrou
     // Recruiting moment instead of an empty roster.
     return (
       <CourtLines sport={group.slug}>
-        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#3fcfca]/80">{heading}</p>
-        <h3 className="mt-3 font-display text-[30px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8] sm:text-[40px]">This squad is being built.</h3>
-        <p className="mt-3 text-[15px] text-[#f5f1e8]/70">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-accent/80">{heading}</p>
+        <h3 className="mt-3 font-display text-[30px] font-extrabold uppercase leading-[0.95] text-ink sm:text-[40px]">This squad is being built.</h3>
+        <p className="mt-3 text-[15px] text-ink/70">
           {signup.open ? "Trials open: be one of the first." : "Ask the panel about trials and be one of the first."}
         </p>
       </CourtLines>
@@ -139,14 +139,14 @@ function PhotoContent({ squad, group, signup }: { squad: Squad; group: SportGrou
         />
       ) : (
         <CourtLines sport={group.slug}>
-          <p className="-mt-10 text-[13px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">Squad photo coming soon</p>
+          <p className="-mt-10 text-[13px] font-semibold uppercase tracking-[0.18em] text-ink/55">Squad photo coming soon</p>
         </CourtLines>
       )}
       {/* Scrim under the title only, so the text reads on any photo. */}
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#071a19]/90 to-transparent" />
-      <div className="absolute bottom-0 left-0 p-5 sm:p-7">
-        <h3 className="font-display text-[28px] font-extrabold uppercase leading-none text-[#f5f1e8] sm:text-[40px]">{heading}</h3>
-        <p className="mt-1.5 text-[14px] font-medium text-[#f5f1e8]/80">{athletesLabel(squad.athletes)}</p>
+      <div aria-hidden data-theme="dark" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-well/90 to-transparent" />
+      <div data-theme="dark" className="absolute bottom-0 left-0 p-5 sm:p-7">
+        <h3 className="font-display text-[28px] font-extrabold uppercase leading-none text-ink sm:text-[40px]">{heading}</h3>
+        <p className="mt-1.5 text-[14px] font-medium text-ink/80">{athletesLabel(squad.athletes)}</p>
       </div>
     </>
   );
@@ -157,24 +157,24 @@ function PhotoContent({ squad, group, signup }: { squad: Squad; group: SportGrou
 function InfoCell({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="py-4 md:px-5 md:py-1 md:first:pl-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{label}</dt>
-      <dd className="mt-2 text-[15px] font-medium leading-snug text-[#f5f1e8]">{children}</dd>
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">{label}</dt>
+      <dd className="mt-2 text-[15px] font-medium leading-snug text-ink">{children}</dd>
     </div>
   );
 }
 
-const TBA = <span className="text-[#f5f1e8]/55">To be announced</span>;
+const TBA = <span className="text-ink/55">To be announced</span>;
 
 function InfoRow({ squad }: { squad: Squad }) {
   return (
-    <dl className="grid divide-y divide-white/10 border-y border-white/10 md:grid-cols-3 md:divide-x md:divide-y-0 md:border-y-0">
+    <dl className="grid divide-y divide-hi/10 border-y border-hi/10 md:grid-cols-3 md:divide-x md:divide-y-0 md:border-y-0">
       <InfoCell label="Captain">
         {squad.captain ? (
           <span className="flex items-center gap-3">
             {squad.captain.photo ? (
               <Image src={squad.captain.photo} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full object-cover" />
             ) : (
-              <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#123a38] text-[13px] font-semibold">
+              <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-chip text-[13px] font-semibold">
                 {initials(squad.captain.name)}
               </span>
             )}
@@ -187,11 +187,11 @@ function InfoRow({ squad }: { squad: Squad }) {
       <InfoCell label={squad.staff?.role ?? "Head coach / manager"}>{squad.staff ? squad.staff.names.join(", ") : TBA}</InfoCell>
       <InfoCell label="Last result">
         {squad.lastResult ? (
-          <Link href={squad.lastResult.href} className="text-[#f5f1e8] underline decoration-[#3fcfca]/50 underline-offset-4 hover:text-[#3fcfca] hover:decoration-[#3fcfca]">
+          <Link href={squad.lastResult.href} className="text-ink underline decoration-accent/50 underline-offset-4 hover:text-accent hover:decoration-accent">
             {squad.lastResult.title}
           </Link>
         ) : (
-          <span className="text-[#f5f1e8]/55">No results yet</span>
+          <span className="text-ink/55">No results yet</span>
         )}
       </InfoCell>
     </dl>
@@ -236,14 +236,14 @@ function Face({ face, openPlayer }: { face: SquadFace; openPlayer: (id: string, 
           openPlayer(face.id, e.currentTarget);
         }}
         className={cn(
-          "block h-14 w-14 overflow-hidden rounded-full bg-[#123a38] ring-2 ring-[#0b1a18] transition-transform duration-150 group-hover/face:-translate-y-1.5 focus-visible:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-[#3fcfca]",
+          "block h-14 w-14 overflow-hidden rounded-full bg-chip ring-2 ring-deep transition-transform duration-150 group-hover/face:-translate-y-1.5 focus-visible:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-accent",
           tapped && "-translate-y-1.5",
         )}
       >
         {face.photo ? (
           <Image src={face.photo} alt="" width={56} height={56} loading="lazy" className="h-full w-full object-cover" style={FACE_CROP} />
         ) : (
-          <span className="flex h-full w-full items-center justify-center text-[14px] font-semibold text-[#f5f1e8]">{initials(face.name)}</span>
+          <span className="flex h-full w-full items-center justify-center text-[14px] font-semibold text-ink">{initials(face.name)}</span>
         )}
       </button>
       <span
@@ -279,7 +279,7 @@ function Faces({ squad }: { squad: Squad }) {
             aria-expanded={all}
             aria-controls={gridId}
             onClick={() => setAll((v) => !v)}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/15 px-4 text-[14px] font-semibold text-[#f5f1e8]/85 hover:border-[#3fcfca] hover:text-[#3fcfca] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-hi/15 px-4 text-[14px] font-semibold text-ink/85 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {all ? "Show less" : `+${more} more`}
           </button>
@@ -303,16 +303,16 @@ function Faces({ squad }: { squad: Squad }) {
                     data-cursor="view"
                     aria-label={`${[face.name, face.position].filter(Boolean).join(", ")}. Open the player card`}
                     onClick={(e) => openPlayer(face.id, e.currentTarget)}
-                    className="group/p block h-24 w-24 overflow-hidden rounded-full bg-[#123a38] ring-2 ring-[#0b1a18] transition-transform duration-150 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-[#3fcfca]"
+                    className="group/p block h-24 w-24 overflow-hidden rounded-full bg-chip ring-2 ring-deep transition-transform duration-150 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none focus-visible:ring-accent"
                   >
                     {face.photo ? (
                       <Image src={face.photo} alt="" width={96} height={96} loading="lazy" className="h-full w-full object-cover" style={FACE_CROP} />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center text-[20px] font-semibold text-[#f5f1e8]">{initials(face.name)}</span>
+                      <span className="flex h-full w-full items-center justify-center text-[20px] font-semibold text-ink">{initials(face.name)}</span>
                     )}
                   </button>
-                  <span className="mt-2 block text-[14px] font-semibold leading-tight text-[#f5f1e8]">{face.name}</span>
-                  {face.position && <span className="mt-0.5 block text-[12px] text-[#f5f1e8]/60">{face.position}</span>}
+                  <span className="mt-2 block text-[14px] font-semibold leading-tight text-ink">{face.name}</span>
+                  {face.position && <span className="mt-0.5 block text-[12px] text-ink/60">{face.position}</span>}
                 </li>
               ))}
             </ul>
@@ -321,7 +321,7 @@ function Faces({ squad }: { squad: Squad }) {
               aria-controls={gridId}
               aria-expanded
               onClick={() => setAll(false)}
-              className="mt-5 inline-flex min-h-[44px] items-center text-[14px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline"
+              className="mt-5 inline-flex min-h-[44px] items-center text-[14px] font-semibold text-accent underline-offset-4 hover:underline"
             >
               Show less
             </button>
@@ -400,20 +400,20 @@ function ThinSquad({ squad }: { squad: Squad }) {
         {squad.faces.map((face) => (
           <li key={face.id} className="flex items-center gap-3">
             {face.photo ? (
-              <Image src={face.photo} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-[#3fcfca]/40" />
+              <Image src={face.photo} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover ring-2 ring-accent/40" />
             ) : (
-              <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-[#123a38] text-[13px] font-semibold">
+              <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-chip text-[13px] font-semibold">
                 {initials(face.name)}
               </span>
             )}
             <span>
-              <span className="block text-[15px] font-semibold text-[#f5f1e8]">{face.name}</span>
-              {face.position && <span className="block text-[13px] text-[#f5f1e8]/60">{face.position}</span>}
+              <span className="block text-[15px] font-semibold text-ink">{face.name}</span>
+              {face.position && <span className="block text-[13px] text-ink/60">{face.position}</span>}
             </span>
           </li>
         ))}
       </ul>
-      <p className="text-[15px] font-semibold text-[#3fcfca]">
+      <p className="text-[15px] font-semibold text-accent">
         Looking for players: {squad.spotsOpen} spot{squad.spotsOpen === 1 ? "" : "s"} open
       </p>
     </div>
@@ -485,7 +485,7 @@ export function Stage({
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipe.current = null)}
-          className="relative aspect-[4/3] w-full touch-pan-y overflow-hidden rounded-xl bg-[#0f302e] sm:aspect-video"
+          className="relative aspect-[4/3] w-full touch-pan-y overflow-hidden rounded-xl bg-raised sm:aspect-video"
         >
           <AnimatePresence initial={false} custom={dir} mode="popLayout">
             <motion.div

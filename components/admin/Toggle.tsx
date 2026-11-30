@@ -22,7 +22,7 @@ export function Toggle({
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-7 w-12 items-center rounded-full transition-colors disabled:opacity-50",
-        checked ? "bg-brand-gradient" : "bg-white/15",
+        checked ? "bg-brand-gradient" : "bg-hi/15",
       )}
     >
       {label && <span className="sr-only">{label}</span>}

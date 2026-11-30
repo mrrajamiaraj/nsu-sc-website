@@ -21,7 +21,7 @@ function ReplyIndicator() {
 
   if (!averageReplyTime) {
     return (
-      <p className="inline-flex items-center gap-2.5 text-[14px] text-[#f5f1e8]/75">
+      <p className="inline-flex items-center gap-2.5 text-[14px] text-ink/75">
         {dot}
         {text}
       </p>
@@ -37,7 +37,7 @@ function ReplyIndicator() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-2.5 text-[14px] text-[#f5f1e8]/75"
+        className="inline-flex items-center gap-2.5 text-[14px] text-ink/75"
       >
         {dot}
         {text}
@@ -50,7 +50,7 @@ function ReplyIndicator() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-20 mt-2 w-max max-w-[18rem] rounded-lg border border-white/15 bg-[#082120] px-3 py-2 text-[13px] text-[#f5f1e8]/80"
+            className="absolute left-0 top-full z-20 mt-2 w-max max-w-[18rem] rounded-lg border border-hi/15 bg-shade px-3 py-2 text-[13px] text-ink/80"
           >
             Average reply time, last 30 days: {averageReplyTime}
           </motion.span>
@@ -64,11 +64,11 @@ function ReplyIndicator() {
 export function ContactHeader({ people }: { people: PanelPerson[] }) {
   return (
     <header className="pb-10 pt-12">
-      <h1 className="text-[52px] !font-extrabold leading-[0.9] text-[#f5f1e8] md:text-[72px]">
+      <h1 className="text-[52px] !font-extrabold leading-[0.9] text-ink md:text-[72px]">
         Talk to the
-        <span className="block text-[#3fcfca]">panel.</span>
+        <span className="block text-accent">panel.</span>
       </h1>
-      <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#f5f1e8]/70">
+      <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink/70">
         Squads, trials, events or partnerships. A real person on the panel reads every message.
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">

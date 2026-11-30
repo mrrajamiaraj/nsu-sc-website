@@ -77,7 +77,7 @@ export function SeasonView({ props }: { props: SeasonProps }) {
   return (
     <HomeMotionConfig>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(props.e)).replace(/</g, "\\u003c") }} />
-      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]`}>
+      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 text-ink [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage>
           <SeasonPage {...props} />
         </ContactStage>

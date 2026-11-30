@@ -42,14 +42,14 @@ export function AdminSidebar({ open }: { open: boolean }) {
       id="admin-menu"
       aria-label="Dashboard"
       className={cn(
-        "flex h-full w-64 shrink-0 flex-col gap-1 border-r border-white/10 bg-night-900/60 p-4",
-        "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:overflow-y-auto max-md:bg-night-900 max-md:transition-transform max-md:duration-200",
+        "flex h-full w-64 shrink-0 flex-col gap-1 border-r border-hi/10 bg-surface/60 p-4",
+        "max-md:fixed max-md:inset-y-0 max-md:left-0 max-md:z-50 max-md:overflow-y-auto max-md:bg-surface max-md:transition-transform max-md:duration-200",
         open ? "max-md:translate-x-0" : "max-md:invisible max-md:-translate-x-full",
       )}
     >
       <div className="mb-4 px-2">
-        <p className="text-sm font-semibold text-white">NSU SC Admin</p>
-        <p className="text-xs text-slate-500">Content Dashboard</p>
+        <p className="text-sm font-semibold text-hi">NSU SC Admin</p>
+        <p className="text-xs text-ink/50">Content Dashboard</p>
       </div>
 
       {NAV_ITEMS.map((item) => {
@@ -62,7 +62,7 @@ export function AdminSidebar({ open }: { open: boolean }) {
             aria-current={isActive ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
-              isActive ? "bg-brand-gradient text-night-950 font-semibold" : "text-slate-300 hover:bg-white/5 hover:text-white",
+              isActive ? "bg-brand-gradient text-night-950 font-semibold" : "text-ink/75 hover:bg-hi/5 hover:text-hi",
             )}
           >
             <Icon className="h-4 w-4" />

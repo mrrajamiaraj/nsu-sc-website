@@ -27,7 +27,7 @@ function Runner({ className }: { className?: string }) {
 // Photo printed in the club's teal until the runner reaches it, then in full colour.
 function StopPhoto({ src, lit, sizes }: { src: string | null; lit: boolean; sizes: string }) {
   return (
-    <span className="relative block aspect-[16/10] overflow-hidden rounded-md bg-[#0f302e]">
+    <span className="relative block aspect-[16/10] overflow-hidden rounded-md bg-raised">
       {src && (
         <>
           <Image
@@ -38,7 +38,7 @@ function StopPhoto({ src, lit, sizes }: { src: string | null; lit: boolean; size
             // The club crest (founding stop) is shown whole; photos fill the frame.
             className={cn("transition duration-500", src === CREST ? "object-contain p-4" : "object-cover", lit ? "grayscale-0" : "grayscale")}
           />
-          <span aria-hidden className={cn("absolute inset-0 bg-[#0b2524] mix-blend-color transition-opacity duration-500", lit ? "opacity-0" : "opacity-100")} />
+          <span aria-hidden className={cn("absolute inset-0 bg-page mix-blend-color transition-opacity duration-500", lit ? "opacity-0" : "opacity-100")} />
         </>
       )}
     </span>
@@ -48,11 +48,11 @@ function StopPhoto({ src, lit, sizes }: { src: string | null; lit: boolean; size
 function StopText({ stop, lit, big }: { stop: Milestone; lit: boolean; big: boolean }) {
   return (
     <>
-      <span className={cn("block font-display font-extrabold leading-none transition-colors duration-300", big ? "text-[96px]" : "text-[56px]", lit ? "text-[#3fcfca]" : "text-[#f5f1e8]/80")}>
+      <span className={cn("block font-display font-extrabold leading-none transition-colors duration-300", big ? "text-[96px]" : "text-[56px]", lit ? "text-accent" : "text-ink/80")}>
         {stop.year}
       </span>
-      <span className="mt-2 block text-[18px] font-semibold text-[#f5f1e8]">{stop.title}</span>
-      <span className="mt-1 block text-[15px] leading-snug text-[#f5f1e8]/70">
+      <span className="mt-2 block text-[18px] font-semibold text-ink">{stop.title}</span>
+      <span className="mt-1 block text-[15px] leading-snug text-ink/70">
         {stop.story}
         {stop.placeholder && (
           <>
@@ -135,21 +135,21 @@ function PinnedTrack({ stops, onOpen }: { stops: Milestone[]; onOpen: (i: number
           {/* Running track: three lanes, a marker at each stop, the runner on the top lane. */}
           <div aria-hidden className="absolute inset-x-0 bottom-0 h-12">
             {[0, 1, 2].map((lane) => (
-              <span key={lane} className="absolute inset-x-0 h-px bg-[#f5f1e8]/15" style={{ top: lane * 16 + 8 }} />
+              <span key={lane} className="absolute inset-x-0 h-px bg-ink/15" style={{ top: lane * 16 + 8 }} />
             ))}
             <motion.span className="absolute left-0 top-[7px] h-[3px] w-full origin-left bg-[#3fcfca]" style={{ scaleX: fill }} />
             {stops.map((stop, i) => (
               <span key={stop.key} className="absolute top-0 flex flex-col items-center" style={{ left: view.pad + i * SPACING - 6 }}>
-                <span className={cn("h-3 w-3 rounded-full border-2 transition-colors", i <= lit ? "border-[#3fcfca] bg-[#3fcfca]" : "border-[#f5f1e8]/40 bg-[#0b2524]")} />
-                <span className="mt-6 text-[12px] font-semibold text-[#f5f1e8]/50">{stop.year}</span>
+                <span className={cn("h-3 w-3 rounded-full border-2 transition-colors", i <= lit ? "border-accent bg-[#3fcfca]" : "border-ink/40 bg-page")} />
+                <span className="mt-6 text-[12px] font-semibold text-ink/50">{stop.year}</span>
               </span>
             ))}
-            <motion.span className="absolute -top-7 text-[#3fcfca]" style={{ x: runnerX, marginLeft: -12 }}>
+            <motion.span className="absolute -top-7 text-accent" style={{ x: runnerX, marginLeft: -12 }}>
               <Runner className="h-6 w-6" />
             </motion.span>
           </div>
         </motion.div>
-        <p className="mx-auto mt-8 w-full max-w-[1280px] px-8 text-[13px] text-[#f5f1e8]/45">Scroll or drag to move through the seasons. Select a stop for its story.</p>
+        <p className="mx-auto mt-8 w-full max-w-[1280px] px-8 text-[13px] text-ink/45">Scroll or drag to move through the seasons. Select a stop for its story.</p>
       </div>
     </div>
   );
@@ -165,9 +165,9 @@ function VerticalTrack({ stops, onOpen }: { stops: Milestone[]; onOpen: (i: numb
 
   return (
     <ol ref={list} className="relative mx-auto max-w-[1280px] px-6 lg:px-8">
-      <span aria-hidden className="absolute bottom-0 left-[33px] top-0 w-px bg-[#f5f1e8]/15 lg:left-[41px]" />
+      <span aria-hidden className="absolute bottom-0 left-[33px] top-0 w-px bg-ink/15 lg:left-[41px]" />
       {!reduce && (
-        <motion.span aria-hidden className="absolute left-[22px] z-10 -mt-3 text-[#3fcfca] lg:left-[30px]" style={{ top }}>
+        <motion.span aria-hidden className="absolute left-[22px] z-10 -mt-3 text-accent lg:left-[30px]" style={{ top }}>
           <Runner className="h-6 w-6" />
         </motion.span>
       )}
@@ -180,7 +180,7 @@ function VerticalTrack({ stops, onOpen }: { stops: Milestone[]; onOpen: (i: numb
         >
           <span
             aria-hidden
-            className={cn("absolute left-[3px] top-11 h-3.5 w-3.5 rounded-full border-2 transition-colors lg:left-[11px]", i <= lit ? "border-[#3fcfca] bg-[#3fcfca]" : "border-[#f5f1e8]/40 bg-[#0b2524]")}
+            className={cn("absolute left-[3px] top-11 h-3.5 w-3.5 rounded-full border-2 transition-colors lg:left-[11px]", i <= lit ? "border-accent bg-[#3fcfca]" : "border-ink/40 bg-page")}
           />
           <button type="button" onClick={() => onOpen(i)} className="group block w-full max-w-xl text-left" ><span className="sr-only">{`${stop.year}: ${stop.title}. Open the story`} </span>
             <StopText stop={stop} lit={i <= lit} big={false} />
@@ -199,20 +199,20 @@ function Drawer({ stop, onClose }: { stop: Milestone | null; onClose: () => void
     <Dialog open={Boolean(stop)} onClose={onClose} labelledBy="season-title" variant="slideover">
       {stop && (
         <>
-          <p className="font-display text-[64px] font-extrabold leading-none text-[#3fcfca]">{stop.year}</p>
-          <h3 id="season-title" className="mt-2 pr-14 text-[24px] font-semibold text-[#f5f1e8]">
+          <p className="font-display text-[64px] font-extrabold leading-none text-accent">{stop.year}</p>
+          <h3 id="season-title" className="mt-2 pr-14 text-[24px] font-semibold text-ink">
             {stop.title}
           </h3>
           {stop.photos.length > 0 && (
             <div className="mt-5 grid grid-cols-2 gap-2">
               {stop.photos.slice(0, 6).map((src, i) => (
-                <span key={src} data-cursor="view" className={cn("relative block overflow-hidden rounded-md bg-[#0f302e]", i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square")}>
+                <span key={src} data-cursor="view" className={cn("relative block overflow-hidden rounded-md bg-raised", i === 0 ? "col-span-2 aspect-[16/10]" : "aspect-square")}>
                   <Image src={src} alt="" fill sizes={i === 0 ? "448px" : "220px"} className="object-cover" />
                 </span>
               ))}
             </div>
           )}
-          <div className="mt-5 space-y-3 text-[16px] leading-relaxed text-[#f5f1e8]/80">
+          <div className="mt-5 space-y-3 text-[16px] leading-relaxed text-ink/80">
             {(stop.full.length ? stop.full : [stop.story]).map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -223,7 +223,7 @@ function Drawer({ stop, onClose }: { stop: Milestone | null; onClose: () => void
             )}
           </div>
           {stop.href && (
-            <Link href={stop.href} className="group mt-6 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+            <Link href={stop.href} className="group mt-6 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
               {stop.linkLabel}
               <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -243,10 +243,10 @@ export function Seasons({ stops, founded, year }: { stops: Milestone[]; founded:
   return (
     <section aria-labelledby="seasons-heading" className="pt-24">
       <div className="mx-auto max-w-[1280px] px-6 lg:px-8">
-        <h2 id="seasons-heading" className="text-[44px] !font-extrabold uppercase leading-none text-[#f5f1e8] md:text-[64px]">
+        <h2 id="seasons-heading" className="text-[44px] !font-extrabold uppercase leading-none text-ink md:text-[64px]">
           The seasons
         </h2>
-        <p className="mt-3 max-w-2xl text-[17px] text-[#f5f1e8]/65">
+        <p className="mt-3 max-w-2xl text-[17px] text-ink/65">
           {founded} to {year}: moments from the club&rsquo;s record.
         </p>
       </div>

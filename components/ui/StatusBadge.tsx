@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 import type { EventStatus } from "@/lib/types";
 
 const statusClasses: Record<EventStatus, string> = {
-  Upcoming: "bg-blue-500/15 text-blue-300 ring-1 ring-inset ring-blue-400/20",
+  Upcoming: "bg-blue-500/15 text-accent ring-1 ring-inset ring-accent/20",
   Running: "bg-green-500/15 text-green-300 ring-1 ring-inset ring-green-400/20",
-  Finished: "bg-slate-500/15 text-slate-300 ring-1 ring-inset ring-slate-400/20",
+  Finished: "bg-ink/8 text-ink/75 ring-1 ring-inset ring-ink/12",
 };
 
 const STATUS_LABELS: Record<EventStatus, string> = {

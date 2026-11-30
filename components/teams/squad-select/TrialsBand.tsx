@@ -42,17 +42,17 @@ export function TrialsBand({ groups, club, initial }: { groups: SportGroup[]; cl
 
   return (
     <section aria-labelledby="trials-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
-      <div className="border-t border-white/15 pt-12 lg:grid lg:grid-cols-12 lg:gap-10 lg:pt-16">
+      <div className="border-t border-hi/15 pt-12 lg:grid lg:grid-cols-12 lg:gap-10 lg:pt-16">
         <div className="lg:col-span-7">
-          <h2 id="trials-heading" className="text-[44px] !font-extrabold leading-[0.92] text-[#f5f1e8] md:text-[72px]">
+          <h2 id="trials-heading" className="text-[44px] !font-extrabold leading-[0.92] text-ink md:text-[72px]">
             Trying out for a squad?
           </h2>
-          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-[#f5f1e8]/75">{club.body}</p>
-          {!club.open && <p className="mt-3 text-[14px] font-medium text-[#3fcfca]">{club.status}</p>}
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink/75">{club.body}</p>
+          {!club.open && <p className="mt-3 text-[14px] font-medium text-accent">{club.status}</p>}
         </div>
 
         <div className="mt-10 lg:col-span-5 lg:mt-2">
-          <p id="trials-sport-label" className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/55">
+          <p id="trials-sport-label" className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ink/55">
             Your sport
           </p>
           <div role="radiogroup" aria-labelledby="trials-sport-label" onKeyDown={onKey} className="mt-3 grid grid-cols-5 gap-2">
@@ -73,7 +73,7 @@ export function TrialsBand({ groups, club, initial }: { groups: SportGroup[]; cl
                   onClick={() => setSport(g.slug)}
                   className={cn(
                     "group flex aspect-square flex-col items-center justify-center gap-1.5 rounded-xl border hover:-translate-y-0.5",
-                    selected ? "border-[#3fcfca] bg-[#3fcfca]/10 text-[#3fcfca]" : "border-white/15 text-[#f5f1e8]/70 hover:border-white/40 hover:text-[#f5f1e8]",
+                    selected ? "border-accent bg-accent/10 text-accent" : "border-hi/15 text-ink/70 hover:border-hi/40 hover:text-ink",
                   )}
                 >
                   <SportIcon sport={g.name} aria-hidden className="h-7 w-7 transition-transform duration-200 group-hover:scale-110" />
@@ -85,7 +85,7 @@ export function TrialsBand({ groups, club, initial }: { groups: SportGroup[]; cl
             })}
           </div>
           {squad && (
-            <p className="mt-3 text-[13px] text-[#f5f1e8]/60" aria-live="polite">
+            <p className="mt-3 text-[13px] text-ink/60" aria-live="polite">
               Asking about: {group?.name} — {GENDER_LABEL[squad.gender]}
             </p>
           )}
@@ -118,7 +118,7 @@ export function TrialsBand({ groups, club, initial }: { groups: SportGroup[]; cl
             {club.formUrl && (
               <Link
                 href={trialsHref(squad)}
-                className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-[#f5f1e8]/70 px-7 text-[16px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-ink/70 px-7 text-[16px] font-semibold text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-hi/10"
               >
                 Ask about a squad
               </Link>

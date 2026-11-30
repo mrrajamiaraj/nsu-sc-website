@@ -46,7 +46,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.35, delay: Math.min(index, 4) * 0.06, layout: { type: "spring", stiffness: 380, damping: 34 } }}
-      className="border-b border-white/10"
+      className="border-b border-hi/10"
     >
       <button
         type="button"
@@ -58,7 +58,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
         onBlur={reset}
         className={cn(
           "group grid w-full grid-cols-1 gap-4 rounded-md px-2 py-6 text-left transition-colors duration-200 md:grid-cols-[minmax(0,1fr)_160px_44px] md:items-center md:gap-6 md:px-3",
-          hover && "bg-white/[0.03]",
+          hover && "bg-hi/[0.03]",
         )}
       >
         <span className="min-w-0">
@@ -66,10 +66,10 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
             <ResultTag type={entry.type} />
             <SportLabel sport={entry.sport} />
           </span>
-          <span className={cn("mt-3 block font-semibold leading-snug text-[#f5f1e8] transition-transform duration-200", TITLE_SIZE[entry.type], hover && "translate-x-1.5")}>
+          <span className={cn("mt-3 block font-semibold leading-snug text-ink transition-transform duration-200", TITLE_SIZE[entry.type], hover && "translate-x-1.5")}>
             {entry.title}
           </span>
-          <span className="mt-1.5 block text-[15px] leading-snug text-[#f5f1e8]/65">{entry.summary}</span>
+          <span className="mt-1.5 block text-[15px] leading-snug text-ink/65">{entry.summary}</span>
         </span>
 
         <span className="[perspective:600px]">
@@ -78,7 +78,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
             style={{ rotateX: rx, rotateY: ry }}
             data-cursor="view"
             className={cn(
-              "relative block aspect-[16/11] w-full overflow-hidden rounded-lg bg-[#0f302e] transition-transform duration-300 md:h-[110px] md:w-[160px]",
+              "relative block aspect-[16/11] w-full overflow-hidden rounded-lg bg-raised transition-transform duration-300 md:h-[110px] md:w-[160px]",
               hover && "scale-105",
             )}
           >
@@ -93,7 +93,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
                   blurDataURL={BLUR}
                   className={cn("object-cover transition duration-300", hover ? "grayscale-0" : "grayscale")}
                 />
-                <span aria-hidden className={cn("absolute inset-0 bg-[#0b2524] mix-blend-color transition-opacity duration-300", hover ? "opacity-0" : "opacity-100")} />
+                <span aria-hidden className={cn("absolute inset-0 bg-page mix-blend-color transition-opacity duration-300", hover ? "opacity-0" : "opacity-100")} />
               </>
             )}
           </motion.span>
@@ -102,7 +102,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
         <span
           aria-hidden
           className={cn(
-            "hidden h-11 w-11 items-center justify-center rounded-full border border-[#3fcfca] text-[#3fcfca] transition duration-200 md:flex",
+            "hidden h-11 w-11 items-center justify-center rounded-full border border-accent text-accent transition duration-200 md:flex",
             hover ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0",
           )}
         >
@@ -119,14 +119,14 @@ function YearMarker({ year, count, target }: { year: number; count: number; targ
   const { scrollYProgress } = useScroll({ target, offset: ["start 0.8", "end 0.35"] });
   const clip = useTransform(scrollYProgress, (p) => `inset(0 ${100 - Math.min(1, Math.max(0, p)) * 100}% 0 0)`);
   return (
-    <div className="sticky top-[176px] z-10 bg-[#0b2524]/95 py-2 md:top-[188px] lg:bg-transparent lg:py-0">
+    <div className="sticky top-[176px] z-10 bg-page/95 py-2 md:top-[188px] lg:bg-transparent lg:py-0">
       <p className="relative font-display text-[56px] font-extrabold leading-none text-transparent [-webkit-text-stroke:1.5px_rgba(245,241,232,0.3)] lg:text-[128px] xl:text-[160px]">
         {year}
-        <motion.span aria-hidden className="absolute inset-0 text-[#f5f1e8] [-webkit-text-stroke:0]" style={reduce ? undefined : { clipPath: clip }}>
+        <motion.span aria-hidden className="absolute inset-0 text-ink [-webkit-text-stroke:0]" style={reduce ? undefined : { clipPath: clip }}>
           {year}
         </motion.span>
       </p>
-      <p className="mt-1 text-[13px] text-[#f5f1e8]/55 lg:mt-3">
+      <p className="mt-1 text-[13px] text-ink/55 lg:mt-3">
         {count} {count === 1 ? "entry" : "entries"}
       </p>
     </div>
@@ -168,7 +168,7 @@ export function Ledger({ groups, onOpen }: { groups: { year: number; entries: Tr
   return (
     <div ref={ref} className="relative mx-auto max-w-[1280px] px-6 lg:px-8">
       {/* Rail between the year column and the entries. */}
-      <span aria-hidden className="absolute bottom-0 top-0 hidden w-[2px] bg-[#f5f1e8]/10 lg:left-[calc(25%+0.5rem)] lg:block" />
+      <span aria-hidden className="absolute bottom-0 top-0 hidden w-[2px] bg-ink/10 lg:left-[calc(25%+0.5rem)] lg:block" />
       <motion.span aria-hidden className="absolute top-0 hidden h-full w-[2px] origin-top bg-[#3fcfca] lg:left-[calc(25%+0.5rem)] lg:block" style={{ scaleY: scrollYProgress }} />
       <div className="space-y-16">
         <AnimatePresence initial={false}>
@@ -176,7 +176,7 @@ export function Ledger({ groups, onOpen }: { groups: { year: number; entries: Tr
             <YearSection key={group.year} year={group.year} entries={group.entries} onOpen={onOpen} />
           ))}
         </AnimatePresence>
-        {groups.length === 0 && <p className="py-10 text-[16px] text-[#f5f1e8]/60">Nothing on record for this filter yet.</p>}
+        {groups.length === 0 && <p className="py-10 text-[16px] text-ink/60">Nothing on record for this filter yet.</p>}
       </div>
     </div>
   );

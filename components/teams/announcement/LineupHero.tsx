@@ -123,7 +123,7 @@ function Lineup({ players }: { players: SheetPerson[] }) {
                     >
                       <Cutout person={p} boxRatio={3 / 4} fill={0.96} priority={isCaptain} sizes="240px" />
                       {!p.photo && (
-                        <span aria-hidden className="absolute inset-x-0 top-[38%] text-center font-display text-[28px] font-extrabold text-[#f5f1e8]/30">
+                        <span aria-hidden className="absolute inset-x-0 top-[38%] text-center font-display text-[28px] font-extrabold text-ink/30">
                           {initials(p.name)}
                         </span>
                       )}
@@ -139,8 +139,8 @@ function Lineup({ players }: { players: SheetPerson[] }) {
                         transition={{ duration: 0.18 }}
                         className="pointer-events-none absolute bottom-full left-1/2 mb-1 w-max max-w-[16rem] -translate-x-1/2 text-center"
                       >
-                        <span className="block font-display text-[22px] font-extrabold uppercase leading-none text-[#f5f1e8]">{p.name}</span>
-                        {roleLine(p) && <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]">{roleLine(p)}</span>}
+                        <span className="block font-display text-[22px] font-extrabold uppercase leading-none text-ink">{p.name}</span>
+                        {roleLine(p) && <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">{roleLine(p)}</span>}
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -181,8 +181,8 @@ function SwipeRow({ players }: { players: SheetPerson[] }) {
       </ul>
       {current && (
         <p className="mt-3 px-4 text-center" aria-live="polite">
-          <span className="block font-display text-[22px] font-extrabold uppercase leading-none text-[#f5f1e8]">{current.name}</span>
-          <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]">
+          <span className="block font-display text-[22px] font-extrabold uppercase leading-none text-ink">{current.name}</span>
+          <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
             {roleLine(current) || "Tap again for profile"}
           </span>
         </p>
@@ -194,8 +194,8 @@ function SwipeRow({ players }: { players: SheetPerson[] }) {
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="py-3.5 lg:py-4">
-      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{label}</dt>
-      <dd className="mt-1 text-[16px] font-medium leading-snug text-[#f5f1e8]">{children}</dd>
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">{label}</dt>
+      <dd className="mt-1 text-[16px] font-medium leading-snug text-ink">{children}</dd>
     </div>
   );
 }
@@ -204,22 +204,22 @@ export function LineupHero({ info, players }: { info: HeroInfo; players: SheetPe
   const reduce = Boolean(useReducedMotion());
   const [photo, setPhoto] = useState(false);
   const wipeDelay = reduce ? 0 : 0.35 + Math.ceil(Math.min(players.length, 18) / 2) * 0.05;
-  const tba = <span className="text-[#f5f1e8]/55">To be announced</span>;
+  const tba = <span className="text-ink/55">To be announced</span>;
 
   return (
-    <section aria-labelledby="squad-title" className="relative overflow-hidden bg-[#071a19]">
+    <section aria-labelledby="squad-title" className="relative overflow-hidden bg-well">
       <CourtLines sport={info.sportSlug} strength={0.06} className="absolute inset-0" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_0%,rgba(245,241,232,0.09),transparent_70%)]" />
 
       <div className="relative mx-auto max-w-[1280px] px-4 pt-8 sm:px-6 lg:px-8 lg:pt-12">
-        <Link href={info.backHref} className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-[#f5f1e8]/70 hover:text-[#f5f1e8]">
+        <Link href={info.backHref} className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-ink/70 hover:text-ink">
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform hover:-translate-x-0.5" />
           All squads
         </Link>
 
         <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#3fcfca]/80">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent/80">
               {info.sport} · {info.side}
             </p>
             <motion.h1
@@ -227,28 +227,28 @@ export function LineupHero({ info, players }: { info: HeroInfo; players: SheetPe
               initial={false}
               animate={reduce ? { opacity: 1 } : { clipPath: "inset(0 0% 0 0)" }}
               transition={reduce ? { duration: 0.15 } : { duration: 0.7, delay: wipeDelay, ease: EASE }}
-              className="mt-3 text-[56px] !font-extrabold leading-[0.86] text-[#f5f1e8] md:text-[88px] lg:text-[120px]"
+              className="mt-3 text-[56px] !font-extrabold leading-[0.86] text-ink md:text-[88px] lg:text-[120px]"
             >
               NSU {info.sport}
-              <span className="block text-[#3fcfca]">{info.secondLine}</span>
+              <span className="block text-accent">{info.secondLine}</span>
             </motion.h1>
           </div>
           <div className="lg:col-span-4">
-            <dl className="grid grid-cols-2 divide-white/10 border-y border-white/10 lg:grid-cols-1 lg:divide-y [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/10 [&>*:nth-child(odd)]:pr-3 [&>*:nth-child(even)]:pl-4 lg:[&>*]:!border-r-0 lg:[&>*]:!px-0">
+            <dl className="grid grid-cols-2 divide-hi/10 border-y border-hi/10 lg:grid-cols-1 lg:divide-y [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-hi/10 [&>*:nth-child(odd)]:pr-3 [&>*:nth-child(even)]:pl-4 lg:[&>*]:!border-r-0 lg:[&>*]:!px-0">
               <Stat label="Players">{info.players}</Stat>
-              <Stat label="Captain">{info.captain ?? <span className="text-[#f5f1e8]/50">Named after trials</span>}</Stat>
+              <Stat label="Captain">{info.captain ?? <span className="text-ink/50">Named after trials</span>}</Stat>
               <Stat label="Team Manager">{info.manager ?? tba}</Stat>
               <Stat label="Last result">
                 {info.lastResult ? (
                   <>
                     {/* The result's own sport, since it can come from a related competition (futsal for football). */}
-                    <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]/80">{info.lastResult.sport}</span>
-                    <Link href={info.lastResult.href} className="underline decoration-[#3fcfca]/50 underline-offset-4 hover:text-[#3fcfca]">
+                    <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.16em] text-accent/80">{info.lastResult.sport}</span>
+                    <Link href={info.lastResult.href} className="underline decoration-accent/50 underline-offset-4 hover:text-accent">
                       {info.lastResult.title}
                     </Link>
                   </>
                 ) : (
-                  <span className="text-[#f5f1e8]/55">No results yet</span>
+                  <span className="text-ink/55">No results yet</span>
                 )}
               </Stat>
             </dl>
@@ -257,7 +257,7 @@ export function LineupHero({ info, players }: { info: HeroInfo; players: SheetPe
                 type="button"
                 aria-pressed={photo}
                 onClick={() => setPhoto((v) => !v)}
-                className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/20 px-4 text-[14px] font-medium text-[#f5f1e8]/85 hover:-translate-y-0.5 hover:border-white/50 hover:text-[#f5f1e8]"
+                className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-hi/20 px-4 text-[14px] font-medium text-ink/85 hover:-translate-y-0.5 hover:border-hi/50 hover:text-ink"
               >
                 {photo ? <Users aria-hidden className="h-4 w-4" /> : <Images aria-hidden className="h-4 w-4" />}
                 {photo ? "Line-up" : "Team photo"}
@@ -300,13 +300,13 @@ export function LineupHero({ info, players }: { info: HeroInfo; players: SheetPe
               </div>
             </motion.div>
           ) : (
-            <p key="none" className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 text-[#f5f1e8]/60 sm:px-6 lg:px-8">
+            <p key="none" className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 text-ink/60 sm:px-6 lg:px-8">
               The squad hasn’t been announced yet.
             </p>
           )}
         </AnimatePresence>
         {/* Floor line the squad stands on. */}
-        <div aria-hidden className="h-px bg-white/10" />
+        <div aria-hidden className="h-px bg-hi/10" />
       </div>
     </section>
   );

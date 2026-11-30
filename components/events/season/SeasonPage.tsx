@@ -71,14 +71,14 @@ function SeasonTickets({ seasons, current, onPick }: { seasons: HubEvent[]; curr
               transition={{ type: "spring", stiffness: 380, damping: 24 }}
               className={cn("relative block w-[112px] shrink-0 snap-center text-left text-[#14201d] outline-offset-4", !on && "hover:-translate-y-1")}
             >
-              <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-3 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", on ? "border-[#3fcfca]" : "border-transparent")}>
-                <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/60")}>Season</span>
+              <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-3 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", on ? "border-accent" : "border-transparent")}>
+                <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/75")}>Season</span>
                 <span className={cn(ANTON, "mt-0.5 block text-[28px] !leading-none")}>{s.season ?? s.year ?? "—"}</span>
               </span>
               <motion.span
                 animate={{ y: on && !reduce ? 6 : 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className={cn("relative block rounded-b-[8px] border-2 border-t-0 bg-[#efeae0] px-3 pb-2 pt-2", on ? "border-[#3fcfca]" : "border-transparent")}
+                className={cn("relative block rounded-b-[8px] border-2 border-t-0 bg-[#efeae0] px-3 pb-2 pt-2", on ? "border-accent" : "border-transparent")}
                 style={{ WebkitMask: NOTCHES, mask: NOTCHES }}
               >
                 <span aria-hidden className="absolute inset-x-3 top-0 border-t-2 border-dotted border-[#14201d]/35" />
@@ -114,7 +114,7 @@ function SectionNav({ items }: { items: { id: string; label: string }[] }) {
   }, [items]);
   if (items.length < 2) return null;
   return (
-    <nav aria-label="On this page" className="sticky top-[76px] z-30 border-y border-white/10 bg-[#0b2524]/95 backdrop-blur-md md:top-[84px]">
+    <nav aria-label="On this page" className="sticky top-[76px] z-30 border-y border-hi/10 bg-page/95 backdrop-blur-md md:top-[84px]">
       <div className="no-scrollbar mx-auto flex max-w-[1280px] gap-6 overflow-x-auto px-4 sm:px-6 lg:px-8">
         {items.map((i) => (
           <a
@@ -126,7 +126,7 @@ function SectionNav({ items }: { items: { id: string; label: string }[] }) {
               history.replaceState(history.state, "", `#${i.id}`);
             }}
             aria-current={active === i.id ? "location" : undefined}
-            className={cn("tap-44 relative shrink-0 py-3.5 text-[14px] font-semibold transition-colors", active === i.id ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}
+            className={cn("tap-44 relative shrink-0 py-3.5 text-[14px] font-semibold transition-colors", active === i.id ? "text-accent" : "text-ink/65 hover:text-ink")}
           >
             {i.label}
             {active === i.id && <motion.span layoutId="season-nav" aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#3fcfca]" />}
@@ -171,15 +171,15 @@ function Registration({ e }: { e: HubEvent }) {
   if (!open && !target && !e.registration.opens) return null;
   return (
     <>
-      <aside aria-label="Registration" className="rounded-xl border border-[#3fcfca]/40 bg-[#0f2724] p-6 lg:sticky lg:top-40">
-        <p className={cn(MONO, "text-[11px] font-bold uppercase tracking-[0.18em] text-[#3fcfca]")}>{open ? "Registration open" : "Coming up"}</p>
+      <aside aria-label="Registration" className="rounded-xl border border-accent/40 bg-surface p-6 lg:sticky lg:top-40">
+        <p className={cn(MONO, "text-[11px] font-bold uppercase tracking-[0.18em] text-accent")}>{open ? "Registration open" : "Coming up"}</p>
         {target && (
           <div className="mt-4">
-            <p className="mb-3 text-[14px] text-[#f5f1e8]/75">{open ? `Closes ${dateRange({ start: target, end: null, yearOnly: false })}` : `Starts ${dateRange({ start: target, end: null, yearOnly: false })}`}</p>
+            <p className="mb-3 text-[14px] text-ink/75">{open ? `Closes ${dateRange({ start: target, end: null, yearOnly: false })}` : `Starts ${dateRange({ start: target, end: null, yearOnly: false })}`}</p>
             <Countdown to={target} />
           </div>
         )}
-        {!open && e.registration.opens && <p className="mt-4 text-[14px] text-[#f5f1e8]/75">Registration opens {dateRange({ start: e.registration.opens, end: null, yearOnly: false })}</p>}
+        {!open && e.registration.opens && <p className="mt-4 text-[14px] text-ink/75">Registration opens {dateRange({ start: e.registration.opens, end: null, yearOnly: false })}</p>}
         {open && (
           <a href={e.registration.url!} target="_blank" rel="noopener noreferrer" data-haptic className={cn(BTN_PRIMARY, "mt-6 w-full")}>
             Register now
@@ -189,8 +189,8 @@ function Registration({ e }: { e: HubEvent }) {
       </aside>
       {/* Phones: a bar along the bottom while registration is open. */}
       {open && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-white/10 bg-[#0b1a18]/95 px-4 pt-3 safe-bottom backdrop-blur lg:hidden">
-          <span className="text-[13px] text-[#f5f1e8]/80">{e.registration.closes ? `Closes ${dateRange({ start: e.registration.closes, end: null, yearOnly: false })}` : "Registration open"}</span>
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-hi/10 bg-deep/95 px-4 pt-3 safe-bottom backdrop-blur lg:hidden">
+          <span className="text-[13px] text-ink/80">{e.registration.closes ? `Closes ${dateRange({ start: e.registration.closes, end: null, yearOnly: false })}` : "Registration open"}</span>
           <a href={e.registration.url!} target="_blank" rel="noopener noreferrer" className={cn(BTN_PRIMARY, "min-h-[40px]")}>
             Register
           </a>
@@ -209,9 +209,9 @@ function Gallery({ e, onOpen }: { e: HubEvent; onOpen: (i: number) => void }) {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
         {e.gallery.map((src, i) => (
-          <button key={src} type="button" data-cursor="view" onClick={() => onOpen(i)} aria-label={`Open photo ${i + 1} of ${e.gallery.length}`} className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-[#0f302e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]">
+          <button key={src} type="button" data-cursor="view" onClick={() => onOpen(i)} aria-label={`Open photo ${i + 1} of ${e.gallery.length}`} className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <Image src={src} alt={e.captions[src] ?? ""} fill sizes="(min-width: 640px) 600px, 100vw" placeholder="blur" blurDataURL={BLUR} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-            {e.captions[src] && <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-[#071a19] to-transparent px-3 pb-2 pt-6 text-left text-[13px] text-[#f5f1e8] transition-transform duration-300 group-hover:translate-y-0">{e.captions[src]}</span>}
+            {e.captions[src] && <span data-theme="dark" className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-well to-transparent px-3 pb-2 pt-6 text-left text-[13px] text-ink transition-transform duration-300 group-hover:translate-y-0">{e.captions[src]}</span>}
           </button>
         ))}
       </div>
@@ -223,14 +223,14 @@ function Gallery({ e, onOpen }: { e: HubEvent; onOpen: (i: number) => void }) {
       data-cursor="view"
       onClick={() => onOpen(i)}
       aria-label={`Open photo ${i + 1} of ${e.gallery.length}`}
-      className={cn("group relative block w-full overflow-hidden rounded-lg bg-[#0f302e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]", big ? "aspect-[16/9]" : "mb-3 break-inside-avoid")}
+      className={cn("group relative block w-full overflow-hidden rounded-lg bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent", big ? "aspect-[16/9]" : "mb-3 break-inside-avoid")}
     >
       {big ? (
         <Image src={src} alt={e.captions[src] ?? ""} fill sizes="(min-width: 1280px) 1200px, 100vw" placeholder="blur" blurDataURL={BLUR} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
       ) : (
         <Image src={src} alt={e.captions[src] ?? ""} width={600} height={i % 3 === 0 ? 760 : 450} sizes="(min-width: 1024px) 300px, 50vw" loading="lazy" placeholder="blur" blurDataURL={BLUR} className="h-auto w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
       )}
-      {e.captions[src] && <span className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-[#071a19] to-transparent px-3 pb-2 pt-6 text-left text-[13px] text-[#f5f1e8] transition-transform duration-300 group-hover:translate-y-0">{e.captions[src]}</span>}
+      {e.captions[src] && <span data-theme="dark" className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-well to-transparent px-3 pb-2 pt-6 text-left text-[13px] text-ink transition-transform duration-300 group-hover:translate-y-0">{e.captions[src]}</span>}
     </button>
   );
   return (
@@ -247,15 +247,15 @@ function RollOfHonour({ series, roll }: { series: SeasonProps["series"]; roll: S
   const router = useRouter();
   return (
     <div>
-      <p className={cn(MONO, "text-[12px] font-bold uppercase tracking-[0.16em] text-[#f5f1e8]/60")}>{series.line}</p>
+      <p className={cn(MONO, "text-[12px] font-bold uppercase tracking-[0.16em] text-ink/60")}>{series.line}</p>
       <div className="relative mt-4">
         {/* Phones: the table scrolls sideways with the season column frozen; a fade says there's more. */}
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-10 bg-gradient-to-l from-[#0b2524] to-transparent md:hidden" />
+        <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-10 bg-gradient-to-l from-page to-transparent md:hidden" />
       <div className="no-scrollbar overflow-x-auto">
         <table className="w-full min-w-[520px] border-collapse text-left">
           <thead>
-            <tr className={cn(MONO, "border-b border-white/20 text-[10px] font-bold uppercase tracking-[0.18em] text-[#f5f1e8]/55")}>
-              <th scope="col" className="sticky left-0 z-[1] bg-[#0b2524] py-3 pr-4">Season</th>
+            <tr className={cn(MONO, "border-b border-hi/20 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/55")}>
+              <th scope="col" className="sticky left-0 z-[1] bg-page py-3 pr-4">Season</th>
               <th scope="col" className="py-3 pr-4">Year</th>
               {roll.columns.map((c) => (
                 <th key={c} scope="col" className="py-3 pr-4">
@@ -269,20 +269,20 @@ function RollOfHonour({ series, roll }: { series: SeasonProps["series"]; roll: S
               <tr
                 key={r.id}
                 onClick={() => !r.current && router.push(r.href)}
-                className={cn("border-b border-white/10 transition-colors", r.current ? "bg-[#3fcfca]/[0.08]" : "cursor-pointer hover:bg-white/[0.04]")}
+                className={cn("border-b border-hi/10 transition-colors", r.current ? "bg-accent/[0.08]" : "cursor-pointer hover:bg-hi/[0.04]")}
               >
-                <th scope="row" className={cn("sticky left-0 z-[1] py-3.5 pr-4", r.current ? "bg-[#0f302e]" : "bg-[#0b2524]")}>
+                <th scope="row" className={cn("sticky left-0 z-[1] py-3.5 pr-4", r.current ? "bg-raised" : "bg-page")}>
                   {r.current ? (
-                    <span className={cn(ANTON, "text-[18px] text-[#3fcfca]")}>{r.label}</span>
+                    <span className={cn(ANTON, "text-[18px] text-accent")}>{r.label}</span>
                   ) : (
-                    <Link href={r.href} className={cn(ANTON, "tap-44 text-[18px] text-[#f5f1e8] hover:text-[#3fcfca]")}>
+                    <Link href={r.href} className={cn(ANTON, "tap-44 text-[18px] text-ink hover:text-accent")}>
                       {r.label}
                     </Link>
                   )}
                 </th>
-                <td className="py-3.5 pr-4 text-[14px] tabular-nums text-[#f5f1e8]/70">{r.year ?? ""}</td>
+                <td className="py-3.5 pr-4 text-[14px] tabular-nums text-ink/70">{r.year ?? ""}</td>
                 {r.cells.map((c, i) => (
-                  <td key={i} className="py-3.5 pr-4 text-[15px] font-semibold text-[#f5f1e8]">
+                  <td key={i} className="py-3.5 pr-4 text-[15px] font-semibold text-ink">
                     {c ?? ""}
                   </td>
                 ))}
@@ -300,11 +300,11 @@ function RollOfHonour({ series, roll }: { series: SeasonProps["series"]; roll: S
 
 function EditionLink({ e, side }: { e: HubEvent; side: "older" | "newer" }) {
   return (
-    <Link href={e.href} className={cn("group relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-xl border border-white/10 p-6 transition hover:border-[#3fcfca]/50", side === "newer" && "md:items-end md:text-right")}>
+    <Link href={e.href} className={cn("group relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-xl border border-hi/10 p-6 transition hover:border-accent/50", side === "newer" && "md:items-end md:text-right")}>
       {e.poster && <Image src={e.poster} alt="" fill sizes="600px" className="-z-10 object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-35" />}
       <span className={LABEL}>{side === "older" ? "← Previous event" : "Next event →"}</span>
-      <span className={cn(ANTON, "mt-2 text-[28px] !leading-[1] text-[#f5f1e8] group-hover:text-[#3fcfca] md:text-[34px]")}>{e.code}</span>
-      <span className="mt-1 text-[14px] text-[#f5f1e8]/75">{e.name}</span>
+      <span className={cn(ANTON, "mt-2 text-[28px] !leading-[1] text-ink group-hover:text-accent md:text-[34px]")}>{e.code}</span>
+      <span className="mt-1 text-[14px] text-ink/75">{e.name}</span>
     </Link>
   );
 }
@@ -318,16 +318,16 @@ function Strip({ title, list, label }: { title: string; list: HubEvent[]; label:
         {list.map((e) => (
           <li key={e.id} className="w-[200px] shrink-0 snap-start">
             <Link href={e.href} data-cursor="view" className="group block">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-[#13312d]">
+              <span data-theme="dark" className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-surface-2">
                 {e.poster ? (
                   <Image src={e.poster} alt="" fill sizes="200px" placeholder="blur" blurDataURL={BLUR} className="object-cover grayscale transition duration-300 group-hover:scale-105 group-hover:grayscale-0" />
                 ) : (
-                  <SportIcon aria-hidden sport={sportIcon(e.sport)} strokeWidth={1.2} className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 text-[#f5f1e8]/20" />
+                  <SportIcon aria-hidden sport={sportIcon(e.sport)} strokeWidth={1.2} className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 text-ink/20" />
                 )}
-                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#071a19] via-transparent to-transparent" />
-                <span className={cn(ANTON, "absolute bottom-3 left-3 text-[30px] !leading-none text-[#f5f1e8]")}>{e.code}</span>
+                <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-well via-transparent to-transparent" />
+                <span className={cn(ANTON, "absolute bottom-3 left-3 text-[30px] !leading-none text-ink")}>{e.code}</span>
               </span>
-              <span className="mt-2 block text-[14px] font-medium text-[#f5f1e8] group-hover:text-[#3fcfca]">{label(e)}</span>
+              <span className="mt-2 block text-[14px] font-medium text-ink group-hover:text-accent">{label(e)}</span>
             </Link>
           </li>
         ))}
@@ -343,7 +343,7 @@ function Ticket({ e }: { e: HubEvent }) {
     <section aria-labelledby="next-season-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:px-8">
       <div className="group flex flex-col overflow-hidden rounded-2xl bg-[#efeae0] text-[#14201d] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.9)] md:flex-row">
         <div className="flex-1 p-7 md:p-10">
-          <p className={cn(MONO, "text-[10px] font-bold uppercase tracking-[0.24em] text-[#14201d]/60")}>Admit one · NSU SC · {e.series.code}</p>
+          <p className={cn(MONO, "text-[10px] font-bold uppercase tracking-[0.24em] text-[#14201d]/75")}>Admit one · NSU SC · {e.series.code}</p>
           <h2 id="next-season-heading" className={cn(ANTON, "mt-3 text-[40px] !leading-[0.95] text-[#14201d] md:text-[64px]")}>
             Play in the next season
           </h2>
@@ -359,7 +359,7 @@ function Ticket({ e }: { e: HubEvent }) {
           </div>
         </div>
         <div className="relative flex items-center justify-center border-t-2 border-dashed border-[#14201d]/30 p-6 transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[2deg] motion-reduce:transform-none md:w-48 md:border-l-2 md:border-t-0">
-          <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full bg-[#0b2524] md:-left-3 md:top-1/2 md:-translate-y-1/2 md:translate-x-0" />
+          <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full bg-page md:-left-3 md:top-1/2 md:-translate-y-1/2 md:translate-x-0" />
           <p className={cn(ANTON, "text-center text-[44px] !leading-none text-[#14201d] md:[writing-mode:vertical-rl]")}>{e.series.code}</p>
         </div>
       </div>
@@ -373,28 +373,28 @@ function ArchiveRecord({ e, latest }: { e: HubEvent; latest: HubEvent | null }) 
   const facts = [seasonLabel(e), sportLabel(e.sport), typeLabel(e.type), e.venue, e.start && !e.yearOnly ? dateRange(e) : null].filter(Boolean);
   return (
     <header className="mx-auto max-w-[1280px] px-4 pt-10 sm:px-6 lg:px-8 lg:pt-14">
-      <div className="rounded-2xl border border-dashed border-white/20 bg-[#0b1a18] p-7 md:p-12">
+      <div className="rounded-2xl border border-dashed border-hi/20 bg-deep p-7 md:p-12">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <nav aria-label="Breadcrumb" className={cn(MONO, "flex flex-wrap items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#f5f1e8]/60")}>
-            <Link href="/events" className="tap-44 hover:text-[#f5f1e8]">
+          <nav aria-label="Breadcrumb" className={cn(MONO, "flex flex-wrap items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-ink/60")}>
+            <Link href="/events" className="tap-44 hover:text-ink">
               Events
             </Link>
             <span aria-hidden>›</span>
-            <Link href={`/events/${e.series.slug}`} className="tap-44 hover:text-[#f5f1e8]">
+            <Link href={`/events/${e.series.slug}`} className="tap-44 hover:text-ink">
               {e.series.name.replace(/^NSU(SC)? /, "")}
             </Link>
           </nav>
           <StatusLight e={{ ...e, archiveOnly: true }} />
         </div>
-        <p aria-hidden className={cn(ANTON, "events-stencil mt-8 text-[72px] !leading-[0.86] text-[#f5f1e8]/90 md:text-[120px]")}>
+        <p aria-hidden className={cn(ANTON, "events-stencil mt-8 text-[72px] !leading-[0.86] text-ink/90 md:text-[120px]")}>
           {e.code}
         </p>
-        <h1 className={cn(ANTON, "mt-3 text-[28px] !leading-none text-[#3fcfca] md:text-[40px]")}>{e.series.name}</h1>
-        <p className={cn(MONO, "mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[#f5f1e8]/70")}>
+        <h1 className={cn(ANTON, "mt-3 text-[28px] !leading-none text-accent md:text-[40px]")}>{e.series.name}</h1>
+        <p className={cn(MONO, "mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold uppercase tracking-[0.14em] text-ink/70")}>
           <SportIcon aria-hidden sport={sportIcon(e.sport)} strokeWidth={1.75} className="h-4 w-4" />
           {facts.join(" · ")}
         </p>
-        <p className="mt-8 max-w-xl text-[18px] leading-relaxed text-[#f5f1e8]/80">This season is in our archive, but the full record hasn&rsquo;t been added yet.</p>
+        <p className="mt-8 max-w-xl text-[18px] leading-relaxed text-ink/80">This season is in our archive, but the full record hasn&rsquo;t been added yet.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href={contactAbout(e)} className={BTN_PRIMARY}>
             Were you there? Send us results or photos
@@ -421,10 +421,10 @@ function Body(p: SeasonProps & { onGallery: (i: number) => void }) {
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
       {e.status === "live" && (
-        <div role="status" className="mt-10 flex items-center gap-3 rounded-xl border border-[#3fcfca]/50 bg-[#3fcfca]/10 px-5 py-4">
-          <Radio aria-hidden className="h-5 w-5 text-[#3fcfca]" />
-          <span className={cn(ANTON, "text-[24px] text-[#3fcfca]")}>Live now</span>
-          <span className="text-[15px] text-[#f5f1e8]/80">{dateRange(e)}</span>
+        <div role="status" className="mt-10 flex items-center gap-3 rounded-xl border border-accent/50 bg-accent/10 px-5 py-4">
+          <Radio aria-hidden className="h-5 w-5 text-accent" />
+          <span className={cn(ANTON, "text-[24px] text-accent")}>Live now</span>
+          <span className="text-[15px] text-ink/80">{dateRange(e)}</span>
         </div>
       )}
 
@@ -459,7 +459,7 @@ function Body(p: SeasonProps & { onGallery: (i: number) => void }) {
           {!p.prize && <Ghost label="Add prize pool" />}
 
           {e.gallery.length > 0 && (
-            <Section id="gallery" title="Gallery" aside={<span className={cn(MONO, "text-[12px] uppercase tracking-[0.14em] text-[#f5f1e8]/55")}>{e.gallery.length} {e.gallery.length === 1 ? "photo" : "photos"} · press G</span>}>
+            <Section id="gallery" title="Gallery" aside={<span className={cn(MONO, "text-[12px] uppercase tracking-[0.14em] text-ink/55")}>{e.gallery.length} {e.gallery.length === 1 ? "photo" : "photos"} · press G</span>}>
               <Gallery e={e} onOpen={p.onGallery} />
             </Section>
           )}
@@ -474,7 +474,7 @@ function Body(p: SeasonProps & { onGallery: (i: number) => void }) {
 
       <Section id="about" title={`About ${p.series.name}`}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <div className="max-w-[64ch] space-y-4 text-[17px] leading-[1.75] text-[#f5f1e8]/85">
+          <div className="max-w-[64ch] space-y-4 text-[17px] leading-[1.75] text-ink/85">
             {p.description
               .split("\n\n")
               .filter(Boolean)
@@ -485,7 +485,7 @@ function Body(p: SeasonProps & { onGallery: (i: number) => void }) {
               ))}
             {!p.description && <Ghost label="Add a description of this season" className="mt-0" />}
           </div>
-          <div className="space-y-3 border-l-2 border-[#3fcfca]/40 pl-5 text-[16px] leading-relaxed text-[#f5f1e8]/75">
+          <div className="space-y-3 border-l-2 border-accent/40 pl-5 text-[16px] leading-relaxed text-ink/75">
             {p.about.map((line) => (
               <p key={line}>{line}</p>
             ))}

@@ -30,15 +30,15 @@ function arrange(ranked: RelayPerson[]) {
 // "Now: …" card over a hovered person, or an invitation to fill it in.
 function NowCard({ person }: { person: RelayPerson }) {
   return (
-    <span className="block w-max max-w-[17rem] rounded-lg border border-white/15 bg-[#082120] px-3 py-2 text-left text-[13px] leading-snug shadow-[0_14px_28px_-12px_rgba(0,0,0,0.8)]">
+    <span className="block w-max max-w-[17rem] rounded-lg border border-hi/15 bg-shade px-3 py-2 text-left text-[13px] leading-snug shadow-[0_14px_28px_-12px_rgba(0,0,0,0.8)]">
       {person.now ? (
         <>
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]">Now</span>
-          <span className="block text-[#f5f1e8]">{person.now}</span>
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">Now</span>
+          <span className="block text-ink">{person.now}</span>
         </>
       ) : (
-        <span className="block text-[#f5f1e8]/75">
-          Where are they now? <span className="font-semibold text-[#3fcfca]">Help us update →</span>
+        <span className="block text-ink/75">
+          Where are they now? <span className="font-semibold text-accent">Help us update →</span>
         </span>
       )}
     </span>
@@ -99,7 +99,7 @@ function Figure({ person, sizes, lead = false }: { person: RelayPerson; sizes: s
     return (
       <span className="absolute inset-0 block">
         <Silhouette className="h-[92%]" />
-        <span aria-hidden className="absolute inset-x-0 top-[42%] text-center font-display text-[24px] font-extrabold text-[#f5f1e8]/50">
+        <span aria-hidden className="absolute inset-x-0 top-[42%] text-center font-display text-[24px] font-extrabold text-ink/50">
           {initials(person.name)}
         </span>
       </span>
@@ -164,7 +164,7 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
 
   return (
     <div className="[container-type:inline-size]">
-      <div ref={stage} style={vars} onPointerLeave={() => setActive(null)} className="relative rounded-xl bg-[#0f2724] pb-[84px]">
+      <div ref={stage} style={vars} onPointerLeave={() => setActive(null)} className="relative rounded-xl bg-surface pb-[84px]">
         {/* Spotlight above the president; the floor fades the busts in. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 rounded-xl bg-[radial-gradient(ellipse_32%_80%_at_50%_0%,rgba(245,241,232,0.13),transparent_72%)]" />
         <ul aria-label="Executive committee" onKeyDown={onKey} className="relative flex items-end justify-center px-6 pt-[calc(40px+56px)]" style={{ height: "calc(var(--pw) * 4 / 3 + 96px)" }}>
@@ -217,10 +217,10 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
                   className={cn("absolute left-1/2 top-full mt-3 -translate-x-1/2 text-center transition-opacity duration-200", dimmed && "opacity-50")}
                   style={{ width: `calc(var(--pw) * ${s} * ${1 - OVERLAP})` }}
                 >
-                  <span className={cn("block font-display font-extrabold uppercase leading-[1.02]", isActive ? "text-[#3fcfca]" : "text-[#f5f1e8]")} style={{ fontSize: k === 0 ? 22 : Math.round(18 * Math.max(0.85, s / 0.9)) }}>
+                  <span className={cn("block font-display font-extrabold uppercase leading-[1.02]", isActive ? "text-accent" : "text-ink")} style={{ fontSize: k === 0 ? 22 : Math.round(18 * Math.max(0.85, s / 0.9)) }}>
                     {p.name}
                   </span>
-                  <span className="mt-1 block text-[#f5f1e8]/60" style={{ fontSize: k === 0 ? 13 : 12 }}>
+                  <span className="mt-1 block text-ink/60" style={{ fontSize: k === 0 ? 13 : 12 }}>
                     {p.role}
                   </span>
                 </div>
@@ -230,8 +230,8 @@ function LineUp({ people, dir, onOpen }: { people: RelayPerson[]; dir: number; o
           {rightUnits < leftUnits && <li aria-hidden className="shrink-0" style={{ width: `calc(var(--pw) * ${pad.toFixed(3)})` }} />}
         </ul>
         {/* Floor. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[84px] h-16 bg-gradient-to-t from-[#0f2724] to-transparent" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-[84px] h-px bg-[#f5f1e8]/10" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[84px] h-16 bg-gradient-to-t from-surface to-transparent" />
+        <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-[84px] h-px bg-ink/10" />
       </div>
     </div>
   );
@@ -252,7 +252,7 @@ function SwipeRow({ people, onOpen }: { people: RelayPerson[]; onOpen: OpenPerso
     if (el && ul) ul.scrollLeft = el.offsetLeft - ul.clientWidth / 2 + el.offsetWidth / 2;
   }, [people]);
   return (
-    <div className="rounded-xl bg-[#0f2724] pb-5">
+    <div className="rounded-xl bg-surface pb-5">
       <ul ref={list} aria-label="Executive committee" className="no-scrollbar flex snap-x snap-mandatory items-end gap-1 overflow-x-auto px-[calc(50%-60px)] pt-6">
         {slots.map(({ p, k }) => (
           <li key={p.id} className="shrink-0 snap-center">
@@ -274,8 +274,8 @@ function SwipeRow({ people, onOpen }: { people: RelayPerson[]; onOpen: OpenPerso
       </ul>
       {current && (
         <div className="mt-3 flex flex-col items-center gap-2 px-4 text-center" aria-live="polite">
-          <span className="font-display text-[22px] font-extrabold uppercase leading-none text-[#f5f1e8]">{current.name}</span>
-          <span className="text-[13px] text-[#f5f1e8]/60">{current.role} · tap again for the profile</span>
+          <span className="font-display text-[22px] font-extrabold uppercase leading-none text-ink">{current.name}</span>
+          <span className="text-[13px] text-ink/60">{current.role} · tap again for the profile</span>
           <NowCard person={current} />
         </div>
       )}
@@ -295,7 +295,7 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
         data-cursor="view"
         onClick={(e) => onOpen(person, "grid", e.currentTarget)}
         title={person.now ? `Now: ${person.now}` : undefined}
-        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] bg-[#0f2724] text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] [isolation:isolate] focus-visible:outline-none"
+        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] bg-surface text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] [isolation:isolate] focus-visible:outline-none"
       >
         <span className="sr-only">{`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}${person.now ? `. Now: ${person.now}` : ""}`} </span>
         {/* The photo is clipped to the card's own rounded edge. */}
@@ -313,7 +313,7 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
               ) : (
                 <>
                   <Silhouette />
-                  <span className="absolute inset-x-0 top-[36%] text-center font-display text-[36px] font-extrabold text-[#f5f1e8]/45">{initials(person.name)}</span>
+                  <span className="absolute inset-x-0 top-[36%] text-center font-display text-[36px] font-extrabold text-ink/45">{initials(person.name)}</span>
                 </>
               )}
             </span>
@@ -325,18 +325,18 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
         <span aria-hidden className="absolute right-0 top-3 rounded-l-[4px] bg-[#3fcfca] px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.14em] text-[#002e2c]">
           Alumni
         </span>
-        <span aria-hidden className="absolute inset-x-0 bottom-0 block px-3 pb-3">
-          <span className="line-clamp-2 font-display text-[20px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8]">{person.name}</span>
-          {role && <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.1em] text-[#3fcfca]/80">{role}</span>}
-          <span className="mt-1 block font-mono text-[11px] text-[#f5f1e8]/50">Panel {panel.label}</span>
+        <span aria-hidden data-theme="dark" className="absolute inset-x-0 bottom-0 block px-3 pb-3">
+          <span className="line-clamp-2 font-display text-[20px] font-extrabold uppercase leading-[0.95] text-ink">{person.name}</span>
+          {role && <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.1em] text-accent/80">{role}</span>}
+          <span className="mt-1 block font-mono text-[11px] text-ink/50">Panel {panel.label}</span>
           {person.now && (
-            <span className="mt-1 block truncate text-[12px] leading-snug text-[#f5f1e8]/60 [font-family:var(--font-home),system-ui,sans-serif] group-hover:whitespace-normal group-focus-visible:whitespace-normal">
+            <span className="mt-1 block truncate text-[12px] leading-snug text-ink/60 [font-family:var(--font-home),system-ui,sans-serif] group-hover:whitespace-normal group-focus-visible:whitespace-normal">
               Now: {person.now}
             </span>
           )}
         </span>
         {/* One frame only: a 2px teal edge on hover or focus, exactly on the card's edge. */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[12px] ring-2 ring-inset ring-transparent transition-[box-shadow] duration-200 group-hover:ring-[#3fcfca] group-focus-visible:ring-[#3fcfca]" />
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[12px] ring-2 ring-inset ring-transparent transition-[box-shadow] duration-200 group-hover:ring-accent group-focus-visible:ring-accent" />
       </button>
     </motion.li>
   );
@@ -371,16 +371,16 @@ export function PanelView({
         className="mx-auto max-w-[1280px] px-4 pt-12 sm:px-6 lg:px-8"
       >
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <h2 id="panel-heading" className="text-[44px] !font-extrabold leading-none text-[#f5f1e8] md:text-[64px]">
+          <h2 id="panel-heading" className="text-[44px] !font-extrabold leading-none text-ink md:text-[64px]">
             Panel {panel.label}
           </h2>
           {panel.wins.length > 0 && (
             <ul className="flex max-w-xl flex-wrap justify-end gap-x-4 gap-y-1 text-[14px]">
-              <li className="text-[#f5f1e8]/50">During this term:</li>
+              <li className="text-ink/50">During this term:</li>
               {panel.wins.map((w) => (
                 <li key={w.id}>
-                  <Link href={w.href} className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-[#f5f1e8] underline decoration-[#3fcfca]/40 underline-offset-4 hover:text-[#3fcfca]">
-                    <Trophy aria-hidden className="h-3.5 w-3.5 text-[#3fcfca]" />
+                  <Link href={w.href} className="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-ink underline decoration-accent/40 underline-offset-4 hover:text-accent">
+                    <Trophy aria-hidden className="h-3.5 w-3.5 text-accent" />
                     {w.title}
                   </Link>
                 </li>
@@ -402,7 +402,7 @@ export function PanelView({
 
         {panel.subExecutives.length > 0 && (
           <div className="mt-14">
-            <h3 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">Sub-executive committee</h3>
+            <h3 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">Sub-executive committee</h3>
             <div className="mt-6 [container-type:inline-size]">
               <ul className="grid grid-cols-2 justify-center gap-4 md:grid-cols-[repeat(3,minmax(0,220px))] md:gap-6 lg:grid-cols-[repeat(4,220px)]">
                 {panel.subExecutives.map((p, i) => (
@@ -414,9 +414,9 @@ export function PanelView({
         )}
 
         {/* The handover: links move the baton along the relay. */}
-        <nav aria-label="Neighbouring panels" className="mt-14 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-6">
+        <nav aria-label="Neighbouring panels" className="mt-14 flex flex-wrap justify-between gap-4 border-t border-hi/10 pt-6">
           {older ? (
-            <button type="button" onClick={() => onPanel(older.slug)} className="group inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#f5f1e8]/80 hover:text-[#3fcfca]">
+            <button type="button" onClick={() => onPanel(older.slug)} className="group inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-ink/80 hover:text-accent">
               <ArrowLeft aria-hidden className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
               Took over from Panel {older.label}
             </button>
@@ -424,15 +424,15 @@ export function PanelView({
             <span />
           )}
           {newer && (
-            <button type="button" onClick={() => onPanel(newer.slug)} className="group inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#f5f1e8]/80 hover:text-[#3fcfca]">
+            <button type="button" onClick={() => onPanel(newer.slug)} className="group inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-ink/80 hover:text-accent">
               Handed over to Panel {newer.label}
               <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
           )}
         </nav>
-        <p className="mt-2 text-[13px] text-[#f5f1e8]/45">
+        <p className="mt-2 text-[13px] text-ink/45">
           On this panel and something&rsquo;s wrong?{" "}
-          <button type="button" onClick={() => askForUpdate({ name: "", role: "", panel: panel.slug })} className="tap-44 font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+          <button type="button" onClick={() => askForUpdate({ name: "", role: "", panel: panel.slug })} className="tap-44 font-semibold text-accent underline-offset-4 hover:underline">
             Tell us
           </button>
         </p>

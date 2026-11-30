@@ -42,7 +42,7 @@ function SoundToggle() {
       aria-pressed={on}
       aria-label="Interface sounds"
       title={on ? "Sounds on" : "Sounds off"}
-      className="fixed bottom-[calc(1rem+var(--safe-b))] left-[calc(1rem+var(--safe-l))] z-[120] flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#082120]/85 text-[#f5f1e8]/80 backdrop-blur-sm transition hover:-translate-y-0.5 hover:text-[#f5f1e8] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0b2524]"
+      className="fixed bottom-[calc(1rem+var(--safe-b))] left-[calc(1rem+var(--safe-l))] z-[120] flex h-10 w-10 items-center justify-center rounded-full border border-hi/20 bg-shade/85 text-ink/80 backdrop-blur-sm transition hover:-translate-y-0.5 hover:text-ink active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-[3px] focus-visible:ring-offset-page"
     >
       {on ? <Volume2 aria-hidden className="h-[18px] w-[18px]" /> : <VolumeX aria-hidden className="h-[18px] w-[18px]" />}
     </button>,
@@ -103,7 +103,7 @@ export function ContactStage({
               {ripples.map((r) => (
                 <motion.span
                   key={r.id}
-                  className="absolute h-32 w-32 rounded-full border-2 border-[#3fcfca]/20"
+                  className="absolute h-32 w-32 rounded-full border-2 border-accent/20"
                   style={{ left: r.x - 64, top: r.y - 64 }}
                   initial={{ scale: 0, opacity: 1 }}
                   animate={{ scale: 1, opacity: 0 }}

@@ -20,8 +20,8 @@ export default async function AdminSponsorsPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Sponsors</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-bold text-hi">Sponsors</h1>
+          <p className="mt-1 text-sm text-ink/60">
             Drag to reorder — this controls the order on the public About page.
           </p>
         </div>

@@ -34,7 +34,7 @@ function PersonCard({ person, currentId }: { person: ReportPerson; currentId: st
         ><span className="sr-only">{`${person.name}${person.role ? `, ${person.role}` : ""}. Open profile`} </span>
           <span
             className={cn(
-              "relative block aspect-[4/5] overflow-hidden rounded-[10px] bg-gradient-to-b from-[#0f302e] to-[#13312d] transition-shadow duration-200",
+              "relative block aspect-[4/5] overflow-hidden rounded-[10px] bg-gradient-to-b from-raised to-surface-2 transition-shadow duration-200",
               hover && "shadow-[0_24px_44px_-24px_rgba(0,0,0,0.85)]",
             )}
           >
@@ -43,17 +43,17 @@ function PersonCard({ person, currentId }: { person: ReportPerson; currentId: st
             ) : (
               <>
                 <Silhouette />
-                <span aria-hidden className={cn(ANTON, "absolute inset-x-0 top-[58%] text-center text-[40px] text-[#f5f1e8]/45")}>
+                <span aria-hidden className={cn(ANTON, "absolute inset-x-0 top-[58%] text-center text-[40px] text-ink/45")}>
                   {initials(person.name)}
                 </span>
               </>
             )}
           </span>
-          <span className={cn(ANTON, "mt-3 block text-[22px] leading-[1.05] text-[#f5f1e8]")}>{person.name}</span>
-          {person.role && <span className="mt-1 block text-[14px] text-[#f5f1e8]/65">{person.role}</span>}
+          <span className={cn(ANTON, "mt-3 block text-[22px] leading-[1.05] text-ink")}>{person.name}</span>
+          {person.role && <span className="mt-1 block text-[14px] text-ink/65">{person.role}</span>}
         </button>
         {person.squad && (
-          <Link href={person.squad.href} className="report-link mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-[#3fcfca]">
+          <Link href={person.squad.href} className="report-link mt-1.5 inline-flex items-center gap-1 text-[14px] font-semibold text-accent">
             {person.squad.label}
             <ArrowRight aria-hidden className="h-3.5 w-3.5" />
           </Link>
@@ -68,17 +68,17 @@ function PersonCard({ person, currentId }: { person: ReportPerson; currentId: st
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-[236px] top-4 z-20 hidden w-[260px] rounded-lg border border-white/10 bg-[#0f302e] p-4 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.85)] md:block"
+            className="absolute left-[236px] top-4 z-20 hidden w-[260px] rounded-lg border border-hi/10 bg-raised p-4 shadow-[0_24px_48px_-24px_rgba(0,0,0,0.85)] md:block"
           >
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]">In the trophy room</p>
-            <p className="mt-1 text-[14px] text-[#f5f1e8]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">In the trophy room</p>
+            <p className="mt-1 text-[14px] text-ink">
               {total} {total === 1 ? "achievement" : "achievements"} on record
             </p>
             {others.length > 0 ? (
-              <ul className="mt-3 space-y-2 border-t border-white/10 pt-3">
+              <ul className="mt-3 space-y-2 border-t border-hi/10 pt-3">
                 {others.slice(0, 4).map((a) => (
                   <li key={a.id}>
-                    <AchievementLink to={a} className="report-link text-[13px] leading-snug text-[#f5f1e8]/85">
+                    <AchievementLink to={a} className="report-link text-[13px] leading-snug text-ink/85">
                       {a.year ? `${a.year} · ` : ""}
                       {a.title}
                     </AchievementLink>
@@ -86,7 +86,7 @@ function PersonCard({ person, currentId }: { person: ReportPerson; currentId: st
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-[13px] leading-snug text-[#f5f1e8]/55">No other entries on record yet.</p>
+              <p className="mt-2 text-[13px] leading-snug text-ink/55">No other entries on record yet.</p>
             )}
           </motion.div>
         )}
@@ -114,7 +114,7 @@ export function People({ people, currentId }: { people: ReportPerson[]; currentI
   return (
     <RosterProvider people={people.map((p) => p.person)} initialPlayer={null}>
       <section aria-labelledby="people-heading" className="mt-16">
-        <h2 id="people-heading" className="text-[12px] !font-semibold !tracking-[0.16em] text-[#f5f1e8]/50 ![font-family:var(--font-home),system-ui,sans-serif]">
+        <h2 id="people-heading" className="text-[12px] !font-semibold !tracking-[0.16em] text-ink/50 ![font-family:var(--font-home),system-ui,sans-serif]">
           PEOPLE INVOLVED
         </h2>
         <ul className="mt-5 flex flex-wrap gap-6">

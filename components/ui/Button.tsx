@@ -14,8 +14,8 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-gradient text-night-950 font-semibold shadow-glow hover:brightness-110 active:brightness-95",
   secondary:
-    "border border-white/15 bg-white/5 text-white hover:bg-white/10 hover:border-white/25",
-  ghost: "text-slate-300 hover:text-white hover:bg-white/5",
+    "border border-hi/15 bg-hi/5 text-hi hover:bg-hi/10 hover:border-hi/25",
+  ghost: "text-ink/75 hover:text-hi hover:bg-hi/5",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -25,7 +25,7 @@ const sizeClasses: Record<ButtonSize, string> = {
 };
 
 const baseClasses =
-  "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950";
+  "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 const tapAnimation = {
   whileHover: { scale: 1.03 },

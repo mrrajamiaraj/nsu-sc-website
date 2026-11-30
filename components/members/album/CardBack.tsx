@@ -31,7 +31,7 @@ const CONTACT: Record<PanelContact["key"], { label: string; icon: (p: { classNam
 };
 
 const action =
-  "inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#0b1a18]/20 px-2.5 text-[12px] font-semibold text-[#0b1a18] transition hover:border-[#0f6f68] hover:text-[#0f6f68] active:scale-[0.97]";
+  "inline-flex min-h-[32px] items-center gap-1 rounded-full border border-deep/20 px-2.5 text-[12px] font-semibold text-[#0b1a18] transition hover:border-[#0f6f68] hover:text-[#0f6f68] active:scale-[0.97]";
 
 // "Copy" morphs into "Copied ✓".
 function CopyButton({ text, what }: { text: string; what: string }) {
@@ -123,12 +123,12 @@ export function CardBack({ person, play }: { person: PanelPerson; play: boolean 
 
         {(profile.length > 0 || person.bio) && (
           <>
-            <motion.h3 variants={row} className="mt-5 border-b border-[#0b1a18]/15 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0b1a18]/55">
+            <motion.h3 variants={row} className="mt-5 border-b border-deep/15 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0b1a18]/55">
               Profile
             </motion.h3>
             <dl>
               {profile.map((p) => (
-                <motion.div key={p.label} variants={row} className="flex items-baseline justify-between gap-4 border-b border-[#0b1a18]/10 py-2 text-[14px]">
+                <motion.div key={p.label} variants={row} className="flex items-baseline justify-between gap-4 border-b border-deep/10 py-2 text-[14px]">
                   <dt className="text-[#0b1a18]/60">{p.label}</dt>
                   <dd className="text-right font-medium">{p.value}</dd>
                 </motion.div>
@@ -144,7 +144,7 @@ export function CardBack({ person, play }: { person: PanelPerson; play: boolean 
 
         {contacts.length > 0 && (
           <>
-            <motion.h3 variants={row} className="mt-5 border-b border-[#0b1a18]/15 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0b1a18]/55">
+            <motion.h3 variants={row} className="mt-5 border-b border-deep/15 pb-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#0b1a18]/55">
               Contact
             </motion.h3>
             <ul>
@@ -153,7 +153,7 @@ export function CardBack({ person, play }: { person: PanelPerson; play: boolean 
                 const Icon = meta.icon;
                 const external = c.href.startsWith("http");
                 return (
-                  <motion.li key={c.key} variants={row} className="flex items-center gap-3 border-b border-[#0b1a18]/10 py-2">
+                  <motion.li key={c.key} variants={row} className="flex items-center gap-3 border-b border-deep/10 py-2">
                     <Icon className="h-4 w-4 shrink-0 text-[#0f6f68]" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0b1a18]/55">{meta.label}</span>

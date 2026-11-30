@@ -20,15 +20,15 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   // Signed in, but not on the admin list.
   if (!(await isAdmin(supabase))) {
     return (
-      <main className="flex min-h-screen min-h-dvh items-center justify-center bg-[#0b2524] px-4 text-[#f5f1e8]">
-        <div className="w-full max-w-[400px] rounded-2xl border border-white/10 bg-[#0d2120]/90 p-8 text-center">
+      <main className="flex min-h-screen min-h-dvh items-center justify-center bg-page px-4 text-ink">
+        <div className="w-full max-w-[400px] rounded-2xl border border-hi/10 bg-surface/90 p-8 text-center">
           <ShieldOff aria-hidden className="mx-auto h-8 w-8 text-[#ff9b8f]" />
           <h1 className="mt-4 text-xl font-semibold">You don&apos;t have admin access.</h1>
-          <p className="mt-2 text-[14px] text-[#f5f1e8]/60">
+          <p className="mt-2 text-[14px] text-ink/60">
             This account isn&apos;t on the club&apos;s admin list. Ask a current admin to add you.
           </p>
           <form action={logoutAction} className="mt-6">
-            <button type="submit" className="min-h-[44px] w-full rounded-xl border border-white/15 px-5 text-[15px] font-semibold hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]">
+            <button type="submit" className="min-h-[44px] w-full rounded-xl border border-hi/15 px-5 text-[15px] font-semibold hover:bg-hi/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               Log out
             </button>
           </form>

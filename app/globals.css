@@ -2,14 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* ==== Theme tokens ====
+   Dark is the brand theme and the default; <html data-theme> is set before first paint by
+   THEME_SCRIPT (lib/theme.ts). Colours are RGB channels so Tailwind's /opacity works
+   (tailwind.config.ts: `text-ink/60`, `bg-accent/10`…). Any element with data-theme="dark"
+   re-declares the dark values for everything inside it: scoreboards, split-flap counters and
+   the name plates over photos stay dark on the light theme, like real stadium hardware. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-page: 11 37 36; /* #0b2524 page */
+  --c-ink: 245 241 232; /* #f5f1e8 text */
+  --c-hi: 255 255 255; /* pure white text and hairlines */
+  --c-accent: 63 207 202; /* #3fcfca teal: text, borders, rings */
+  --c-accent-strong: 111 224 220; /* #6fe0dc hover */
+  --c-deep: 11 26 24; /* #0b1a18 popovers, toolbars, tooltips */
+  --c-well: 7 26 25; /* #071a19 inputs and switches */
+  --c-shade: 8 33 32; /* #082120 */
+  --c-surface: 15 39 36; /* #0f2724 cards */
+  --c-raised: 15 48 46; /* #0f302e */
+  --c-surface-2: 19 49 45; /* #13312d badges, photo backs */
+  --c-chip: 18 58 56; /* #123a38 */
+  --c-glow: 63 207 202; /* glows and spotlights */
+  --c-shadow: 0 0 0;
+  --c-table: 11 37 36; /* behind the newspaper: the page itself */
   --background: #05080c;
   --foreground: #e6edf3;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --c-page: 244 241 234; /* #f4f1ea stone */
+  --c-ink: 11 26 24; /* #0b1a18 */
+  --c-hi: 11 26 24;
+  --c-accent: 0 102 99; /* #006663: 6.6:1 on the page (AA) */
+  --c-accent-strong: 0 75 73; /* #004b49 */
+  --c-deep: 255 255 255;
+  --c-well: 255 255 255;
+  --c-shade: 250 248 243;
+  --c-surface: 255 255 255;
+  --c-raised: 239 235 225;
+  --c-surface-2: 233 228 216; /* #e9e4d8 */
+  --c-chip: 226 220 205;
+  --c-glow: 0 133 128; /* deeper teal at lower opacity */
+  --c-shadow: 11 26 24;
+  --c-table: 217 211 197; /* #d9d3c5 */
+  --background: #f4f1ea;
+  --foreground: #0b1a18;
 }
 
 html {
   /* Shows during iOS/Android overscroll bounce; matches the bottom of the wash below. */
   background-color: #050e0d;
+}
+html[data-theme="light"] {
+  background-color: #ece7dc;
+}
+/* The theme switch: a circle of the new theme grows from the toggle (View Transitions),
+   or a short cross-fade where those aren't supported. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: theme-reveal 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+  to {
+    clip-path: circle(var(--reveal-r, 150vmax) at var(--reveal-x, 50%) var(--reveal-y, 0));
+  }
+}
+html.theme-fading,
+html.theme-fading * {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease !important;
 }
 
 body {
@@ -27,6 +98,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(170% 150% at 50% -15%, #123f3d 0%, #0c2b2a 45%, #050e0d 100%);
+}
+[data-theme="light"] body::before {
+  background: radial-gradient(170% 150% at 50% -15%, #fbf9f4 0%, #f4f1ea 45%, #ece7dc 100%);
 }
 
 /* iOS Safari zooms the page in when a form field under 16px gets focus —
@@ -1554,4 +1628,233 @@ html[data-lite] *::after {
 /* Admin only: on a season page its own "Edit season" bar sits above the site admin toolbar. */
 body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
   bottom: calc(4.5rem + var(--safe-b));
+}
+
+/* ==== Theme toggle: a socket ====
+   Dark: pressed into the surface, a glowing moon "LED" on a dark floor.
+   Light: popped up, glossy grey, a graphite moon, a white halo on the top edge. */
+.theme-socket {
+  isolation: isolate;
+  background: #0b1a18;
+  border: 1px solid #050b0a;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  transition:
+    transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 300ms ease,
+    border-color 300ms ease;
+}
+.theme-socket:focus-visible {
+  outline: 2px solid #3fcfca;
+  outline-offset: 3px;
+}
+/* Faint light around the moon on the socket floor. */
+.theme-socket-floor {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 50%, rgba(110, 231, 183, 0.18), transparent 60%);
+  transition: opacity 300ms ease;
+}
+.theme-socket-moon {
+  position: relative;
+  display: flex;
+  color: #6ee7b7;
+  fill: currentColor;
+  filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.8)) drop-shadow(0 0 14px rgba(110, 231, 183, 0.4));
+  transition:
+    color 300ms ease,
+    filter 300ms ease;
+}
+.theme-socket-moon svg {
+  fill: currentColor;
+}
+.theme-socket-moon.is-turning {
+  animation: socket-moon 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes socket-moon {
+  50% {
+    rotate: 20deg;
+  }
+}
+.theme-socket-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  translate: -50% -50%;
+  scale: 0;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), transparent 65%);
+  pointer-events: none;
+}
+.theme-socket-ripple.is-on {
+  animation: socket-ripple 120ms ease-out;
+}
+@keyframes socket-ripple {
+  from {
+    scale: 0.2;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+.theme-socket[data-state="light"] {
+  background: linear-gradient(145deg, #f7f7f5, #d9d9d6);
+  border-color: rgba(11, 26, 24, 0.12);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 #fff,
+    0 -2px 6px rgba(255, 255, 255, 0.7);
+  animation: socket-rise 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The diagonal gloss on the right half. */
+.theme-socket[data-state="light"]::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 1px 50%;
+  border-radius: 0 9999px 9999px 0;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.35), transparent 70%);
+  pointer-events: none;
+}
+.theme-socket[data-state="light"] .theme-socket-floor {
+  opacity: 0;
+}
+.theme-socket[data-state="light"] .theme-socket-moon {
+  color: #2b2f2e;
+  /* A subtle bevel instead of a glow. */
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9)) drop-shadow(0 -0.5px 0 rgba(0, 0, 0, 0.25));
+}
+@keyframes socket-rise {
+  0% {
+    scale: 0.96;
+  }
+  55% {
+    scale: 1.04;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-socket,
+  .theme-socket-moon {
+    transition: none;
+  }
+  .theme-socket[data-state="light"],
+  .theme-socket-moon.is-turning,
+  .theme-socket-ripple.is-on {
+    animation: none;
+  }
+}
+
+/* ==== Light theme: the custom pieces above ==== */
+[data-theme="light"] .nav-glass-teal {
+  border-color: rgba(11, 26, 24, 0.1);
+  background-color: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 24px -14px rgba(11, 26, 24, 0.25);
+}
+[data-theme="light"] .nav-glass-teal.nav-solid {
+  background-color: rgba(250, 248, 243, 0.96);
+}
+[data-theme="light"] .nav-shell {
+  border-color: rgba(11, 26, 24, 0.1);
+  background-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 8px 30px -14px rgba(11, 26, 24, 0.25);
+}
+/* Headline accent: the deeper end of the teal reads on stone (AA). */
+[data-theme="light"] .text-gradient-brand {
+  background-image: linear-gradient(90deg, #006663 0%, #004b49 100%);
+}
+.contact-page :focus-visible {
+  outline-color: rgb(var(--c-accent));
+}
+/* Photo backdrops stay dark: cut-outs are lit for a dark stage. */
+/* Members album: light stone card stock with a faint green tint. */
+[data-theme="light"] .album-linen {
+  background-color: #e9e4d8;
+  background-image: repeating-linear-gradient(0deg, rgba(11, 26, 24, 0.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(11, 26, 24, 0.035) 0 1px, transparent 1px 3px);
+}
+[data-theme="light"] .album-foil-text {
+  background-image: linear-gradient(100deg, #0b1a18 0%, #0b1a18 42%, #006663 50%, #3fcfca 53%, #0b1a18 62%, #0b1a18 100%);
+}
+[data-theme="light"] .album-finish-sub-executive,
+[data-theme="light"] .album-finish-general {
+  background-color: #dfe7df;
+}
+[data-theme="light"] .album-finish-leadership {
+  background-color: #d3e2dc;
+}
+[data-theme="light"] .events-seats {
+  background-image: radial-gradient(circle, rgba(11, 26, 24, 0.8) 1.4px, transparent 1.8px);
+}
+/* Orbit glows: deeper teal, lower opacity on stone. */
+[data-theme="light"] .orbit-trail {
+  background: conic-gradient(from calc(var(--a) - 62deg), transparent 0deg, rgb(0 133 128 / 0.22) 58deg, transparent 60deg);
+}
+[data-theme="light"] .orbit-breathe {
+  animation-name: orbit-breathe-light;
+}
+@keyframes orbit-breathe-light {
+  0%,
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 1px rgb(0 133 128 / 0.3), 0 0 28px 2px rgb(0 133 128 / 0.12);
+  }
+  50% {
+    scale: 1.04;
+    box-shadow: 0 0 0 1px rgb(0 133 128 / 0.45), 0 0 36px 6px rgb(0 133 128 / 0.18);
+  }
+}
+/* Panels on stone: a soft shadow instead of a dark edge. */
+[data-theme="light"] .shadow-panel {
+  --tw-shadow: 0 10px 30px -14px rgba(11, 26, 24, 0.25);
+}
+/* A dark island on the light page (data-theme="dark" on a section): its own text colour,
+   not the page's. Its own background comes from the component. */
+[data-theme="dark"]:not(html) {
+  color: rgb(var(--c-ink));
+}
+
+/* Light theme: muted text classes made for dark (white at 40–65%) would fall under AA on
+   stone, so they print at 68% here; faded teal text prints solid. Decorative ghost text
+   (35% and below) keeps its strength. Checked with qa/theme-contrast.mjs. */
+[data-theme="light"] .text-ink\/40,
+[data-theme="light"] .text-ink\/45,
+[data-theme="light"] .text-ink\/50,
+[data-theme="light"] .text-ink\/55,
+[data-theme="light"] .text-ink\/60,
+[data-theme="light"] .text-ink\/65,
+[data-theme="light"] .text-hi\/60 {
+  color: rgb(var(--c-ink) / 0.68);
+}
+[data-theme="light"] .text-accent\/45,
+[data-theme="light"] .text-accent\/60,
+[data-theme="light"] .text-accent\/70,
+[data-theme="light"] .text-accent\/80,
+[data-theme="light"] .text-accent\/85 {
+  color: rgb(var(--c-accent));
+}
+/* Dark theme: the faintest text levels in use (40–45%) printed at 3.9:1 on the page; 58% is
+   AA (4.9:1) and looks the same at a glance. Teal placeholders likewise. */
+:root:not([data-theme="light"]) .text-ink\/40,
+:root:not([data-theme="light"]) .text-ink\/45,
+:root:not([data-theme="light"]) .text-ink\/50,
+[data-theme="dark"] .text-ink\/40,
+[data-theme="dark"] .text-ink\/45,
+[data-theme="dark"] .text-ink\/50 {
+  color: rgb(var(--c-ink) / 0.58);
+}
+:root:not([data-theme="light"]) .text-accent\/45,
+[data-theme="dark"] .text-accent\/45 {
+  color: rgb(var(--c-accent) / 0.8);
 }

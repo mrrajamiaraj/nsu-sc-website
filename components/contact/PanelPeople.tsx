@@ -16,7 +16,7 @@ const HIGHLIGHT_EVENT = "nsusc:contact-highlight"; // detail: person id
 
 function Portrait({ person, size, lifted = false, className }: { person: PanelPerson; size: number; lifted?: boolean; className?: string }) {
   return (
-    <span className={cn("relative block shrink-0 rounded-full bg-[#13312d]", className)} style={{ width: size, height: size }}>
+    <span className={cn("relative block shrink-0 rounded-full bg-surface-2", className)} style={{ width: size, height: size }}>
       {/* The cut-out sits in its disc and pops out over the top when lifted. */}
       <span
         className="absolute inset-0 block transition-[clip-path,transform] duration-300 ease-out motion-reduce:transition-opacity"
@@ -30,7 +30,7 @@ function Portrait({ person, size, lifted = false, className }: { person: PanelPe
         ) : (
           <>
             <Silhouette />
-            <span aria-hidden className="absolute inset-0 flex items-center justify-center font-display font-extrabold text-[#f5f1e8]/60" style={{ fontSize: size * 0.28 }}>
+            <span aria-hidden className="absolute inset-0 flex items-center justify-center font-display font-extrabold text-ink/60" style={{ fontSize: size * 0.28 }}>
               {initials(person.name)}
             </span>
           </>
@@ -61,7 +61,7 @@ export function PanelFaces({ people }: { people: PanelPerson[] }) {
                 window.dispatchEvent(new CustomEvent(HIGHLIGHT_EVENT, { detail: p.id }));
                 document.getElementById("who-heading")?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="tap-44 block rounded-full ring-2 ring-[#0b2524] transition-transform duration-150 hover:-translate-y-0.5"
+              className="tap-44 block rounded-full ring-2 ring-page transition-transform duration-150 hover:-translate-y-0.5"
             >
               <Portrait person={p} size={40} />
             </button>
@@ -73,17 +73,17 @@ export function PanelFaces({ people }: { people: PanelPerson[] }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.15 }}
-                  className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-max -translate-x-1/2 rounded-lg border border-white/15 bg-[#082120] px-3 py-1.5 text-left shadow-xl"
+                  className="pointer-events-none absolute left-1/2 top-full z-30 mt-2 w-max -translate-x-1/2 rounded-lg border border-hi/15 bg-shade px-3 py-1.5 text-left shadow-xl"
                 >
-                  <span className="block text-[13px] font-semibold text-[#f5f1e8]">{p.name}</span>
-                  <span className="block text-[12px] text-[#f5f1e8]/60">{p.role}</span>
+                  <span className="block text-[13px] font-semibold text-ink">{p.name}</span>
+                  <span className="block text-[12px] text-ink/60">{p.role}</span>
                 </motion.span>
               )}
             </AnimatePresence>
           </li>
         ))}
       </ul>
-      <p className="text-[14px] text-[#f5f1e8]/65">The panel reads every message.</p>
+      <p className="text-[14px] text-ink/65">The panel reads every message.</p>
     </div>
   );
 }
@@ -99,7 +99,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, i) =>
         part.toLowerCase() === q.toLowerCase() ? (
-          <mark key={i} className="bg-transparent text-[#3fcfca]">
+          <mark key={i} className="bg-transparent text-accent">
             {part}
           </mark>
         ) : (
@@ -138,22 +138,22 @@ export function WhoToContact({ people }: { people: PanelPerson[] }) {
 
   return (
     <div>
-      <h2 id="who-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8]">
+      <h2 id="who-heading" className="text-[40px] !font-extrabold leading-none text-ink">
         Who to contact
       </h2>
-      <p className="mt-3 text-[16px] text-[#f5f1e8]/60">Skip the queue, message the right person.</p>
+      <p className="mt-3 text-[16px] text-ink/60">Skip the queue, message the right person.</p>
 
       {tools && (
         <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <label className="flex w-full max-w-sm items-center gap-3 border-b border-white/20 pb-2 transition-colors focus-within:border-[#3fcfca]">
-            <Search aria-hidden className="h-4 w-4 text-[#f5f1e8]/50" />
+          <label className="flex w-full max-w-sm items-center gap-3 border-b border-hi/20 pb-2 transition-colors focus-within:border-accent">
+            <Search aria-hidden className="h-4 w-4 text-ink/50" />
             <span className="sr-only">Search by name, role or topic</span>
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, role or topic"
-              className="w-full border-0 bg-transparent text-[15px] text-[#f5f1e8] placeholder:text-[#f5f1e8]/40 focus:outline-none"
+              className="w-full border-0 bg-transparent text-[15px] text-ink placeholder:text-ink/40 focus:outline-none"
             />
           </label>
           <div role="group" aria-label="Filter by topic" className="no-scrollbar -mx-6 flex gap-1 overflow-x-auto px-6 md:mx-0 md:px-0">
@@ -165,7 +165,7 @@ export function WhoToContact({ people }: { people: PanelPerson[] }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setFilter(value)}
-                  className={cn("relative min-h-[44px] shrink-0 px-3 text-[14px] font-semibold transition-colors", on ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}
+                  className={cn("relative min-h-[44px] shrink-0 px-3 text-[14px] font-semibold transition-colors", on ? "text-accent" : "text-ink/65 hover:text-ink")}
                 >
                   {value === "all" ? "All" : DIRECTORY_LABELS[value]}
                   {on && <motion.span layoutId="who-filter" aria-hidden className="absolute inset-x-2 bottom-1 h-[2px] rounded-full bg-[#3fcfca]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
@@ -189,25 +189,25 @@ export function WhoToContact({ people }: { people: PanelPerson[] }) {
               key={p.id}
               onPointerEnter={(e) => e.pointerType === "mouse" && setHover(p.id)}
               onPointerLeave={() => setHover(null)}
-              className={cn("flex flex-col gap-4 border-t border-white/10 py-6 transition-colors duration-500 sm:flex-row sm:items-center", flash === p.id && "bg-[#3fcfca]/[0.06]")}
+              className={cn("flex flex-col gap-4 border-t border-hi/10 py-6 transition-colors duration-500 sm:flex-row sm:items-center", flash === p.id && "bg-accent/[0.06]")}
             >
-              <Portrait person={p} size={72} lifted={lifted && !reduce} className={cn("ring-2 transition-[box-shadow] duration-200", lifted ? "ring-[#3fcfca]" : "ring-transparent")} />
+              <Portrait person={p} size={72} lifted={lifted && !reduce} className={cn("ring-2 transition-[box-shadow] duration-200", lifted ? "ring-accent" : "ring-transparent")} />
               <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-semibold leading-snug text-[#f5f1e8]">
+                <p className="text-[16px] font-semibold leading-snug text-ink">
                   <Highlight text={p.name} query={query} />
                 </p>
-                <p className="mt-0.5 text-[14px] text-[#f5f1e8]/60">
+                <p className="mt-0.5 text-[14px] text-ink/60">
                   <Highlight text={p.role} query={query} />
                 </p>
                 {p.topics.length > 0 && (
-                  <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f5f1e8]/45">{p.topics.map((t) => DIRECTORY_LABELS[t]).join(" · ")}</p>
+                  <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/45">{p.topics.map((t) => DIRECTORY_LABELS[t]).join(" · ")}</p>
                 )}
                 <button
                   type="button"
                   onFocus={() => setHover(p.id)}
                   onBlur={() => setHover(null)}
                   onClick={() => window.dispatchEvent(new CustomEvent(PREFILL_EVENT, { detail: { greeting: `Hi ${p.firstName}, ` } }))}
-                  className="group mt-1 inline-flex min-h-[40px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca]"
+                  className="group mt-1 inline-flex min-h-[40px] items-center gap-1.5 text-[15px] font-semibold text-accent"
                 >
                   Message
                   <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -218,8 +218,8 @@ export function WhoToContact({ people }: { people: PanelPerson[] }) {
           );
         })}
       </ul>
-      {shown.length === 0 && <p className="border-t border-white/10 py-6 text-[15px] text-[#f5f1e8]/60">No one matches. Try another name or topic.</p>}
-      <Link href="/members" className="group mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#f5f1e8]/75 hover:text-[#3fcfca]">
+      {shown.length === 0 && <p className="border-t border-hi/10 py-6 text-[15px] text-ink/60">No one matches. Try another name or topic.</p>}
+      <Link href="/members" className="group mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-ink/75 hover:text-accent">
         See the full panel
         <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
       </Link>

@@ -29,8 +29,8 @@ export function AlbumTabs({ pages }: { pages: AlbumPage[] }) {
   }, [pages]);
 
   return (
-    <nav aria-label="Album pages" className="sticky top-[84px] z-30 -mx-4 bg-[#0b2524] px-4 pt-2 md:mx-0 md:px-0">
-      <ul className="no-scrollbar flex items-end gap-1.5 overflow-x-auto border-b-2 border-[#f5f1e8]/15">
+    <nav aria-label="Album pages" className="sticky top-[84px] z-30 -mx-4 bg-page px-4 pt-2 md:mx-0 md:px-0">
+      <ul className="no-scrollbar flex items-end gap-1.5 overflow-x-auto border-b-2 border-ink/15">
         {ALBUM_PAGES.filter((p) => pages.includes(p.key)).map((p) => {
           const on = active === p.key;
           return (
@@ -46,8 +46,8 @@ export function AlbumTabs({ pages }: { pages: AlbumPage[] }) {
                 className={cn(
                   "relative flex min-h-[44px] items-center rounded-t-[10px] border border-b-0 px-4 text-[13px] font-bold uppercase tracking-[0.14em] transition-[transform,background-color,color,border-color] duration-200",
                   on
-                    ? "-translate-y-1 border-[#3fcfca]/70 bg-[#0f2724] text-[#f5f1e8] shadow-[0_-3px_0_0_#3fcfca_inset]"
-                    : "border-[#f5f1e8]/15 bg-[#0b2524]/95 text-[#f5f1e8]/60 hover:-translate-y-0.5 hover:text-[#f5f1e8]",
+                    ? "-translate-y-1 border-accent/70 bg-surface text-ink shadow-[0_-3px_0_0_#3fcfca_inset]"
+                    : "border-ink/15 bg-page/95 text-ink/60 hover:-translate-y-0.5 hover:text-ink",
                 )}
               >
                 {p.title}

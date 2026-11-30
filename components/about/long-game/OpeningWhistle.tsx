@@ -28,8 +28,8 @@ function Tile({ tile, index, progress }: { tile: HeroTile; index: number; progre
         className="object-cover grayscale transition duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0"
       />
       {/* Teal duotone until hovered. */}
-      <span aria-hidden className="absolute inset-0 bg-[#0b2524] mix-blend-color transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
-      <figcaption className="absolute inset-x-2 bottom-2 translate-y-2 rounded bg-[#0b2524]/90 px-2.5 py-1.5 text-[13px] font-medium text-[#f5f1e8] opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+      <span aria-hidden className="absolute inset-0 bg-page mix-blend-color transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
+      <figcaption className="absolute inset-x-2 bottom-2 translate-y-2 rounded bg-page/90 px-2.5 py-1.5 text-[13px] font-medium text-ink opacity-0 transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
         {tile.caption}
       </figcaption>
     </motion.figure>
@@ -50,15 +50,15 @@ export function OpeningWhistle({ tiles, founded }: { tiles: HeroTile[]; founded:
         ))}
       </div>
       {/* Keeps the headline readable over the photos; lets the pointer through to them. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b2524] via-[#0b2524]/80 to-[#0b2524]/20" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b2524] via-transparent to-[#0b2524]/40" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-page via-page/80 to-page/20" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-page via-transparent to-page/40" />
 
       <div className="pointer-events-none relative mx-auto w-full max-w-[1280px] px-6 pb-24 pt-40 lg:px-8">
-        <h1 id="about-heading" className="text-[56px] !font-extrabold uppercase leading-[0.9] text-[#f5f1e8] md:text-[96px] lg:text-[120px]">
+        <h1 id="about-heading" className="text-[56px] !font-extrabold uppercase leading-[0.9] text-ink md:text-[96px] lg:text-[120px]">
           {lines.map((line, i) => (
             <span key={line} className="block overflow-hidden pb-[0.04em]">
               <motion.span
-                className={i === 2 ? "block text-[#3fcfca]" : "block"}
+                className={i === 2 ? "block text-accent" : "block"}
                 initial={false}
                 animate={{ y: "0%" }}
                 transition={{ duration: 0.6, delay: 0.15 + i * 0.12, ease: [0.2, 0.8, 0.2, 1] }}
@@ -72,7 +72,7 @@ export function OpeningWhistle({ tiles, founded }: { tiles: HeroTile[]; founded:
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.55 }}
-          className="mt-6 max-w-2xl text-[18px] leading-relaxed text-[#f5f1e8]/70 md:text-[20px]"
+          className="mt-6 max-w-2xl text-[18px] leading-relaxed text-ink/70 md:text-[20px]"
         >
           We&rsquo;re North South University&rsquo;s student-run sports club. We play, compete and organise sport on campus, and we wear
           NSU&rsquo;s colours in every inter-university tournament.
@@ -83,9 +83,9 @@ export function OpeningWhistle({ tiles, founded }: { tiles: HeroTile[]; founded:
       <a
         href="#scoreboard"
         aria-label="Scroll to the scoreboard"
-        className="group absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[#f5f1e8]/70 hover:text-[#f5f1e8]"
+        className="group absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-ink/70 hover:text-ink"
       >
-        <span className="relative block h-14 w-px bg-[#f5f1e8]/30">
+        <span className="relative block h-14 w-px bg-ink/30">
           <svg aria-hidden viewBox="0 0 24 24" className="about-scroll-ball absolute -left-[7px] top-0 h-[15px] w-[15px]">
             <circle cx="12" cy="12" r="10.5" fill="#f5f1e8" stroke="#0b2524" strokeWidth="1.4" />
             <path d="m12 7.5 4.3 3.1-1.6 5h-5.4l-1.6-5z" fill="#0b2524" />

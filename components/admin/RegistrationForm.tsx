@@ -19,10 +19,10 @@ export function RegistrationForm({ settings, action }: { settings: RegistrationS
 
   return (
     <form action={formAction} className="space-y-5">
-      <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
+      <div className="flex items-center justify-between rounded-2xl border border-hi/10 bg-hi/5 p-4">
         <div>
-          <p className="text-sm font-semibold text-white">Registration Status</p>
-          <p className="text-xs text-slate-500">{isOpen ? "Open" : "Closed"}</p>
+          <p className="text-sm font-semibold text-hi">Registration Status</p>
+          <p className="text-xs text-ink/50">{isOpen ? "Open" : "Closed"}</p>
         </div>
         <Toggle checked={isOpen} onChange={setIsOpen} label="Registration open" />
         <input type="hidden" name="isOpen" value={String(isOpen)} />

@@ -47,14 +47,14 @@ function Tooltip({ active }: { active: Active }) {
       ref={box}
       role="tooltip"
       id="partner-tooltip"
-      className="pointer-events-none fixed z-[170] rounded-lg border border-white/10 bg-[#0f302e] px-3.5 py-2.5 text-center shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
+      className="pointer-events-none fixed z-[170] rounded-lg border border-hi/10 bg-raised px-3.5 py-2.5 text-center shadow-[0_12px_24px_rgba(0,0,0,0.35)]"
       style={pos ? { left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.below ? "0" : "-100%"})` } : { visibility: "hidden" }}
     >
-      <span className="block whitespace-nowrap text-[14px] font-semibold text-[#f5f1e8]">{logo.name}</span>
-      {extra && <span className="mt-0.5 block whitespace-nowrap text-[12px] text-[#f5f1e8]/60">{extra}</span>}
+      <span className="block whitespace-nowrap text-[14px] font-semibold text-ink">{logo.name}</span>
+      {extra && <span className="mt-0.5 block whitespace-nowrap text-[12px] text-ink/60">{extra}</span>}
       <span
         aria-hidden
-        className={cn("absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-white/10 bg-[#0f302e]", pos?.below ? "-top-[6px] border-l border-t" : "-bottom-[6px] border-b border-r")}
+        className={cn("absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-hi/10 bg-raised", pos?.below ? "-top-[6px] border-l border-t" : "-bottom-[6px] border-b border-r")}
       />
     </div>,
     document.body,
@@ -217,9 +217,9 @@ function Board({ logos, direction, label, onActive }: { logos: PartnerLogo[]; di
 
   return (
     <div>
-      <p className="mb-2.5 text-[13px] font-medium uppercase tracking-[0.16em] text-[#f5f1e8]/50">{label}</p>
+      <p className="mb-2.5 text-[13px] font-medium uppercase tracking-[0.16em] text-ink/50">{label}</p>
       {/* The normal pointer here, so the custom cursor ring never covers a logo. */}
-      <div ref={board} data-cursor="native" className="led-board relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#071a19] py-5">
+      <div ref={board} data-cursor="native" className="led-board relative overflow-hidden rounded-xl border border-hi/[0.08] bg-well py-5">
         <div className={cn(reduce ? "px-5" : "[mask-image:linear-gradient(90deg,transparent,#000_80px,#000_calc(100%-80px),transparent)]")}>
           <div
             ref={track}
@@ -255,10 +255,10 @@ export function KitWall({ corporate, media, eventCount }: { corporate: PartnerLo
   const [active, setActive] = useState<Active>(null);
   return (
     <section id="partners" aria-labelledby="kit-heading" className="mx-auto max-w-[1280px] scroll-mt-24 px-6 pt-28 lg:px-8">
-      <h2 id="kit-heading" className="text-[44px] !font-extrabold uppercase leading-none text-[#f5f1e8] md:text-[64px]">
+      <h2 id="kit-heading" className="text-[44px] !font-extrabold uppercase leading-none text-ink md:text-[64px]">
         Backed by the best
       </h2>
-      <p className="mt-3 text-[17px] text-[#f5f1e8]/60">
+      <p className="mt-3 text-[17px] text-ink/60">
         {corporate.length + media.length} partners · {eventCount} events on record
       </p>
 
@@ -278,13 +278,13 @@ export function KitWall({ corporate, media, eventCount }: { corporate: PartnerLo
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link
           href="/contact?topic=partnership"
-          className="group inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#3fcfca] px-6 text-[15px] font-semibold text-[#3fcfca] transition hover:-translate-y-0.5 hover:bg-[#3fcfca]/10"
+          className="group inline-flex min-h-[48px] items-center gap-2 rounded-full border border-accent px-6 text-[15px] font-semibold text-accent transition hover:-translate-y-0.5 hover:bg-accent/10"
         >
           Become a partner
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
         {deck && (
-          <a href={deck} download className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+          <a href={deck} download className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
             Sponsorship deck
             <ArrowDown aria-hidden className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
           </a>

@@ -22,6 +22,7 @@ import {
 import { ClubMark } from "@/components/layout/ClubMark";
 import { NavIconLink } from "@/components/layout/NavIconLink";
 import { AdminMenuItem, AdminNavIcon } from "@/components/layout/AdminLinks";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 // Every page, shown as an animated icon in the desktop bar and as a labelled row in the mobile menu.
@@ -72,13 +73,13 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
 }
 
 const joinButton =
-  "inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-gradient px-4 py-2 text-sm font-semibold text-night-950 shadow-glow transition hover:brightness-110 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950";
+  "inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-gradient px-4 py-2 text-sm font-semibold text-night-950 shadow-glow transition hover:brightness-110 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 // How far the homepage scrolls (px) before the header's glass pill fades in.
 const SCROLL_THRESHOLD = 48;
 
 // Frosted glass, like the header bar itself.
-const glassPanel = "rounded-2xl border border-white/15 bg-night-900/60 shadow-panel backdrop-blur-xl";
+const glassPanel = "rounded-2xl border border-hi/15 bg-surface/60 shadow-panel backdrop-blur-xl";
 
 // `joinUrl` is the club sign-up form, set only while sign-ups are open; then
 // "Join the club" is the strongest thing in the header.
@@ -160,7 +161,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
             showGlass ? "opacity-100" : "opacity-0",
           )}
         />
-        <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-2.5 text-sm font-bold text-white lg:shrink-0">
+        <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-2.5 text-sm font-bold text-hi lg:shrink-0">
           <ClubMark logoUrl={logoUrl} />
           {/* Wraps to two lines on the narrowest phones rather than being cut off. */}
           <span className="min-w-0 text-[13px] leading-tight sm:text-sm lg:whitespace-nowrap">NSU Games &amp; Sports Club</span>
@@ -179,7 +180,8 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
               onHover={isContact ? () => setHoverHref(link.href) : undefined}
             />
           ))}
-          <span aria-hidden className="mx-1 h-6 w-px bg-white/15" />
+          <span aria-hidden className="mx-1 h-6 w-px bg-hi/15" />
+          <ThemeToggle size="md" className="mx-1" />
 
           {/* Join the club: the same icon design as the others (white, outlined,
               glows on hover and click). While sign-ups are closed it leads to how to join instead. */}
@@ -189,10 +191,10 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
               label="Join the club"
               icon={UserPlus}
               external
-              className="ml-1 text-white ring-1 ring-inset ring-white/15"
+              className="ml-1 text-hi ring-1 ring-inset ring-hi/15"
             />
           ) : (
-            <NavIconLink href="/#register" label="How to join" icon={UserPlus} className="ml-1 text-white ring-1 ring-inset ring-white/15" />
+            <NavIconLink href="/#register" label="How to join" icon={UserPlus} className="ml-1 text-hi ring-1 ring-inset ring-hi/15" />
           )}
           <AdminNavIcon />
         </nav>
@@ -203,7 +205,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 min-h-[44px] py-2 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 lg:hidden"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full border border-hi/15 bg-hi/5 px-3.5 min-h-[44px] py-2 text-sm font-semibold text-hi backdrop-blur-md transition-colors hover:bg-hi/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
         >
           {menuOpen ? <X aria-hidden className="h-4 w-4" /> : <Menu aria-hidden className="h-4 w-4" />}
           Menu
@@ -227,6 +229,10 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
                 <ArrowRight aria-hidden className="h-4 w-4" />
               </a>
             )}
+            <div className="mb-2 flex items-center justify-between gap-3 rounded-xl px-4 py-2">
+              <span className="text-sm font-medium text-ink/70">Theme</span>
+              <ThemeToggle size="sm" />
+            </div>
             <nav aria-label="Mobile" className="grid gap-0.5">
               {[HOME, ...PRIMARY, ...MORE].map((link) => {
                 const active = isActive(pathname, link.href);
@@ -237,18 +243,18 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors hover:bg-white/10",
-                      active ? "bg-white/10 text-white" : "text-slate-200",
+                      "group flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors hover:bg-hi/10",
+                      active ? "bg-hi/10 text-hi" : "text-ink/85",
                     )}
                   >
-                    <Icon aria-hidden className={cn("h-4 w-4", active ? "text-blue-400" : "text-slate-400 group-hover:text-blue-300")} />
+                    <Icon aria-hidden className={cn("h-4 w-4", active ? "text-accent" : "text-ink/60 group-hover:text-accent")} />
                     {link.label}
                   </Link>
                 );
               })}
             </nav>
             {!joinUrl && (
-              <Link href="/#register" className="mt-2 block rounded-xl border border-white/10 px-4 py-3 text-base font-medium text-white">
+              <Link href="/#register" className="mt-2 block rounded-xl border border-hi/10 px-4 py-3 text-base font-medium text-hi">
                 How to join
               </Link>
             )}

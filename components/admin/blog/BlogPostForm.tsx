@@ -14,7 +14,7 @@ import type { BlogPost } from "@/lib/types";
 type FormAction = (prevState: { error?: string; notice?: string } | undefined, formData: FormData) => Promise<{ error?: string; notice?: string }>;
 type Option = { id: string; label: string };
 
-const hint = "mt-1 text-xs text-slate-400";
+const hint = "mt-1 text-xs text-ink/60";
 
 // Gazette story editor. A story needs a body to be published: the site never shows a
 // summary-only post. Read time is worked out from the text.

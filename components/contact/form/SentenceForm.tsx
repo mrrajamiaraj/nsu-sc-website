@@ -207,12 +207,12 @@ function FieldMessage({ id, children }: { id: string; children?: string }) {
 function Line({ children }: { children: ReactNode }) {
   return <div className="group/line flex flex-wrap items-baseline gap-x-3 gap-y-2">{children}</div>;
 }
-const Words = ({ children }: { children: ReactNode }) => <span className="font-normal text-[#f5f1e8]/60">{children}</span>;
+const Words = ({ children }: { children: ReactNode }) => <span className="font-normal text-ink/60">{children}</span>;
 
 // Whistle with sound waves, for the "message ready" state.
 function Whistle() {
   return (
-    <svg aria-hidden viewBox="0 0 64 48" className="h-12 w-16 text-[#3fcfca]" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 64 48" className="h-12 w-16 text-accent" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <motion.g initial={{ rotate: -12 }} animate={{ rotate: [-12, 6, -4, 0] }} transition={{ duration: 0.6 }} style={{ transformOrigin: "24px 30px" }}>
         <path d="M8 22h22l6-6h10v10H36a14 14 0 1 1-28 0z" />
         <circle cx="22" cy="30" r="4" />
@@ -442,7 +442,7 @@ export const SentenceForm = forwardRef<
   ];
 
   const count = values.message.length;
-  const countTone = count >= LIMIT ? "text-[#f87171]" : count >= LIMIT * 0.8 ? "text-[#fbbf24]" : "text-[#f5f1e8]/60";
+  const countTone = count >= LIMIT ? "text-[#f87171]" : count >= LIMIT * 0.8 ? "text-[#fbbf24]" : "text-ink/60";
   const nameError = error("name");
   const topicError = error("topic");
   const phoneError = error("phone");
@@ -450,7 +450,7 @@ export const SentenceForm = forwardRef<
 
   return (
     <section ref={section} id="contact-form" aria-labelledby="form-heading" className="relative scroll-mt-28">
-      <h2 id="form-heading" className="![font-family:inherit] text-[13px] !font-semibold uppercase !leading-normal tracking-[0.16em] text-[#f5f1e8]/60">
+      <h2 id="form-heading" className="![font-family:inherit] text-[13px] !font-semibold uppercase !leading-normal tracking-[0.16em] text-ink/60">
         Send a message
       </h2>
       <p aria-live="polite" className="sr-only">
@@ -469,16 +469,16 @@ export const SentenceForm = forwardRef<
             role="status"
           >
             <Whistle />
-            <p className="max-w-lg text-[20px] font-semibold leading-[1.5] text-[#f5f1e8] md:text-[24px]">
+            <p className="max-w-lg text-[20px] font-semibold leading-[1.5] text-ink md:text-[24px]">
               Message ready in your email app. Press send there.
             </p>
             <button type="button" onClick={reset} className={cn(SMALL_LINK, "min-h-[44px] gap-1.5")}>
               Write another
               <ArrowRight aria-hidden className="h-4 w-4" />
             </button>
-            <div className={cn(SMALL, "mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/10 pt-6")}>
+            <div className={cn(SMALL, "mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-hi/10 pt-6")}>
               <span>
-                Nothing opened? Write to <span className="font-semibold text-[#f5f1e8]">{email}</span>
+                Nothing opened? Write to <span className="font-semibold text-ink">{email}</span>
               </span>
               <CopyEmailButton email={email} />
             </div>
@@ -493,7 +493,7 @@ export const SentenceForm = forwardRef<
             className="mt-6 text-[20px] leading-[1.5] md:text-[24px]"
           >
             {offer && (
-              <div className={cn(SMALL, "mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-[#3fcfca]/40 bg-[#3fcfca]/[0.06] px-4 py-3")}>
+              <div className={cn(SMALL, "mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-accent/40 bg-accent/[0.06] px-4 py-3")}>
                 <span>Continue your message?</span>
                 <button
                   type="button"
@@ -643,7 +643,7 @@ export const SentenceForm = forwardRef<
                   onChange={(v) => set("phone", v)}
                   onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
                 />
-                <span className="-ml-1 text-[14px] text-[#f5f1e8]/45">(optional)</span>
+                <span className="-ml-1 text-[14px] text-ink/45">(optional)</span>
                 <ValidTick show={Boolean(values.phone.trim()) && !check("phone", values)} />
                 <FieldMessage id="phone-error">{phoneError}</FieldMessage>
               </Line>
@@ -651,7 +651,7 @@ export const SentenceForm = forwardRef<
 
             {/* Message */}
             <div className="mt-5">
-              <label htmlFor="contact-message" className="block font-normal text-[#f5f1e8]/60">
+              <label htmlFor="contact-message" className="block font-normal text-ink/60">
                 Here&rsquo;s my message:
               </label>
               <div className={cn(SMALL, "mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1")}>
@@ -682,7 +682,7 @@ export const SentenceForm = forwardRef<
                     aria-describedby={["message-count", messageError && "message-error"].filter(Boolean).join(" ")}
                     onChange={(e: ChangeEvent<HTMLTextAreaElement>) => set("message", e.target.value)}
                     onBlur={() => values.message && setTouched((t) => ({ ...t, message: true }))}
-                    className="peer block min-h-[96px] w-full resize-none overflow-hidden border-0 bg-transparent px-0 pb-[6px] pt-0 text-[16px] font-normal leading-[1.6] text-[#f5f1e8] placeholder:italic placeholder:text-[#3fcfca]/45 focus:outline-none md:text-[18px]"
+                    className="peer block min-h-[96px] w-full resize-none overflow-hidden border-0 bg-transparent px-0 pb-[6px] pt-0 text-[16px] font-normal leading-[1.6] text-ink placeholder:italic placeholder:text-accent/45 focus:outline-none md:text-[18px]"
                   />
                   <span aria-hidden className={baseLine(!values.message)} />
                   <span
@@ -718,7 +718,7 @@ export const SentenceForm = forwardRef<
                     {status === "progress" && (
                       <motion.span
                         aria-hidden
-                        className="absolute inset-y-0 left-0 w-full origin-left bg-[#0b2524]/20"
+                        className="absolute inset-y-0 left-0 w-full origin-left bg-page/20"
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{ duration: 0.32, ease: "easeInOut" }}
@@ -756,9 +756,9 @@ export const SentenceForm = forwardRef<
               </p>
 
               {/* Small print: divider with 24px above and below. */}
-              <div className={cn(SMALL, "mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-white/10 pt-6")}>
+              <div className={cn(SMALL, "mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-hi/10 pt-6")}>
                 <span>
-                  No email app? Write to <span className="font-semibold text-[#f5f1e8]">{email}</span>
+                  No email app? Write to <span className="font-semibold text-ink">{email}</span>
                 </span>
                 <CopyEmailButton email={email} />
               </div>

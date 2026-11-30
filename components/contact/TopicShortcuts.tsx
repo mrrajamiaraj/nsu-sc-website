@@ -15,18 +15,18 @@ export function TopicShortcuts() {
   return (
     <ul aria-label="Start with a topic" className="grid md:grid-cols-3 md:gap-8">
       {SHORTCUTS.map(({ topic, icon: Icon, title, line }) => (
-        <li key={topic} className="border-t border-white/10">
+        <li key={topic} className="border-t border-hi/10">
           <ToFormButton topic={topic} className="group flex w-full items-start gap-3.5 py-5 text-left">
-            <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-[#3fcfca]" />
+            <Icon aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5 text-[16px] font-semibold text-[#f5f1e8] transition-colors group-hover:text-[#3fcfca] group-focus-visible:text-[#3fcfca]">
+              <span className="flex items-center gap-1.5 text-[16px] font-semibold text-ink transition-colors group-hover:text-accent group-focus-visible:text-accent">
                 {title}
                 <ArrowRight
                   aria-hidden
                   className="h-4 w-4 -translate-x-1.5 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                 />
               </span>
-              <span className="mt-1 block text-[14px] leading-snug text-[#f5f1e8]/60">{line}</span>
+              <span className="mt-1 block text-[14px] leading-snug text-ink/60">{line}</span>
             </span>
           </ToFormButton>
         </li>

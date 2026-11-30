@@ -19,7 +19,7 @@ import { copyText } from "@/lib/clipboard";
 const PRIMARY =
   "group inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#3fcfca] px-7 text-[16px] font-semibold text-[#002e2c] hover:bg-[#6fe0dc]";
 const QUIET =
-  "inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-4 text-[14px] font-semibold text-[#f5f1e8]/85 hover:-translate-y-0.5 hover:border-white/50 hover:text-[#f5f1e8] disabled:opacity-40";
+  "inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hi/20 px-4 text-[14px] font-semibold text-ink/85 hover:-translate-y-0.5 hover:border-hi/50 hover:text-ink disabled:opacity-40";
 
 // ---- Countdown: split-flap days / hours / minutes to a moment.
 
@@ -42,12 +42,12 @@ function Countdown({ to, label }: { to: string; label: string }) {
   ];
   return (
     <div>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">{label}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">{label}</p>
       <div className="mt-2 flex gap-4" role="timer" aria-label={`${d} days, ${h} hours, ${m} minutes`}>
         {cells.map((c) => (
           <div key={c.u} className="flex flex-col items-start">
             <FlapText text={c.v} charset="0123456789" play={now !== null} still={reduce} cycle={false} className="text-[32px] md:text-[40px]" />
-            <span aria-hidden className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/55">
+            <span aria-hidden className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/55">
               {c.u}
             </span>
           </div>
@@ -80,12 +80,12 @@ function CalendarButtons({ event }: { event: HubEvent }) {
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} className="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-lg border border-white/15 bg-[#082120] p-1.5 shadow-xl">
-            <button type="button" onClick={download} className="rounded-md px-3 py-2 text-left text-[14px] hover:bg-white/10">
+          <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }} className="absolute left-0 top-full z-20 mt-2 flex w-56 flex-col rounded-lg border border-hi/15 bg-shade p-1.5 shadow-xl">
+            <button type="button" onClick={download} className="rounded-md px-3 py-2 text-left text-[14px] hover:bg-hi/10">
               Apple / Outlook (.ics)
             </button>
             {google && (
-              <a href={google} target="_blank" rel="noopener noreferrer" className="rounded-md px-3 py-2 text-[14px] hover:bg-white/10">
+              <a href={google} target="_blank" rel="noopener noreferrer" className="rounded-md px-3 py-2 text-[14px] hover:bg-hi/10">
                 Google Calendar
               </a>
             )}
@@ -118,7 +118,7 @@ export function ShareButton({ path, title }: { path: string; title: string }) {
   };
   return (
     <button type="button" onClick={share} className={QUIET} aria-live="polite">
-      {copied ? <Check aria-hidden className="h-4 w-4 text-[#3fcfca]" /> : <Share2 aria-hidden className="h-4 w-4" />}
+      {copied ? <Check aria-hidden className="h-4 w-4 text-accent" /> : <Share2 aria-hidden className="h-4 w-4" />}
       {copied ? "Link copied" : "Share"}
     </button>
   );
@@ -134,15 +134,15 @@ function LiveBoard({ event }: { event: HubEvent }) {
     return () => window.clearInterval(t);
   }, [router]);
   return (
-    <section aria-labelledby="now-heading" className="relative isolate overflow-hidden">
+    <section data-theme="dark" aria-labelledby="now-heading" className="relative isolate overflow-hidden">
       {event.poster && <Image src={event.poster} alt="" fill priority sizes="100vw" placeholder="blur" blurDataURL={BLUR} className="-z-10 object-cover" />}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#071a19] via-[#071a19]/85 to-[#071a19]/40" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-well via-well/85 to-well/40" />
       <div className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         <StatusMark status="live" className="text-[15px]" />
-        <h1 id="now-heading" className="mt-4 max-w-4xl text-[52px] !font-extrabold leading-[0.9] text-[#f5f1e8] md:text-[96px]">
+        <h1 id="now-heading" className="mt-4 max-w-4xl text-[52px] !font-extrabold leading-[0.9] text-ink md:text-[96px]">
           {event.name}
         </h1>
-        <p className="mt-5 text-[17px] text-[#f5f1e8]/80">{[dateRange(event), event.venue].filter(Boolean).join(" · ")}</p>
+        <p className="mt-5 text-[17px] text-ink/80">{[dateRange(event), event.venue].filter(Boolean).join(" · ")}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Magnetic>
             <Link href={eventHref(event)} data-haptic className={PRIMARY}>
@@ -182,8 +182,8 @@ function UpcomingBoard({ events }: { events: HubEvent[] }) {
   const hero = useRef<HTMLElement>(null);
   const inView = useInView(hero, { amount: 0.2 });
   return (
-    <section ref={hero} aria-labelledby="now-heading" className="mx-auto max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-14">
-      <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#3fcfca]/80">Events · What&rsquo;s next</p>
+    <section data-theme="dark" ref={hero} aria-labelledby="now-heading" className="mx-auto max-w-[1280px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-14">
+      <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent/80">Events · What&rsquo;s next</p>
       {events.length > 1 && (
         <div role="tablist" aria-label="Upcoming events" className="mt-4 flex flex-wrap gap-1">
           {events.map((x, i) => (
@@ -193,7 +193,7 @@ function UpcomingBoard({ events }: { events: HubEvent[] }) {
               role="tab"
               aria-selected={i === active}
               onClick={() => setActive(i)}
-              className={cn("relative px-3 py-2 font-display text-[20px] font-extrabold uppercase", i === active ? "text-[#3fcfca]" : "text-[#f5f1e8]/55 hover:text-[#f5f1e8]")}
+              className={cn("relative px-3 py-2 font-display text-[20px] font-extrabold uppercase", i === active ? "text-accent" : "text-ink/55 hover:text-ink")}
             >
               {x.code}
               {i === active && <motion.span layoutId="now-tab" aria-hidden className="absolute inset-x-3 bottom-0 h-[2px] bg-[#3fcfca]" />}
@@ -207,20 +207,20 @@ function UpcomingBoard({ events }: { events: HubEvent[] }) {
         </div>
         <div className="lg:col-span-7">
           <StatusMark status={e.status} />
-          <h1 id="now-heading" className="mt-3 text-[48px] !font-extrabold leading-[0.9] text-[#f5f1e8] md:text-[80px]">
+          <h1 id="now-heading" className="mt-3 text-[48px] !font-extrabold leading-[0.9] text-ink md:text-[80px]">
             {e.name}
           </h1>
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 text-[15px] sm:grid-cols-3">
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Dates</dt>
-              <dd className="mt-1 text-[#f5f1e8]">{dateRange(e) ?? "To be announced"}</dd>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Dates</dt>
+              <dd className="mt-1 text-ink">{dateRange(e) ?? "To be announced"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Venue</dt>
-              <dd className="mt-1 text-[#f5f1e8]">{e.venue ?? "To be announced"}</dd>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Venue</dt>
+              <dd className="mt-1 text-ink">{e.venue ?? "To be announced"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Sport</dt>
+              <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Sport</dt>
               <dd className="mt-1">
                 <SportType event={e} className="text-[14px] normal-case tracking-normal" />
               </dd>

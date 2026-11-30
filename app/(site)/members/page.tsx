@@ -31,16 +31,16 @@ export default async function MembersPage() {
 
   if (!panel) {
     return (
-      <div className="contact-page -mt-28 bg-[#0b2524] pb-24 pt-40 text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="contact-page -mt-28 bg-page pb-24 pt-40 text-ink [font-family:var(--font-home),system-ui,sans-serif]">
         <div className="mx-auto max-w-[1200px] px-4 md:px-6 lg:px-8">
           <h1 className="text-[56px] !leading-[0.9] md:text-[88px]">The panel</h1>
-          <p className="mt-4 max-w-xl text-[18px] text-[#f5f1e8]/70">
+          <p className="mt-4 max-w-xl text-[18px] text-ink/70">
             The new panel will appear here once it&rsquo;s announced. Until then, meet{" "}
-            <Link href="/alumni" className="font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+            <Link href="/alumni" className="font-semibold text-accent underline-offset-4 hover:underline">
               past panels
             </Link>{" "}
             or{" "}
-            <Link href="/contact" className="font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+            <Link href="/contact" className="font-semibold text-accent underline-offset-4 hover:underline">
               contact the club
             </Link>
             .
@@ -65,7 +65,7 @@ export default async function MembersPage() {
 
   return (
     <HomeMotionConfig>
-      <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-20 pt-28 text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="-mt-28 overflow-x-clip bg-page pb-20 pt-28 text-ink [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
           <AlbumFromUrl people={people} year={yearOf(panel.name)} />
         </ContactStage>

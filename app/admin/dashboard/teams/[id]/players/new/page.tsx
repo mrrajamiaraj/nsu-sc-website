@@ -7,7 +7,7 @@ export default async function NewPlayerPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Add Player</h1>
+      <h1 className="text-2xl font-bold text-hi">Add Player</h1>
       <GlassCard className="mt-6">
         <PlayerForm action={createPlayer.bind(null, id)} />
       </GlassCard>

@@ -42,10 +42,10 @@ export function Records({ rec }: { rec: Rec }) {
 
   return (
     <section ref={ref} aria-labelledby="records-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
-      <h2 id="records-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8]">
+      <h2 id="records-heading" className="text-[40px] !font-extrabold leading-none text-ink">
         Records &amp; numbers
       </h2>
-      <div className={cn("mt-8 grid grid-cols-2 border-y border-white/10 md:grid-cols-3", stats.length > 3 && "lg:grid-cols-6")}>
+      <div className={cn("mt-8 grid grid-cols-2 border-y border-hi/10 md:grid-cols-3", stats.length > 3 && "lg:grid-cols-6")}>
         {stats.map((s, i) => (
           <div
             key={s.label}
@@ -54,21 +54,21 @@ export function Records({ rec }: { rec: Rec }) {
             onPointerLeave={() => s.breakdown && setOpen(false)}
             onFocus={() => s.breakdown && setOpen(true)}
             onBlur={() => s.breakdown && setOpen(false)}
-            className="relative border-white/10 px-5 py-7 hover:bg-white/[0.03] [&:not(:last-child)]:border-r"
+            className="relative border-hi/10 px-5 py-7 hover:bg-hi/[0.03] [&:not(:last-child)]:border-r"
           >
             <span className="sr-only">
               {s.v} {s.label}
             </span>
             <FlapText text={String(s.v)} charset="0123456789" play={play} still={reduce} delay={i * 140} className="text-[40px] md:text-[52px]" />
-            <span aria-hidden className="mt-3 block text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/70">
+            <span aria-hidden className="mt-3 block text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/70">
               {s.label}
             </span>
             {s.breakdown && (
-              <ul className={cn("mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] transition-[opacity,max-height] duration-300 md:absolute md:left-0 md:top-full md:z-20 md:mt-0 md:w-72 md:rounded-b-lg md:border md:border-white/15 md:bg-[#082120] md:p-3", open ? "opacity-100" : "md:pointer-events-none md:opacity-0")}>
+              <ul className={cn("mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] transition-[opacity,max-height] duration-300 md:absolute md:left-0 md:top-full md:z-20 md:mt-0 md:w-72 md:rounded-b-lg md:border md:border-hi/15 md:bg-shade md:p-3", open ? "opacity-100" : "md:pointer-events-none md:opacity-0")}>
                 {rec.bySport.map(([sport, n]) => (
-                  <li key={sport} className="flex justify-between gap-2 text-[#f5f1e8]/80">
+                  <li key={sport} className="flex justify-between gap-2 text-ink/80">
                     <span>{sport}</span>
-                    <span className="tabular-nums text-[#3fcfca]">{n}</span>
+                    <span className="tabular-nums text-accent">{n}</span>
                   </li>
                 ))}
               </ul>
@@ -78,15 +78,15 @@ export function Records({ rec }: { rec: Rec }) {
       </div>
       {rec.leaders.length > 0 && (
         <div className="mt-10 max-w-xl">
-          <h3 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">Most titles</h3>
+          <h3 className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">Most titles</h3>
           <ol className="mt-3 space-y-2">
             {rec.leaders.map(([name, n]) => (
               <li key={name} className="grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)_2rem] items-center gap-3 text-[15px]">
-                <span className="truncate text-[#f5f1e8]">{name}</span>
-                <span className="h-2 overflow-hidden rounded-full bg-white/10">
+                <span className="truncate text-ink">{name}</span>
+                <span className="h-2 overflow-hidden rounded-full bg-hi/10">
                   <motion.span className="block h-full rounded-full bg-[#3fcfca]" initial={{ width: 0 }} animate={{ width: play ? `${(n / top) * 100}%` : 0 }} transition={{ duration: reduce ? 0 : 0.8 }} />
                 </span>
-                <span className="text-right tabular-nums text-[#f5f1e8]/70">{n}</span>
+                <span className="text-right tabular-nums text-ink/70">{n}</span>
               </li>
             ))}
           </ol>
@@ -100,12 +100,12 @@ export function Records({ rec }: { rec: Rec }) {
 export function HostCta({ partners }: { partners: { name: string; logo: string }[] }) {
   return (
     <section aria-labelledby="host-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
-      <div className="grid gap-8 border-t border-white/15 pt-12 lg:grid-cols-12 lg:items-end">
+      <div className="grid gap-8 border-t border-hi/15 pt-12 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-6">
-          <h2 id="host-heading" className="text-[40px] !font-extrabold leading-[0.95] text-[#f5f1e8] md:text-[56px]">
+          <h2 id="host-heading" className="text-[40px] !font-extrabold leading-[0.95] text-ink md:text-[56px]">
             Want to host or sponsor an event?
           </h2>
-          <Link href="/contact?topic=partnership#contact-form" className="group mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full border-2 border-[#f5f1e8]/70 px-6 text-[16px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10">
+          <Link href="/contact?topic=partnership#contact-form" className="group mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-full border-2 border-ink/70 px-6 text-[16px] font-semibold text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-hi/10">
             Partner with us
             <ArrowRight aria-hidden className="h-5 w-5 transition-transform group-hover:translate-x-1" />
           </Link>
@@ -151,15 +151,15 @@ export function PlayCta({ sports, club }: { sports: { key: string; label: string
   const primary = "group inline-flex min-h-[56px] items-stretch drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5";
   return (
     <section aria-labelledby="play-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
-      <div className="border-t border-white/15 pt-12 lg:grid lg:grid-cols-12 lg:gap-10">
+      <div className="border-t border-hi/15 pt-12 lg:grid lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
-          <h2 id="play-heading" className="text-[44px] !font-extrabold leading-[0.92] text-[#f5f1e8] md:text-[72px]">
+          <h2 id="play-heading" className="text-[44px] !font-extrabold leading-[0.92] text-ink md:text-[72px]">
             Want to play in the next one?
           </h2>
-          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#f5f1e8]/75">{club.body}</p>
+          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-ink/75">{club.body}</p>
         </div>
         <div className="mt-8 lg:col-span-5 lg:mt-2">
-          <p id="play-sport" className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">
+          <p id="play-sport" className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">
             Your sport
           </p>
           <div role="radiogroup" aria-labelledby="play-sport" className="mt-3 flex flex-wrap gap-2">
@@ -171,7 +171,7 @@ export function PlayCta({ sports, club }: { sports: { key: string; label: string
                 aria-checked={sport === s.key}
                 title={s.label}
                 onClick={() => setSport(s.key)}
-                className={cn("group flex h-14 w-14 items-center justify-center rounded-xl border", sport === s.key ? "border-[#3fcfca] bg-[#3fcfca]/10 text-[#3fcfca]" : "border-white/15 text-[#f5f1e8]/65 hover:border-white/40 hover:text-[#f5f1e8]")}
+                className={cn("group flex h-14 w-14 items-center justify-center rounded-xl border", sport === s.key ? "border-accent bg-accent/10 text-accent" : "border-hi/15 text-ink/65 hover:border-hi/40 hover:text-ink")}
               >
                 <SportIcon aria-hidden sport={s.label} className="h-6 w-6 transition-transform group-hover:scale-110" />
                 <span className="sr-only">{s.label}</span>
@@ -191,7 +191,7 @@ export function PlayCta({ sports, club }: { sports: { key: string; label: string
                 </Link>
               )}
             </Magnetic>
-            <Link href={`/teams?sport=${sport}`} className="inline-flex min-h-[56px] items-center justify-center rounded-full border-2 border-[#f5f1e8]/70 px-7 text-[16px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10">
+            <Link href={`/teams?sport=${sport}`} className="inline-flex min-h-[56px] items-center justify-center rounded-full border-2 border-ink/70 px-7 text-[16px] font-semibold text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-hi/10">
               {label ? `${label} squads` : "Browse the squads"}
             </Link>
           </div>

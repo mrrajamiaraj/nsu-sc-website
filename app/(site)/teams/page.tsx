@@ -40,12 +40,12 @@ export default async function TeamsPage() {
 
   return (
     <HomeMotionConfig>
-      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
+      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage ring="photos">
           <TeamsPlayers>
             <OrbitHero groups={groups} crest={crest} athletes={athletes} squads={squadCount} titles={titleCount(achievements)} />
             <SquadsFromUrl groups={groups} signup={{ open: club.open, formUrl: club.formUrl }} club={club}>
-              {groups.length === 0 && <p className="mx-auto max-w-[1280px] px-4 text-[#f5f1e8]/60 sm:px-6 lg:px-8">No squads have been added yet.</p>}
+              {groups.length === 0 && <p className="mx-auto max-w-[1280px] px-4 text-ink/60 sm:px-6 lg:px-8">No squads have been added yet.</p>}
             </SquadsFromUrl>
           </TeamsPlayers>
         </ContactStage>

@@ -114,7 +114,7 @@ export function ProfileDrawer({
             aria-label="Close profile"
             tabIndex={-1}
             onClick={close}
-            className="absolute inset-0 h-full w-full cursor-default bg-[#071a19]/70 backdrop-blur-[2px]"
+            className="absolute inset-0 h-full w-full cursor-default bg-well/70 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -128,11 +128,11 @@ export function ProfileDrawer({
             onKeyDown={onKeyDown}
             {...(reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : sheet)}
             transition={reduce ? { duration: 0.15 } : { duration: 0.42, ease: EASE }}
-            className="contact-page absolute inset-x-0 bottom-0 flex [font-family:var(--font-home),system-ui,sans-serif] max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl border-t border-white/10 bg-[#0b2524] text-[#f5f1e8] shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
+            className="contact-page absolute inset-x-0 bottom-0 flex [font-family:var(--font-home),system-ui,sans-serif] max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
           >
             {/* Bar: position in the squad, previous / next, close. */}
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">
+            <div className="flex items-center justify-between gap-3 border-b border-hi/10 px-4 py-3">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">
                 {heading ?? squadLabel} · {index + 1} / {people.length}
               </p>
               <div className="flex items-center gap-1.5">
@@ -140,14 +140,14 @@ export function ProfileDrawer({
                   type="button"
                   onClick={() => step(-1)}
                   aria-label="Previous player"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 hover:bg-white/10"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-hi/15 hover:bg-hi/10"
                 >
                   <ArrowLeft aria-hidden className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next player" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 hover:bg-white/10">
+                <button type="button" onClick={() => step(1)} aria-label="Next player" className="flex h-10 w-10 items-center justify-center rounded-full border border-hi/15 hover:bg-hi/10">
                   <ArrowRight aria-hidden className="h-4 w-4" />
                 </button>
-                <button ref={closeBtn} type="button" onClick={close} aria-label="Close profile" className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+                <button ref={closeBtn} type="button" onClick={close} aria-label="Close profile" className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-hi/10 hover:bg-hi/20">
                   <X aria-hidden className="h-4 w-4" />
                 </button>
               </div>
@@ -157,14 +157,14 @@ export function ProfileDrawer({
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={current.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0.15 : 0.2 }}>
                   {/* Stage */}
-                  <div className="relative aspect-[5/4] overflow-hidden bg-gradient-to-b from-[#0f302e] to-[#13312d]">
-                    <span aria-hidden className="pointer-events-none absolute -right-2 top-2 select-none font-display text-[200px] font-extrabold leading-[0.8] text-[#f5f1e8]/[0.07]">
+                  <div className="relative aspect-[5/4] overflow-hidden bg-gradient-to-b from-raised to-surface-2">
+                    <span aria-hidden className="pointer-events-none absolute -right-2 top-2 select-none font-display text-[200px] font-extrabold leading-[0.8] text-ink/[0.07]">
                       {current.number ?? current.mark}
                     </span>
                     <motion.div layoutId={flyFrom} className="absolute inset-0" transition={{ duration: 0.5, ease: EASE }}>
                       <Cutout person={current} boxRatio={5 / 4} fill={0.9} sizes="480px" alt={current.name} />
                       {!current.photo && (
-                        <span aria-hidden className="absolute inset-0 flex items-center justify-center pt-[18%] font-display text-[72px] font-extrabold text-[#f5f1e8]/30">
+                        <span aria-hidden className="absolute inset-0 flex items-center justify-center pt-[18%] font-display text-[72px] font-extrabold text-ink/30">
                           {initials(current.name)}
                         </span>
                       )}
@@ -172,7 +172,7 @@ export function ProfileDrawer({
                   </div>
 
                   <div className="px-5 pb-8 pt-6 sm:px-6">
-                    <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-[#3fcfca]/85">
+                    <p className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.18em] text-accent/85">
                       {eyebrow ? (
                         eyebrow(current)
                       ) : (
@@ -183,7 +183,7 @@ export function ProfileDrawer({
                         </>
                       )}
                     </p>
-                    <h2 id="profile-name" className={cn("mt-2 font-display text-[40px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8]", nameClassName)}>
+                    <h2 id="profile-name" className={cn("mt-2 font-display text-[40px] font-extrabold uppercase leading-[0.95] text-ink", nameClassName)}>
                       {current.name}
                     </h2>
 
@@ -191,35 +191,35 @@ export function ProfileDrawer({
                       details(current)
                     ) : (
                       <>
-                        <dl className="mt-6 grid grid-cols-2 border-y border-white/10">
-                          <div className="border-r border-white/10 py-3 pr-3">
-                            <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{current.group === "Officials" ? "Role" : "Position"}</dt>
+                        <dl className="mt-6 grid grid-cols-2 border-y border-hi/10">
+                          <div className="border-r border-hi/10 py-3 pr-3">
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">{current.group === "Officials" ? "Role" : "Position"}</dt>
                             <dd className="mt-1 text-[15px] font-medium">{current.role ?? "To be confirmed"}</dd>
                           </div>
                           <div className="py-3 pl-4">
-                            <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Squad</dt>
+                            <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Squad</dt>
                             <dd className="mt-1 text-[15px] font-medium">{squadLabel}</dd>
                           </div>
                         </dl>
 
                         {current.group !== "Officials" && (
                           <div className="mt-6">
-                            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">Stats</h3>
-                            <p className="mt-2 text-[14px] text-[#f5f1e8]/60">Stats coming soon.</p>
+                            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Stats</h3>
+                            <p className="mt-2 text-[14px] text-ink/60">Stats coming soon.</p>
                           </div>
                         )}
 
-                        {current.bio && <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-[#f5f1e8]/80">{current.bio}</p>}
+                        {current.bio && <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-ink/80">{current.bio}</p>}
 
                         {honours.length > 0 && current.group !== "Officials" && (
                           <div className="mt-6">
-                            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/50">{honoursTitle}</h3>
+                            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">{honoursTitle}</h3>
                             <ul className="mt-3 flex flex-wrap gap-2">
                               {honours.map((h) => (
                                 <li key={h.id}>
                                   <Link
                                     href={h.href}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[13px] hover:border-[#3fcfca] hover:text-[#3fcfca]"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-hi/15 px-3 py-1.5 text-[13px] hover:border-accent hover:text-accent"
                                   >
                                     <Trophy aria-hidden className="h-3.5 w-3.5" />
                                     {h.title}
@@ -241,7 +241,7 @@ export function ProfileDrawer({
                                     href={link.href}
                                     target={link.key === "facebook" ? "_blank" : undefined}
                                     rel={link.key === "facebook" ? "noopener noreferrer" : undefined}
-                                    className={cn("inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 px-4 text-[14px] hover:-translate-y-0.5 hover:bg-white/10")}
+                                    className={cn("inline-flex min-h-[40px] items-center gap-2 rounded-full border border-hi/15 px-4 text-[14px] hover:-translate-y-0.5 hover:bg-hi/10")}
                                   >
                                     <Icon className="h-4 w-4" />
                                     {meta.label}

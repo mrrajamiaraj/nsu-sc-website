@@ -34,10 +34,10 @@ function Gallery({ photos, open, start, onClose }: { photos: VisitPhoto[]; open:
         if (e.key === "ArrowLeft") go(-1);
       }}
     >
-      <h2 id="visit-gallery-title" className="pr-14 text-[22px] !font-extrabold leading-none text-[#f5f1e8]">
+      <h2 id="visit-gallery-title" className="pr-14 text-[22px] !font-extrabold leading-none text-ink">
         Around the club
       </h2>
-      <p className="mt-1 text-[14px] text-[#f5f1e8]/60">
+      <p className="mt-1 text-[14px] text-ink/60">
         {photo.caption} · {index + 1} of {photos.length}
       </p>
       <div
@@ -56,15 +56,15 @@ function Gallery({ photos, open, start, onClose }: { photos: VisitPhoto[]; open:
       </div>
       {photos.length > 1 && (
         <div className="mt-4 flex items-center justify-between">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] hover:bg-white/10">
+          <button type="button" onClick={() => go(-1)} aria-label="Previous photo" className="flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 text-ink hover:bg-hi/10">
             <ArrowLeft aria-hidden className="h-5 w-5" />
           </button>
           <div className="flex gap-2" aria-hidden>
             {photos.map((p, i) => (
-              <span key={p.src} className={cn("h-1.5 w-6 rounded-full transition-colors", i === index ? "bg-[#3fcfca]" : "bg-white/20")} />
+              <span key={p.src} className={cn("h-1.5 w-6 rounded-full transition-colors", i === index ? "bg-[#3fcfca]" : "bg-hi/20")} />
             ))}
           </div>
-          <button type="button" onClick={() => go(1)} aria-label="Next photo" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] hover:bg-white/10">
+          <button type="button" onClick={() => go(1)} aria-label="Next photo" className="flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 text-ink hover:bg-hi/10">
             <ArrowRight aria-hidden className="h-5 w-5" />
           </button>
         </div>
@@ -87,7 +87,7 @@ export function VisitUs({ photos }: { photos: VisitPhoto[] }) {
       value: (
         <>
           North South University, Bashundhara R/A, Dhaka 1229
-          {clubRoom && <span className="mt-1 block text-[#f5f1e8]/75">Club room: {clubRoom}</span>}
+          {clubRoom && <span className="mt-1 block text-ink/75">Club room: {clubRoom}</span>}
         </>
       ),
     },
@@ -101,7 +101,7 @@ export function VisitUs({ photos }: { photos: VisitPhoto[] }) {
         <ol className="space-y-1.5">
           {steps.map((step, i) => (
             <li key={step} className="flex items-baseline gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#3fcfca] text-[12px] font-bold text-[#3fcfca]">{i + 1}</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-accent text-[12px] font-bold text-accent">{i + 1}</span>
               {step}
             </li>
           ))}
@@ -112,18 +112,18 @@ export function VisitUs({ photos }: { photos: VisitPhoto[] }) {
   return (
     <div className="grid gap-10 md:grid-cols-12 md:gap-12">
       <div className="md:col-span-6">
-        <h2 id="visit-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8]">
+        <h2 id="visit-heading" className="text-[40px] !font-extrabold leading-none text-ink">
           Visit us
         </h2>
         <dl className="mt-8">
           {rows.map((row) => (
-            <div key={row.label} className="grid gap-1 border-t border-white/10 py-4 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-6">
-              <dt className="text-[14px] text-[#f5f1e8]/60">{row.label}</dt>
-              <dd className="text-[16px] leading-relaxed text-[#f5f1e8]">{row.value}</dd>
+            <div key={row.label} className="grid gap-1 border-t border-hi/10 py-4 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:gap-6">
+              <dt className="text-[14px] text-ink/60">{row.label}</dt>
+              <dd className="text-[16px] leading-relaxed text-ink">{row.value}</dd>
             </div>
           ))}
         </dl>
-        <a href={MAPS} target="_blank" rel="noopener noreferrer" className="group mt-3 inline-flex min-h-[44px] items-center gap-1 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+        <a href={MAPS} target="_blank" rel="noopener noreferrer" className="group mt-3 inline-flex min-h-[44px] items-center gap-1 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
           Open in Google Maps
           <ArrowUpRight aria-hidden className="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           <span className="sr-only">(opens Google Maps)</span>
@@ -140,12 +140,12 @@ export function VisitUs({ photos }: { photos: VisitPhoto[] }) {
             <Image src={lead.src} alt={lead.caption} fill sizes="(min-width: 768px) 560px, 100vw" className="object-cover grayscale transition-[filter,transform] duration-500 group-hover:scale-[1.02] group-hover:grayscale-0 motion-reduce:transition-[filter]" />
             {/* Teal duotone that lifts on hover. */}
             <span aria-hidden className="absolute inset-0 bg-[#3fcfca] mix-blend-multiply transition-opacity duration-500 [opacity:0.45] group-hover:opacity-0 group-focus-visible:opacity-0" />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-[#0b2524]/85 px-3 py-1 text-[12px] font-semibold text-[#f5f1e8]">
+            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-page/85 px-3 py-1 text-[12px] font-semibold text-ink">
               <Expand aria-hidden className="h-3.5 w-3.5" />
               {photos.length > 1 ? `${photos.length} photos` : "View"}
             </span>
           </button>
-          <figcaption className="mt-3 text-[14px] text-[#f5f1e8]/60">{lead.caption}</figcaption>
+          <figcaption className="mt-3 text-[14px] text-ink/60">{lead.caption}</figcaption>
         </figure>
       )}
       {lead && <Gallery photos={photos} open={gallery} start={0} onClose={() => setGallery(false)} />}

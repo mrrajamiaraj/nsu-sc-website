@@ -33,7 +33,7 @@ function useMedia(query: string) {
 
 function TextLink({ href, children, external }: { href: string; children: React.ReactNode; external?: boolean }) {
   const className =
-    "group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none";
+    "group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none";
   const inner = (
     <>
       {children}
@@ -87,11 +87,11 @@ function BoardClock({ still }: { still: boolean }) {
   const [hh, mm] = (time ?? "--:--").split(":");
   return (
     <div className="flex flex-col items-end gap-1">
-      <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#f5f1e8]/60">Dhaka</span>
+      <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-ink/60">Dhaka</span>
       <time className="flex items-center gap-1 text-[22px]">
         <span className="sr-only">Dhaka time </span>
         <FlapText text={hh} cycle={false} still={still} />
-        <span aria-hidden className="font-mono font-bold text-[#f5f1e8]/60">:</span>
+        <span aria-hidden className="font-mono font-bold text-ink/60">:</span>
         <FlapText text={mm} cycle={false} still={still} />
       </time>
     </div>
@@ -111,7 +111,7 @@ function TrophySketch({ draw }: { draw: boolean }) {
     "M9.6 17.1l-.9 3.3",
   ];
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-9 w-9 text-[#3fcfca]" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 24 24" className="h-9 w-9 text-accent" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round">
       {paths.map((d, i) => (
         <motion.path
           key={i}
@@ -130,7 +130,7 @@ function Champions({ event, reduce }: { event: BoardEvent; reduce: boolean }) {
     <div>
       <div className="flex items-center gap-3">
         <TrophySketch draw={!reduce} />
-        <h3 className="font-display text-3xl font-extrabold uppercase leading-none text-[#f5f1e8]">Champions</h3>
+        <h3 className="font-display text-3xl font-extrabold uppercase leading-none text-ink">Champions</h3>
       </div>
       {event.champions.length > 0 ? (
         <dl className="mt-5 grid gap-x-10 gap-y-4 sm:grid-cols-2">
@@ -141,13 +141,13 @@ function Champions({ event, reduce }: { event: BoardEvent; reduce: boolean }) {
               animate={{ clipPath: "inset(0 0% 0 0)" }}
               transition={{ duration: 0.55, delay: 0.15 + i * 0.08, ease: [0.3, 0.7, 0.2, 1] }}
             >
-              <dt className="text-[13px] text-[#f5f1e8]/60">{row.category}</dt>
-              <dd className="mt-0.5 break-words font-display text-2xl font-extrabold uppercase leading-tight text-[#f5f1e8]">{row.names}</dd>
+              <dt className="text-[13px] text-ink/60">{row.category}</dt>
+              <dd className="mt-0.5 break-words font-display text-2xl font-extrabold uppercase leading-tight text-ink">{row.names}</dd>
             </motion.div>
           ))}
         </dl>
       ) : (
-        <p className="mt-4 text-[15px] text-[#f5f1e8]/70">Results for this event haven&rsquo;t been published yet.</p>
+        <p className="mt-4 text-[15px] text-ink/70">Results for this event haven&rsquo;t been published yet.</p>
       )}
     </div>
   );
@@ -171,7 +171,7 @@ function Countdown({ startsAt, still }: { startsAt: string; still: boolean }) {
   }, [startsAt]);
 
   const when = new Date(startsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
-  if (parts === null) return <p className="font-display text-3xl font-extrabold uppercase text-[#f5f1e8]">Under way</p>;
+  if (parts === null) return <p className="font-display text-3xl font-extrabold uppercase text-ink">Under way</p>;
   const shown = parts ?? ["--", "--", "--", "--"];
   const labels = ["days", "hrs", "min", "sec"];
   return (
@@ -180,10 +180,10 @@ function Countdown({ startsAt, still }: { startsAt: string; still: boolean }) {
       <div aria-hidden className="flex items-start gap-2 text-[26px] sm:gap-3 sm:text-[34px]">
         {shown.map((value, i) => (
           <div key={labels[i]} className="flex items-start gap-2 sm:gap-3">
-            {i > 0 && <span className="pt-[0.15em] font-mono font-bold text-[#f5f1e8]/50">:</span>}
+            {i > 0 && <span className="pt-[0.15em] font-mono font-bold text-ink/50">:</span>}
             <div className="flex flex-col items-center gap-1.5">
               <FlapText text={value} cycle={false} still={still} />
-              <span className="text-[11px] font-medium tracking-[0.12em] text-[#f5f1e8]/60">{labels[i]}</span>
+              <span className="text-[11px] font-medium tracking-[0.12em] text-ink/60">{labels[i]}</span>
             </div>
           </div>
         ))}
@@ -199,11 +199,11 @@ function Details({ event, reduce }: { event: BoardEvent; reduce: boolean }) {
 
       {event.status === "upcoming" && (
         <div className="flex flex-col gap-5">
-          <h3 className="font-display text-3xl font-extrabold uppercase leading-none text-[#f5f1e8]">Kick-off in</h3>
+          <h3 className="font-display text-3xl font-extrabold uppercase leading-none text-ink">Kick-off in</h3>
           {event.startsAt ? (
             <Countdown startsAt={event.startsAt} still={reduce} />
           ) : (
-            <p className="text-[15px] text-[#f5f1e8]/70">The date hasn&rsquo;t been announced yet.</p>
+            <p className="text-[15px] text-ink/70">The date hasn&rsquo;t been announced yet.</p>
           )}
           {event.registerUrl && (
             <a href={event.registerUrl} target="_blank" rel="noopener noreferrer" className={cn(btnAccent, "self-start")}>
@@ -216,20 +216,20 @@ function Details({ event, reduce }: { event: BoardEvent; reduce: boolean }) {
 
       {event.status === "live" && (
         <div className="flex flex-col gap-3">
-          <h3 className="flex items-center gap-3 font-display text-3xl font-extrabold uppercase leading-none text-[#f5f1e8]">
+          <h3 className="flex items-center gap-3 font-display text-3xl font-extrabold uppercase leading-none text-ink">
             <span aria-hidden className="relative flex h-3 w-3">
               <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 motion-safe:animate-ping" />
               <span className="relative inline-flex h-3 w-3 rounded-full bg-[#3fcfca]" />
             </span>
             Live now
           </h3>
-          {event.stage && <p className="text-[15px] text-[#f5f1e8]/80">{event.stage}</p>}
+          {event.stage && <p className="text-[15px] text-ink/80">{event.stage}</p>}
           <TextLink href={event.href}>Follow live</TextLink>
         </div>
       )}
 
       {event.status !== "live" && (
-        <div className="border-t border-white/10 pt-2">
+        <div className="border-t border-hi/10 pt-2">
           <TextLink href={event.href}>{event.status === "finished" ? "Full results & photos" : "Event details"}</TextLink>
         </div>
       )}
@@ -280,11 +280,11 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
   };
 
   return (
-    <section
+    <section data-theme="dark"
       ref={section}
       id="matchday"
       aria-labelledby="board-heading"
-      className="grain grain-faint relative scroll-mt-24 overflow-hidden bg-[#0d2b2a] py-20 text-[#f5f1e8]"
+      className="grain grain-faint relative scroll-mt-24 overflow-hidden bg-[#0d2b2a] py-20 text-ink"
     >
       <div className="relative mx-auto max-w-[1280px] px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -295,11 +295,11 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
               whileInView="shown"
               viewport={{ once: true, amount: 0.5 }}
               transition={{ staggerChildren: 0.09 }}
-              className="text-5xl !font-extrabold uppercase leading-none text-[#f5f1e8] sm:text-[64px]"
+              className="text-5xl !font-extrabold uppercase leading-none text-ink sm:text-[64px]"
             >
               <WordsUp text="Matchday board" />
             </motion.h2>
-            <p className="mt-3 text-[15px] text-[#f5f1e8]/60">Everything happening at NSU SC</p>
+            <p className="mt-3 text-[15px] text-ink/60">Everything happening at NSU SC</p>
           </div>
           <div className="flex items-end gap-5">
             <BoardClock still={flapsStill} />
@@ -310,7 +310,7 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
                 aria-pressed={sound}
                 aria-label="Board flip sound"
                 title={sound ? "Sound on" : "Sound off"}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8]/80 transition hover:bg-white/10 hover:text-[#f5f1e8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 text-ink/80 transition hover:bg-hi/10 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 {sound ? <Volume2 aria-hidden className="h-[18px] w-[18px]" /> : <VolumeX aria-hidden className="h-[18px] w-[18px]" />}
               </button>
@@ -329,7 +329,7 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
             transition={{ y: { type: "spring", stiffness: 260, damping: 13 }, opacity: { duration: 0.2 } }}
           >
             <PosterStack events={events} active={active} swipe={phone} onSelect={select} />
-            {phone && n > 1 && <p className="mt-6 text-center text-[13px] text-[#f5f1e8]/60">Swipe the poster to change event</p>}
+            {phone && n > 1 && <p className="mt-6 text-center text-[13px] text-ink/60">Swipe the poster to change event</p>}
           </motion.div>
 
           <div className="min-w-0 lg:col-span-7">
@@ -342,9 +342,9 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
               }}
               onFocus={() => setFocused(true)}
               onBlur={onBlur}
-              className="overflow-hidden rounded-lg bg-[#0b2524]"
+              className="overflow-hidden rounded-lg bg-page"
             >
-              <ul className="divide-y divide-white/10 [perspective:900px]">
+              <ul className="divide-y divide-hi/10 [perspective:900px]">
                 {events.map((item, i) => {
                   const isActive = i === active;
                   const label = [STATUS_LABEL[item.status], item.dateLabel === "TBA" ? "date to be announced" : item.dateLabel, item.name, item.venue]
@@ -375,7 +375,7 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
                         aria-pressed={isActive}
                         aria-controls="matchday-details"
                         className={cn(
-                          "relative flex w-full flex-col gap-2.5 px-4 py-4 text-left transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3fcfca] sm:grid sm:grid-cols-[7.25rem_minmax(0,1fr)] sm:gap-x-5 sm:px-5 sm:py-5",
+                          "relative flex w-full flex-col gap-2.5 px-4 py-4 text-left transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:grid sm:grid-cols-[7.25rem_minmax(0,1fr)] sm:gap-x-5 sm:px-5 sm:py-5",
                           isActive ? "opacity-100" : "opacity-50 hover:opacity-80",
                         )}
                       ><span className="sr-only">{label} </span>

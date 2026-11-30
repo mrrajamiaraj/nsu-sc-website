@@ -66,10 +66,10 @@ export function Poster({
     (e.currentTarget.querySelectorAll<HTMLButtonElement>("button")[Math.min(next, THUMBS - 1)] ?? null)?.focus();
   };
 
-  if (!photo) return <div className="aspect-[4/5] w-full rounded-[10px] bg-[#0f302e]" />;
+  if (!photo) return <div className="aspect-[4/5] w-full rounded-[10px] bg-raised" />;
 
   return (
-    <div>
+    <div data-theme="dark">
       <div className="[perspective:1100px]">
         <motion.button
           type="button"
@@ -109,7 +109,7 @@ export function Poster({
           {rich && <motion.span aria-hidden className={cn("pointer-events-none absolute inset-0 transition-opacity duration-300", hover ? "opacity-100" : "opacity-0")} style={{ backgroundImage: sheen }} />}
           <span
             aria-hidden
-            className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#0b2524]/80 text-[#f5f1e8] opacity-80 transition group-hover:opacity-100 group-focus-visible:opacity-100 md:opacity-0"
+            className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-hi/25 bg-page/80 text-ink opacity-80 transition group-hover:opacity-100 group-focus-visible:opacity-100 md:opacity-0"
           >
             <Expand className="h-4 w-4" />
           </span>
@@ -132,11 +132,11 @@ export function Poster({
                 onClick={() => (more ? onOpen(i) : onSelect(i))}
                 className={cn(
                   "relative aspect-square w-[18%] max-w-[72px] overflow-hidden rounded-md border-2 transition hover:-translate-y-0.5",
-                  selected === i && !more ? "border-[#3fcfca]" : "border-transparent opacity-70 hover:opacity-100",
+                  selected === i && !more ? "border-accent" : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
                 <Image src={p.src} alt="" fill sizes="72px" loading="lazy" className="object-cover" />
-                {more > 0 && <span className="absolute inset-0 flex items-center justify-center bg-[#0b2524]/75 text-[15px] font-bold text-[#f5f1e8]">+{more}</span>}
+                {more > 0 && <span className="absolute inset-0 flex items-center justify-center bg-page/75 text-[15px] font-bold text-ink">+{more}</span>}
               </button>
             );
           })}

@@ -35,7 +35,7 @@ export default async function AlumniPage() {
 
   return (
     <HomeMotionConfig>
-      <div className="-mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="-mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
           {panels.length > 0 ? (
             <RelayFromUrl
@@ -45,7 +45,7 @@ export default async function AlumniPage() {
               email={email ?? DEFAULT_CONTACT_EMAIL}
             />
           ) : (
-            <p className="mx-auto max-w-[1280px] px-6 py-24 text-[#f5f1e8]/60 lg:px-8">Past panels will appear here once they&rsquo;re added.</p>
+            <p className="mx-auto max-w-[1280px] px-6 py-24 text-ink/60 lg:px-8">Past panels will appear here once they&rsquo;re added.</p>
           )}
         </ContactStage>
       </div>

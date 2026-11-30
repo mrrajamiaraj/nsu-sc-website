@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClubMark } from "@/components/layout/ClubMark";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { AdminFooterLink } from "@/components/layout/AdminLinks";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from "@/components/ui/SocialIcons";
 import { CONTACT_EXTRAS } from "@/lib/contact-extras";
 
@@ -27,22 +28,22 @@ const LINKS = [
 
 export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: string }) {
   return (
-    <footer className="mt-24 border-t border-white/10 px-4 py-8">
+    <footer className="mt-24 border-t border-hi/10 px-4 py-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <Link href="/" className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white">
+        <Link href="/" className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-hi">
           <ClubMark logoUrl={logoUrl} />
           NSU Games &amp; Sports Club
         </Link>
 
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-400">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink/60">
             {LINKS.map((link) => (
               <li key={link.href}>
                 {/* The underline draws in from the left on hover. */}
                 <Link
                   href={link.href}
                   prefetch={false}
-                  className="tap-target bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[color,background-size] duration-200 hover:bg-[length:100%_1px] hover:text-white focus-visible:bg-[length:100%_1px]"
+                  className="tap-target bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[color,background-size] duration-200 hover:bg-[length:100%_1px] hover:text-hi focus-visible:bg-[length:100%_1px]"
                 >
                   {link.label}
                 </Link>
@@ -60,7 +61,7 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={social.label}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-ink/60 transition-colors hover:bg-hi/5 hover:text-hi"
               >
                 <social.icon className="h-4 w-4" />
               </a>
@@ -71,13 +72,15 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
 
       <BackToTop />
 
-      <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-1 text-xs text-slate-500 sm:flex-row sm:justify-between">
+      <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-1 text-xs text-ink/50 sm:flex-row sm:justify-between">
         <p>© {new Date().getFullYear()} NSU Games &amp; Sports Club, North South University</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <a href={`mailto:${email}`} className="tap-target self-start transition-colors hover:text-white">
+          <a href={`mailto:${email}`} className="tap-target self-start transition-colors hover:text-hi">
             {email}
           </a>
           <AdminFooterLink />
+          {/* Phones and tablets: the theme switch here too (it's in the header bar from 1024px). */}
+          <ThemeToggle size="sm" className="lg:hidden" />
         </div>
       </div>
     </footer>

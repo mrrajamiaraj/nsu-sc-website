@@ -22,10 +22,10 @@ export function CampusMap({ className }: { className?: string }) {
   const [live, setLive] = useState(false);
   const [zoom, setZoom] = useState(0);
   const control =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#0b2524]/90 text-[#f5f1e8] backdrop-blur-sm hover:-translate-y-0.5 hover:bg-[#0f302e] disabled:opacity-40";
+    "flex h-9 w-9 items-center justify-center rounded-full border border-hi/20 bg-page/90 text-ink backdrop-blur-sm hover:-translate-y-0.5 hover:bg-raised disabled:opacity-40";
 
   return (
-    <div className={cn("relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#082120] lg:aspect-auto lg:min-h-[180px]", className)}>
+    <div className={cn("relative aspect-[4/3] overflow-hidden rounded-xl border border-hi/10 bg-shade lg:aspect-auto lg:min-h-[180px]", className)}>
       <AnimatePresence mode="wait" initial={false}>
         {live ? (
           <motion.div key="live" className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} data-cursor="drag">
@@ -41,7 +41,7 @@ export function CampusMap({ className }: { className?: string }) {
                 <RotateCcw aria-hidden className="h-4 w-4" />
               </button>
             </div>
-            <p className="absolute bottom-1 left-2 rounded bg-[#0b2524]/80 px-1.5 text-[10px] text-[#f5f1e8]/60">© OpenStreetMap contributors</p>
+            <p className="absolute bottom-1 left-2 rounded bg-page/80 px-1.5 text-[10px] text-ink/60">© OpenStreetMap contributors</p>
           </motion.div>
         ) : (
           <motion.div key="static" className="group absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
@@ -63,16 +63,16 @@ export function CampusMap({ className }: { className?: string }) {
               </svg>
               {/* Campus pin with a slow pulse. */}
               <span aria-hidden className="absolute left-1/2 top-[44%] flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center">
-                <span className="map-radar absolute inset-0 rounded-full border-2 border-[#3fcfca]" />
-                <span className="relative h-3.5 w-3.5 rounded-full border-2 border-[#0b2524] bg-[#3fcfca]" />
+                <span className="map-radar absolute inset-0 rounded-full border-2 border-accent" />
+                <span className="relative h-3.5 w-3.5 rounded-full border-2 border-page bg-[#3fcfca]" />
               </span>
-              <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#0b2524]/85 px-3 py-1 text-[12px] font-semibold text-[#f5f1e8]/80 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <span className="absolute right-3 top-3 rounded-full border border-hi/15 bg-page/85 px-3 py-1 text-[12px] font-semibold text-ink/80 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 Load live map
               </span>
             </button>
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-[#071a19]/95 to-transparent px-4 pb-3 pt-10">
-              <span className="text-[15px] font-semibold text-[#f5f1e8]">NSU, Bashundhara R/A</span>
-              <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1 text-[14px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+            <div data-theme="dark" className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-well/95 to-transparent px-4 pb-3 pt-10">
+              <span className="text-[15px] font-semibold text-ink">NSU, Bashundhara R/A</span>
+              <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1 text-[14px] font-semibold text-accent underline-offset-4 hover:underline">
                 Get directions
                 <ArrowUpRight aria-hidden className="h-4 w-4" />
                 <span className="sr-only">(opens Google Maps)</span>

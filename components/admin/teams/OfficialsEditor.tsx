@@ -21,11 +21,11 @@ type Result = { error?: string; success?: boolean };
 
 function Thumb({ photo, name, size = 40 }: { photo: string | null; name: string; size?: number }) {
   return (
-    <span className="relative block shrink-0 overflow-hidden rounded-full bg-white/10" style={{ width: size, height: size }}>
+    <span className="relative block shrink-0 overflow-hidden rounded-full bg-hi/10" style={{ width: size, height: size }}>
       {photo ? (
         <Image src={photo} alt="" fill sizes={`${size * 3}px`} className="object-cover" style={{ objectPosition: "50% 20%" }} />
       ) : (
-        <span className="flex h-full w-full items-center justify-center text-slate-400">
+        <span className="flex h-full w-full items-center justify-center text-ink/60">
           <UserRound className="h-4 w-4" />
         </span>
       )}
@@ -84,8 +84,8 @@ export function OfficialsEditor({
               <div className="flex min-w-0 items-center gap-3">
                 <Thumb photo={o.photo} name={o.name} />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white">{o.name}</p>
-                  <p className="text-xs text-slate-500">{o.member ? (o.detail ?? "Club member") : "Not a club member"}</p>
+                  <p className="truncate text-sm font-semibold text-hi">{o.name}</p>
+                  <p className="text-xs text-ink/50">{o.member ? (o.detail ?? "Club member") : "Not a club member"}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export function OfficialsEditor({
                     name="role"
                     defaultValue={o.role}
                     onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                    className="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-xs text-white"
+                    className="rounded-full border border-hi/15 bg-hi/5 px-3 py-2 text-xs text-hi"
                   >
                     {OFFICIAL_ROLES.map((r) => (
                       <option key={r} value={r} className="bg-slate-900">
@@ -113,32 +113,32 @@ export function OfficialsEditor({
           )}
         />
       ) : (
-        <p className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center text-sm text-slate-500">No officials yet.</p>
+        <p className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-6 text-center text-sm text-ink/50">No officials yet.</p>
       )}
 
-      <form ref={form} action={formAction} className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-        <p className="text-sm font-semibold text-white">Add an official</p>
+      <form ref={form} action={formAction} className="space-y-4 rounded-2xl border border-hi/10 bg-hi/[0.03] p-4">
+        <p className="text-sm font-semibold text-hi">Add an official</p>
 
         {!outsider ? (
           <FormField label="Member" htmlFor="official-search" hint="Their name and photo come from Admin > Members, so a new photo there shows here too.">
             <input type="hidden" name="memberId" value={picked?.id ?? ""} />
             {picked ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-blue-400/40 bg-white/5 px-3 py-2">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-hi/5 px-3 py-2">
                 <span className="flex items-center gap-3">
                   <Thumb photo={picked.photo} name={picked.name} />
                   <span>
-                    <span className="block text-sm font-semibold text-white">{picked.name}</span>
-                    {picked.designation && <span className="block text-xs text-slate-500">{picked.designation}</span>}
+                    <span className="block text-sm font-semibold text-hi">{picked.name}</span>
+                    {picked.designation && <span className="block text-xs text-ink/50">{picked.designation}</span>}
                   </span>
                 </span>
-                <button type="button" onClick={() => setPicked(null)} className="text-xs font-semibold text-slate-300 hover:text-white">
+                <button type="button" onClick={() => setPicked(null)} className="text-xs font-semibold text-ink/75 hover:text-hi">
                   Change
                 </button>
               </div>
             ) : (
               <>
                 <div className="relative">
-                  <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                  <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/50" />
                   <Input id="official-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this year's members" className="pl-10" autoComplete="off" />
                 </div>
                 <ul role="listbox" aria-label="Members" className="mt-2 max-h-72 space-y-1 overflow-y-auto">
@@ -150,22 +150,22 @@ export function OfficialsEditor({
                         aria-selected={false}
                         disabled={taken.has(m.id)}
                         onClick={() => setPicked(m)}
-                        className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40")}
+                        className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-hi/10 disabled:cursor-not-allowed disabled:opacity-40")}
                       >
                         <Thumb photo={m.photo} name={m.name} size={36} />
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm text-white">{m.name}</span>
-                          {m.designation && <span className="block truncate text-xs text-slate-500">{m.designation}</span>}
+                          <span className="block truncate text-sm text-hi">{m.name}</span>
+                          {m.designation && <span className="block truncate text-xs text-ink/50">{m.designation}</span>}
                         </span>
                         {taken.has(m.id) && (
-                          <span className="flex items-center gap-1 text-xs text-slate-400">
+                          <span className="flex items-center gap-1 text-xs text-ink/60">
                             <Check className="h-3.5 w-3.5" /> Added
                           </span>
                         )}
                       </button>
                     </li>
                   ))}
-                  {!matches.length && <li className="px-2 py-2 text-sm text-slate-500">No member matches.</li>}
+                  {!matches.length && <li className="px-2 py-2 text-sm text-ink/50">No member matches.</li>}
                 </ul>
               </>
             )}
@@ -179,7 +179,7 @@ export function OfficialsEditor({
           </>
         )}
 
-        <label className="flex items-center gap-2 text-sm text-slate-300">
+        <label className="flex items-center gap-2 text-sm text-ink/75">
           <input type="checkbox" name="outsider" checked={outsider} onChange={(e) => setOutsider(e.target.checked)} className="h-4 w-4 rounded" />
           Not a club member (e.g. an outside coach)
         </label>

@@ -21,11 +21,11 @@ export function RichTextEditor({ name, defaultValue }: { name: string; defaultVa
   if (!editor) return null;
 
   const toolbarBtn = (active: boolean) =>
-    cn("rounded-lg p-2 text-slate-300 hover:bg-white/10", active && "bg-white/15 text-white");
+    cn("rounded-lg p-2 text-ink/75 hover:bg-hi/10", active && "bg-hi/15 text-hi");
 
   return (
-    <div className="rounded-2xl border border-white/15 bg-white/5">
-      <div className="flex flex-wrap gap-1 border-b border-white/10 p-2">
+    <div className="rounded-2xl border border-hi/15 bg-hi/5">
+      <div className="flex flex-wrap gap-1 border-b border-hi/10 p-2">
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
@@ -64,7 +64,7 @@ export function RichTextEditor({ name, defaultValue }: { name: string; defaultVa
       </div>
       <EditorContent
         editor={editor}
-        className="px-4 py-3 text-sm text-slate-200 [&_.ProseMirror]:min-h-[160px] [&_.ProseMirror]:outline-none [&_.ProseMirror_h2]:mb-2 [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_p]:mb-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5"
+        className="px-4 py-3 text-sm text-ink/85 [&_.ProseMirror]:min-h-[160px] [&_.ProseMirror]:outline-none [&_.ProseMirror_h2]:mb-2 [&_.ProseMirror_h2]:text-xl [&_.ProseMirror_h2]:font-bold [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_p]:mb-3 [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5"
       />
       <input type="hidden" name={name} value={html} />
     </div>

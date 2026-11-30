@@ -25,9 +25,9 @@ const SHUFFLE: Transition = { duration: 0.62, times: [0, 0.45, 1], ease: "easeIn
 const pose = (depth: number) => POSES[depth] ?? HIDDEN;
 
 const STAMP: Record<BoardStatus, { label: string; className: string }> = {
-  finished: { label: "Finished", className: "border-[#f5f1e8]/70 text-[#f5f1e8]/70" },
-  live: { label: "Live", className: "border-[#3fcfca] text-[#3fcfca] motion-safe:animate-pulse" },
-  upcoming: { label: "Upcoming", className: "border-[#f5f1e8]/80 text-transparent [-webkit-text-stroke:1px_#f5f1e8]" },
+  finished: { label: "Finished", className: "border-ink/70 text-ink/70" },
+  live: { label: "Live", className: "border-accent text-accent motion-safe:animate-pulse" },
+  upcoming: { label: "Upcoming", className: "border-ink/80 text-transparent [-webkit-text-stroke:1px_#f5f1e8]" },
 };
 
 function Print({
@@ -74,11 +74,11 @@ function Print({
       style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 900, x: dragX, rotate: dragTurn }}
       className={cn("relative h-full w-full touch-pan-y bg-[#f5f1e8] p-2 shadow-[0_22px_36px_-16px_rgba(0,0,0,0.75),0_2px_6px_rgba(0,0,0,0.35)]", front && swipe && "cursor-grab active:cursor-grabbing")}
     >
-      <div className="relative h-full w-full overflow-hidden bg-[#0b2524]">
+      <div className="relative h-full w-full overflow-hidden bg-page">
         {event.poster ? (
           <Image src={event.poster} alt="" fill draggable={false} sizes="(min-width: 1024px) 420px, 70vw" className="pointer-events-none select-none object-contain" />
         ) : (
-          <span className="flex h-full items-center justify-center p-6 text-center font-display text-4xl font-extrabold uppercase leading-[0.95] text-[#f5f1e8]">
+          <span className="flex h-full items-center justify-center p-6 text-center font-display text-4xl font-extrabold uppercase leading-[0.95] text-ink">
             {event.name}
           </span>
         )}
@@ -176,7 +176,7 @@ export const PosterStack = memo(function PosterStack({
           rotate: { duration: 0.32, delay: 0.46 },
         }}
         className={cn(
-          "pointer-events-none absolute -right-3 top-5 z-50 border-[3px] bg-[#0b2524]/85 px-3 pb-0.5 pt-1 font-display text-2xl font-extrabold uppercase leading-none tracking-[0.06em] sm:text-3xl",
+          "pointer-events-none absolute -right-3 top-5 z-50 border-[3px] bg-page/85 px-3 pb-0.5 pt-1 font-display text-2xl font-extrabold uppercase leading-none tracking-[0.06em] sm:text-3xl",
           stamp.className,
         )}
       >

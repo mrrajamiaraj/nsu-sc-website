@@ -48,7 +48,7 @@ function Counter({ stat, index, play }: { stat: Stat; index: number; play: boole
         {stat.value} {stat.label}
       </span>
       <FlapText text={String(stat.value)} charset="0123456789" play={play} still={reduce} delay={index * 140} replay={replay} className="text-[26px] md:text-[34px]" />
-      <span aria-hidden className="mt-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/70 transition-colors group-hover:text-[#3fcfca]">
+      <span aria-hidden className="mt-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink/70 transition-colors group-hover:text-accent">
         {stat.label}
         {stat.href && <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
       </span>
@@ -165,32 +165,32 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
                   aria-expanded={g ? undefined : on}
                   onClick={() => choose(s.slug)}
                   className={cn(
-                    "flex h-full w-full flex-col items-center justify-center gap-[2px] rounded-full border-[1.5px] bg-[#13312d] px-1 text-[#f5f1e8] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] transition-[transform,border-color,box-shadow] duration-300 focus-visible:outline-none active:scale-[0.97]",
-                    on ? "scale-[1.2] border-[#3fcfca] shadow-[0_0_24px_rgba(63,207,202,0.45)]" : "border-[#3fcfca]/40",
+                    "flex h-full w-full flex-col items-center justify-center gap-[2px] rounded-full border-[1.5px] bg-surface-2 px-1 text-ink shadow-[0_10px_24px_-10px_rgba(0,0,0,0.8)] transition-[transform,border-color,box-shadow] duration-300 focus-visible:outline-none active:scale-[0.97]",
+                    on ? "scale-[1.2] border-accent shadow-[0_0_24px_rgba(63,207,202,0.45)]" : "border-accent/40",
                     spin === s.slug && "orbit-spin-once",
                   )}
                 >
                   <span aria-hidden className={`orbit-icon-${s.slug} block`}>
                     <SportIcon sport={s.name} strokeWidth={1.6} className="h-[18px] w-[18px]" />
                   </span>
-                  <span aria-hidden className="block max-w-[70px] text-center text-[11px] font-medium uppercase leading-none tracking-[-0.03em] text-[#f5f1e8]/85 [font-family:var(--font-home),system-ui,sans-serif]">
+                  <span aria-hidden className="block max-w-[70px] text-center text-[11px] font-medium uppercase leading-none tracking-[-0.03em] text-ink/85 [font-family:var(--font-home),system-ui,sans-serif]">
                     {s.name}
                   </span>
                 </button>
                 {on && (
                   // The 14px top padding bridges the gap, so the mouse can reach the link.
                   <span id={`orbit-tip-${s.slug}`} role="tooltip" className="absolute left-1/2 top-full z-10 block w-[220px] -translate-x-1/2 pt-[14px] text-left">
-                    <span className="block rounded-lg border border-white/15 bg-[#0b1a18]/95 p-3 shadow-2xl backdrop-blur">
-                      <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-[#3fcfca]">{s.name}</span>
+                    <span className="block rounded-lg border border-hi/15 bg-deep/95 p-3 shadow-2xl backdrop-blur">
+                      <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-accent">{s.name}</span>
                       {info ? (
                         <>
-                          <span className="mt-1 block text-[13px] text-[#f5f1e8]">{info.counts}</span>
-                          {info.result && <span className="mt-1 block text-[12px] leading-snug text-[#f5f1e8]/70">Last result: {info.result}</span>}
+                          <span className="mt-1 block text-[13px] text-ink">{info.counts}</span>
+                          {info.result && <span className="mt-1 block text-[12px] leading-snug text-ink/70">Last result: {info.result}</span>}
                         </>
                       ) : (
                         <>
-                          <span className="mt-1 block text-[13px] text-[#f5f1e8]">Squad coming soon</span>
-                          <Link href={interestHref(s.name)} className="mt-2 inline-flex min-h-[32px] items-center text-[13px] font-semibold text-[#3fcfca] hover:text-[#6fe0dc]">
+                          <span className="mt-1 block text-[13px] text-ink">Squad coming soon</span>
+                          <Link href={interestHref(s.name)} className="mt-2 inline-flex min-h-[32px] items-center text-[13px] font-semibold text-accent hover:text-accent-strong">
                             Register interest →
                           </Link>
                         </>
@@ -211,9 +211,9 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
         aria-label="NSU Games & Sports Club: go to the squads"
         className="orbit-crest-in group absolute left-1/2 top-1/2 z-[3] h-[calc(var(--r)*0.68)] w-[calc(var(--r)*0.68)] -translate-x-1/2 -translate-y-1/2 rounded-full"
       >
-        <span className="orbit-breathe absolute inset-0 rounded-full bg-[#0f2724]" />
+        <span className="orbit-breathe absolute inset-0 rounded-full bg-surface" />
         <span className="absolute inset-[16%] block transition-transform duration-300 group-hover:rotate-[8deg]">
-          {crest ? <Image src={crest} alt="" fill sizes="140px" className="object-contain" priority /> : <span className={cn(ANTON, "flex h-full items-center justify-center text-[28px] text-[#3fcfca]")}>NSU</span>}
+          {crest ? <Image src={crest} alt="" fill sizes="140px" className="object-contain" priority /> : <span className={cn(ANTON, "flex h-full items-center justify-center text-[28px] text-accent")}>NSU</span>}
         </span>
       </button>
     </div>
@@ -264,14 +264,14 @@ export function OrbitHero({ groups, crest, athletes, squads, titles }: { groups:
 
       <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-4 pb-10 pt-8 sm:px-6 md:min-h-[640px] lg:grid-cols-12 lg:px-8 lg:pb-12">
         <div className="order-2 lg:order-1 lg:col-span-5">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-[#3fcfca]/80">Teams</p>
-          <h1 id="squads-heading" className={cn(ANTON, "mt-4 text-[56px] !leading-[0.9] text-[#f5f1e8] md:text-[80px] lg:text-[104px]")}>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.2em] text-accent/80">Teams</p>
+          <h1 id="squads-heading" className={cn(ANTON, "mt-4 text-[56px] !leading-[0.9] text-ink md:text-[80px] lg:text-[104px]")}>
             Our squads
           </h1>
-          <p className="mt-5 max-w-md text-[18px] leading-relaxed text-[#f5f1e8]/70">
+          <p className="mt-5 max-w-md text-[18px] leading-relaxed text-ink/70">
             {sports} sports, {squads} squads, {athletes} athletes wearing NSU colours.
           </p>
-          <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t border-white/10 pt-2 md:gap-x-10">
+          <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t border-hi/10 pt-2 md:gap-x-10">
             {stats.map((s, i) => (
               <Counter key={s.label} stat={s} index={i} play={play} />
             ))}

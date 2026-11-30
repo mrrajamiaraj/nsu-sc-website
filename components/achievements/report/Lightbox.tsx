@@ -99,7 +99,7 @@ export function Lightbox({
     }
   };
 
-  const button = "flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0b2524] transition hover:-translate-y-0.5 hover:bg-white/10 disabled:opacity-40";
+  const button = "flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 bg-page transition hover:-translate-y-0.5 hover:bg-hi/10 disabled:opacity-40";
 
   return (
     <Dialog
@@ -116,10 +116,10 @@ export function Lightbox({
       }}
     >
       <div className="flex items-center gap-3 pr-14">
-        <p id="lightbox-title" className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#f5f1e8]/80">
+        <p id="lightbox-title" className="min-w-0 flex-1 truncate text-[14px] font-semibold text-ink/80">
           {title}
         </p>
-        <span className="text-[14px] tabular-nums text-[#f5f1e8]/60" aria-live="polite">
+        <span className="text-[14px] tabular-nums text-ink/60" aria-live="polite">
           {index + 1} / {n}
         </span>
       </div>

@@ -19,13 +19,13 @@ function SortableRow({ id, children }: { id: string; children: ReactNode }) {
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3"
+      className="flex items-center gap-3 rounded-xl border border-hi/10 bg-hi/[0.03] p-3"
     >
       <button
         {...attributes}
         {...listeners}
         type="button"
-        className="cursor-grab touch-none text-slate-500 hover:text-white"
+        className="cursor-grab touch-none text-ink/50 hover:text-hi"
         aria-label="Drag to reorder"
       >
         <GripVertical className="h-4 w-4" />

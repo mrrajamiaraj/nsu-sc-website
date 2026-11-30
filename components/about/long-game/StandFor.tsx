@@ -26,9 +26,9 @@ function FillLine({ text }: { text: string }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.75", "end 0.45"] });
   const clip = useTransform(scrollYProgress, (p) => `inset(0 ${100 - Math.min(1, Math.max(0, p)) * 100}% 0 0)`);
   return (
-    <h3 ref={ref} className="relative text-[40px] !font-extrabold uppercase leading-[0.95] text-[#f5f1e8]/30 md:text-[64px]">
+    <h3 ref={ref} className="relative text-[40px] !font-extrabold uppercase leading-[0.95] text-ink/30 md:text-[64px]">
       {text}
-      <motion.span aria-hidden className="absolute inset-0 text-[#3fcfca]" style={reduce ? undefined : { clipPath: clip }}>
+      <motion.span aria-hidden className="absolute inset-0 text-accent" style={reduce ? undefined : { clipPath: clip }}>
         {text}
       </motion.span>
     </h3>
@@ -85,10 +85,10 @@ export function StandFor({ photos }: { photos: (string | null)[] }) {
   const [hover, setHover] = useState<number | null>(null);
   return (
     <section aria-labelledby="stand-heading" className="mx-auto max-w-[1280px] px-6 pt-28 lg:px-8">
-      <h2 id="stand-heading" className="text-[13px] font-semibold uppercase tracking-[0.18em] text-[#3fcfca]/80">
+      <h2 id="stand-heading" className="text-[13px] font-semibold uppercase tracking-[0.18em] text-accent/80">
         What we stand for
       </h2>
-      <ul className="mt-8 border-t border-white/10" onPointerLeave={() => setHover(null)}>
+      <ul className="mt-8 border-t border-hi/10" onPointerLeave={() => setHover(null)}>
         {STATEMENTS.map((statement, i) => (
           <li
             key={statement.line}
@@ -97,11 +97,11 @@ export function StandFor({ photos }: { photos: (string | null)[] }) {
             onFocus={() => setHover(i)}
             onBlur={() => setHover(null)}
             data-cursor={photos[i] ? "view" : undefined}
-            className="grid gap-4 border-b border-white/10 py-10 outline-none md:grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)] md:items-end md:gap-12"
+            className="grid gap-4 border-b border-hi/10 py-10 outline-none md:grid-cols-[minmax(0,3fr)_minmax(0,1.2fr)] md:items-end md:gap-12"
           >
             <FillLine text={statement.line} />
             <div>
-              <p className="text-[17px] leading-relaxed text-[#f5f1e8]/75">{statement.body}</p>
+              <p className="text-[17px] leading-relaxed text-ink/75">{statement.body}</p>
               {/* Phones (and no fine pointer): the photo sits inline. */}
               {!rich && photos[i] && (
                 <span className="relative mt-4 block aspect-[16/10] overflow-hidden rounded-md">

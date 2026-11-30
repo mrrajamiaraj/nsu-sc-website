@@ -38,14 +38,14 @@ export function AboutContentForm({
   return (
     <form action={formAction} className="space-y-8">
       <div className="space-y-5">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Hero</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Hero</h3>
         <FormField label="Subtitle" htmlFor="heroSubtitle">
           <Textarea id="heroSubtitle" name="heroSubtitle" required defaultValue={values.heroSubtitle} rows={2} />
         </FormField>
       </div>
 
       <div className="space-y-5">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Our Story</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Our Story</h3>
         <FormField label="Heading" htmlFor="storyHeading">
           <Input id="storyHeading" name="storyHeading" required defaultValue={values.storyHeading} />
         </FormField>
@@ -61,7 +61,7 @@ export function AboutContentForm({
       </div>
 
       <div className="space-y-5">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Stats</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Stats</h3>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField label="Established" htmlFor="statEstablished">
             <Input id="statEstablished" name="statEstablished" required defaultValue={values.statEstablished} />
@@ -81,7 +81,7 @@ export function AboutContentForm({
       </div>
 
       <div className="space-y-5">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Mission &amp; Vision</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Mission &amp; Vision</h3>
         <FormField label="Mission Text" htmlFor="missionText">
           <Textarea id="missionText" name="missionText" required defaultValue={values.missionText} rows={3} />
         </FormField>
@@ -109,7 +109,7 @@ export function AboutContentForm({
       </div>
 
       <div className="space-y-5">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Core Values</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Core Values</h3>
         {values.coreValues.map((value, index) => (
           <div key={index} className="grid gap-4 sm:grid-cols-2">
             <FormField label={`Value ${index + 1} Title`} htmlFor={`coreValueTitle${index}`}>

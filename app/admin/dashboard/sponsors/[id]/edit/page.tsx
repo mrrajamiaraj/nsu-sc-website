@@ -14,7 +14,7 @@ export default async function EditSponsorPage({ params }: { params: Promise<{ id
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Edit Sponsor</h1>
+      <h1 className="text-2xl font-bold text-hi">Edit Sponsor</h1>
       <GlassCard className="mt-6">
         <SponsorForm sponsor={sponsor} action={updateSponsor.bind(null, id)} />
       </GlassCard>

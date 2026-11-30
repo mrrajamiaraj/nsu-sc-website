@@ -14,14 +14,14 @@ export function AdminShell({ email, children }: { email: string; children: React
   useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
-    <div className="flex min-h-screen min-h-dvh bg-night-950">
+    <div className="flex min-h-screen min-h-dvh bg-page">
       <AdminSidebar open={menuOpen} />
       {menuOpen && (
         <button
           type="button"
           aria-label="Close menu"
           onClick={() => setMenuOpen(false)}
-          className="fixed inset-0 z-40 bg-night-950/70 md:hidden"
+          className="fixed inset-0 z-40 bg-page/70 md:hidden"
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col">

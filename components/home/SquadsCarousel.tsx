@@ -50,18 +50,18 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
   if (sports.length === 0) return null;
 
   return (
-    <section aria-labelledby="squads-heading" className="bg-[#0f302e] py-20 text-white">
+    <section aria-labelledby="squads-heading" className="bg-raised py-20 text-hi">
       {/* Heading and track share one container, so both margins match the heading's edges. */}
       <div className="mx-auto max-w-[1280px] px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]/80">{squadCount} squads · one club</p>
-            <h2 id="squads-heading" className="mt-2 text-5xl !font-extrabold uppercase leading-none text-white sm:text-[64px]">
+            <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent/80">{squadCount} squads · one club</p>
+            <h2 id="squads-heading" className="mt-2 text-5xl !font-extrabold uppercase leading-none text-hi sm:text-[64px]">
               Our squads
             </h2>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/teams" className="tap-44 text-sm font-semibold text-[#3fcfca] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
+            <Link href="/teams" className="tap-44 text-sm font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none">
               All squads
             </Link>
             <div className="hidden gap-2 sm:flex">
@@ -72,7 +72,7 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
                   onClick={() => scroll(direction)}
                   disabled={direction === -1 ? edges.start : edges.end}
                   aria-label={direction === -1 ? "Previous squads" : "Next squads"}
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white/10 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca] disabled:pointer-events-none disabled:opacity-40"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-hi/20 text-hi transition hover:bg-hi/10 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-40"
                 >
                   {direction === -1 ? <ArrowLeft className="h-5 w-5" /> : <ArrowRight className="h-5 w-5" />}
                 </button>
@@ -91,7 +91,7 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
             <li key={card.sport} className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)]">
               <Link
                 href={card.href}
-                className="group relative block aspect-[3/4] overflow-hidden rounded-xl bg-[#123a38] ring-1 ring-white/10 transition hover:ring-[3px] hover:ring-[#3fcfca] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#3fcfca]"
+                className="group relative block aspect-[3/4] overflow-hidden rounded-xl bg-chip ring-1 ring-hi/10 transition hover:ring-[3px] hover:ring-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent"
               >
                 {card.photo ? (
                   <Image
@@ -103,15 +103,15 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
                   />
                 ) : (
                   // No squad photo yet: a slightly lighter panel with the sport's outline mark, faint white.
-                  <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-[#123a38] pb-16">
-                    <SportIcon sport={card.sport} strokeWidth={1} className="h-1/2 w-1/2 text-white opacity-15" />
+                  <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-chip pb-16">
+                    <SportIcon sport={card.sport} strokeWidth={1} className="h-1/2 w-1/2 text-hi opacity-15" />
                   </span>
                 )}
                 <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(11_37_36/0.95)_0%,transparent_50%)]" />
-                <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
-                  <span className="font-display text-4xl font-extrabold uppercase leading-none text-white">{card.sport}</span>
-                  <span className="truncate text-sm text-slate-300">{squadLine(card)}</span>
-                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-white">
+                <span data-theme="dark" className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
+                  <span className="font-display text-4xl font-extrabold uppercase leading-none text-hi">{card.sport}</span>
+                  <span className="truncate text-sm text-ink/75">{squadLine(card)}</span>
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-hi">
                     View team
                     <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>

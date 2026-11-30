@@ -121,7 +121,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
     ...(entry.year ? [{ label: String(entry.year), href: `/achievements?year=${entry.year}` }] : []),
     { label: firstTag.label.replace(/^\w/, (c) => c.toUpperCase()), href: `/achievements?type=${firstTag.type}` },
   ];
-  const meta = "underline-offset-4 decoration-[#3fcfca] decoration-2 hover:underline focus-visible:underline";
+  const meta = "underline-offset-4 decoration-accent decoration-2 hover:underline focus-visible:underline";
 
   return (
     <ReportNavProvider value={{ mode, onGo }}>
@@ -148,13 +148,13 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
 
             <div className="min-w-0 lg:col-span-7">
               <header>
-                <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-[#f5f1e8]/70">
+                <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-ink/70">
                   {entry.tags.map((tag) => (
                     <li key={tag.label}>
                       <Link
                         href={`/achievements?type=${tag.type}`}
                         title={`All ${TYPE_LABEL[tag.type].tab.toLowerCase()}`}
-                        className="inline-flex h-7 items-center border border-[#3fcfca] px-2.5 text-[12px] font-bold uppercase leading-none tracking-[0.14em] text-[#3fcfca] transition hover:bg-[#3fcfca]/10"
+                        className="inline-flex h-7 items-center border border-accent px-2.5 text-[12px] font-bold uppercase leading-none tracking-[0.14em] text-accent transition hover:bg-accent/10"
                       >
                         {tag.label}
                       </Link>
@@ -163,7 +163,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
                   {entry.sport !== "Club" && (
                     <li>
                       <Link href={`/achievements?sport=${sportKey(entry.sport)}`} className={cn("tap-44 inline-flex items-center gap-1.5", meta)}>
-                        <SportIcon aria-hidden sport={entry.sport} strokeWidth={1.75} className="h-4 w-4 text-[#3fcfca]" />
+                        <SportIcon aria-hidden sport={entry.sport} strokeWidth={1.75} className="h-4 w-4 text-accent" />
                         {entry.sport.replace(/\s*\(.*\)$/, "")}
                       </Link>
                     </li>
@@ -180,15 +180,15 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
                 <Heading
                   id="report-title"
                   ref={heading}
-                  className={cn(ANTON, "mt-5 text-balance !leading-[0.95] text-[#f5f1e8]", long ? "text-[34px] md:text-[52px]" : "text-[40px] md:text-[64px]")}
+                  className={cn(ANTON, "mt-5 text-balance !leading-[0.95] text-ink", long ? "text-[34px] md:text-[52px]" : "text-[40px] md:text-[64px]")}
                 >
                   {entry.headline}
                   {entry.kicker && (
-                    <span className={cn(ANTON, "mt-2 block !leading-[1.05] text-[#3fcfca]", long ? "text-[22px] md:text-[28px]" : "text-[24px] md:text-[32px]")}>{entry.kicker}</span>
+                    <span className={cn(ANTON, "mt-2 block !leading-[1.05] text-accent", long ? "text-[22px] md:text-[28px]" : "text-[24px] md:text-[32px]")}>{entry.kicker}</span>
                   )}
                 </Heading>
 
-                <p className="mt-6 max-w-[640px] text-[18px] font-medium leading-[1.55] text-[#f5f1e8] md:text-[20px]">{entry.summary}</p>
+                <p className="mt-6 max-w-[640px] text-[18px] font-medium leading-[1.55] text-ink md:text-[20px]">{entry.summary}</p>
               </header>
 
               <div className="mt-8">
@@ -200,7 +200,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
                 <People people={data.people} currentId={entry.id} />
                 {/* Phones: rides along the bottom while reading, then settles here before the footer. */}
                 <div className="sticky bottom-3 z-20 mt-12 max-md:ml-12 md:static">
-                  <div className="rounded-full border border-white/10 bg-[#0b2524]/95 p-1.5 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)] backdrop-blur-sm md:inline-flex md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+                  <div className="rounded-full border border-hi/10 bg-page/95 p-1.5 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.8)] backdrop-blur-sm md:inline-flex md:border-0 md:bg-transparent md:p-0 md:shadow-none">
                     <Congrats id={entry.id} initial={data.congrats} />
                   </div>
                 </div>

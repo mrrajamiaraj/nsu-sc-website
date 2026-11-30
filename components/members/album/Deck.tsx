@@ -158,17 +158,17 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14 }}
             transition={{ duration: 0.22 }}
           >
-            <p className={cn(DISPLAY, "line-clamp-1 text-[32px] font-extrabold uppercase leading-none text-[#f5f1e8]")}>{front.name}</p>
-            <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#3fcfca]">{designation(front)}</p>
+            <p className={cn(DISPLAY, "line-clamp-1 text-[32px] font-extrabold uppercase leading-none text-ink")}>{front.name}</p>
+            <p className="mt-1.5 line-clamp-2 text-[13px] font-semibold uppercase tracking-[0.12em] text-accent">{designation(front)}</p>
           </motion.div>
         </AnimatePresence>
       </div>
 
       <div className="mt-2 flex items-center gap-2">
-        <button type="button" onClick={() => manual(-1)} aria-label="Previous card" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] transition hover:-translate-y-0.5 hover:border-[#3fcfca] hover:text-[#3fcfca]">
+        <button type="button" onClick={() => manual(-1)} aria-label="Previous card" className="flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 text-ink transition hover:-translate-y-0.5 hover:border-accent hover:text-accent">
           <ArrowLeft aria-hidden className="h-5 w-5" />
         </button>
-        <button type="button" onClick={() => manual(1)} aria-label="Next card" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] transition hover:-translate-y-0.5 hover:border-[#3fcfca] hover:text-[#3fcfca]">
+        <button type="button" onClick={() => manual(1)} aria-label="Next card" className="flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 text-ink transition hover:-translate-y-0.5 hover:border-accent hover:text-accent">
           <ArrowRight aria-hidden className="h-5 w-5" />
         </button>
       </div>

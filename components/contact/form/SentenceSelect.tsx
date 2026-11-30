@@ -126,10 +126,10 @@ export function SentenceSelect({
             {selected.icon}
           </motion.span>
         )}
-        <span className={selected ? "font-semibold text-[#f5f1e8]" : "font-normal italic text-[#3fcfca]/45"}>{selected?.label ?? placeholder}</span>
+        <span className={selected ? "font-semibold text-ink" : "font-normal italic text-accent/45"}>{selected?.label ?? placeholder}</span>
         <ChevronDown
           aria-hidden
-          className={cn("h-4 w-4 shrink-0 self-center transition-transform duration-200", selected ? "text-[#f5f1e8]" : "text-[#3fcfca]/45", open && "rotate-180")}
+          className={cn("h-4 w-4 shrink-0 self-center transition-transform duration-200", selected ? "text-ink" : "text-accent/45", open && "rotate-180")}
         />
         <span aria-hidden className={baseLine(!selected)} />
         <span
@@ -156,7 +156,7 @@ export function SentenceSelect({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-40 mt-2 w-[min(20rem,80vw)] rounded-lg border border-white/15 bg-[#082120] p-1.5 text-[15px] shadow-[0_18px_36px_-14px_rgba(0,0,0,0.85)] focus:outline-none"
+            className="absolute left-0 top-full z-40 mt-2 w-[min(20rem,80vw)] rounded-lg border border-hi/15 bg-shade p-1.5 text-[15px] shadow-[0_18px_36px_-14px_rgba(0,0,0,0.85)] focus:outline-none"
           >
             {options.map((option, i) => {
               const isActive = i === active;
@@ -172,18 +172,18 @@ export function SentenceSelect({
                   transition={{ delay: i * 0.035, type: "spring", stiffness: 420, damping: 30 }}
                   onPointerEnter={() => setActive(i)}
                   onClick={() => choose(i)}
-                  className={cn("cursor-pointer rounded-md px-3 py-2.5", isActive && "bg-white/[0.06]")}
+                  className={cn("cursor-pointer rounded-md px-3 py-2.5", isActive && "bg-hi/[0.06]")}
                 >
                   <span className="flex items-center gap-2.5">
-                    {option.icon && <span className="inline-flex text-[#f5f1e8]/70">{option.icon}</span>}
-                    <span className={cn("font-medium", isSelected ? "text-[#3fcfca]" : "text-[#f5f1e8]")}>{option.label}</span>
+                    {option.icon && <span className="inline-flex text-ink/70">{option.icon}</span>}
+                    <span className={cn("font-medium", isSelected ? "text-accent" : "text-ink")}>{option.label}</span>
                   </span>
                   {option.hint && isActive && (
                     <motion.span
                       initial={{ opacity: 0, y: -2 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.15 }}
-                      className={cn("mt-0.5 block text-[13px] leading-snug text-[#f5f1e8]/60", option.icon && "pl-[1.85rem]")}
+                      className={cn("mt-0.5 block text-[13px] leading-snug text-ink/60", option.icon && "pl-[1.85rem]")}
                     >
                       {option.hint}
                     </motion.span>

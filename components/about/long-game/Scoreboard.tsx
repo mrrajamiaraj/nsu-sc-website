@@ -45,12 +45,12 @@ function Counter({ stat, play, index }: { stat: ScoreStat; play: boolean; index:
         replay={replay}
         className="justify-center text-[52px] md:text-[72px]"
       />
-      <span aria-hidden className="mt-4 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/80">
+      <span aria-hidden className="mt-4 text-[13px] font-semibold uppercase tracking-[0.2em] text-ink/80">
         {stat.label}
       </span>
       <span
         aria-hidden
-        className={cn("mt-2 max-w-[16rem] text-[14px] leading-snug text-[#3fcfca] transition duration-200", show ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}
+        className={cn("mt-2 max-w-[16rem] text-[14px] leading-snug text-accent transition duration-200", show ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0")}
       >
         {stat.detail}
       </span>
@@ -63,10 +63,10 @@ export function Scoreboard({ stats }: { stats: ScoreStat[] }) {
   const ref = useRef<HTMLElement>(null);
   const play = useInView(ref, { once: true, amount: 0.4 });
   return (
-    <section ref={ref} id="scoreboard" aria-label="The club in numbers" className="scroll-mt-24 border-y border-white/10 bg-[#071a19]">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-2 divide-white/10 px-2 md:grid-cols-4 md:divide-x lg:px-8">
+    <section data-theme="dark" ref={ref} id="scoreboard" aria-label="The club in numbers" className="scroll-mt-24 border-y border-hi/10 bg-well">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-2 divide-hi/10 px-2 md:grid-cols-4 md:divide-x lg:px-8">
         {stats.map((stat, i) => (
-          <div key={stat.label} className={cn(i < 2 && "border-b border-white/10 md:border-b-0", i % 2 === 0 && "border-r border-white/10 md:border-r-0")}>
+          <div key={stat.label} className={cn(i < 2 && "border-b border-hi/10 md:border-b-0", i % 2 === 0 && "border-r border-hi/10 md:border-r-0")}>
             <Counter stat={stat} play={play} index={i} />
           </div>
         ))}

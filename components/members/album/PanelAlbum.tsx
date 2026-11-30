@@ -69,15 +69,15 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
               key={page.key}
               id={pageId(page.key)}
               aria-labelledby={`${pageId(page.key)}-title`}
-              className="relative scroll-mt-[150px] rounded-[20px] border border-[#f5f1e8]/10 bg-[#0f2724] px-4 pb-10 pt-8 shadow-[inset_0_0_0_6px_rgba(245,241,232,0.025)] sm:px-6 md:pt-10 lg:px-5"
+              className="relative scroll-mt-[150px] rounded-[20px] border border-ink/10 bg-surface px-4 pb-10 pt-8 shadow-[inset_0_0_0_6px_rgba(245,241,232,0.025)] sm:px-6 md:pt-10 lg:px-5"
             >
               {/* The album's centre gutter. */}
               <span aria-hidden className="pointer-events-none absolute bottom-6 left-1/2 top-6 hidden w-px bg-gradient-to-b from-transparent via-black/40 to-transparent shadow-[1px_0_0_rgba(245,241,232,0.04)] md:block" />
               <header className="relative">
-                <h2 id={`${pageId(page.key)}-title`} className={cn(DISPLAY, "!text-[36px] !font-extrabold uppercase !leading-none text-[#f5f1e8] md:!text-[44px]")}>
+                <h2 id={`${pageId(page.key)}-title`} className={cn(DISPLAY, "!text-[36px] !font-extrabold uppercase !leading-none text-ink md:!text-[44px]")}>
                   {page.title}
                 </h2>
-                <p className="mt-2 text-[16px] text-[#f5f1e8]/65">{page.intro}</p>
+                <p className="mt-2 text-[16px] text-ink/65">{page.intro}</p>
               </header>
               <div className="relative mt-10 [container-type:inline-size]">
                 <ul className={cn("mx-auto flex flex-wrap justify-center gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-12", SIZES[page.key === "leadership" ? "leadership" : "other"].ul)}>

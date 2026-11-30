@@ -53,7 +53,7 @@ export default async function BlogPage() {
 
   return (
     <HomeMotionConfig>
-      <div className={cn("gazette -mt-28 overflow-x-clip bg-[#0b2524] pb-20 pt-32 md:pt-36", gazetteFonts)}>
+      <div className={cn("gazette -mt-28 overflow-x-clip bg-table pb-20 pt-32 md:pt-36", gazetteFonts)}>
         <ContactStage>
           <ListingFromUrl
             posts={posts}

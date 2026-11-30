@@ -74,8 +74,8 @@ function OfficialCard({
       data-cursor="view"
       onClick={(e) => onOpen(e.currentTarget)}
       className={cn(
-        "group relative block aspect-[3/4] w-full origin-bottom overflow-hidden rounded-xl bg-gradient-to-b from-[#0f302e] to-[#13312d] text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none motion-reduce:transition-none",
-        lead ? "ring-2 ring-inset ring-[#3fcfca]" : "ring-1 ring-inset ring-white/[0.06] focus-visible:ring-2 focus-visible:ring-[#3fcfca]",
+        "group relative block aspect-[3/4] w-full origin-bottom overflow-hidden rounded-xl bg-gradient-to-b from-raised to-surface-2 text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition-transform duration-200 ease-out hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none motion-reduce:transition-none",
+        lead ? "ring-2 ring-inset ring-accent" : "ring-1 ring-inset ring-hi/[0.06] focus-visible:ring-2 focus-visible:ring-accent",
       )}
     >
       <span className="sr-only">{`${person.name}, ${person.role ?? "Official"}`}</span>
@@ -85,17 +85,17 @@ function OfficialCard({
             <Image src={person.photo} alt="" fill sizes={sizes} quality={85} loading={lead ? undefined : "lazy"} priority={lead} draggable={false} className="select-none" style={shot.img} />
           </span>
         ) : (
-          <span className={cn(ANTON, "absolute inset-x-0 top-[34%] text-center text-[40px] text-[#f5f1e8]/45")}>{initials(person.name)}</span>
+          <span className={cn(ANTON, "absolute inset-x-0 top-[34%] text-center text-[40px] text-ink/45")}>{initials(person.name)}</span>
         )}
         <span className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_45%,rgba(11,26,24,0.85)_75%,#0b1a18_95%)]" />
       </span>
       {/* Two lines of name at most sit inside the card, so a long name never changes its height. */}
-      <span aria-hidden className="absolute inset-x-0 bottom-0 block px-2.5 pb-3">
-        <span className={cn(ANTON, "line-clamp-2 block uppercase leading-[1.02] text-[#f5f1e8] transition-colors duration-200 group-hover:text-[#3fcfca] group-focus-visible:text-[#3fcfca]", lead ? "text-[24px]" : "text-[20px]")}>
+      <span aria-hidden data-theme="dark" className="absolute inset-x-0 bottom-0 block px-2.5 pb-3">
+        <span className={cn(ANTON, "line-clamp-2 block uppercase leading-[1.02] text-ink transition-colors duration-200 group-hover:text-accent group-focus-visible:text-accent", lead ? "text-[24px]" : "text-[20px]")}>
           {person.name}
         </span>
         {person.role && (
-          <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.05em] text-[#3fcfca]/80 [font-family:var(--font-home),system-ui,sans-serif]">{person.role}</span>
+          <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.05em] text-accent/80 [font-family:var(--font-home),system-ui,sans-serif]">{person.role}</span>
         )}
       </span>
     </button>
@@ -122,10 +122,10 @@ export function OfficialsSection({ officials, cards }: { officials: SheetPerson[
 
   return (
     <section id="officials" aria-labelledby="officials-heading" data-spy="officials" className="scroll-mt-44">
-      <h2 id="officials-heading" className={cn(ANTON, "text-[40px] uppercase leading-none text-[#f5f1e8]")}>
+      <h2 id="officials-heading" className={cn(ANTON, "text-[40px] uppercase leading-none text-ink")}>
         Officials
       </h2>
-      <p className="mt-2 text-[15px] text-[#f5f1e8]/60">The people who run the squad.</p>
+      <p className="mt-2 text-[15px] text-ink/60">The people who run the squad.</p>
 
       {/* Tablet and desktop: one row on a shared baseline. */}
       <div className="mt-6 hidden [container-type:inline-size] md:block">

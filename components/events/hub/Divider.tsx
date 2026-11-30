@@ -15,7 +15,7 @@ export function SportDivider({ kind = "football", className }: { kind?: "footbal
     reduce ? {} : { initial: { scaleX: 0 }, whileInView: { scaleX: 1 }, viewport: view, transition: { duration: 0.8, ease: "easeOut" as const }, style: { originX: origin === "left" ? 1 : 0 } };
   const draw = (delay: number) => (reduce ? {} : { initial: { pathLength: 0 }, whileInView: { pathLength: 1 }, viewport: view, transition: { duration: 0.7, delay, ease: "easeOut" as const } });
   return (
-    <div aria-hidden className={cn("mx-auto flex max-w-[1280px] items-center px-4 text-[#f5f1e8]/15 sm:px-6 lg:px-8", className)}>
+    <div aria-hidden className={cn("mx-auto flex max-w-[1280px] items-center px-4 text-ink/15 sm:px-6 lg:px-8", className)}>
       <motion.span className="h-px flex-1 bg-current" {...line("left")} />
       <svg viewBox="0 0 80 40" className="h-10 w-20 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
         {kind === "football" ? (

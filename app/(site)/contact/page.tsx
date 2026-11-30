@@ -187,13 +187,13 @@ export default async function ContactPage() {
     ...(socials.length ? [{ id: "follow", label: "Follow" }] : []),
   ];
   // One rhythm: 96px between sections with a hairline halfway.
-  const section = "scroll-mt-[136px] border-t border-white/10 py-12";
+  const section = "scroll-mt-[136px] border-t border-hi/10 py-12";
   const container = "mx-auto w-full max-w-[1200px] px-6 lg:px-8";
 
   return (
     <HomeMotionConfig>
       {/* Same deep teal and Inter body as the homepage; the page runs up under the clear navbar. */}
-      <div className="contact-page -mt-28 bg-[#0b2524] pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="contact-page -mt-28 bg-page pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <div className={container}>
           <ContactHeader people={faces} />
         </div>

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 const FOUNDED = 1995;
 const LENGTHS = [380, 400, 370, 392, 384, 376]; // slightly uneven drops, like real rafters
 const TAIL = 38; // depth of the swallow-tail notch, px
-const OFF_WHITE = "text-[#f5f1e8]";
+const OFF_WHITE = "text-ink";
 
 function useMedia(query: string) {
   const [matches, setMatches] = useState(false);
@@ -114,8 +114,8 @@ function Banner({
       }}
     >
       {/* Cables up to the truss. */}
-      <span aria-hidden className="absolute left-[24%] top-0 h-10 w-px bg-white/30" />
-      <span aria-hidden className="absolute right-[24%] top-0 h-10 w-px bg-white/30" />
+      <span aria-hidden className="absolute left-[24%] top-0 h-10 w-px bg-hi/30" />
+      <span aria-hidden className="absolute right-[24%] top-0 h-10 w-px bg-hi/30" />
 
       {/* 2. Idle sway: a slow CSS rock, each banner at its own phase. */}
       <div
@@ -147,7 +147,7 @@ function Banner({
           style={{ transformOrigin: "50% 0%", height: length } as CSSProperties}
           className={cn(
             "banner-fabric group relative -mt-1 block w-full text-center outline-none transition-[opacity,filter] duration-300 focus-visible:shadow-[inset_0_0_0_3px_#3fcfca]",
-            honour.individual ? "bg-[#0b2524]" : "bg-[#004b49]",
+            honour.individual ? "bg-page" : "bg-[#004b49]",
             dimmed ? "opacity-[0.55]" : "opacity-100",
             (lifted || open) && "brightness-110",
           )}
@@ -157,13 +157,13 @@ function Banner({
 
           <span aria-hidden className="relative flex h-full flex-col items-center px-6 pb-14 pt-8">
             <span className="banner-crest h-10 w-10" />
-            <span className={cn("mt-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/70")}>{honour.sport}</span>
+            <span className={cn("mt-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink/70")}>{honour.sport}</span>
             <span className={cn("mt-1 font-display text-[72px] font-extrabold leading-[0.9] tabular-nums", OFF_WHITE)}>
               <Year value={honour.year} play={play} delay={delay + 0.6} />
             </span>
             <span className={cn("mt-3 font-display text-[22px] font-extrabold uppercase leading-[1.02] [text-wrap:balance]", OFF_WHITE)}>{honour.line}</span>
             <span className="mt-4 block h-[2px] w-[100px] origin-center scale-x-[0.4] bg-[#3fcfca] transition-transform duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
-            <span className="mt-4 text-[14px] leading-snug text-[#f5f1e8]/80 [text-wrap:balance]">{honour.detail}</span>
+            <span className="mt-4 text-[14px] leading-snug text-ink/80 [text-wrap:balance]">{honour.detail}</span>
           </span>
         </motion.button>
       </div>
@@ -176,25 +176,25 @@ function StoryBody({ honour, onClose }: { honour: Honour; onClose: () => void })
   return (
     <div className="grid gap-6 md:grid-cols-[2fr_3fr] md:gap-10">
       {honour.photo ? (
-        <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-[#082120]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-shade">
           <Image src={honour.photo} alt="" fill sizes="(min-width: 768px) 440px, 100vw" className="object-contain" />
         </div>
       ) : (
         <div className="hidden md:block" />
       )}
       <div className="min-w-0">
-        <h3 id="honour-story-heading" className="pr-12 font-display text-[30px] font-extrabold uppercase leading-[0.98] text-[#f5f1e8] [text-wrap:balance] md:text-[40px]">
+        <h3 id="honour-story-heading" className="pr-12 font-display text-[30px] font-extrabold uppercase leading-[0.98] text-ink [text-wrap:balance] md:text-[40px]">
           {honour.headline}
         </h3>
-        <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/60">{meta}</p>
-        <div className="mt-5 space-y-3 text-[16px] leading-relaxed text-[#f5f1e8]/85">
+        <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.16em] text-ink/60">{meta}</p>
+        <div className="mt-5 space-y-3 text-[16px] leading-relaxed text-ink/85">
           {honour.story.map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
         </div>
         <Link
           href={honour.href}
-          className="group mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+          className="group mt-5 inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
         >
           Read the full story
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-[3px] motion-reduce:transition-none" />
@@ -204,7 +204,7 @@ function StoryBody({ honour, onClose }: { honour: Honour; onClose: () => void })
         type="button"
         onClick={onClose}
         aria-label="Close story"
-        className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]"
+        className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 text-ink transition hover:bg-hi/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <X aria-hidden className="h-5 w-5" />
       </button>
@@ -281,7 +281,7 @@ export function ChampionshipBanners({
       ref={section}
       aria-labelledby="fame-heading"
       onPointerMove={onMove}
-      className="relative overflow-hidden bg-[#082120] pb-20 pt-16 sm:pb-24 sm:pt-20"
+      className="relative overflow-hidden bg-shade pb-20 pt-16 sm:pb-24 sm:pt-20"
     >
       {/* Overhead spotlight cone; follows the cursor across the arena. */}
       <motion.span
@@ -293,15 +293,15 @@ export function ChampionshipBanners({
       <div className="relative mx-auto max-w-[1280px] px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[13px] font-semibold text-[#3fcfca]/80">{eyebrow}</p>
-            <h2 id="fame-heading" className="mt-2 text-5xl !font-extrabold uppercase leading-none text-[#f5f1e8] sm:text-[64px]">
+            <p className="text-[13px] font-semibold text-accent/80">{eyebrow}</p>
+            <h2 id="fame-heading" className="mt-2 text-5xl !font-extrabold uppercase leading-none text-ink sm:text-[64px]">
               {title}
             </h2>
           </div>
           {showAllLink && (
             <Link
               href="/achievements"
-              className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+              className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
             >
               All achievements
               <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-[3px] motion-reduce:transition-none" />
@@ -323,6 +323,7 @@ export function ChampionshipBanners({
 
       <div
         ref={row}
+        data-theme="dark"
         className="no-scrollbar relative -mt-[18px] flex snap-x snap-mandatory gap-5 overflow-x-auto px-[15vw] pb-4 md:mx-auto md:max-w-[1280px] md:justify-center md:gap-8 md:overflow-visible md:px-6 lg:px-8"
       >
         {banners.map((honour, i) => (
@@ -360,7 +361,7 @@ export function ChampionshipBanners({
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: 48, opacity: 0 }}
                 transition={{ duration: 0.35, ease: [0.25, 0.7, 0.25, 1] }}
-                className="relative mt-10 border-t border-white/10 bg-[#0b2524] p-6 md:p-8"
+                className="relative mt-10 border-t border-hi/10 bg-page p-6 md:p-8"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div key={current.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
@@ -403,11 +404,11 @@ export function ChampionshipBanners({
                 animate={{ y: 0 }}
                 exit={{ y: "100%" }}
                 transition={{ type: "spring", stiffness: 320, damping: 34 }}
-                className="fixed inset-x-0 bottom-0 z-[61] max-h-[calc(var(--dvh)*88)] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-white/10 bg-[#0b2524] px-5 pb-[calc(2rem+var(--safe-b))] pt-3"
+                className="fixed inset-x-0 bottom-0 z-[61] max-h-[calc(var(--dvh)*88)] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-hi/10 bg-page px-5 pb-[calc(2rem+var(--safe-b))] pt-3"
               >
                 {/* Drag handle: pull down to close (the rest of the sheet scrolls normally). */}
                 <div aria-hidden onPointerDown={(e) => sheetDrag.start(e)} className="-mx-5 -mt-3 mb-2 flex touch-none justify-center py-3">
-                  <span className="block h-1 w-10 rounded-full bg-white/25" />
+                  <span className="block h-1 w-10 rounded-full bg-hi/25" />
                 </div>
                 <div className="relative">
                   <StoryBody honour={current} onClose={() => close()} />

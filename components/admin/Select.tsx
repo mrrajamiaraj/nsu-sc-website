@@ -6,7 +6,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
     <select
       ref={ref}
       className={cn(
-        "w-full rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-white focus:border-blue-400/60 focus:outline-none",
+        "w-full rounded-2xl border border-hi/15 bg-hi/5 px-4 py-3 text-sm text-hi focus:border-accent/60 focus:outline-none",
         className,
       )}
       {...props}

@@ -11,7 +11,7 @@ export function Table({ children }: { children: ReactNode }) {
 export function TableHead({ columns }: { columns: string[] }) {
   return (
     <thead>
-      <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-slate-500">
+      <tr className="border-b border-hi/10 text-xs uppercase tracking-wide text-ink/50">
         {columns.map((col) => (
           <th key={col} className="px-4 py-3 font-medium">
             {col}
@@ -23,11 +23,11 @@ export function TableHead({ columns }: { columns: string[] }) {
 }
 
 export function TableBody({ children }: { children: ReactNode }) {
-  return <tbody className="divide-y divide-white/5">{children}</tbody>;
+  return <tbody className="divide-y divide-hi/5">{children}</tbody>;
 }
 
 export function TableRow({ children }: { children: ReactNode }) {
-  return <tr className="text-slate-200 hover:bg-white/[0.03]">{children}</tr>;
+  return <tr className="text-ink/85 hover:bg-hi/[0.03]">{children}</tr>;
 }
 
 export function TableCell({ children, className }: { children: ReactNode; className?: string }) {
@@ -35,5 +35,5 @@ export function TableCell({ children, className }: { children: ReactNode; classN
 }
 
 export function EmptyState({ message }: { message: string }) {
-  return <p className="px-4 py-10 text-center text-sm text-slate-500">{message}</p>;
+  return <p className="px-4 py-10 text-center text-sm text-ink/50">{message}</p>;
 }

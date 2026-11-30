@@ -10,13 +10,13 @@ function MemberRow({ member, onDelete }: { member: Member; onDelete: (id: string
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p className="text-sm font-semibold text-white">{member.name}</p>
-        <p className="text-xs text-slate-500">{member.designation}</p>
+        <p className="text-sm font-semibold text-hi">{member.name}</p>
+        <p className="text-xs text-ink/50">{member.designation}</p>
       </div>
       <div className="flex items-center gap-2">
         <Link
           href={`/admin/dashboard/members/${member.id}/edit`}
-          className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10"
+          className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
         >
           <Pencil className="h-4 w-4" />
         </Link>
@@ -39,10 +39,10 @@ export function MemberTierGroup({
 }) {
   return (
     <div>
-      <h2 className="text-lg font-semibold text-white">{tier}</h2>
+      <h2 className="text-lg font-semibold text-hi">{tier}</h2>
       <div className="mt-3">
         {members.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center text-sm text-slate-500">
+          <p className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-6 text-center text-sm text-ink/50">
             No {tier} members yet.
           </p>
         ) : (

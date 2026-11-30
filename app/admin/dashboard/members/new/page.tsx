@@ -9,7 +9,7 @@ export default async function NewMemberPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Add Member</h1>
+      <h1 className="text-2xl font-bold text-hi">Add Member</h1>
       <GlassCard className="mt-6">
         <MemberForm action={createMember} teams={teams ?? []} />
       </GlassCard>

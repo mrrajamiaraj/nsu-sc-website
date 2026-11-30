@@ -24,7 +24,7 @@ export function BackToTop() {
             });
           window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
         }}
-        className="group inline-flex min-h-[44px] items-center gap-2 self-start text-sm font-semibold text-slate-300 transition hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#0b2524]"
+        className="group inline-flex min-h-[44px] items-center gap-2 self-start text-sm font-semibold text-ink/75 transition hover:text-hi active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-[3px] focus-visible:ring-offset-page"
       >
         <motion.svg
           animate={ball}

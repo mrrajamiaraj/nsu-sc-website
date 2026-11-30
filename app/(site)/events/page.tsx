@@ -43,7 +43,7 @@ export default async function EventsPage() {
 
   return (
     <HomeMotionConfig>
-      <div className="relative -mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="relative -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         {/* A 2% film grain over the whole page, for a printed-poster feel. */}
         {/* Drawn as SVG noise, not a CSS background: a full-screen background image counts as
             the page's largest paint, and the old blend mode repainted the screen on every frame. */}

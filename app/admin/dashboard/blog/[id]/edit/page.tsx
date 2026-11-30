@@ -12,7 +12,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Edit Blog Post</h1>
+      <h1 className="text-2xl font-bold text-hi">Edit Blog Post</h1>
       <GlassCard className="mt-6">
         <BlogPostForm post={post} action={updateBlogPost.bind(null, id)} {...options} />
       </GlassCard>

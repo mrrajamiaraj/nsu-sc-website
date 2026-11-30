@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 // Small uppercase label shown above section and page headings.
 export function Eyebrow({
   icon: Icon,
-  iconClassName = "text-blue-400",
+  iconClassName = "text-accent",
   className,
   children,
 }: {
@@ -18,7 +18,7 @@ export function Eyebrow({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-slate-300",
+        "inline-flex items-center gap-2 rounded-full border border-hi/10 bg-hi/5 px-4 py-1.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-ink/75",
         className,
       )}
     >
@@ -54,10 +54,10 @@ export function PageHeader({
         </Eyebrow>
       </Reveal>
       <Reveal delay={0.1}>
-        <h1 className={cn("text-3xl font-extrabold text-white sm:text-5xl", titleClassName)}>{title}</h1>
+        <h1 className={cn("text-3xl font-extrabold text-hi sm:text-5xl", titleClassName)}>{title}</h1>
       </Reveal>
       <Reveal delay={0.2}>
-        <p className={cn("mx-auto mt-4 max-w-xl text-slate-400", introClassName)}>{intro}</p>
+        <p className={cn("mx-auto mt-4 max-w-xl text-ink/60", introClassName)}>{intro}</p>
       </Reveal>
     </div>
   );

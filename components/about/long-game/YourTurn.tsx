@@ -21,15 +21,15 @@ export function YourTurn({
   return (
     <section aria-labelledby="your-turn-heading" className="relative mt-28 overflow-hidden">
       <Image src={photo} alt="" fill sizes="100vw" className="object-cover" />
-      <div aria-hidden className="absolute inset-0 bg-[#0b2524]/80" />
+      <div aria-hidden className="absolute inset-0 bg-page/80" />
       <div className="relative mx-auto max-w-[1280px] px-6 py-28 lg:px-8 lg:py-36">
-        <h2 id="your-turn-heading" className="max-w-4xl text-[48px] !font-extrabold uppercase leading-[0.92] text-[#f5f1e8] md:text-[96px]">
+        <h2 id="your-turn-heading" className="max-w-4xl text-[48px] !font-extrabold uppercase leading-[0.92] text-ink md:text-[96px]">
           {title}
         </h2>
-        <p className="mt-6 inline-flex items-center gap-2.5 text-[15px] font-medium text-[#f5f1e8]/85">
+        <p className="mt-6 inline-flex items-center gap-2.5 text-[15px] font-medium text-ink/85">
           <span aria-hidden className="relative flex h-2.5 w-2.5">
             {club.open && <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 motion-safe:animate-ping" />}
-            <span className={club.open ? "relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3fcfca]" : "relative inline-flex h-2.5 w-2.5 rounded-full bg-[#f5f1e8]/40"} />
+            <span className={club.open ? "relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3fcfca]" : "relative inline-flex h-2.5 w-2.5 rounded-full bg-ink/40"} />
           </span>
           {club.open ? "Sign-ups open" : club.status}
         </p>
@@ -51,7 +51,7 @@ export function YourTurn({
           ) : null}
           <Link
             href={secondary.href}
-            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border-2 border-[#f5f1e8]/80 px-7 text-[16px] font-semibold text-[#f5f1e8] transition hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10"
+            className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border-2 border-ink/80 px-7 text-[16px] font-semibold text-ink transition hover:-translate-y-0.5 hover:border-ink hover:bg-hi/10"
           >
             {secondary.label}
           </Link>

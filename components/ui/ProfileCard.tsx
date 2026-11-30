@@ -31,15 +31,15 @@ export function ProfilePhoto({
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center">
-          <UserRound className="h-10 w-10 text-white/30" strokeWidth={1.5} />
+          <UserRound className="h-10 w-10 text-hi/30" strokeWidth={1.5} />
         </div>
       )}
       {badge && (
-        <div className="absolute right-3 top-3 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+        <div className="absolute right-3 top-3 rounded-full bg-hi/15 px-3 py-1 text-xs font-medium text-hi backdrop-blur-md">
           {badge}
         </div>
       )}
-      <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 p-1.5 backdrop-blur-md">
+      <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-hi/15 p-1.5 backdrop-blur-md">
         <Image
           src="/images/branding/nsu-sc-logo.png"
           alt="NSU SC"
@@ -72,7 +72,7 @@ export function ContactLinks({
   if (visible.length === 0) return null;
 
   return (
-    <div className={cn("mt-4 flex justify-center gap-2 border-t border-white/10 pt-4", className)}>
+    <div className={cn("mt-4 flex justify-center gap-2 border-t border-hi/10 pt-4", className)}>
       {visible.map((link) => {
         const external = link.href.startsWith("http");
         return (
@@ -83,7 +83,7 @@ export function ContactLinks({
             rel={external ? "noopener noreferrer" : undefined}
             aria-label={link.label}
             title={link.title}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-white/25 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-hi/10 bg-hi/5 text-ink/75 transition-colors hover:border-hi/25 hover:text-hi"
           >
             <link.icon className="h-4 w-4" />
           </a>

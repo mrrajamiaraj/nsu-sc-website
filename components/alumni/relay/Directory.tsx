@@ -19,7 +19,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
     <>
       {parts.map((part, i) =>
         part.toLowerCase() === q.toLowerCase() ? (
-          <mark key={i} className="bg-transparent text-[#3fcfca]">
+          <mark key={i} className="bg-transparent text-accent">
             {part}
           </mark>
         ) : (
@@ -34,7 +34,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
 function FilterRow({ label, options, value, onChange, id }: { label: string; options: string[]; value: string; onChange: (v: string) => void; id: string }) {
   return (
     <div className="flex items-baseline gap-3">
-      <span className="w-24 shrink-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/45">{label}</span>
+      <span className="w-24 shrink-0 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/45">{label}</span>
       <div role="radiogroup" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto">
         {["All", ...options].map((opt) => {
           const on = value === opt;
@@ -45,7 +45,7 @@ function FilterRow({ label, options, value, onChange, id }: { label: string; opt
               role="radio"
               aria-checked={on}
               onClick={() => onChange(opt)}
-              className={cn("relative shrink-0 px-2.5 py-2 text-[14px] font-medium", on ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}
+              className={cn("relative shrink-0 px-2.5 py-2 text-[14px] font-medium", on ? "text-accent" : "text-ink/65 hover:text-ink")}
             >
               {opt}
               {on && <motion.span layoutId={`dir-${id}`} aria-hidden className="absolute inset-x-2 bottom-0.5 h-[2px] rounded-full bg-[#3fcfca]" />}
@@ -109,7 +109,7 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
         <button
           type="button"
           onClick={() => setSort((s) => (s.key === key ? { key, desc: !s.desc } : { key, desc: false }))}
-          className={cn("inline-flex min-h-[36px] items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:text-[#f5f1e8]", on ? "text-[#3fcfca]" : "text-[#f5f1e8]/55")}
+          className={cn("inline-flex min-h-[36px] items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:text-ink", on ? "text-accent" : "text-ink/55")}
         >
           {text}
           <Icon aria-hidden className="h-3.5 w-3.5" />
@@ -120,12 +120,12 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
 
   return (
     <section aria-labelledby="directory-heading" className="mx-auto max-w-[1280px] px-4 pt-12 sm:px-6 lg:px-8">
-      <h2 id="directory-heading" className="text-[44px] !font-extrabold leading-none text-[#f5f1e8] md:text-[64px]">
+      <h2 id="directory-heading" className="text-[44px] !font-extrabold leading-none text-ink md:text-[64px]">
         Everyone
       </h2>
 
-      <label className="mt-8 flex max-w-xl items-center gap-3 border-b border-white/20 pb-2 transition-colors focus-within:border-[#3fcfca]">
-        <Search aria-hidden className="h-4 w-4 text-[#f5f1e8]/50" />
+      <label className="mt-8 flex max-w-xl items-center gap-3 border-b border-hi/20 pb-2 transition-colors focus-within:border-accent">
+        <Search aria-hidden className="h-4 w-4 text-ink/50" />
         <span className="sr-only">Search alumni</span>
         <input
           ref={input}
@@ -133,14 +133,14 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name, role, panel or company…"
-          className="w-full border-0 bg-transparent text-[16px] text-[#f5f1e8] placeholder:text-[#f5f1e8]/40 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="w-full border-0 bg-transparent text-[16px] text-ink placeholder:text-ink/40 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
-          <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="flex h-8 w-8 items-center justify-center rounded-full text-[#f5f1e8]/60 hover:bg-white/10">
+          <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="flex h-8 w-8 items-center justify-center rounded-full text-ink/60 hover:bg-hi/10">
             <X aria-hidden className="h-4 w-4" />
           </button>
         ) : (
-          <kbd className="hidden rounded border border-white/20 px-1.5 text-[12px] text-[#f5f1e8]/45 md:inline">/</kbd>
+          <kbd className="hidden rounded border border-hi/20 px-1.5 text-[12px] text-ink/45 md:inline">/</kbd>
         )}
       </label>
 
@@ -151,20 +151,20 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
       </div>
 
       {rows.length === 0 && (
-        <p className="mt-6 text-[14px] text-[#f5f1e8]/60" aria-live="polite">
+        <p className="mt-6 text-[14px] text-ink/60" aria-live="polite">
           No one matches. Try another name or clear a filter.
         </p>
       )}
 
       <div role="table" aria-label="Past panel members" className="mt-3">
-        <div role="row" className="hidden grid-cols-[56px_minmax(0,2fr)_minmax(0,1.4fr)_90px_minmax(0,1.6fr)_76px] items-center gap-4 border-b border-white/15 md:grid">
+        <div role="row" className="hidden grid-cols-[56px_minmax(0,2fr)_minmax(0,1.4fr)_90px_minmax(0,1.6fr)_76px] items-center gap-4 border-b border-hi/15 md:grid">
           <span role="columnheader" className="sr-only">
             Photo
           </span>
           {head("name", "Name")}
           {head("role", "Role")}
           {head("panel", "Panel")}
-          <span role="columnheader" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">
+          <span role="columnheader" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/55">
             Now
           </span>
           <span role="columnheader" className="sr-only">
@@ -180,7 +180,7 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
               role="row"
               onPointerEnter={() => setHover(p.id)}
               onPointerLeave={() => setHover(null)}
-              className="group relative grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 border-b border-white/10 py-2.5 transition-colors duration-150 [contain-intrinsic-size:auto_68px] [content-visibility:auto] hover:bg-white/[0.04] md:grid-cols-[56px_minmax(0,2fr)_minmax(0,1.4fr)_90px_minmax(0,1.6fr)_76px] md:gap-4"
+              className="group relative grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-3 border-b border-hi/10 py-2.5 transition-colors duration-150 [contain-intrinsic-size:auto_68px] [content-visibility:auto] hover:bg-hi/[0.04] md:grid-cols-[56px_minmax(0,2fr)_minmax(0,1.4fr)_90px_minmax(0,1.6fr)_76px] md:gap-4"
             >
               <span role="cell">
                 <RoundPortrait person={p} size={48} colour={on} />
@@ -192,35 +192,35 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
                   onClick={(e) => onOpen(p, "list", e.currentTarget)}
                   onFocus={() => setHover(p.id)}
                   onBlur={() => setHover(null)}
-                  className="text-left text-[15px] font-semibold text-[#f5f1e8] after:absolute after:inset-0 hover:text-[#3fcfca]"
+                  className="text-left text-[15px] font-semibold text-ink after:absolute after:inset-0 hover:text-accent"
                 >
                   <Highlight text={p.name} q={q} />
                 </button>
-                <span className="block text-[13px] text-[#f5f1e8]/60 md:hidden">
+                <span className="block text-[13px] text-ink/60 md:hidden">
                   {p.role} · {labelOf.get(p.panel)}
                 </span>
               </span>
-              <span role="cell" className="hidden text-[14px] text-[#f5f1e8]/75 md:block">
+              <span role="cell" className="hidden text-[14px] text-ink/75 md:block">
                 <Highlight text={p.role} q={q} />
               </span>
-              <span role="cell" className="hidden font-mono text-[13px] tabular-nums text-[#f5f1e8]/70 md:block">
+              <span role="cell" className="hidden font-mono text-[13px] tabular-nums text-ink/70 md:block">
                 {labelOf.get(p.panel)}
               </span>
-              <span role="cell" className="hidden truncate text-[14px] text-[#f5f1e8]/70 md:block">
-                {p.now ? <Highlight text={p.now} q={q} /> : <span className="text-[#f5f1e8]/30">—</span>}
+              <span role="cell" className="hidden truncate text-[14px] text-ink/70 md:block">
+                {p.now ? <Highlight text={p.now} q={q} /> : <span className="text-ink/30">—</span>}
               </span>
               <span role="cell" className="relative z-10 flex items-center justify-end gap-1">
                 {p.facebook && (
-                  <a href={p.facebook} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on Facebook`} className="hidden h-9 w-9 items-center justify-center rounded-full text-[#f5f1e8]/55 hover:text-[#3fcfca] md:flex">
+                  <a href={p.facebook} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on Facebook`} className="hidden h-9 w-9 items-center justify-center rounded-full text-ink/55 hover:text-accent md:flex">
                     <FacebookIcon className="h-4 w-4" />
                   </a>
                 )}
-                <ArrowRight aria-hidden className={cn("h-4 w-4 text-[#3fcfca] transition-[opacity,transform] duration-150", on ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0")} />
+                <ArrowRight aria-hidden className={cn("h-4 w-4 text-accent transition-[opacity,transform] duration-150", on ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0")} />
               </span>
             </div>
           );
         })}
-        {rows.length === 0 && <p className="py-6 text-[15px] text-[#f5f1e8]/60">No one matches. Try a different name or clear a filter.</p>}
+        {rows.length === 0 && <p className="py-6 text-[15px] text-ink/60">No one matches. Try a different name or clear a filter.</p>}
       </div>
     </section>
   );

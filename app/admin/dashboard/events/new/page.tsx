@@ -8,8 +8,8 @@ export default async function NewEventPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Add Event</h1>
-      <p className="mt-1 text-sm text-slate-400">You can add more photos from the edit page after creating it.</p>
+      <h1 className="text-2xl font-bold text-hi">Add Event</h1>
+      <p className="mt-1 text-sm text-ink/60">You can add more photos from the edit page after creating it.</p>
       <GlassCard className="mt-6">
         <EventForm series={series} action={createEvent} />
       </GlassCard>

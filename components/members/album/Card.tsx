@@ -19,7 +19,7 @@ const tabLabel = (p: PanelPerson) => (p.tier === "advisor" ? "Faculty Advisor" :
 // The armband the president's card wears.
 function Armband({ big }: { big?: boolean }) {
   return (
-    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full border-2 border-[#3fcfca] bg-[#0b2524] font-extrabold leading-none text-[#3fcfca]", big ? "h-8 w-8 text-[15px]" : "h-6 w-6 text-[12px]")}>
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full border-2 border-accent bg-page font-extrabold leading-none text-accent", big ? "h-8 w-8 text-[15px]" : "h-6 w-6 text-[12px]")}>
       C
     </span>
   );
@@ -27,15 +27,15 @@ function Armband({ big }: { big?: boolean }) {
 
 // An empty sticker space: dashed slot, "paste here" corner marks, initials.
 export function EmptySlot({ name, label = "Photo coming soon", className }: { name?: string; label?: string; className?: string }) {
-  const corner = "absolute h-3 w-3 border-[#f5f1e8]/40";
+  const corner = "absolute h-3 w-3 border-ink/40";
   return (
-    <span className={cn("absolute inset-[10px] flex flex-col items-center justify-center rounded-[10px] border-2 border-dashed border-[#f5f1e8]/25 text-center", className)}>
+    <span className={cn("absolute inset-[10px] flex flex-col items-center justify-center rounded-[10px] border-2 border-dashed border-ink/25 text-center", className)}>
       <span aria-hidden className={cn(corner, "left-2 top-2 border-l-2 border-t-2")} />
       <span aria-hidden className={cn(corner, "right-2 top-2 border-r-2 border-t-2")} />
       <span aria-hidden className={cn(corner, "bottom-2 left-2 border-b-2 border-l-2")} />
       <span aria-hidden className={cn(corner, "bottom-2 right-2 border-b-2 border-r-2")} />
-      {name && <span className={cn(DISPLAY, "text-[44px] font-extrabold leading-none text-[#f5f1e8]/45")}>{initials(name)}</span>}
-      {label && <span className="mt-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f5f1e8]/50">{label}</span>}
+      {name && <span className={cn(DISPLAY, "text-[44px] font-extrabold leading-none text-ink/45")}>{initials(name)}</span>}
+      {label && <span className="mt-2 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/50">{label}</span>}
     </span>
   );
 }
@@ -104,12 +104,12 @@ export function CardFront({
       )}
 
       {/* 6px off-white inner border. */}
-      <span aria-hidden className="pointer-events-none absolute inset-[6px] rounded-[10px] border border-[#f5f1e8]/60" />
+      <span aria-hidden className="pointer-events-none absolute inset-[6px] rounded-[10px] border border-ink/60" />
 
       {/* Crest stamp and sport. */}
-      <span aria-hidden className={cn("album-crest absolute text-[#f5f1e8]/80", big ? "right-3 top-3 h-10 w-10" : mini ? "right-2 top-2 h-4 w-4" : "right-3 top-3 h-7 w-7")} />
+      <span aria-hidden className={cn("album-crest absolute text-ink/80", big ? "right-3 top-3 h-10 w-10" : mini ? "right-2 top-2 h-4 w-4" : "right-3 top-3 h-7 w-7")} />
       {person.squads[0] && !mini && (
-        <span className={cn("absolute left-3 top-3 flex items-center justify-center rounded-full bg-[#0b2524]/80 text-[#3fcfca]", big ? "h-10 w-10" : "h-7 w-7")} title={person.squads[0].sport}>
+        <span className={cn("absolute left-3 top-3 flex items-center justify-center rounded-full bg-page/80 text-accent", big ? "h-10 w-10" : "h-7 w-7")} title={person.squads[0].sport}>
           <SportIcon sport={person.squads[0].sport} className={big ? "h-5 w-5" : "h-4 w-4"} aria-hidden />
           <span className="sr-only">Plays {person.squads.map((s) => s.sport).join(" and ")}</span>
         </span>

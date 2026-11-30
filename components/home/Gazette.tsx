@@ -204,7 +204,7 @@ export function Gazette({
   const title = "The NSU SC Gazette";
 
   return (
-    <section aria-labelledby="gazette-heading" lang="en" className={`overflow-hidden bg-[#0b2524] py-20 md:py-24 ${newsFont.variable}`}>
+    <section aria-labelledby="gazette-heading" lang="en" className={`overflow-hidden bg-table py-20 md:py-24 ${newsFont.variable}`}>
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8" style={{ perspective: 1200 }} onPointerMove={onMove} onPointerLeave={onLeave}>
         <motion.div
           initial="hidden"

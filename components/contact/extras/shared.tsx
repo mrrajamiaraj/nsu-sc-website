@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 // Each value lives in lib/contact-extras.ts; filling it in there removes the placeholder.
 export function Ph({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span data-placeholder className={cn("rounded-sm border border-dashed border-[#f5f1e8]/35 px-1 font-mono text-[0.85em] text-[#f5f1e8]/60", className)}>
+    <span data-placeholder className={cn("rounded-sm border border-dashed border-ink/35 px-1 font-mono text-[0.85em] text-ink/60", className)}>
       [{children}]
     </span>
   );
@@ -14,10 +14,10 @@ export function Ph({ children, className }: { children: ReactNode; className?: s
 export function SectionHeading({ id, title, intro }: { id: string; title: string; intro?: string }) {
   return (
     <div>
-      <h2 id={id} className="text-[34px] !font-extrabold uppercase leading-none text-[#f5f1e8] sm:text-[40px]">
+      <h2 id={id} className="text-[34px] !font-extrabold uppercase leading-none text-ink sm:text-[40px]">
         {title}
       </h2>
-      {intro && <p className="mt-2 text-[16px] text-[#f5f1e8]/60">{intro}</p>}
+      {intro && <p className="mt-2 text-[16px] text-ink/60">{intro}</p>}
     </div>
   );
 }

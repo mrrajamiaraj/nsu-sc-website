@@ -42,7 +42,7 @@ function Tally({ counts, type, onType }: { counts: Record<TypeFilter, number>; t
               {counts[t]} {TYPE_LABEL[t].tally}. Show only these.
             </span>
             <FlapText text={String(counts[t])} charset="0123456789" play={play} still={reduce} delay={i * 140} className="text-[44px] md:text-[56px]" />
-            <span aria-hidden className="mt-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/70 transition-colors group-hover:text-[#f5f1e8]">
+            <span aria-hidden className="mt-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/70 transition-colors group-hover:text-ink">
               {TYPE_LABEL[t].tally}
             </span>
             <span aria-hidden className={cn("absolute bottom-0 left-0 h-[2px] bg-[#3fcfca] transition-all duration-300", active ? "w-full" : "w-0 group-hover:w-6")} />
@@ -58,12 +58,12 @@ function Archive({ entries, onOpen }: { entries: TrophyEntry[]; onOpen: (id: str
   if (entries.length === 0) return null;
   return (
     <section aria-labelledby="archive-heading" className="mx-auto max-w-[1280px] px-6 pt-24 lg:px-8">
-      <h2 id="archive-heading" className="text-[40px] !font-extrabold uppercase leading-none text-[#f5f1e8] md:text-[56px]">
+      <h2 id="archive-heading" className="text-[40px] !font-extrabold uppercase leading-none text-ink md:text-[56px]">
         From the archive
       </h2>
-      <p className="mt-3 text-[16px] text-[#f5f1e8]/65">
+      <p className="mt-3 text-[16px] text-ink/65">
         Moments we&rsquo;re still dating. Know the year?{" "}
-        <Link href="/contact?topic=other" className="font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+        <Link href="/contact?topic=other" className="font-semibold text-accent underline-offset-4 hover:underline">
           Tell us
         </Link>
         .
@@ -77,7 +77,7 @@ function Archive({ entries, onOpen }: { entries: TrophyEntry[]; onOpen: (id: str
               style={{ rotate: `${i % 2 ? 2 : -1.5}deg` }}
               className="block w-[220px] bg-[#f5f1e8] p-2.5 pb-4 text-left shadow-[0_14px_28px_-12px_rgba(0,0,0,0.7)] transition-[rotate,transform] duration-300 hover:-translate-y-1 hover:!rotate-0 focus-visible:!rotate-0"
             >
-              <span data-cursor="view" className="relative block aspect-square overflow-hidden bg-[#0b2524]">
+              <span data-cursor="view" className="relative block aspect-square overflow-hidden bg-page">
                 {entry.photos[0] && <Image src={entry.photos[0]} alt="" fill sizes="220px" placeholder="blur" blurDataURL={BLUR} className="object-cover" />}
               </span>
               <span className="mt-3 block text-[14px] font-semibold leading-snug text-[#0b2524]">{entry.title}</span>
@@ -239,13 +239,13 @@ export function TrophyRoom({ entries, reports, banners, maxYear }: { entries: Tr
       {/* Hero: left-aligned title, tally board on the right. */}
       <header className="mx-auto grid max-w-[1280px] gap-10 px-6 pb-14 pt-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:px-8 lg:pt-16">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]/80">Record book</p>
-          <h1 className="mt-3 text-[56px] !font-extrabold uppercase leading-[0.88] text-[#f5f1e8] md:text-[88px] lg:text-[104px]">
+          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-accent/80">Record book</p>
+          <h1 className="mt-3 text-[56px] !font-extrabold uppercase leading-[0.88] text-ink md:text-[88px] lg:text-[104px]">
             The trophy
             <br />
             room
           </h1>
-          <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-[#f5f1e8]/70">Every title, podium and personal award won in NSU colours.</p>
+          <p className="mt-5 max-w-xl text-[18px] leading-relaxed text-ink/70">Every title, podium and personal award won in NSU colours.</p>
         </div>
         <Tally counts={counts} type={type} onType={pickType} />
       </header>

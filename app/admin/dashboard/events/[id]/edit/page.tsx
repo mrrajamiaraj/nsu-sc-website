@@ -21,14 +21,14 @@ export default async function EditEventPage({ params }: { params: { id: string }
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Edit Event</h1>
+        <h1 className="text-2xl font-bold text-hi">Edit Event</h1>
         <GlassCard className="mt-6">
           <EventForm event={event} series={series} action={updateEvent.bind(null, id)} />
         </GlassCard>
       </div>
 
       <div>
-        <h2 className="text-xl font-bold text-white">Photo gallery</h2>
+        <h2 className="text-xl font-bold text-hi">Photo gallery</h2>
         <GlassCard className="mt-4">
           <EventGalleryManager
             photos={event.gallery}

@@ -6,7 +6,7 @@ import type { SocialAccount } from "@/lib/contact-extras";
 export function FollowClub({ accounts, matchdayLine }: { accounts: SocialAccount[]; matchdayLine: string | null }) {
   return (
     <div>
-      <h2 id="follow-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8]">
+      <h2 id="follow-heading" className="text-[40px] !font-extrabold leading-none text-ink">
         Follow the club
       </h2>
       <ul className="mt-8 flex flex-col gap-4 md:flex-row md:flex-wrap md:gap-x-14">
@@ -16,7 +16,7 @@ export function FollowClub({ accounts, matchdayLine }: { accounts: SocialAccount
               href={a.url!}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 font-display text-[40px] font-extrabold uppercase leading-none text-[#f5f1e8] transition-colors hover:text-[#3fcfca] focus-visible:text-[#3fcfca] md:text-[56px]"
+              className="group inline-flex items-center gap-2 font-display text-[40px] font-extrabold uppercase leading-none text-ink transition-colors hover:text-accent focus-visible:text-accent md:text-[56px]"
             >
               {a.label}
               <ArrowUpRight
@@ -28,7 +28,7 @@ export function FollowClub({ accounts, matchdayLine }: { accounts: SocialAccount
           </li>
         ))}
       </ul>
-      {matchdayLine && <p className="mt-8 text-[15px] text-[#f5f1e8]/60">{matchdayLine}</p>}
+      {matchdayLine && <p className="mt-8 text-[15px] text-ink/60">{matchdayLine}</p>}
     </div>
   );
 }

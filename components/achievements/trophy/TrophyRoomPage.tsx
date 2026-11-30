@@ -25,7 +25,7 @@ export async function TrophyRoomPage() {
 
   return (
     <HomeMotionConfig>
-      <div className="-mt-28 bg-[#0b2524] pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
+      <div className="-mt-28 bg-page pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
         <ContactStage>
           <TrophyRoom entries={entries} reports={reports} banners={banners} maxYear={maxYear} />
           <YourTurn

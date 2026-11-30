@@ -18,7 +18,7 @@ export const STATUS_TEXT: Record<HubStatus, string> = {
 export function StatusMark({ status, className }: { status: HubStatus; className?: string }) {
   if (status === "finished") return null;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-accent", className)}>
       <span aria-hidden className="relative flex h-2 w-2">
         {status === "live" && <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 motion-safe:animate-ping" />}
         <span className="relative inline-flex h-2 w-2 rounded-full bg-[#3fcfca]" />
@@ -32,7 +32,7 @@ export function StatusMark({ status, className }: { status: HubStatus; className
 export function SportType({ event, className }: { event: Pick<HubEvent, "sport" | "type">; className?: string }) {
   const parts = [sportLabel(event.sport), typeLabel(event.type)].filter(Boolean);
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-[#f5f1e8]/80", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink/80", className)}>
       <SportIcon aria-hidden sport={sportIcon(event.sport)} strokeWidth={1.75} className="h-4 w-4 shrink-0" />
       {parts.join(" · ")}
     </span>

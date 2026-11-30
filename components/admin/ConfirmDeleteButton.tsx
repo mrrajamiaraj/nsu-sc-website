@@ -26,14 +26,14 @@ export function ConfirmDeleteButton({
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title="Confirm Delete">
-        <p className="text-sm text-slate-300">
-          Are you sure you want to delete <span className="text-white">{itemLabel}</span>? This cannot be undone.
+        <p className="text-sm text-ink/75">
+          Are you sure you want to delete <span className="text-hi">{itemLabel}</span>? This cannot be undone.
         </p>
         <form action={action} className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-slate-300 hover:bg-white/10"
+            className="rounded-full border border-hi/15 bg-hi/5 px-4 py-2 text-sm text-ink/75 hover:bg-hi/10"
           >
             Cancel
           </button>

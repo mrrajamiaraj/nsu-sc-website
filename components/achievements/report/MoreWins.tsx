@@ -53,7 +53,7 @@ function RelatedRow({ items }: { items: ReportLink[] }) {
     drag.current = null;
   };
 
-  const arrow = "flex h-10 w-10 items-center justify-center rounded-full border border-white/15 transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/10 disabled:pointer-events-none disabled:opacity-40";
+  const arrow = "flex h-10 w-10 items-center justify-center rounded-full border border-hi/15 transition hover:-translate-y-0.5 hover:border-hi/35 hover:bg-hi/10 disabled:pointer-events-none disabled:opacity-40";
 
   return (
     <div>
@@ -80,23 +80,23 @@ function RelatedRow({ items }: { items: ReportLink[] }) {
             <AchievementLink
               to={item}
               draggable={false}
-              className="group flex items-center gap-4 border-t border-white/10 py-4 pr-2 transition-transform duration-200 hover:translate-x-1.5"
+              className="group flex items-center gap-4 border-t border-hi/10 py-4 pr-2 transition-transform duration-200 hover:translate-x-1.5"
             >
-              <span className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-md bg-[#0f302e]">
+              <span className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-md bg-raised">
                 {item.photo && (
                   <>
                     <Image src={item.photo} alt="" fill sizes="84px" loading="lazy" placeholder="blur" blurDataURL={BLUR} draggable={false} className="object-cover grayscale transition duration-300 group-hover:grayscale-0 group-focus-visible:grayscale-0" />
                     {/* Duotone at rest: teal over the grey image; it clears to colour on hover. */}
-                    <span aria-hidden className="absolute inset-0 bg-[#0b2524] mix-blend-color transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
+                    <span aria-hidden className="absolute inset-0 bg-page mix-blend-color transition-opacity duration-300 group-hover:opacity-0 group-focus-visible:opacity-0" />
                   </>
                 )}
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
                   <ResultTag type={item.type} />
-                  {item.year && <span className="text-[13px] text-[#f5f1e8]/55">{item.year}</span>}
+                  {item.year && <span className="text-[13px] text-ink/55">{item.year}</span>}
                 </span>
-                <span className="mt-2 line-clamp-2 block text-[15px] font-semibold leading-snug text-[#f5f1e8]">{item.title}</span>
+                <span className="mt-2 line-clamp-2 block text-[15px] font-semibold leading-snug text-ink">{item.title}</span>
               </span>
             </AchievementLink>
           </li>
@@ -111,7 +111,7 @@ function StepCards({ prev, next }: { prev: ReportLink | null; next: ReportLink |
   const [hot, setHot] = useState<"prev" | "next" | null>(null);
   const half = (to: ReportLink | null, dir: "prev" | "next") => {
     const grow = hot === dir ? "md:flex-[1.25]" : hot ? "md:flex-[0.75]" : "md:flex-1";
-    if (!to) return <div aria-hidden className={cn("hidden min-h-[160px] flex-1 border-white/10 transition-[flex] duration-300 md:block", grow, dir === "prev" ? "md:border-r" : "")} />;
+    if (!to) return <div aria-hidden className={cn("hidden min-h-[160px] flex-1 border-hi/10 transition-[flex] duration-300 md:block", grow, dir === "prev" ? "md:border-r" : "")} />;
     return (
       <AchievementLink
         to={to}
@@ -122,24 +122,24 @@ function StepCards({ prev, next }: { prev: ReportLink | null; next: ReportLink |
         className={cn(
           "group relative flex min-h-[160px] flex-1 flex-col justify-end overflow-hidden px-6 py-7 transition-[flex] duration-300 md:min-h-[200px] md:px-8",
           grow,
-          dir === "prev" ? "border-b border-white/10 md:border-b-0 md:border-r" : "items-end text-right",
+          dir === "prev" ? "border-b border-hi/10 md:border-b-0 md:border-r" : "items-end text-right",
         )}
       >
         {to.photo && (
           <Image src={to.photo} alt="" fill sizes="50vw" loading="lazy" className="object-cover opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-30 group-focus-visible:opacity-30" />
         )}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0b2524] via-[#0b2524]/60 to-transparent" />
-        <span className="relative text-[12px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]">
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-page via-page/60 to-transparent" />
+        <span className="relative text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">
           {dir === "prev" ? "← Previous" : "Next →"}
           {to.year ? ` · ${to.year}` : ""}
         </span>
-        <span className={cn(ANTON, "relative mt-2 line-clamp-2 max-w-[460px] text-[24px] leading-[1.05] text-[#f5f1e8] md:text-[28px]")}>{to.title}</span>
+        <span className={cn(ANTON, "relative mt-2 line-clamp-2 max-w-[460px] text-[24px] leading-[1.05] text-ink md:text-[28px]")}>{to.title}</span>
       </AchievementLink>
     );
   };
   if (!prev && !next) return null;
   return (
-    <nav aria-label="Previous and next achievement" className="mt-16 flex flex-col border-y border-white/10 md:flex-row">
+    <nav aria-label="Previous and next achievement" className="mt-16 flex flex-col border-y border-hi/10 md:flex-row">
       {half(prev, "prev")}
       {half(next, "next")}
     </nav>
@@ -152,10 +152,10 @@ export function MoreWins({ data }: { data: ReportData }) {
       {data.related.length > 0 && (
         <section aria-labelledby="more-heading" className="mt-24">
           <div className="flex items-end justify-between gap-4">
-            <h2 id="more-heading" className={cn(ANTON, "text-[36px] leading-none text-[#f5f1e8] md:text-[40px]")}>
+            <h2 id="more-heading" className={cn(ANTON, "text-[36px] leading-none text-ink md:text-[40px]")}>
               More wins
             </h2>
-            <Link href="/achievements" className="tap-44 report-link mb-1 shrink-0 text-[15px] font-semibold text-[#3fcfca]">
+            <Link href="/achievements" className="tap-44 report-link mb-1 shrink-0 text-[15px] font-semibold text-accent">
               See all →
             </Link>
           </div>
@@ -172,8 +172,8 @@ export function MoreWins({ data }: { data: ReportData }) {
 // "Want your name here?" with a trials link for the achievement's sport.
 export function CtaStrip({ cta }: { cta: ReportData["cta"] }) {
   return (
-    <section aria-labelledby="cta-heading" className="mt-20 flex flex-col items-start justify-between gap-6 border-t border-white/10 py-14 md:flex-row md:items-center">
-      <h2 id="cta-heading" className={cn(ANTON, "text-[40px] leading-[0.95] text-[#f5f1e8] md:text-[48px]")}>
+    <section aria-labelledby="cta-heading" className="mt-20 flex flex-col items-start justify-between gap-6 border-t border-hi/10 py-14 md:flex-row md:items-center">
+      <h2 id="cta-heading" className={cn(ANTON, "text-[40px] leading-[0.95] text-ink md:text-[48px]")}>
         Want your name here?
       </h2>
       <Magnetic>

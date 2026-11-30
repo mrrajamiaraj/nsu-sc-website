@@ -18,7 +18,7 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Edit Alumnus</h1>
+      <h1 className="text-2xl font-bold text-hi">Edit Alumnus</h1>
       <GlassCard className="mt-6">
         <AlumniForm alumnus={alumnus} classYears={classYears} action={updateAlumni.bind(null, id)} />
       </GlassCard>

@@ -18,7 +18,7 @@ function CopyValue({ text, children, label }: { text: string; children: ReactNod
         type="button"
         onClick={() => copy(text)}
         aria-label={`${label}: ${text}. Copy`}
-        className="tap-44 relative text-left text-[15px] font-medium text-[#f5f1e8] transition-colors group-hover/row:text-[#3fcfca]"
+        className="tap-44 relative text-left text-[15px] font-medium text-ink transition-colors group-hover/row:text-accent"
       >
         <AnimatePresence mode="wait" initial={false}>
           {copied ? (
@@ -28,7 +28,7 @@ function CopyValue({ text, children, label }: { text: string; children: ReactNod
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.14 }}
-              className="inline-flex items-center gap-1.5 text-[#3fcfca]"
+              className="inline-flex items-center gap-1.5 text-accent"
             >
               Copied
               <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -42,7 +42,7 @@ function CopyValue({ text, children, label }: { text: string; children: ReactNod
           )}
         </AnimatePresence>
       </button>
-      <span role="status" className="text-[12px] text-[#f5f1e8]/50">
+      <span role="status" className="text-[12px] text-ink/50">
         {copied ? "Copied to clipboard" : failed ? "Copying was blocked. Select the text instead." : "Click to copy"}
       </span>
     </span>
@@ -53,9 +53,9 @@ function Row({ icon: Icon, label, children }: { icon: LucideIcon; label: string;
   return (
     // Only <dt> and <dd> inside the row (valid in a <dl>): the icon sits in the <dt>, and the
     // hairline that draws under the row on hover is the row's ::after.
-    <div className="group/row relative min-w-0 border-t border-white/10 py-4 pl-9 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#3fcfca]/60 after:transition-transform after:duration-300 after:content-[''] group-hover/row:after:scale-x-100">
-      <dt className="text-[13px] font-medium text-[#f5f1e8]/60">
-        <Icon aria-hidden className="absolute left-0 top-[18px] h-5 w-5 text-[#3fcfca] transition-transform duration-150 group-hover/row:translate-x-1 group-focus-within/row:translate-x-1" />
+    <div className="group/row relative min-w-0 border-t border-hi/10 py-4 pl-9 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-accent/60 after:transition-transform after:duration-300 after:content-[''] group-hover/row:after:scale-x-100">
+      <dt className="text-[13px] font-medium text-ink/60">
+        <Icon aria-hidden className="absolute left-0 top-[18px] h-5 w-5 text-accent transition-transform duration-150 group-hover/row:translate-x-1 group-focus-within/row:translate-x-1" />
         {label}
       </dt>
       <dd className="mt-1">{children}</dd>
@@ -73,7 +73,7 @@ export function DirectLines({ email, phone, hours, address }: { email: string; p
         </CopyValue>
         <a
           href={`mailto:${email}`}
-          className="mt-2 flex min-h-[36px] w-fit items-center gap-1 text-[14px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline"
+          className="mt-2 flex min-h-[36px] w-fit items-center gap-1 text-[14px] font-semibold text-accent underline-offset-4 hover:underline"
         >
           Open mail app
           <ArrowUpRight aria-hidden className="h-4 w-4" />
@@ -81,15 +81,15 @@ export function DirectLines({ email, phone, hours, address }: { email: string; p
       </Row>
       <Row icon={Phone} label="University switchboard">
         <QrPopover value={telHref(phone)} label="Scan to call from your phone">
-          <a href={telHref(phone)} className="text-[15px] font-medium text-[#f5f1e8] transition-colors group-hover/row:text-[#3fcfca]">
+          <a href={telHref(phone)} className="text-[15px] font-medium text-ink transition-colors group-hover/row:text-accent">
             {phone}
           </a>
         </QrPopover>
-        <p className="mt-1 text-[13px] leading-snug text-[#f5f1e8]/60">North South University&rsquo;s main line, not a direct club number.</p>
+        <p className="mt-1 text-[13px] leading-snug text-ink/60">North South University&rsquo;s main line, not a direct club number.</p>
       </Row>
       <Row icon={Clock} label="Campus hours">
-        <p className="text-[15px] font-medium text-[#f5f1e8]">{hours}</p>
-        <p className="mt-1 text-[13px] leading-snug text-[#f5f1e8]/60">The university&rsquo;s campus hours, not club office hours.</p>
+        <p className="text-[15px] font-medium text-ink">{hours}</p>
+        <p className="mt-1 text-[13px] leading-snug text-ink/60">The university&rsquo;s campus hours, not club office hours.</p>
       </Row>
       <Row icon={MapPin} label="North South University campus">
         <CopyValue text={fullAddress} label="Address">
@@ -99,7 +99,7 @@ export function DirectLines({ email, phone, hours, address }: { email: string; p
           href={DIRECTIONS}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 flex min-h-[36px] w-fit items-center gap-1 text-[14px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline"
+          className="mt-2 flex min-h-[36px] w-fit items-center gap-1 text-[14px] font-semibold text-accent underline-offset-4 hover:underline"
         >
           Get directions
           <ArrowUpRight aria-hidden className="h-4 w-4" />

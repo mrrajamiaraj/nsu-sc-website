@@ -29,15 +29,15 @@ function Ticket({ season, count, selected, onSelect }: { season: SeasonKey; coun
       className={cn("relative block w-[92px] shrink-0 snap-center text-left text-[#14201d] outline-offset-4", !selected && "hover:-translate-y-1")}
     >
       {/* Main part. */}
-      <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-2.5 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", selected ? "border-[#3fcfca]" : "border-transparent")}>
-        <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/60")}>Season</span>
+      <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-2.5 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", selected ? "border-accent" : "border-transparent")}>
+        <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/75")}>Season</span>
         <span className={cn("mt-0.5 block font-display font-extrabold uppercase leading-none", season === "undated" ? "text-[19px]" : "text-[28px]")}>{label}</span>
       </span>
       {/* The stub, behind the perforation. It tears 6px away when the ticket is chosen. */}
       <motion.span
         animate={{ y: selected && !reduce ? 6 : 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className={cn("relative block rounded-b-[8px] border-2 border-t-0 bg-[#efeae0] px-2.5 pb-2.5 pt-2", selected ? "border-[#3fcfca]" : "border-transparent")}
+        className={cn("relative block rounded-b-[8px] border-2 border-t-0 bg-[#efeae0] px-2.5 pb-2.5 pt-2", selected ? "border-accent" : "border-transparent")}
         style={{ WebkitMask: NOTCHES, mask: NOTCHES }}
       >
         <span aria-hidden className="absolute inset-x-3 top-0 border-t-2 border-dotted border-[#14201d]/35" />
@@ -91,7 +91,7 @@ export function SeasonTickets({ seasons, counts, value, onChange }: { seasons: S
 
   return (
     <div className="flex items-center gap-2">
-      <button type="button" onClick={() => by(-1)} aria-label="Earlier seasons" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] hover:bg-white/10 md:flex">
+      <button type="button" onClick={() => by(-1)} aria-label="Earlier seasons" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hi/20 text-ink hover:bg-hi/10 md:flex">
         <ArrowLeft aria-hidden className="h-4 w-4" />
       </button>
       <div
@@ -111,7 +111,7 @@ export function SeasonTickets({ seasons, counts, value, onChange }: { seasons: S
           <Ticket key={String(s)} season={s} count={counts[String(s)] ?? 0} selected={s === value} onSelect={() => onChange(s)} />
         ))}
       </div>
-      <button type="button" onClick={() => by(1)} aria-label="Later seasons" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-[#f5f1e8] hover:bg-white/10 md:flex">
+      <button type="button" onClick={() => by(1)} aria-label="Later seasons" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hi/20 text-ink hover:bg-hi/10 md:flex">
         <ArrowRight aria-hidden className="h-4 w-4" />
       </button>
     </div>

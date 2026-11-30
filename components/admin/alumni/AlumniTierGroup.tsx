@@ -11,18 +11,18 @@ function AlumnusRow({ alumnus, onDelete }: { alumnus: AlumniProfile; onDelete: (
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-white/10">
+        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-hi/10">
           {alumnus.photo ? (
             <Image src={alumnus.photo} alt={alumnus.name} fill sizes="40px" className="object-cover" />
           ) : (
-            <span className="flex h-full w-full items-center justify-center text-xs font-bold text-slate-300">
+            <span className="flex h-full w-full items-center justify-center text-xs font-bold text-ink/75">
               {alumnus.name.charAt(0).toUpperCase()}
             </span>
           )}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-white">{alumnus.name}</p>
-          <p className="truncate text-xs text-slate-500">
+          <p className="truncate text-sm font-semibold text-hi">{alumnus.name}</p>
+          <p className="truncate text-xs text-ink/50">
             {[alumnus.team, alumnus.currentRole].filter(Boolean).join(" · ")}
           </p>
         </div>
@@ -30,7 +30,7 @@ function AlumnusRow({ alumnus, onDelete }: { alumnus: AlumniProfile; onDelete: (
       <div className="flex shrink-0 items-center gap-2">
         <Link
           href={`/admin/dashboard/alumni/${alumnus.id}/edit`}
-          className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10"
+          className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
           aria-label={`Edit ${alumnus.name}`}
         >
           <Pencil className="h-4 w-4" />
@@ -54,8 +54,8 @@ export function AlumniTierGroup({
 }) {
   return (
     <div>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-        {tier} <span className="text-slate-600">({alumni.length})</span>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink/60">
+        {tier} <span className="text-ink/40">({alumni.length})</span>
       </h3>
       <SortableList
         items={alumni}

@@ -31,7 +31,7 @@ function Chip({ e, active, onClick }: { e: HubEvent; active: boolean; onClick: (
       onClick={onClick}
       className={cn(
         "inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3 text-[13px] font-semibold transition hover:-translate-y-0.5",
-        active ? "border-[#3fcfca] bg-[#3fcfca]/15 text-[#3fcfca]" : "border-white/20 text-[#f5f1e8]/85 hover:border-white/45",
+        active ? "border-accent bg-accent/15 text-accent" : "border-hi/20 text-ink/85 hover:border-hi/45",
       )}
     ><span className="sr-only">{pinLabel(e)} </span>
       <span className={cn("flex h-5 w-5 items-center justify-center rounded-full", e.status === "finished" ? "bg-[#f5f1e8] text-[#0b1a18]" : "bg-[#3fcfca] text-[#002e2c]")}>
@@ -55,12 +55,12 @@ function Numbers({ list, seasonId }: { list: HubEvent[]; seasonId: string }) {
   ].filter((s) => s.v > 0);
   if (!stats.length) return <div ref={ref} />;
   return (
-    <div ref={ref} className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-t border-white/10 pt-6">
-      <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/55">This season in numbers</span>
+    <div ref={ref} className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-t border-hi/10 pt-6">
+      <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ink/55">This season in numbers</span>
       {stats.map((s, i) => (
         <span key={s.l} className="flex items-center gap-3">
           <FlapText key={`${seasonId}-${s.l}`} text={String(s.v).padStart(2, "0")} charset="0123456789" play={seen} still={reduce} delay={i * 140} className="text-[26px]" />
-          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#f5f1e8]/70">{s.l}</span>
+          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-ink/70">{s.l}</span>
         </span>
       ))}
     </div>
@@ -69,18 +69,18 @@ function Numbers({ list, seasonId }: { list: HubEvent[]; seasonId: string }) {
 
 // The same season as a plain dated list (also the stadium's text equivalent).
 function SeasonList({ list }: { list: HubEvent[] }) {
-  if (!list.length) return <p className="py-10 text-center text-[15px] text-[#f5f1e8]/60">No events on record for this season.</p>;
+  if (!list.length) return <p className="py-10 text-center text-[15px] text-ink/60">No events on record for this season.</p>;
   return (
-    <ol className="divide-y divide-white/10 border-y border-white/10">
+    <ol className="divide-y divide-hi/10 border-y border-hi/10">
       {list.map((e) => (
         <li key={e.id}>
-          <Link href={eventHref(e)} className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 py-4 hover:bg-white/[0.03] md:grid-cols-[120px_110px_minmax(0,1fr)_140px_minmax(0,1fr)]">
-            <span className="text-[13px] tabular-nums text-[#f5f1e8]/60">{e.yearOnly || !e.start ? "Date unknown" : dateRange(e)}</span>
-            <span className="font-display text-[16px] font-extrabold uppercase text-[#3fcfca]">{e.code}</span>
-            <span className="col-span-2 text-[15px] font-semibold text-[#f5f1e8] md:col-span-1">{e.name}</span>
-            <span className="text-[13px] text-[#f5f1e8]/65">{sportLabel(e.sport) ?? "—"}</span>
-            <span className="flex items-center gap-1.5 truncate text-[13px] text-[#f5f1e8]/80">
-              {e.champions[0] && <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-[#3fcfca]" />}
+          <Link href={eventHref(e)} className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-x-4 gap-y-1 py-4 hover:bg-hi/[0.03] md:grid-cols-[120px_110px_minmax(0,1fr)_140px_minmax(0,1fr)]">
+            <span className="text-[13px] tabular-nums text-ink/60">{e.yearOnly || !e.start ? "Date unknown" : dateRange(e)}</span>
+            <span className="font-display text-[16px] font-extrabold uppercase text-accent">{e.code}</span>
+            <span className="col-span-2 text-[15px] font-semibold text-ink md:col-span-1">{e.name}</span>
+            <span className="text-[13px] text-ink/65">{sportLabel(e.sport) ?? "—"}</span>
+            <span className="flex items-center gap-1.5 truncate text-[13px] text-ink/80">
+              {e.champions[0] && <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent" />}
               <span className="truncate">{e.champions[0]?.names ?? ""}</span>
             </span>
           </Link>
@@ -143,19 +143,19 @@ export function StadiumCalendar({ events, years, initial, today }: { events: Hub
     <section aria-labelledby="season-heading" className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8" onKeyDown={onKey}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/55">The stadium calendar</p>
-          <h2 id="season-heading" className="mt-2 text-[34px] !font-extrabold leading-none text-[#f5f1e8] md:text-[44px]">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-ink/55">The stadium calendar</p>
+          <h2 id="season-heading" className="mt-2 text-[34px] !font-extrabold leading-none text-ink md:text-[44px]">
             {season === "undated" ? "Undated" : `Season ${season}`}
           </h2>
         </div>
-        <div role="group" aria-label="View" className="flex rounded-full border border-white/15 p-1">
+        <div role="group" aria-label="View" className="flex rounded-full border border-hi/15 p-1">
           {(["stadium", "list"] as const).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={cn("inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold capitalize", view === v ? "bg-[#3fcfca] text-[#002e2c]" : "text-[#f5f1e8]/75 hover:text-[#f5f1e8]")}
+              className={cn("inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold capitalize", view === v ? "bg-[#3fcfca] text-[#002e2c]" : "text-ink/75 hover:text-ink")}
             >
               {v === "list" && <LayoutList aria-hidden className="h-4 w-4" />}
               {v}
@@ -178,8 +178,8 @@ export function StadiumCalendar({ events, years, initial, today }: { events: Hub
           <div className="mt-6 hidden md:block">
             <Stadium season={season} list={list} pins={pins} selected={selected} onSelect={setSelected} onOpen={open} todayAngle={todayAngle} />
             {undatedInSeason.length > 0 && (
-              <div className="mx-auto mt-2 flex max-w-[1100px] flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 px-4 py-3">
-                <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/55">Dugout · month not on record</span>
+              <div className="mx-auto mt-2 flex max-w-[1100px] flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-hi/15 px-4 py-3">
+                <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.16em] text-ink/55">Dugout · month not on record</span>
                 {undatedInSeason.map((e) => (
                   <Chip key={e.id} e={e} active={selected?.id === e.id} onClick={() => (selected?.id === e.id ? open(e) : setSelected(e))} />
                 ))}
@@ -188,35 +188,35 @@ export function StadiumCalendar({ events, years, initial, today }: { events: Hub
           </div>
 
           {/* Phones: the stands as twelve rows; a tap opens the event in a sheet. */}
-          <ol className="mt-4 space-y-1.5 md:hidden" aria-label={`Season ${season} by month`}>
+          <ol data-theme="dark" className="mt-4 space-y-1.5 md:hidden" aria-label={`Season ${season} by month`}>
             {MONTHS.map((name, m) => {
               const here = pins.filter((p) => p.month === m);
               const isToday = todayMonth === m;
               return (
-                <li key={name} className={cn("relative flex min-h-[48px] items-center gap-3 rounded-lg px-3 py-2", m % 2 ? "bg-[#163934]" : "bg-[#13312d]", isToday && "ring-1 ring-[#3fcfca]")}>
+                <li key={name} className={cn("relative flex min-h-[48px] items-center gap-3 rounded-lg px-3 py-2", m % 2 ? "bg-[#163934]" : "bg-surface-2", isToday && "ring-1 ring-accent")}>
                   {isToday && <span aria-hidden className="absolute inset-y-0 left-0 w-1 rounded-l-lg bg-[#3fcfca] shadow-[0_0_12px_#3fcfca]" />}
-                  <span className={cn("w-10 shrink-0 font-display text-[16px] font-extrabold uppercase", isToday ? "text-[#3fcfca]" : "text-[#f5f1e8]/60")}>{name}</span>
+                  <span className={cn("w-10 shrink-0 font-display text-[16px] font-extrabold uppercase", isToday ? "text-accent" : "text-ink/60")}>{name}</span>
                   <span className="flex flex-wrap gap-1.5">
                     {here.map((p) => (
                       <Chip key={p.e.id} e={p.e} active={false} onClick={() => setSheet(p.e)} />
                     ))}
-                    {isToday && !here.length && <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]">Today</span>}
+                    {isToday && !here.length && <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">Today</span>}
                   </span>
                 </li>
               );
             })}
             {undatedInSeason.length > 0 && (
-              <li className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-white/15 px-3 py-2">
-                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#f5f1e8]/55">Month not on record</span>
+              <li className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-hi/15 px-3 py-2">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/55">Month not on record</span>
                 {undatedInSeason.map((e) => (
                   <Chip key={e.id} e={e} active={false} onClick={() => setSheet(e)} />
                 ))}
               </li>
             )}
             {list.length === 0 && (
-              <li className="pt-3 text-center text-[15px] text-[#f5f1e8]/70">
+              <li className="pt-3 text-center text-[15px] text-ink/70">
                 No events on record for {season === "undated" ? "this season" : season}.{" "}
-                <Link href="/contact?topic=events" className="font-semibold text-[#3fcfca]">
+                <Link href="/contact?topic=events" className="font-semibold text-accent">
                   Know about one? Tell us →
                 </Link>
               </li>

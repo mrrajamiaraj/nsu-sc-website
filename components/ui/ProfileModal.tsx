@@ -70,7 +70,7 @@ export function ProfileModal({ profile, onClose }: { profile: ProfileModalConten
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[100] flex items-end justify-center bg-night-950/70 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-[100] flex items-end justify-center bg-page/70 p-4 backdrop-blur-sm sm:items-center"
         >
           <motion.div
             ref={dialogRef}
@@ -82,7 +82,7 @@ export function ProfileModal({ profile, onClose }: { profile: ProfileModalConten
             exit={{ opacity: 0, y: 24, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
             onClick={(event) => event.stopPropagation()}
-            className="glass-panel relative flex max-h-[calc(var(--dvh)*90)] w-full max-w-3xl flex-col overflow-hidden bg-night-900/80 supports-[height:100dvh]:max-h-[90dvh]"
+            className="glass-panel relative flex max-h-[calc(var(--dvh)*90)] w-full max-w-3xl flex-col overflow-hidden bg-surface/80 supports-[height:100dvh]:max-h-[90dvh]"
           >
             {/* Outside the scroll area, so Close stays in reach however long the profile is. */}
             <button
@@ -90,7 +90,7 @@ export function ProfileModal({ profile, onClose }: { profile: ProfileModalConten
               type="button"
               onClick={onClose}
               aria-label="Close profile"
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-night-950/60 text-slate-300 backdrop-blur-md transition-colors hover:text-white"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-hi/15 bg-page/60 text-ink/75 backdrop-blur-md transition-colors hover:text-hi"
             >
               <X className="h-4 w-4" />
             </button>
@@ -101,27 +101,27 @@ export function ProfileModal({ profile, onClose }: { profile: ProfileModalConten
                 <Image src={profile.photo} alt={profile.name} fill sizes="(min-width: 640px) 320px, 100vw" className="object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <UserRound className="h-14 w-14 text-white/30" strokeWidth={1.5} />
+                  <UserRound className="h-14 w-14 text-hi/30" strokeWidth={1.5} />
                 </div>
               )}
             </div>
 
             <div className="flex flex-col p-6 sm:p-8">
-              <p className="font-mono text-xs uppercase tracking-widest text-slate-400">{profile.eyebrow}</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-ink/60">{profile.eyebrow}</p>
               <h2
                 id="profile-modal-name"
-                className="mt-3 break-words pr-10 font-display text-3xl font-semibold uppercase leading-[0.95] text-white [text-wrap:balance] sm:pr-0 sm:text-4xl"
+                className="mt-3 break-words pr-10 font-display text-3xl font-semibold uppercase leading-[0.95] text-hi [text-wrap:balance] sm:pr-0 sm:text-4xl"
               >
                 {profile.name}
               </h2>
               {profile.subtitle && (
-                <p className="mt-2 font-mono text-sm uppercase tracking-wider text-blue-300">{profile.subtitle}</p>
+                <p className="mt-2 font-mono text-sm uppercase tracking-wider text-accent">{profile.subtitle}</p>
               )}
 
               {profile.body}
 
               {profile.links.length > 0 && (
-                <ul className="mt-6 space-y-2 border-t border-white/10 pt-5">
+                <ul className="mt-6 space-y-2 border-t border-hi/10 pt-5">
                   {profile.links.map((link) => {
                     const external = isExternal(link.href);
                     return (
@@ -130,9 +130,9 @@ export function ProfileModal({ profile, onClose }: { profile: ProfileModalConten
                           href={link.href}
                           target={external ? "_blank" : undefined}
                           rel={external ? "noopener noreferrer" : undefined}
-                          className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm text-slate-200 transition-colors hover:border-blue-400/50 hover:bg-blue-400/10 hover:text-white"
+                          className="flex items-center gap-3 rounded-xl border border-hi/10 bg-hi/5 px-3 py-2.5 text-sm text-ink/85 transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-hi"
                         >
-                          <link.icon className="h-4 w-4 shrink-0 text-blue-300" />
+                          <link.icon className="h-4 w-4 shrink-0 text-accent" />
                           <span className="min-w-0 [overflow-wrap:anywhere]">{link.value}</span>
                         </a>
                       </li>

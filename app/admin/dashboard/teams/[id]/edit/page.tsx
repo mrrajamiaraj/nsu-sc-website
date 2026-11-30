@@ -44,15 +44,15 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Edit Team</h1>
+        <h1 className="text-2xl font-bold text-hi">Edit Team</h1>
         <GlassCard className="mt-6">
           <TeamForm team={team} action={updateTeam.bind(null, id)} />
         </GlassCard>
       </div>
 
       <div>
-        <h2 className="text-xl font-bold text-white">Officials</h2>
-        <p className="mt-1 text-sm text-slate-400">Team Manager, Coach and Team In-Charges, shown above the players on the team page. Drag to set the order.</p>
+        <h2 className="text-xl font-bold text-hi">Officials</h2>
+        <p className="mt-1 text-sm text-ink/60">Team Manager, Coach and Team In-Charges, shown above the players on the team page. Drag to set the order.</p>
         <div className="mt-4">
           {officialsMissing ? (
             <p className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm text-amber-200">
@@ -73,10 +73,10 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-white">Players</h2>
+          <h2 className="text-xl font-bold text-hi">Players</h2>
           <Link
             href={`/admin/dashboard/teams/${id}/players/new`}
-            className="flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm text-slate-300 hover:bg-white/10"
+            className="flex items-center gap-2 rounded-full border border-hi/15 bg-hi/5 px-4 py-2 text-sm text-ink/75 hover:bg-hi/10"
           >
             <Plus className="h-4 w-4" />
             Add Player

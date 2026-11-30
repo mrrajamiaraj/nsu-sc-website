@@ -21,7 +21,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white">Audit Log</h1>
+      <h1 className="text-2xl font-bold text-hi">Audit Log</h1>
 
       <div className="mt-6">
         <Table>
@@ -42,10 +42,10 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
       </div>
 
       {totalPages > 1 && (
-        <div className="mt-4 flex items-center justify-between text-sm text-slate-400">
+        <div className="mt-4 flex items-center justify-between text-sm text-ink/60">
           <Link
             href={`/admin/dashboard/audit-log?page=${Math.max(1, page - 1)}`}
-            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 hover:bg-white/10"
+            className="rounded-full border border-hi/15 bg-hi/5 px-4 py-2 hover:bg-hi/10"
           >
             Previous
           </Link>
@@ -54,7 +54,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
           </span>
           <Link
             href={`/admin/dashboard/audit-log?page=${Math.min(totalPages, page + 1)}`}
-            className="rounded-full border border-white/15 bg-white/5 px-4 py-2 hover:bg-white/10"
+            className="rounded-full border border-hi/15 bg-hi/5 px-4 py-2 hover:bg-hi/10"
           >
             Next
           </Link>

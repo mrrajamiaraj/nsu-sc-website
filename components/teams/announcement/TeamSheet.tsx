@@ -55,8 +55,8 @@ function PlayerCard({ person, dim, hit }: { person: SheetPerson; dim: boolean; h
         className="group relative block aspect-[3/4] w-full text-left"
       ><span className="sr-only">{label(person)} </span>
         {/* Background and the big number (or role initials), clipped to the card. */}
-        <span aria-hidden className="absolute inset-0 overflow-hidden rounded-xl bg-gradient-to-b from-[#0f302e] to-[#13312d] ring-1 ring-inset ring-white/[0.06] transition-[box-shadow] duration-200 group-hover:ring-[#3fcfca]/30">
-          <span className="absolute -right-1 top-1 select-none font-display text-[96px] font-extrabold leading-[0.85] text-[#f5f1e8]/[0.08] transition-colors duration-200 group-hover:text-[#f5f1e8]/[0.16] sm:text-[120px]">
+        <span aria-hidden className="absolute inset-0 overflow-hidden rounded-xl bg-gradient-to-b from-raised to-surface-2 ring-1 ring-inset ring-hi/[0.06] transition-[box-shadow] duration-200 group-hover:ring-accent/30">
+          <span className="absolute -right-1 top-1 select-none font-display text-[96px] font-extrabold leading-[0.85] text-ink/[0.08] transition-colors duration-200 group-hover:text-ink/[0.16] sm:text-[120px]">
             {person.number ?? person.mark}
           </span>
         </span>
@@ -67,7 +67,7 @@ function PlayerCard({ person, dim, hit }: { person: SheetPerson; dim: boolean; h
             <span className="absolute inset-0 block origin-bottom transition-transform duration-300 ease-out group-hover:-translate-y-2.5 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:transform-none">
               <Cutout person={person} boxRatio={3 / 4} fill={0.8} sizes="(min-width: 1024px) 240px, 50vw" />
               {!person.photo && (
-                <span className="absolute inset-x-0 top-[44%] text-center font-display text-[40px] font-extrabold text-[#f5f1e8]/45">{initials(person.name)}</span>
+                <span className="absolute inset-x-0 top-[44%] text-center font-display text-[40px] font-extrabold text-ink/45">{initials(person.name)}</span>
               )}
             </span>
           </motion.span>
@@ -81,13 +81,13 @@ function PlayerCard({ person, dim, hit }: { person: SheetPerson; dim: boolean; h
 
         {/* Name block; a stats line slides up under it on hover. */}
         <span aria-hidden className="absolute inset-x-0 bottom-0 overflow-hidden rounded-b-xl">
-          <span className="block bg-gradient-to-t from-[#0b2524] via-[#0b2524]/85 to-transparent px-3.5 pb-3 pt-10 transition-transform duration-200 group-hover:-translate-y-7 sm:px-4">
-            {person.role && <span className="block truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]/80 sm:text-[12px]">{person.role}</span>}
-            <span className={cn("mt-1 block font-display text-[20px] font-extrabold uppercase leading-[0.95] sm:text-[24px]", hit ? "text-[#3fcfca]" : "text-[#f5f1e8]")}>
+          <span data-theme="dark" className="block bg-gradient-to-t from-page via-page/85 to-transparent px-3.5 pb-3 pt-10 transition-transform duration-200 group-hover:-translate-y-7 sm:px-4">
+            {person.role && <span className="block truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-accent/80 sm:text-[12px]">{person.role}</span>}
+            <span className={cn("mt-1 block font-display text-[20px] font-extrabold uppercase leading-[0.95] sm:text-[24px]", hit ? "text-accent" : "text-ink")}>
               {person.name}
             </span>
           </span>
-          <span className="absolute inset-x-0 bottom-0 block translate-y-full bg-[#0b2524] px-3.5 py-1.5 text-[12px] text-[#f5f1e8]/65 transition-transform duration-200 group-hover:translate-y-0 sm:px-4">
+          <span className="absolute inset-x-0 bottom-0 block translate-y-full bg-page px-3.5 py-1.5 text-[12px] text-ink/65 transition-transform duration-200 group-hover:translate-y-0 sm:px-4">
             {person.photo ? "Stats coming soon" : "Photo coming soon"}
           </span>
         </span>
@@ -121,7 +121,7 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
         <button
           type="button"
           onClick={() => setSort((s) => (s?.key === key ? { key, desc: !s.desc } : { key, desc: false }))}
-          className={cn("inline-flex min-h-[40px] items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:text-[#f5f1e8]", active ? "text-[#3fcfca]" : "text-[#f5f1e8]/55")}
+          className={cn("inline-flex min-h-[40px] items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] hover:text-ink", active ? "text-accent" : "text-ink/55")}
         >
           {text}
           <Icon aria-hidden className="h-3.5 w-3.5" />
@@ -134,14 +134,14 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
       <table className="w-full min-w-[560px] border-collapse text-left">
         <caption className="sr-only">Players. Column headers sort the list.</caption>
         <thead>
-          <tr className="border-b border-white/15">
+          <tr className="border-b border-hi/15">
             <th scope="col" className="w-14 py-2">
               <span className="sr-only">Photo</span>
             </th>
             {head("name", "Name")}
             {head("role", "Role")}
             {head("number", "No.")}
-            <th scope="col" className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1e8]/55">
+            <th scope="col" className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/55">
               Key stat
             </th>
           </tr>
@@ -150,21 +150,21 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
           {rows.map((p) => {
             const hit = Boolean(query) && matches(p, query);
             return (
-              <tr key={p.id} className={cn("border-b border-white/10 transition-[opacity,background-color] duration-150 hover:bg-white/[0.04]", query && !hit && "opacity-25")}>
+              <tr key={p.id} className={cn("border-b border-hi/10 transition-[opacity,background-color] duration-150 hover:bg-hi/[0.04]", query && !hit && "opacity-25")}>
                 <td className="py-2">
-                  <span className="relative block h-11 w-11 overflow-hidden rounded-full bg-[#13312d]">
+                  <span className="relative block h-11 w-11 overflow-hidden rounded-full bg-surface-2">
                     <Cutout person={p} boxRatio={1} fill={1.6} align="top" sizes="48px" />
                   </span>
                 </td>
                 <th scope="row" className="px-3 py-2 font-normal">
-                  <button type="button" data-cursor="view" onClick={(e) => open(p.slug, "list", e.currentTarget)} className={cn("text-left text-[15px] font-semibold hover:text-[#3fcfca]", hit ? "text-[#3fcfca]" : "text-[#f5f1e8]")}>
+                  <button type="button" data-cursor="view" onClick={(e) => open(p.slug, "list", e.currentTarget)} className={cn("text-left text-[15px] font-semibold hover:text-accent", hit ? "text-accent" : "text-ink")}>
                     {p.name}
                     {p.captain && <span className="ml-2 rounded-full bg-[#3fcfca] px-1.5 py-0.5 font-display text-[12px] font-extrabold text-[#002e2c]">{p.captain}</span>}
                   </button>
                 </th>
-                <td className="px-3 py-2 text-[14px] text-[#f5f1e8]/75">{p.role ?? "—"}</td>
-                <td className="px-3 py-2 font-mono text-[14px] tabular-nums text-[#f5f1e8]/75">{p.number ?? "—"}</td>
-                <td className="px-3 py-2 text-[14px] text-[#f5f1e8]/45">Coming soon</td>
+                <td className="px-3 py-2 text-[14px] text-ink/75">{p.role ?? "—"}</td>
+                <td className="px-3 py-2 font-mono text-[14px] tabular-nums text-ink/75">{p.number ?? "—"}</td>
+                <td className="px-3 py-2 text-[14px] text-ink/45">Coming soon</td>
               </tr>
             );
           })}
@@ -179,9 +179,9 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
 function Section({ id, title, count, children }: { id: string; title: string; count: number; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-heading`} data-spy={id} className="scroll-mt-44">
-      <h2 id={`${id}-heading`} className="flex items-baseline gap-3 text-[32px] !font-extrabold leading-none text-[#f5f1e8] md:text-[40px]">
+      <h2 id={`${id}-heading`} className="flex items-baseline gap-3 text-[32px] !font-extrabold leading-none text-ink md:text-[40px]">
         {title}
-        <span className="font-sans text-[16px] font-medium tabular-nums text-[#f5f1e8]/45">{count}</span>
+        <span className="font-sans text-[16px] font-medium tabular-nums text-ink/45">{count}</span>
       </h2>
       <div className="mt-5">{children}</div>
     </section>
@@ -235,7 +235,7 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
       {/* Sticky sub-nav: groups with counts. */}
-      <div className="sticky top-[84px] z-30 -mx-4 border-b border-white/10 bg-[#0b2524]/92 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="sticky top-[84px] z-30 -mx-4 border-b border-hi/10 bg-page/92 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <nav aria-label="Team sheet">
           <div ref={nav} className="no-scrollbar flex gap-6 overflow-x-auto">
             {sections.map((s) => (
@@ -245,10 +245,10 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
                 data-nav={s.id}
                 aria-current={current === s.id ? "true" : undefined}
                 onClick={() => jump(s.id)}
-                className={cn("relative shrink-0 py-4 text-[14px] font-semibold", current === s.id ? "text-[#3fcfca]" : "text-[#f5f1e8]/65 hover:text-[#f5f1e8]")}
+                className={cn("relative shrink-0 py-4 text-[14px] font-semibold", current === s.id ? "text-accent" : "text-ink/65 hover:text-ink")}
               >
                 {s.label}
-                {s.count !== null && <span className="tabular-nums opacity-60"> {s.count}</span>}
+                {s.count !== null && <span className="tabular-nums text-ink/60"> {s.count}</span>}
                 {current === s.id && <motion.span layoutId="sheet-underline" aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#3fcfca]" />}
               </button>
             ))}
@@ -266,21 +266,21 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
       <div className={cn("flex flex-wrap items-center justify-between gap-3", officials.length > 0 ? "mt-16" : "mt-8")}>
         <label className="relative flex min-w-0 flex-1 items-center sm:max-w-sm">
           <span className="sr-only">Search players</span>
-          <Search aria-hidden className="pointer-events-none absolute left-4 h-4 w-4 text-[#f5f1e8]/45" />
+          <Search aria-hidden className="pointer-events-none absolute left-4 h-4 w-4 text-ink/45" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search player…"
-            className="min-h-[44px] w-full rounded-full border border-white/15 bg-[#071a19] pl-10 pr-10 text-[15px] text-[#f5f1e8] placeholder:text-[#f5f1e8]/40 focus:border-[#3fcfca] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-[44px] w-full rounded-full border border-hi/15 bg-well pl-10 pr-10 text-[15px] text-ink placeholder:text-ink/40 focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-[#f5f1e8]/60 hover:bg-white/10 hover:text-[#f5f1e8]">
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-full text-ink/60 hover:bg-hi/10 hover:text-ink">
               <X aria-hidden className="h-4 w-4" />
             </button>
           )}
         </label>
-        <div role="group" aria-label="View" className="inline-flex rounded-full border border-white/15 bg-[#071a19] p-1">
+        <div role="group" aria-label="View" className="inline-flex rounded-full border border-hi/15 bg-well p-1">
           {(
             [
               { v: "grid", text: "Grid", Icon: LayoutGrid },
@@ -292,7 +292,7 @@ export function TeamSheet({ groups, officials, cards }: { groups: SheetGroup[]; 
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={cn("relative z-0 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold", view === v ? "text-[#002e2c]" : "text-[#f5f1e8]/70 hover:text-[#f5f1e8]")}
+              className={cn("relative z-0 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold", view === v ? "text-[#002e2c]" : "text-ink/70 hover:text-ink")}
             >
               {view === v && <motion.span layoutId="view-pill" aria-hidden className="absolute inset-0 -z-10 rounded-full bg-[#3fcfca]" />}
               <Icon aria-hidden className="h-4 w-4" />

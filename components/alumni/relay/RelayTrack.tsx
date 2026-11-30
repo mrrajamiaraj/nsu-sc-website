@@ -53,11 +53,11 @@ function LegCard({ leg, at }: { leg: Leg; at: { x: number; y: number } }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 6, scale: 0.97 }}
       transition={{ duration: 0.16 }}
-      className="w-[150px] rounded-[10px] border border-[#f5f1e8]/25 bg-[#0f2724] p-2.5 text-center shadow-[0_18px_34px_-14px_rgba(0,0,0,0.9)]"
+      className="w-[150px] rounded-[10px] border border-ink/25 bg-surface p-2.5 text-center shadow-[0_18px_34px_-14px_rgba(0,0,0,0.9)]"
     >
-      <span className="block rounded-[6px] border border-[#f5f1e8]/15 bg-[#13312d] py-2">{p ? <RoundPortrait person={p} size={64} colour className="mx-auto" /> : null}</span>
-      {p && <span className="mt-2 block text-[12px] font-semibold leading-snug text-[#f5f1e8]">President: {p.name}</span>}
-      <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3fcfca]">Panel {leg.panel.label}</span>
+      <span className="block rounded-[6px] border border-ink/15 bg-surface-2 py-2">{p ? <RoundPortrait person={p} size={64} colour className="mx-auto" /> : null}</span>
+      {p && <span className="mt-2 block text-[12px] font-semibold leading-snug text-ink">President: {p.name}</span>}
+      <span className="mt-0.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">Panel {leg.panel.label}</span>
     </motion.div>
     </div>,
     document.body,
@@ -242,7 +242,7 @@ export function RelayTrack({
       onClick={onAll}
       className={cn(
         "inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold uppercase tracking-[0.12em] transition hover:-translate-y-0.5",
-        view === "all" ? "border-[#3fcfca] bg-[#3fcfca]/10 text-[#3fcfca]" : "border-white/20 text-[#f5f1e8]/80 hover:border-white/45 hover:text-[#f5f1e8]",
+        view === "all" ? "border-accent bg-accent/10 text-accent" : "border-hi/20 text-ink/80 hover:border-hi/45 hover:text-ink",
       )}
     >
       <Pistol className="h-5 w-5" />
@@ -251,18 +251,18 @@ export function RelayTrack({
   );
 
   return (
-    <div className="border-y border-white/10 bg-[#0b1a18]">
+    <div className="border-y border-hi/10 bg-deep">
       {/* ---- Tablet and desktop: a flat, straight track. "All alumni" sits above it on
           tablets and beside it from 1024px, so neither is ever squeezed off the edge. */}
       <div className="mx-auto hidden w-full max-w-[1280px] flex-col items-start gap-4 px-6 py-6 md:flex lg:flex-row lg:items-center lg:gap-5 lg:px-8">
         {allButton}
-        <div className="relative flex h-[100px] w-full min-w-0 max-w-full items-stretch overflow-hidden rounded-2xl bg-[#13312d] shadow-[inset_0_0_0_1px_rgba(245,241,232,0.08)] lg:flex-1">
+        <div className="relative flex h-[100px] w-full min-w-0 max-w-full items-stretch overflow-hidden rounded-2xl bg-surface-2 shadow-[inset_0_0_0_1px_rgba(245,241,232,0.08)] lg:flex-1">
           {/* Lane lines, straight along the band. */}
           <span aria-hidden className="pointer-events-none absolute inset-0 [background:repeating-linear-gradient(180deg,transparent_0_24px,rgba(245,241,232,0.08)_24px_25px)]" />
 
           {/* Start: the founding year, then the chequered line to its right. */}
           <div aria-hidden className="relative flex shrink-0 items-center gap-3 pl-4 pr-2">
-            <span className="whitespace-nowrap font-display text-[14px] font-extrabold uppercase tracking-[0.06em] text-[#f5f1e8]/55">Est. {founded}</span>
+            <span className="whitespace-nowrap font-display text-[14px] font-extrabold uppercase tracking-[0.06em] text-ink/55">Est. {founded}</span>
             <span className="h-[72%] w-[10px] opacity-70 [background:repeating-conic-gradient(#f5f1e8_0_25%,#0b1a18_0_50%)_0_0/10px_10px]" />
           </div>
 
@@ -289,13 +289,13 @@ export function RelayTrack({
                   onBlur={() => setHover(null)}
                   style={{ width: `${leg.end - leg.start}%` }}
                   className={cn(
-                    "group relative h-full min-w-0 shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3fcfca]",
-                    i > 0 && "border-l border-[#0b1a18]/60",
-                    on ? "bg-[#3fcfca]/15 shadow-[inset_0_0_26px_rgba(63,207,202,0.3)]" : "hover:bg-white/[0.05]",
+                    "group relative h-full min-w-0 shrink-0 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent",
+                    i > 0 && "border-l border-deep/60",
+                    on ? "bg-accent/15 shadow-[inset_0_0_26px_rgba(63,207,202,0.3)]" : "hover:bg-hi/[0.05]",
                   )}
                 >
                   {/* Painted on the surface, like a lane number. */}
-                  <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-[12px] text-center font-display font-extrabold not-italic leading-none tabular-nums transition-colors", on ? "text-[#f5f1e8]" : "text-[#f5f1e8]/60 group-hover:text-[#f5f1e8]/85")}>
+                  <span aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-[12px] text-center font-display font-extrabold not-italic leading-none tabular-nums transition-colors", on ? "text-ink" : "text-ink/60 group-hover:text-ink/85")}>
                     <span className="block text-[15px] lg:text-[18px]">{leg.panel.start}</span>
                     <span className="mt-0.5 block text-[11px] tracking-[0.06em] lg:text-[12px]">–{String(leg.panel.end).slice(-2)}</span>
                   </span>
@@ -349,11 +349,11 @@ export function RelayTrack({
 
           {/* Finish line, then (24px clear of it) the panel in office now. */}
           <div className="relative flex shrink-0 items-center gap-6 pr-5">
-            <span aria-hidden className="h-[72%] w-[3px] bg-[#f5f1e8]/70" />
-            <Link href="/members" className="tap-44 group inline-flex items-center gap-1.5 font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.04em] text-[#3fcfca] hover:text-[#6fe0dc]">
+            <span aria-hidden className="h-[72%] w-[3px] bg-ink/70" />
+            <Link href="/members" className="tap-44 group inline-flex items-center gap-1.5 font-display text-[15px] font-extrabold uppercase leading-tight tracking-[0.04em] text-accent hover:text-accent-strong">
               <span>
                 Now
-                <span className="block whitespace-nowrap text-[12px] text-[#f5f1e8]/70 group-hover:text-[#f5f1e8]">{current ?? "This year's panel"}</span>
+                <span className="block whitespace-nowrap text-[12px] text-ink/70 group-hover:text-ink">{current ?? "This year's panel"}</span>
               </span>
               <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
@@ -377,9 +377,9 @@ export function RelayTrack({
                     type="button"
                     aria-pressed={on}
                     onClick={() => onPanel(leg.panel.slug)}
-                    className={cn("relative block h-[64px] w-[120px] border-x border-[#0b1a18] bg-[#13312d] [background-image:repeating-linear-gradient(180deg,transparent_0_15px,rgba(245,241,232,0.15)_15px_16px)]", on && "bg-[#1a4a44]")}
+                    className={cn("relative block h-[64px] w-[120px] border-x border-deep bg-surface-2 [background-image:repeating-linear-gradient(180deg,transparent_0_15px,rgba(245,241,232,0.15)_15px_16px)]", on && "bg-[#1a4a44]")}
                   >
-                    <span className={cn("font-display text-[16px] font-extrabold", on ? "text-[#f5f1e8]" : "text-[#f5f1e8]/55")}>{leg.panel.label}</span>
+                    <span className={cn("font-display text-[16px] font-extrabold", on ? "text-ink" : "text-ink/55")}>{leg.panel.label}</span>
                     {i < legs.length - 1 && <span aria-hidden className="absolute -right-[6px] bottom-2 z-[1] h-3 w-3 bg-[#3fcfca] [clip-path:polygon(0_0,100%_50%,0_100%)]" />}
                   </button>
                 </li>
@@ -390,7 +390,7 @@ export function RelayTrack({
             <Runner running={false} className="h-10 w-8" />
           </span>
         </div>
-        <p aria-live="polite" className="mt-3 text-center font-display text-[30px] font-extrabold uppercase leading-none text-[#f5f1e8]">
+        <p aria-live="polite" className="mt-3 text-center font-display text-[30px] font-extrabold uppercase leading-none text-ink">
           {view === "all" ? "All alumni" : `Panel ${legs[index]?.panel.label ?? ""}`}
         </p>
       </div>

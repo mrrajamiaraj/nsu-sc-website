@@ -104,8 +104,8 @@ export function SquadSelect({
       {/* Desktop and tablet: master-detail. */}
       <div className="hidden gap-10 md:grid md:grid-cols-12 lg:gap-14">
         <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
-          <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-[#f5f1e8]/50">Team sheet</p>
-          <div role="tablist" aria-label="Sports" aria-orientation="vertical" onKeyDown={onTabKey} className="border-t border-white/10">
+          <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.2em] text-ink/50">Team sheet</p>
+          <div role="tablist" aria-label="Sports" aria-orientation="vertical" onKeyDown={onTabKey} className="border-t border-hi/10">
             {groups.map((group) => {
               const selected = group.slug === sport;
               return (
@@ -121,7 +121,7 @@ export function SquadSelect({
                   aria-controls="squad-stage"
                   tabIndex={selected ? 0 : -1}
                   onClick={() => choose(group.slug)}
-                  className="group relative flex w-full items-center gap-4 border-b border-white/10 py-4 text-left"
+                  className="group relative flex w-full items-center gap-4 border-b border-hi/10 py-4 text-left"
                 >
                   <span
                     aria-hidden
@@ -133,13 +133,13 @@ export function SquadSelect({
                   <span
                     className={cn(
                       "flex min-w-0 flex-1 items-baseline gap-3 transition-[transform,color] duration-200 ease-out",
-                      selected ? "translate-x-3 text-[#3fcfca]" : "text-[#f5f1e8] group-hover:translate-x-1.5 group-hover:text-[#3fcfca]/70",
+                      selected ? "translate-x-3 text-accent" : "text-ink group-hover:translate-x-1.5 group-hover:text-accent/70",
                     )}
                   >
-                    <span className="w-7 shrink-0 font-mono text-[13px] tabular-nums opacity-60">{group.number}</span>
+                    <span className="w-7 shrink-0 font-mono text-[13px] tabular-nums opacity-90">{group.number}</span>
                     <span className="min-w-0 truncate font-display text-[30px] font-extrabold uppercase leading-none lg:text-[42px] xl:text-[48px]">{group.name}</span>
                   </span>
-                  <span className={cn("shrink-0 text-[14px] tabular-nums transition-colors", selected ? "text-[#3fcfca]" : "text-[#f5f1e8]/55")}>
+                  <span className={cn("shrink-0 text-[14px] tabular-nums transition-colors", selected ? "text-accent" : "text-ink/55")}>
                     {group.total}
                   </span>
                 </button>
@@ -153,11 +153,11 @@ export function SquadSelect({
       </div>
 
       {/* Phones: an accordion, one sport open at a time. */}
-      <div className="border-t border-white/10 md:hidden">
+      <div className="border-t border-hi/10 md:hidden">
         {groups.map((group) => {
           const open = mobileOpen === group.slug;
           return (
-            <div key={group.slug} className="border-b border-white/10">
+            <div key={group.slug} className="border-b border-hi/10">
               <h2 className="!font-sans !normal-case">
                 <button
                   ref={(el) => {
@@ -168,12 +168,12 @@ export function SquadSelect({
                   aria-expanded={open}
                   aria-controls={`acc-panel-${group.slug}`}
                   onClick={() => toggleMobile(group.slug)}
-                  className={cn("flex w-full scroll-mt-20 items-center gap-3 py-4 text-left", open ? "text-[#3fcfca]" : "text-[#f5f1e8]")}
+                  className={cn("flex w-full scroll-mt-20 items-center gap-3 py-4 text-left", open ? "text-accent" : "text-ink")}
                 >
-                  <span className="w-6 shrink-0 font-mono text-[12px] tabular-nums opacity-60">{group.number}</span>
+                  <span className="w-6 shrink-0 font-mono text-[12px] tabular-nums opacity-90">{group.number}</span>
                   <SportIcon sport={group.name} aria-hidden className="h-5 w-5 shrink-0 opacity-70" />
                   <span className="min-w-0 flex-1 truncate font-display text-[30px] font-extrabold uppercase leading-none">{group.name}</span>
-                  <span className="text-[14px] tabular-nums text-[#f5f1e8]/60">{group.total}</span>
+                  <span className="text-[14px] tabular-nums text-ink/60">{group.total}</span>
                   <ChevronDown aria-hidden className={cn("h-5 w-5 shrink-0 transition-transform duration-200", open && "rotate-180")} />
                 </button>
               </h2>

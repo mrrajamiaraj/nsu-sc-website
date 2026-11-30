@@ -133,7 +133,7 @@ export default async function StoryPage({ params }: { params: { slug: string } }
   return (
     <HomeMotionConfig>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className={cn("gazette -mt-28 overflow-x-clip bg-[#0b2524] pb-20 pt-28 md:pt-32", gazetteFonts)}>
+      <div className={cn("gazette -mt-28 overflow-x-clip bg-table pb-20 pt-28 md:pt-32", gazetteFonts)}>
         <ContactStage>
           <Article
             post={post}

@@ -11,7 +11,7 @@ export default async function AdminRegistrationPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Registration Settings</h1>
+      <h1 className="text-2xl font-bold text-hi">Registration Settings</h1>
       <GlassCard className="mt-6">
         <RegistrationForm settings={settings} action={updateRegistrationSettings} />
       </GlassCard>

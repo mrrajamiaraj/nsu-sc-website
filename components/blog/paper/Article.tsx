@@ -272,7 +272,7 @@ export function Article({
   return (
     <>
       <div className="mx-auto mb-4 max-w-[1320px] px-4 sm:px-6">
-        <Link href="/blog" className={cn(MONO, "group inline-flex min-h-[40px] items-center gap-2 text-[11px] text-[#f5f1e8]/75 hover:text-[#f5f1e8]")}>
+        <Link href="/blog" className={cn(MONO, "group inline-flex min-h-[40px] items-center gap-2 text-[11px] text-ink/75 hover:text-ink")}>
           <ArrowLeft aria-hidden className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
           The Gazette · Front page
         </Link>

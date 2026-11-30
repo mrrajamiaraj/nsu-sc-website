@@ -61,9 +61,9 @@ function YearScrubber({ years, active, max, onJump }: { years: Map<number, numbe
         data-cursor="drag"
         className="relative h-10 cursor-pointer touch-none select-none"
       >
-        <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-[#f5f1e8]/20" />
+        <span aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-ink/20" />
         {Array.from({ length: max - MIN_YEAR + 1 }, (_, k) => MIN_YEAR + k).map((y) => (
-          <span key={y} aria-hidden className={cn("absolute top-1/2 w-px -translate-y-1/2 bg-[#f5f1e8]/20", y % 10 === 0 ? "h-3" : "h-1.5")} style={{ left: `${pct(y)}%` }} />
+          <span key={y} aria-hidden className={cn("absolute top-1/2 w-px -translate-y-1/2 bg-ink/20", y % 10 === 0 ? "h-3" : "h-1.5")} style={{ left: `${pct(y)}%` }} />
         ))}
         {list.map((y) => {
           const size = 6 + (years.get(y) ?? 1) * 3;
@@ -78,14 +78,14 @@ function YearScrubber({ years, active, max, onJump }: { years: Map<number, numbe
         })}
         <motion.span
           aria-hidden
-          className="absolute top-1/2 -ml-[9px] -mt-[9px] h-[18px] w-[18px] rounded-full border-2 border-[#f5f1e8] bg-[#0b2524]"
+          className="absolute top-1/2 -ml-[9px] -mt-[9px] h-[18px] w-[18px] rounded-full border-2 border-ink bg-page"
           animate={{ left: `${pct(current)}%` }}
           transition={{ type: "spring", stiffness: 400, damping: 32 }}
         >
-          <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[12px] font-bold tabular-nums text-[#f5f1e8]">{current}</span>
+          <span className="absolute -top-6 left-1/2 -translate-x-1/2 text-[12px] font-bold tabular-nums text-ink">{current}</span>
         </motion.span>
       </div>
-      <div aria-hidden className="flex justify-between text-[11px] text-[#f5f1e8]/40">
+      <div aria-hidden className="flex justify-between text-[11px] text-ink/40">
         <span>{MIN_YEAR}</span>
         <span>{max}</span>
       </div>
@@ -124,7 +124,7 @@ export function FilterBar({
   ];
 
   return (
-    <div className="sticky top-[84px] z-30 border-y border-white/10 bg-[#0b2524]/95 backdrop-blur-sm md:top-[92px]">
+    <div className="sticky top-[84px] z-30 border-y border-hi/10 bg-page/95 backdrop-blur-sm md:top-[92px]">
       <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-6 lg:px-8">
         <div role="group" aria-label="Filter by type" className="no-scrollbar -mx-2 flex min-w-0 flex-1 gap-1 overflow-x-auto px-2">
           {tabs.map((t) => {
@@ -135,10 +135,10 @@ export function FilterBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onType(t)}
-                className={cn("relative min-h-[52px] shrink-0 px-3 text-[15px] font-medium transition-colors", active ? "text-[#3fcfca]" : "text-[#f5f1e8]/70 hover:text-[#f5f1e8]")}
+                className={cn("relative min-h-[52px] shrink-0 px-3 text-[15px] font-medium transition-colors", active ? "text-accent" : "text-ink/70 hover:text-ink")}
               >
                 {t === "all" ? "All" : TYPE_LABEL[t].tab}
-                <span className="ml-1.5 text-[13px] tabular-nums text-[#f5f1e8]/45">{counts[t]}</span>
+                <span className="ml-1.5 text-[13px] tabular-nums text-ink/45">{counts[t]}</span>
                 {active && <motion.span layoutId="trophy-type" className="absolute inset-x-2 bottom-2 h-[2px] rounded-full bg-[#3fcfca]" transition={{ type: "spring", stiffness: 500, damping: 36 }} />}
               </button>
             );
@@ -153,7 +153,7 @@ export function FilterBar({
         <button
           type="button"
           onClick={() => setSheet(true)}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-white/20 px-4 text-[14px] font-semibold text-[#f5f1e8] lg:hidden"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border border-hi/20 px-4 text-[14px] font-semibold text-ink lg:hidden"
         >
           <SlidersHorizontal aria-hidden className="h-4 w-4" />
           Filters
@@ -163,10 +163,10 @@ export function FilterBar({
       {/* Phones and tablets: sport and year in a bottom sheet. */}
       <Dialog open={sheet} onClose={() => setSheet(false)} labelledBy="filters-title" variant="sheet">
         <div className="px-5 pb-10">
-          <h2 id="filters-title" className="text-[28px] !font-extrabold uppercase text-[#f5f1e8]">
+          <h2 id="filters-title" className="text-[28px] !font-extrabold uppercase text-ink">
             Filters
           </h2>
-          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/50">Sport</p>
+          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.16em] text-ink/50">Sport</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {sportOptions.map((o) => (
               <button
@@ -176,7 +176,7 @@ export function FilterBar({
                 onClick={() => onSport(o.value)}
                 className={cn(
                   "inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3.5 text-[15px] transition",
-                  sport === o.value ? "border-[#3fcfca] text-[#3fcfca]" : "border-white/15 text-[#f5f1e8]/80",
+                  sport === o.value ? "border-accent text-accent" : "border-hi/15 text-ink/80",
                 )}
               >
                 {o.icon}
@@ -184,7 +184,7 @@ export function FilterBar({
               </button>
             ))}
           </div>
-          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#f5f1e8]/50">Jump to year</p>
+          <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.16em] text-ink/50">Jump to year</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {Array.from(years.keys())
               .sort((a, b) => b - a)
@@ -196,10 +196,10 @@ export function FilterBar({
                     setSheet(false);
                     window.setTimeout(() => onJump(y), 350);
                   }}
-                  className="inline-flex min-h-[44px] items-center rounded-lg border border-white/15 px-3.5 text-[15px] font-semibold text-[#f5f1e8]"
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-hi/15 px-3.5 text-[15px] font-semibold text-ink"
                 >
                   {y}
-                  <span className="ml-1.5 text-[13px] font-normal text-[#f5f1e8]/45">{years.get(y)}</span>
+                  <span className="ml-1.5 text-[13px] font-normal text-ink/45">{years.get(y)}</span>
                 </button>
               ))}
           </div>

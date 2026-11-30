@@ -21,10 +21,10 @@ const LIGHT: Record<HubEvent["status"], string> = { finished: "Completed", live:
 export function StatusLight({ e, className }: { e: HubEvent; className?: string }) {
   const archive = e.archiveOnly;
   return (
-    <span className={cn(MONO, "inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0b1a18]/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]", archive ? "text-[#f5f1e8]/65" : e.status === "finished" ? "text-[#f5f1e8]" : "text-[#3fcfca]", className)}>
+    <span className={cn(MONO, "inline-flex items-center gap-2 rounded-full border border-hi/15 bg-deep/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]", archive ? "text-ink/65" : e.status === "finished" ? "text-ink" : "text-accent", className)}>
       <span aria-hidden className="relative flex h-2 w-2">
         {e.status === "live" && <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 motion-safe:animate-ping" />}
-        <span className={cn("relative inline-flex h-2 w-2 rounded-full", e.status === "finished" ? "bg-[#f5f1e8]/80" : "bg-[#3fcfca] shadow-[0_0_8px_#3fcfca]")} />
+        <span className={cn("relative inline-flex h-2 w-2 rounded-full", e.status === "finished" ? "bg-ink/80" : "bg-[#3fcfca] shadow-[0_0_8px_#3fcfca]")} />
       </span>
       {archive ? "Archive" : LIGHT[e.status]}
     </span>
@@ -75,7 +75,7 @@ function ShareAction({ e }: { e: HubEvent }) {
   return (
     <span className="flex flex-wrap gap-2">
       <button type="button" onClick={share} aria-live="polite" className={BTN_GHOST}>
-        {copied ? <Check aria-hidden className="h-4 w-4 text-[#3fcfca]" /> : <Share2 aria-hidden className="h-4 w-4" />}
+        {copied ? <Check aria-hidden className="h-4 w-4 text-accent" /> : <Share2 aria-hidden className="h-4 w-4" />}
         {copied ? "Copied ✓" : "Share"}
       </button>
       <a href={wa} target="_blank" rel="noopener noreferrer" className={BTN_GHOST}>
@@ -110,10 +110,10 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
   const ics = e.status === "upcoming" || e.status === "registration-open" ? calendarFile(e) : null;
 
   return (
-    <header className="relative isolate overflow-hidden">
+    <header data-theme="dark" className="relative isolate overflow-hidden">
       {e.poster && <Image src={e.poster} alt="" fill priority sizes="100vw" placeholder="blur" blurDataURL={BLUR} className="-z-20 scale-110 object-cover blur-2xl" />}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b1a18_0%,rgba(11,26,24,0.92)_45%,rgba(11,26,24,0.7)_100%)]" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-[#0b2524] to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-page to-transparent" />
 
       <div className="mx-auto grid max-w-[1280px] gap-10 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,330px)] md:items-center lg:px-8 lg:pb-14 lg:pt-12">
         {/* Phones: the poster first. */}
@@ -127,7 +127,7 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
               onPointerLeave={() => (rx.set(0), ry.set(0))}
               aria-label={`${e.name}: open the poster`}
               style={{ rotateX: rx, rotateY: ry }}
-              className="relative mx-auto block aspect-[4/5] w-[min(260px,70vw)] overflow-hidden rounded-md shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition-shadow hover:shadow-[0_36px_70px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(63,207,202,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca] md:w-full"
+              className="relative mx-auto block aspect-[4/5] w-[min(260px,70vw)] overflow-hidden rounded-md shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-hi/10 transition-shadow hover:shadow-[0_36px_70px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(63,207,202,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:w-full"
             >
               <Image src={e.poster} alt="" fill priority sizes="(min-width: 768px) 330px, 70vw" placeholder="blur" blurDataURL={BLUR} className="object-cover" />
             </motion.button>
@@ -135,36 +135,36 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
         )}
 
         <div className="min-w-0 md:order-1">
-          <nav aria-label="Breadcrumb" className={cn(MONO, "flex flex-wrap items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-[#f5f1e8]/60")}>
-            <Link href="/events" className="tap-44 hover:text-[#f5f1e8]">
+          <nav aria-label="Breadcrumb" className={cn(MONO, "flex flex-wrap items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-ink/60")}>
+            <Link href="/events" className="tap-44 hover:text-ink">
               Events
             </Link>
             <ChevronRight aria-hidden className="h-3 w-3" />
-            <Link href={`/events/${e.series.slug}`} className="tap-44 hover:text-[#f5f1e8]">
+            <Link href={`/events/${e.series.slug}`} className="tap-44 hover:text-ink">
               {e.series.name.replace(/^NSU(SC)? /, "")}
             </Link>
             <ChevronRight aria-hidden className="h-3 w-3" />
-            <span aria-current="page" className="text-[#f5f1e8]/85">
+            <span aria-current="page" className="text-ink/85">
               {seasonLabel(e)}
             </span>
           </nav>
 
-          <p className={cn(MONO, "mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#f5f1e8]/75")}>
+          <p className={cn(MONO, "mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-ink/75")}>
             <SportIcon aria-hidden sport={sportIcon(e.sport)} strokeWidth={1.75} className="h-4 w-4" />
             {[sportLabel(e.sport), typeLabel(e.type)].filter(Boolean).join(" · ")}
           </p>
-          <p aria-hidden className={cn(ANTON, "events-stencil mt-3 text-[72px] leading-[0.86] text-[#f5f1e8] md:text-[110px] lg:text-[140px]")}>
+          <p aria-hidden className={cn(ANTON, "events-stencil mt-3 text-[72px] leading-[0.86] text-ink md:text-[110px] lg:text-[140px]")}>
             {e.code}
           </p>
-          <h1 className={cn(ANTON, "mt-3 text-[28px] !leading-[1] text-[#3fcfca] md:text-[40px]")}>{e.name}</h1>
+          <h1 className={cn(ANTON, "mt-3 text-[28px] !leading-[1] text-accent md:text-[40px]")}>{e.name}</h1>
           <StatusLight e={e} className="mt-5" />
 
           {facts.length > 0 && (
-            <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:flex sm:flex-wrap sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent">
+            <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-hi/10 bg-hi/10 sm:flex sm:flex-wrap sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent">
               {facts.map((f, i) => (
-                <div key={f.k} className={cn("bg-[#0b1a18]/80 px-4 py-3 sm:bg-transparent sm:py-1", i === 0 ? "sm:pl-0" : "sm:border-l sm:border-white/15")}>
-                  <dt className={cn(MONO, "text-[10px] font-bold uppercase tracking-[0.18em] text-[#f5f1e8]/55")}>{f.k}</dt>
-                  <dd className="mt-1 text-[15px] font-medium text-[#f5f1e8]">{f.v}</dd>
+                <div key={f.k} className={cn("bg-deep/80 px-4 py-3 sm:bg-transparent sm:py-1", i === 0 ? "sm:pl-0" : "sm:border-l sm:border-hi/15")}>
+                  <dt className={cn(MONO, "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/55")}>{f.k}</dt>
+                  <dd className="mt-1 text-[15px] font-medium text-ink">{f.v}</dd>
                 </div>
               ))}
             </dl>

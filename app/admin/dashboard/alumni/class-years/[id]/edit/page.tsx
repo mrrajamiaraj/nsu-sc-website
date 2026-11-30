@@ -14,7 +14,7 @@ export default async function EditClassYearPage({ params }: { params: Promise<{ 
 
   return (
     <div className="mx-auto max-w-md">
-      <h1 className="text-2xl font-bold text-white">Edit Class Year</h1>
+      <h1 className="text-2xl font-bold text-hi">Edit Class Year</h1>
       <GlassCard className="mt-6">
         <ClassYearForm classYear={classYear} action={updateClassYear.bind(null, id)} />
       </GlassCard>

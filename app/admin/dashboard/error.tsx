@@ -9,8 +9,8 @@ export default function AdminDashboardError({ error, reset }: { error: Error; re
     <div className="mx-auto max-w-lg pt-16">
       <GlassCard className="text-center">
         <AlertTriangle className="mx-auto h-8 w-8 text-amber-400" />
-        <h1 className="mt-4 text-lg font-semibold text-white">Something went wrong</h1>
-        <p className="mt-2 text-sm text-slate-400">{error.message || "An unexpected error occurred."}</p>
+        <h1 className="mt-4 text-lg font-semibold text-hi">Something went wrong</h1>
+        <p className="mt-2 text-sm text-ink/60">{error.message || "An unexpected error occurred."}</p>
         <Button variant="secondary" size="sm" className="mt-6" onClick={reset}>
           Try Again
         </Button>

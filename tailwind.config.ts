@@ -19,6 +19,19 @@ const config: Config = {
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
+        // Theme tokens (app/globals.css): they switch with <html data-theme>.
+        page: "rgb(var(--c-page) / <alpha-value>)",
+        ink: "rgb(var(--c-ink) / <alpha-value>)",
+        hi: "rgb(var(--c-hi) / <alpha-value>)",
+        accent: { DEFAULT: "rgb(var(--c-accent) / <alpha-value>)", strong: "rgb(var(--c-accent-strong) / <alpha-value>)" },
+        deep: "rgb(var(--c-deep) / <alpha-value>)",
+        well: "rgb(var(--c-well) / <alpha-value>)",
+        shade: "rgb(var(--c-shade) / <alpha-value>)",
+        surface: { DEFAULT: "rgb(var(--c-surface) / <alpha-value>)", 2: "rgb(var(--c-surface-2) / <alpha-value>)" },
+        raised: "rgb(var(--c-raised) / <alpha-value>)",
+        chip: "rgb(var(--c-chip) / <alpha-value>)",
+        glow: "rgb(var(--c-glow) / <alpha-value>)",
+        table: "rgb(var(--c-table) / <alpha-value>)",
         night: {
           950: "#0a1119",
           900: "#101c26",

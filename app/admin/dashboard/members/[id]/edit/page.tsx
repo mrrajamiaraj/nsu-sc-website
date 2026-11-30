@@ -22,7 +22,7 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-white">Edit Member</h1>
+      <h1 className="text-2xl font-bold text-hi">Edit Member</h1>
       <GlassCard className="mt-6">
         <MemberForm
           member={member}

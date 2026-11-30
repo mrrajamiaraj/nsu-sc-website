@@ -21,7 +21,7 @@ export default async function AdminTeamsPage() {
 
   return (
     <div>
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">Teams Page Stats</h2>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-ink/60">Teams Page Stats</h2>
       <GlassCard className="mt-3">
         <TeamsStatsForm
           championships={getStat("teams_stat_championships")}
@@ -32,7 +32,7 @@ export default async function AdminTeamsPage() {
       </GlassCard>
 
       <div className="mt-8 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white">Teams &amp; Players</h1>
+        <h1 className="text-2xl font-bold text-hi">Teams &amp; Players</h1>
         <Button href="/admin/dashboard/teams/new" size="sm">
           <Plus className="h-4 w-4" />
           Add Team
@@ -52,7 +52,7 @@ export default async function AdminTeamsPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/admin/dashboard/teams/${team.id}/edit`}
-                      className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10"
+                      className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
                     >
                       <Pencil className="h-4 w-4" />
                     </Link>

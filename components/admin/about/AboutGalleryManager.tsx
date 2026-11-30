@@ -23,7 +23,7 @@ export function AboutGalleryManager({
       {images.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {images.map((url) => (
-            <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-white/10">
+            <div key={url} className="group relative aspect-square overflow-hidden rounded-xl border border-hi/10">
               <Image src={url} alt="" fill sizes="(min-width: 1024px) 15vw, 33vw" className="object-cover" />
               <form action={onRemove.bind(null, url)} className="absolute right-1 top-1">
                 <button
@@ -44,7 +44,7 @@ export function AboutGalleryManager({
           type="file"
           name="image"
           accept="image/jpeg,image/png,image/webp"
-          className="text-sm text-slate-400 file:mr-4 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-white/20"
+          className="text-sm text-ink/60 file:mr-4 file:rounded-full file:border-0 file:bg-hi/10 file:px-4 file:py-2 file:text-sm file:text-hi hover:file:bg-hi/20"
         />
         <SubmitButton pendingLabel="Uploading...">Add</SubmitButton>
       </form>

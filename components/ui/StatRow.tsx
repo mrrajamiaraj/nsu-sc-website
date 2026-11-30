@@ -14,7 +14,7 @@ export function StatRow({ items, className }: { items: StatItem[]; className?: s
   return (
     <section className={className ?? "px-4 pb-16"}>
       <Reveal className="mx-auto max-w-5xl">
-        <dl className="glass-panel grid grid-cols-2 gap-x-4 gap-y-7 px-5 py-7 text-center sm:flex sm:flex-wrap sm:justify-around sm:gap-x-8 sm:gap-y-6 sm:divide-x sm:divide-white/10 sm:px-6 sm:py-8">
+        <dl className="glass-panel grid grid-cols-2 gap-x-4 gap-y-7 px-5 py-7 text-center sm:flex sm:flex-wrap sm:justify-around sm:gap-x-8 sm:gap-y-6 sm:divide-x sm:divide-hi/10 sm:px-6 sm:py-8">
           {stats.map((stat, index) => (
             <div
               key={stat.label}
@@ -24,8 +24,8 @@ export function StatRow({ items, className }: { items: StatItem[]; className?: s
                   : "min-w-0 sm:min-w-[8rem] sm:flex-1 sm:px-6"
               }
             >
-              <dd className="text-4xl font-semibold text-white sm:text-5xl">{stat.value}</dd>
-              <dt className="mt-2 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-slate-400">
+              <dd className="text-4xl font-semibold text-hi sm:text-5xl">{stat.value}</dd>
+              <dt className="mt-2 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-ink/60">
                 {stat.label}
               </dt>
             </div>

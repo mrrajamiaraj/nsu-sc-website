@@ -120,16 +120,16 @@ export function Dialog({
               if (info.offset.y > 120 || info.velocity.y > 700) onClose();
             }}
             className={cn(
-              "absolute bg-[#0b2524] text-[#f5f1e8] [font-family:var(--font-home),system-ui,sans-serif]",
-              variant === "slideover" && "inset-y-0 right-0 w-full max-w-md overflow-y-auto border-l border-white/10 p-6 sm:p-8",
-              variant === "lightbox" && "inset-4 flex flex-col rounded-xl border border-white/10 p-4 sm:inset-10 sm:p-6",
-              sheet && !peek && "inset-x-0 bottom-0 top-0 overflow-y-auto overscroll-contain pb-[var(--safe-b)] md:top-6 md:rounded-t-2xl md:border-t md:border-white/10",
-              sheet && peek && "inset-x-0 bottom-0 max-h-[calc(var(--dvh)*85)] overflow-y-auto rounded-t-2xl border-t border-white/10 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+              "absolute bg-page text-ink [font-family:var(--font-home),system-ui,sans-serif]",
+              variant === "slideover" && "inset-y-0 right-0 w-full max-w-md overflow-y-auto border-l border-hi/10 p-6 sm:p-8",
+              variant === "lightbox" && "inset-4 flex flex-col rounded-xl border border-hi/10 p-4 sm:inset-10 sm:p-6",
+              sheet && !peek && "inset-x-0 bottom-0 top-0 overflow-y-auto overscroll-contain pb-[var(--safe-b)] md:top-6 md:rounded-t-2xl md:border-t md:border-hi/10",
+              sheet && peek && "inset-x-0 bottom-0 max-h-[calc(var(--dvh)*85)] overflow-y-auto rounded-t-2xl border-t border-hi/10 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
             )}
           >
             {sheet && (
-              <div aria-hidden onPointerDown={(e) => drag.start(e)} className="sticky top-0 z-10 flex touch-none justify-center bg-[#0b2524] py-3">
-                <span className="block h-1 w-10 rounded-full bg-white/25" />
+              <div aria-hidden onPointerDown={(e) => drag.start(e)} className="sticky top-0 z-10 flex touch-none justify-center bg-page py-3">
+                <span className="block h-1 w-10 rounded-full bg-hi/25" />
               </div>
             )}
             {!bare && (
@@ -140,7 +140,7 @@ export function Dialog({
                 // In the sheet the panel scrolls, so the button stays pinned to the panel's corner.
                 className={cn(
                   sheet && !peek ? "fixed" : "absolute",
-                  "right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0b2524] transition hover:-translate-y-0.5 hover:bg-white/10",
+                  "right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 bg-page transition hover:-translate-y-0.5 hover:bg-hi/10",
                 )}
               >
                 <X aria-hidden className="h-5 w-5" />

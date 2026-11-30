@@ -154,12 +154,12 @@ export function ImageCropModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-night-900 p-5">
-        <h3 className="text-sm font-medium text-slate-200">Adjust image</h3>
+      <div className="w-full max-w-md rounded-2xl border border-hi/10 bg-surface p-5">
+        <h3 className="text-sm font-medium text-ink/85">Adjust image</h3>
 
         <div
           ref={frameRef}
-          className="relative mx-auto mt-4 touch-none overflow-hidden rounded-xl border border-white/10 bg-black"
+          className="relative mx-auto mt-4 touch-none overflow-hidden rounded-xl border border-hi/10 bg-black"
           // Width (not max-height) is what's capped, so portrait frames keep their aspect
           // ratio while leaving the Apply button on screen.
           style={{ aspectRatio: `${aspectRatio}`, width: `min(100%, calc(60vh * ${aspectRatio}))` }}
@@ -191,7 +191,7 @@ export function ImageCropModal({
         </div>
 
         <div className="mt-4 flex items-center gap-3">
-          <span className="text-xs text-slate-500">Zoom</span>
+          <span className="text-xs text-ink/50">Zoom</span>
           <input
             type="range"
             min={MIN_ZOOM}
@@ -207,14 +207,14 @@ export function ImageCropModal({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full px-4 py-2 text-sm text-slate-300 hover:bg-white/5"
+            className="rounded-full px-4 py-2 text-sm text-ink/75 hover:bg-hi/5"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleApply}
-            className="rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500"
+            className="rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-hi hover:bg-blue-500"
           >
             Apply
           </button>

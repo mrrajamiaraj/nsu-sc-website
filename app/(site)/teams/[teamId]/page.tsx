@@ -115,7 +115,7 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
 
   return (
     <HomeMotionConfig>
-      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-[#0b2524] pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
+      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage>
           <RosterFromUrl people={[...sheet.players, ...sheet.staff]}>
             <LineupHero info={info} players={sheet.players} />

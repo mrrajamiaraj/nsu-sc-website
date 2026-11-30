@@ -61,14 +61,14 @@ export function TeamsPlayers({ children }: { children: ReactNode }) {
             return (
               <div className="mt-4 space-y-4">
                 {p && (
-                  <Link href={`/teams/${p.squad.slug}?player=${person.slug.split("--")[1] ?? ""}`} className="group inline-flex min-h-[40px] items-center gap-1.5 text-[15px] font-semibold text-[#f5f1e8] hover:text-[#3fcfca]">
+                  <Link href={`/teams/${p.squad.slug}?player=${person.slug.split("--")[1] ?? ""}`} className="group inline-flex min-h-[40px] items-center gap-1.5 text-[15px] font-semibold text-ink hover:text-accent">
                     {p.squad.label}
                     <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 )}
-                {person.bio && <p className="max-w-prose text-[15px] leading-relaxed text-[#f5f1e8]/75">{person.bio}</p>}
+                {person.bio && <p className="max-w-prose text-[15px] leading-relaxed text-ink/75">{person.bio}</p>}
                 {person.links.map((l) => (
-                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-semibold text-[#f5f1e8]/85 hover:text-[#3fcfca]">
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-semibold text-ink/85 hover:text-accent">
                     <FacebookIcon className="h-4 w-4" />
                     Facebook
                   </a>

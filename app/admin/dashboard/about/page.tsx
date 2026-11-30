@@ -58,7 +58,7 @@ export default async function AdminAboutPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">About Page</h1>
+        <h1 className="text-2xl font-bold text-hi">About Page</h1>
         <GlassCard className="mt-6">
           <AboutContentForm
             values={{
@@ -80,14 +80,14 @@ export default async function AdminAboutPage() {
       </div>
 
       <div>
-        <h2 className="text-xl font-bold text-white">Our Story (Full Text)</h2>
+        <h2 className="text-xl font-bold text-hi">Our Story (Full Text)</h2>
         <GlassCard className="mt-4">
           <AboutHistoryForm defaultValue={historyRow?.content ?? ""} action={updateAboutContent} />
         </GlassCard>
       </div>
 
       <div>
-        <h2 className="text-xl font-bold text-white">Image Gallery</h2>
+        <h2 className="text-xl font-bold text-hi">Image Gallery</h2>
         <GlassCard className="mt-4">
           <AboutGalleryManager
             images={(galleryRow?.images as string[] | null) ?? []}

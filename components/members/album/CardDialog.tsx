@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const FOCUSABLE = "a[href], button:not([disabled]), [tabindex]:not([tabindex='-1'])";
 const FACE: CSSProperties = { backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" };
 const control =
-  "flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-white/20 bg-[#0b2524]/90 px-4 text-[14px] font-semibold text-[#f5f1e8] transition hover:-translate-y-0.5 hover:border-[#3fcfca] hover:text-[#3fcfca] active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35";
+  "flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-hi/20 bg-page/90 px-4 text-[14px] font-semibold text-ink transition hover:-translate-y-0.5 hover:border-accent hover:text-accent active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35";
 
 /**
  * The opened card. It lifts out of the album (shared layout with its slot), comes to the

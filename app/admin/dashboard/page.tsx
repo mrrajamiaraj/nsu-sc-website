@@ -41,14 +41,14 @@ export default async function AdminHomePage() {
       <NeedsAttention />
 
       <div>
-        <h1 className="text-2xl font-bold text-white">Site Logo</h1>
+        <h1 className="text-2xl font-bold text-hi">Site Logo</h1>
         <GlassCard className="mt-6">
           <SiteLogoManager logoUrl={logoRow?.content ?? ""} onUpload={updateSiteLogo} onRemove={removeSiteLogo} />
         </GlassCard>
       </div>
 
       <div>
-        <h2 className="text-xl font-bold text-white">Home Content</h2>
+        <h2 className="text-xl font-bold text-hi">Home Content</h2>
         <GlassCard className="mt-4">
           <HomeContentForm
             tagline={taglineRow?.content ?? ""}

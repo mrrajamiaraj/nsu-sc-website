@@ -102,10 +102,10 @@ function CheckRow({ check }: { check: AttentionCheck }) {
           )}
         />
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-baseline gap-x-2 font-semibold text-white">
+          <p className="flex flex-wrap items-baseline gap-x-2 font-semibold text-hi">
             {check.title}
             {flagged && <span className="text-sm font-normal text-amber-300">{check.items.length}</span>}
-            {!flagged && !check.failed && <span className="text-sm font-normal text-slate-500">All clear</span>}
+            {!flagged && !check.failed && <span className="text-sm font-normal text-ink/50">All clear</span>}
           </p>
 
           {check.failed && (
@@ -114,24 +114,24 @@ function CheckRow({ check }: { check: AttentionCheck }) {
 
           {flagged && (
             <>
-              <p className="mt-1 text-sm text-slate-400">{check.hint}</p>
+              <p className="mt-1 text-sm text-ink/60">{check.hint}</p>
               <ul className="mt-3 space-y-2">
                 {shown.map((item) => (
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 transition-colors hover:border-blue-400/50 hover:bg-blue-400/10"
+                      className="group flex items-center gap-3 rounded-xl border border-hi/10 bg-hi/5 px-3 py-2.5 transition-colors hover:border-accent/50 hover:bg-accent/10"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-white [overflow-wrap:anywhere]">{item.label}</span>
-                        {item.detail && <span className="mt-0.5 block text-xs text-slate-400">{item.detail}</span>}
+                        <span className="block text-sm font-medium text-hi [overflow-wrap:anywhere]">{item.label}</span>
+                        {item.detail && <span className="mt-0.5 block text-xs text-ink/60">{item.detail}</span>}
                       </span>
-                      <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-white" />
+                      <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-ink/50 group-hover:text-hi" />
                     </Link>
                   </li>
                 ))}
               </ul>
-              {hidden > 0 && <p className="mt-2 text-xs text-slate-500">…and {hidden} more.</p>}
+              {hidden > 0 && <p className="mt-2 text-xs text-ink/50">…and {hidden} more.</p>}
             </>
           )}
         </div>
@@ -151,21 +151,21 @@ export function NeedsAttentionPanel({ checks }: { checks: AttentionCheck[] }) {
   return (
     <section aria-labelledby="needs-attention-title" className="glass-panel p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="needs-attention-title" className="text-xl font-bold text-white">
+        <h2 id="needs-attention-title" className="text-xl font-bold text-hi">
           Needs attention
         </h2>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-ink/60">
           {count === 0
             ? "Nothing needs attention."
             : `${count} ${count === 1 ? "check needs" : "checks need"} attention`}
         </p>
       </div>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-ink/50">
         Things visitors would see as missing or broken. Events older than {Math.round(RECENT_DAYS / 30)} months
         aren&rsquo;t checked for results or banners.
       </p>
 
-      <ul className="mt-5 divide-y divide-white/10">
+      <ul className="mt-5 divide-y divide-hi/10">
         {checks.map((check) => (
           <CheckRow key={check.id} check={check} />
         ))}

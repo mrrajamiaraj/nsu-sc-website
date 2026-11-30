@@ -28,12 +28,12 @@ export function PartnerBand({ partners, eventCount }: { partners: PartnerLogo[];
   const facts = [eventCount > 0 && `${eventCount} events on record`, partners.length > 0 && `${partners.length} partners so far`].filter(Boolean).join(", ");
 
   return (
-    <div className="border-y border-white/10 bg-[#0f2724] py-14">
+    <div data-theme="dark" className="border-y border-hi/10 bg-surface py-14">
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <h2 id="partner-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8]">
+        <h2 id="partner-heading" className="text-[40px] !font-extrabold leading-none text-ink">
           Partner with NSU SC
         </h2>
-        <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-[#f5f1e8]/80">
+        <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-ink/80">
           {facts && `${facts}. `}Sponsorships, kit partners, venue partners.
         </p>
       </div>
@@ -66,7 +66,7 @@ export function PartnerBand({ partners, eventCount }: { partners: PartnerLogo[];
           </ToFormButton>
         </Magnetic>
         {sponsorDeckUrl && (
-          <a href={sponsorDeckUrl} download className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+          <a href={sponsorDeckUrl} download className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
             Sponsorship deck
             <ArrowDown aria-hidden className="h-4 w-4 transition-transform duration-150 group-hover:translate-y-0.5" />
             <span className="sr-only">(PDF)</span>

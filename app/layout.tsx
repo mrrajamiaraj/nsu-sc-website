@@ -4,6 +4,8 @@ import { Barlow_Condensed, Inter } from "next/font/google";
 import { LazyMotionProvider } from "@/components/motion/LazyMotionProvider";
 import { SITE_URL } from "@/lib/constants";
 import { LITE_SCRIPT } from "@/lib/lite";
+import { THEME_SCRIPT } from "@/lib/theme";
+import { ThemeGuard } from "@/components/layout/ThemeGuard";
 import "./globals.css";
 
 // Two families on every page: Inter for text (variable, one file) and Barlow Condensed for
@@ -56,17 +58,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+    // No data-theme here: dark (the brand theme) is the :root default, and THEME_SCRIPT sets a
+    // saved choice before first paint. ThemeGuard keeps it if React re-attaches <html>.
     <html lang="en" suppressHydrationWarning>
       <head>
         {/* Data Saver or a low-memory phone: keep motion still (html[data-lite], lib/motion.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
       </head>
       {/* The old Geist variables still used in some class names now point at Inter and the
           system monospace, so those labels keep their look without loading Geist. */}
       <body
-        className={`${display.variable} ${homeBody.variable} font-sans text-slate-100 antialiased`}
+        className={`${display.variable} ${homeBody.variable} font-sans text-ink/95 antialiased`}
         style={{ ["--font-geist-sans" as string]: "var(--font-home)", ["--font-geist-mono" as string]: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" }}
       >
+        <ThemeGuard />
         <LazyMotionProvider>{children}</LazyMotionProvider>
         {/* Real-user LCP, INP, CLS and TTFB by route, in Vercel's Speed Insights tab. */}
         <SpeedInsights />

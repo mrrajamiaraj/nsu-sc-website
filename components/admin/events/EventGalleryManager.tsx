@@ -32,11 +32,11 @@ export function EventGalleryManager({
         <form action={captionAction} className="space-y-4">
           <ul className="grid gap-4 sm:grid-cols-2">
             {photos.map((url, index) => (
-              <li key={url} className="rounded-2xl border border-white/10 bg-white/5 p-3">
+              <li key={url} className="rounded-2xl border border-hi/10 bg-hi/5 p-3">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-xl">
                   <Image src={url} alt="" fill sizes="(min-width: 640px) 18rem, 90vw" className="object-cover" />
                   {url === bannerImage && (
-                    <span className="absolute left-2 top-2 rounded-full bg-night-950/70 px-2 py-0.5 text-xs text-white">Banner</span>
+                    <span className="absolute left-2 top-2 rounded-full bg-page/70 px-2 py-0.5 text-xs text-hi">Banner</span>
                   )}
                 </div>
                 <label htmlFor={`caption-${index}`} className="sr-only">
@@ -48,7 +48,7 @@ export function EventGalleryManager({
                   defaultValue={captions[url] ?? ""}
                   maxLength={160}
                   placeholder="Caption (optional)"
-                  className="mt-3 w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-blue-400/60 focus:outline-none"
+                  className="mt-3 w-full rounded-xl border border-hi/15 bg-hi/5 px-3 py-2 text-sm text-hi placeholder:text-ink/50 focus:border-accent/60 focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -67,14 +67,14 @@ export function EventGalleryManager({
           </div>
         </form>
       ) : (
-        <p className="text-sm text-slate-400">No photos yet.</p>
+        <p className="text-sm text-ink/60">No photos yet.</p>
       )}
 
-      <form action={addAction} className="rounded-2xl border border-dashed border-white/15 p-4">
-        <label htmlFor="photos" className="text-sm font-medium text-slate-300">
+      <form action={addAction} className="rounded-2xl border border-dashed border-hi/15 p-4">
+        <label htmlFor="photos" className="text-sm font-medium text-ink/75">
           Add photos
         </label>
-        <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP. Upload a few at a time (up to 12MB per batch).</p>
+        <p className="mt-1 text-xs text-ink/50">JPG, PNG or WebP. Upload a few at a time (up to 12MB per batch).</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <input
             id="photos"
@@ -82,7 +82,7 @@ export function EventGalleryManager({
             name="photos"
             multiple
             accept="image/jpeg,image/png,image/webp"
-            className="min-w-0 text-sm text-slate-400 file:mr-4 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-white/20"
+            className="min-w-0 text-sm text-ink/60 file:mr-4 file:rounded-full file:border-0 file:bg-hi/10 file:px-4 file:py-2 file:text-sm file:text-hi hover:file:bg-hi/20"
           />
           <SubmitButton pendingLabel="Uploading...">Upload</SubmitButton>
         </div>

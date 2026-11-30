@@ -78,7 +78,7 @@ export function Congrats({ id, initial, className }: { id: string; initial: numb
         aria-describedby={`congrats-count-${id}`}
         className={cn(
           "relative inline-flex min-h-[48px] items-center gap-2.5 rounded-full border px-5 text-[15px] font-semibold transition hover:-translate-y-0.5 disabled:cursor-default disabled:hover:translate-y-0",
-          sent ? "border-[#3fcfca]/50 text-[#3fcfca]" : "border-[#3fcfca] bg-[#3fcfca] text-[#002e2c] hover:brightness-110",
+          sent ? "border-accent/50 text-accent" : "border-accent bg-[#3fcfca] text-[#002e2c] hover:brightness-110",
         )}
       >
         <span className="relative">
@@ -105,8 +105,8 @@ export function Congrats({ id, initial, className }: { id: string; initial: numb
       </button>
 
       {count !== null && (
-        <span id={`congrats-count-${id}`} className="inline-flex items-baseline gap-1.5 text-[15px] text-[#f5f1e8]/70">
-          <span className="relative inline-flex h-[1.3em] overflow-hidden tabular-nums font-semibold text-[#f5f1e8]">
+        <span id={`congrats-count-${id}`} className="inline-flex items-baseline gap-1.5 text-[15px] text-ink/70">
+          <span className="relative inline-flex h-[1.3em] overflow-hidden tabular-nums font-semibold text-ink">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={count} initial={reduce ? false : { y: "100%" }} animate={{ y: 0 }} exit={{ y: "-100%" }} transition={{ duration: 0.3, ease: "easeOut" }}>
                 {count.toLocaleString("en-GB")}

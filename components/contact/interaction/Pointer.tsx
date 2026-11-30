@@ -79,13 +79,13 @@ export function CustomCursor({ ring: ringMode = "all" }: { ring?: "all" | "photo
       <div ref={ring} className="absolute left-0 top-0">
         <div
           className={cn(
-            "-ml-7 -mt-7 flex h-14 w-14 items-center justify-center rounded-full border border-[#f5f1e8]/30 transition-[transform,background-color] duration-200 ease-out",
-            (label || sport) && "bg-[#0b2524]/70",
+            "-ml-7 -mt-7 flex h-14 w-14 items-center justify-center rounded-full border border-ink/30 transition-[transform,background-color] duration-200 ease-out",
+            (label || sport) && "bg-page/70",
           )}
           style={{ transform: `scale(${ringScale})` }}
         >
-          {label && !sport && <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f5f1e8]">{label}</span>}
-          {sport && <SportIcon sport={sport} strokeWidth={1.75} className="h-6 w-6 text-[#3fcfca]" />}
+          {label && !sport && <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink">{label}</span>}
+          {sport && <SportIcon sport={sport} strokeWidth={1.75} className="h-6 w-6 text-accent" />}
         </div>
       </div>
       <div ref={dot} className="absolute left-0 top-0">

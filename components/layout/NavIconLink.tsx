@@ -83,15 +83,15 @@ export function NavIconLink({
         onHover?.();
       }}
       className={cn(
-        "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60",
-        active ? "text-blue-300" : "text-slate-300 hover:text-white",
+        "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
+        active ? "text-accent" : "text-ink/75 hover:text-hi",
         className,
       )}
     >
       {/* Soft glow behind the icon: always on for the current page, fades in on hover. */}
       <motion.span
         aria-hidden
-        className="absolute inset-0 rounded-full bg-blue-400/15"
+        className="absolute inset-0 rounded-full bg-accent/15"
         variants={{
           rest: { opacity: active ? 0.7 : 0, scale: active ? 1 : 0.6 },
           hover: { opacity: 1, scale: 1 },
@@ -118,7 +118,7 @@ export function NavIconLink({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute top-full mt-2 -translate-y-1 whitespace-nowrap rounded-lg border border-white/10 bg-night-900/95 px-2.5 py-1 text-xs font-medium text-white opacity-0 shadow-panel transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100",
+          "pointer-events-none absolute top-full mt-2 -translate-y-1 whitespace-nowrap rounded-lg border border-hi/10 bg-surface/95 px-2.5 py-1 text-xs font-medium text-hi opacity-0 shadow-panel transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100",
           tipAlign === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
         )}
       >

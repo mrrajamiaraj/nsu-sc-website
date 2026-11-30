@@ -19,13 +19,13 @@ export function SmallPrint() {
   const { matchdayPhone } = CONTACT_EXTRAS;
 
   return (
-    <ul className={`mt-6 space-y-1 text-[14px] font-normal leading-[1.7] text-[#f5f1e8]/60 ${banglaFont.variable}`}>
+    <ul className={`mt-6 space-y-1 text-[14px] font-normal leading-[1.7] text-ink/60 ${banglaFont.variable}`}>
       <li>We usually reply within {REPLY_TIME}. During exams or major events, replies may be slower.</li>
       {matchdayPhone && (
         <li>
           Matchday or urgent issue? Call{" "}
           <QrPopover value={telHref(matchdayPhone)} label="Scan to call from your phone">
-            <a href={telHref(matchdayPhone)} className="font-medium text-[#3fcfca] underline-offset-4 hover:underline">
+            <a href={telHref(matchdayPhone)} className="font-medium text-accent underline-offset-4 hover:underline">
               {matchdayPhone}
             </a>
           </QrPopover>{" "}

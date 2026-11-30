@@ -60,7 +60,7 @@ export function MemberForm({
             {teams.map((team) => (
               <label
                 key={team.id}
-                className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+                className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-hi/15 bg-hi/5 px-4 py-2.5 text-sm text-ink/85 hover:bg-hi/10"
               >
                 <input
                   type="checkbox"
@@ -75,7 +75,7 @@ export function MemberForm({
           </div>
         </FormField>
       )}
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-ink/50">
         Fill in whichever contact options are available — the member card only shows icons for the ones you provide.
         At least one is required.
       </p>
@@ -88,11 +88,11 @@ export function MemberForm({
       <FormField label="WhatsApp (optional)" htmlFor="whatsapp" hint="Only if it's different from the phone number.">
         <Input id="whatsapp" name="whatsapp" defaultValue={member?.whatsapp ?? ""} placeholder="+880 1XXX-XXXXXX" />
       </FormField>
-      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-slate-200">
+      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-hi/15 bg-hi/5 px-4 py-3 text-sm text-ink/85">
         <input type="checkbox" name="showPhonePublicly" defaultChecked={member?.showPhonePublicly ?? false} className="mt-0.5 h-4 w-4 accent-blue-500" />
         <span>
           Show phone publicly
-          <span className="mt-0.5 block text-xs text-slate-400">Off by default. When on, the phone and WhatsApp appear on this member&rsquo;s card on the Members page.</span>
+          <span className="mt-0.5 block text-xs text-ink/60">Off by default. When on, the phone and WhatsApp appear on this member&rsquo;s card on the Members page.</span>
         </span>
       </label>
       <FormField label="Facebook (optional)" htmlFor="facebook">

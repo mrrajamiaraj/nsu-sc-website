@@ -30,7 +30,7 @@ export function Baton({ className, spin = false }: { className?: string; spin?: 
  */
 export function RoundPortrait({ person, size, colour = false, className }: { person: Pick<RelayPerson, "photo" | "frame" | "name">; size: number; colour?: boolean; className?: string }) {
   return (
-    <span className={cn("relative block shrink-0 overflow-hidden rounded-full bg-[#13312d]", className)} style={{ width: size, height: size }}>
+    <span className={cn("relative block shrink-0 overflow-hidden rounded-full bg-surface-2", className)} style={{ width: size, height: size }}>
       {person.photo ? (
         <>
           <span className={cn("absolute inset-0 block transition-[filter] duration-300", !colour && "grayscale")}>
@@ -42,7 +42,7 @@ export function RoundPortrait({ person, size, colour = false, className }: { per
       ) : (
         <>
           <Silhouette />
-          <span aria-hidden className="absolute inset-0 flex items-center justify-center pb-[8%] font-display font-extrabold text-[#f5f1e8]/60" style={{ fontSize: size * 0.26 }}>
+          <span aria-hidden className="absolute inset-0 flex items-center justify-center pb-[8%] font-display font-extrabold text-ink/60" style={{ fontSize: size * 0.26 }}>
             {initials(person.name)}
           </span>
         </>

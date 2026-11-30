@@ -10,7 +10,7 @@ import type { SquadHonour } from "@/lib/squads";
 export function SquadRecord({ honours }: { honours: SquadHonour[] }) {
   return (
     <section aria-labelledby="record-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
-      <h2 id="record-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8] md:text-[56px]">
+      <h2 id="record-heading" className="text-[40px] !font-extrabold leading-none text-ink md:text-[56px]">
         Record
       </h2>
       {honours.length > 0 && (
@@ -19,23 +19,23 @@ export function SquadRecord({ honours }: { honours: SquadHonour[] }) {
             <li key={h.id}>
               <Link
                 href={h.href}
-                className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0f302e] p-5 hover:-translate-y-0.5 hover:border-[#3fcfca]/50"
+                className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-hi/10 bg-raised p-5 hover:-translate-y-0.5 hover:border-accent/50"
               >
-                <span aria-hidden className="pointer-events-none absolute -right-2 -top-3 select-none font-display text-[96px] font-extrabold leading-none text-[#f5f1e8]/[0.06] transition-colors group-hover:text-[#3fcfca]/15">
+                <span aria-hidden className="pointer-events-none absolute -right-2 -top-3 select-none font-display text-[96px] font-extrabold leading-none text-ink/[0.06] transition-colors group-hover:text-accent/15">
                   {h.year ?? ""}
                 </span>
-                <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#3fcfca]">
+                <span className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-accent">
                   <Trophy aria-hidden className="h-4 w-4" />
                   {h.type === "title" ? "Champions" : "Runners-up"}
-                  {h.year && <span className="text-[#f5f1e8]/50">· {h.year}</span>}
+                  {h.year && <span className="text-ink/50">· {h.year}</span>}
                 </span>
-                <span className="relative mt-3 text-[17px] font-semibold leading-snug text-[#f5f1e8] group-hover:text-[#3fcfca]">{h.title}</span>
+                <span className="relative mt-3 text-[17px] font-semibold leading-snug text-ink group-hover:text-accent">{h.title}</span>
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-6 text-[16px] text-[#f5f1e8]/60">Results will appear here after the next tournament.</p>
+      <p className="mt-6 text-[16px] text-ink/60">Results will appear here after the next tournament.</p>
     </section>
   );
 }
@@ -47,12 +47,12 @@ export function SquadCta({ sport, teamName, club }: { sport: string; teamName: s
   const label = `Join ${sport.toLowerCase()} trials`;
   return (
     <section aria-labelledby="squad-cta-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
-      <div className="border-t border-white/15 pt-12 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-16">
+      <div className="border-t border-hi/15 pt-12 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-16">
         <div>
-          <h2 id="squad-cta-heading" className="max-w-3xl text-[44px] !font-extrabold leading-[0.92] text-[#f5f1e8] md:text-[64px]">
+          <h2 id="squad-cta-heading" className="max-w-3xl text-[44px] !font-extrabold leading-[0.92] text-ink md:text-[64px]">
             Want to play {sport.toLowerCase()} for NSU?
           </h2>
-          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[#f5f1e8]/75">{club.body}</p>
+          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-ink/75">{club.body}</p>
         </div>
         <div className="mt-8 flex shrink-0 flex-col gap-3 sm:flex-row lg:mt-0">
           <Magnetic>
@@ -71,7 +71,7 @@ export function SquadCta({ sport, teamName, club }: { sport: string; teamName: s
           </Magnetic>
           <Link
             href={ask}
-            className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-[#f5f1e8]/70 px-7 text-[16px] font-semibold text-[#f5f1e8] hover:-translate-y-0.5 hover:border-[#f5f1e8] hover:bg-white/10"
+            className="inline-flex min-h-[52px] items-center justify-center rounded-full border-2 border-ink/70 px-7 text-[16px] font-semibold text-ink hover:-translate-y-0.5 hover:border-ink hover:bg-hi/10"
           >
             Ask about this squad
           </Link>

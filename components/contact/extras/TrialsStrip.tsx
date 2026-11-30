@@ -36,7 +36,7 @@ function TrialsCountdown({ iso }: { iso: string }) {
       {(parts ?? ["--", "--", "--", "--"]).map((value, i) => (
         <div key={labels[i]} aria-hidden className="flex flex-col items-center gap-1">
           <FlapText text={value} cycle={false} still={reduce} />
-          <span className="text-[11px] tracking-[0.12em] text-[#f5f1e8]/55">{labels[i]}</span>
+          <span className="text-[11px] tracking-[0.12em] text-ink/55">{labels[i]}</span>
         </div>
       ))}
     </div>
@@ -54,11 +54,11 @@ function Fact({ value, label, index }: { value: ReactNode; label: string; index:
         viewport={{ once: true, amount: 0.8 }}
         transition={reduce ? { duration: 0.3 } : { delay: index * 0.12, type: "spring", stiffness: 220, damping: 18 }}
         style={{ transformOrigin: "50% 0%" }}
-        className="font-display text-[40px] font-extrabold uppercase leading-[0.95] text-[#f5f1e8]"
+        className="font-display text-[40px] font-extrabold uppercase leading-[0.95] text-ink"
       >
         {value}
       </motion.p>
-      <p className="mt-2 text-[14px] text-[#f5f1e8]/60">{label}</p>
+      <p className="mt-2 text-[14px] text-ink/60">{label}</p>
     </div>
   );
 }
@@ -72,10 +72,10 @@ export function TrialsStrip({ club }: { club: ClubRegistration }) {
 
   return (
     <div>
-      <h2 id="trials-heading" className="text-[40px] !font-extrabold leading-none text-[#f5f1e8]">
+      <h2 id="trials-heading" className="text-[40px] !font-extrabold leading-none text-ink">
         Trials &amp; joining
       </h2>
-      <div className="mt-8 grid divide-y divide-white/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+      <div className="mt-8 grid divide-y divide-hi/10 md:grid-cols-3 md:divide-x md:divide-y-0">
         <Fact index={0} value={dateLabel ?? "Announced on our Facebook"} label="Next trials" />
         <Fact index={1} value={membershipFee ?? "Ask the panel"} label="Membership fee" />
         <Fact index={2} value="All NSU students" label="Who can join" />
@@ -96,9 +96,9 @@ export function TrialsStrip({ club }: { club: ClubRegistration }) {
             </a>
           </Magnetic>
         ) : (
-          <p className="max-w-md text-[15px] leading-relaxed text-[#f5f1e8]/70">{club.body}</p>
+          <p className="max-w-md text-[15px] leading-relaxed text-ink/70">{club.body}</p>
         )}
-        <Link href="/teams" className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#3fcfca] underline-offset-4 hover:underline">
+        <Link href="/teams" className="group inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-accent underline-offset-4 hover:underline">
           See the squads
           <ArrowRight aria-hidden className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
         </Link>

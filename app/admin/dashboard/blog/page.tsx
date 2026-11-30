@@ -16,7 +16,7 @@ export default async function AdminBlogPage() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-white">Blog</h1>
+        <h1 className="text-2xl font-bold text-hi">Blog</h1>
         <Button href="/admin/dashboard/blog/new" size="sm">
           <Plus className="h-4 w-4" />
           Add Post
@@ -37,7 +37,7 @@ export default async function AdminBlogPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/admin/dashboard/blog/${post.id}/edit`}
-                      className="rounded-full border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/10"
+                      className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
                     >
                       <Pencil className="h-4 w-4" />
                     </Link>

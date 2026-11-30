@@ -82,7 +82,7 @@ export function CourtLines({
         };
 
   return (
-    <div className={className ?? "absolute inset-0 bg-[#0f302e]"}>
+    <div className={className ?? "absolute inset-0 bg-raised"}>
       <svg key={sport} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden className="absolute inset-0 h-full w-full p-[4%]">
         <g fill="none" stroke="#f5f1e8" strokeOpacity={strength} strokeWidth={1.2} vectorEffect="non-scaling-stroke">
           {shapes.map((s, i) => {

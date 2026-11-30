@@ -34,9 +34,9 @@ export function ClosingCTA({ icon, eyebrow, title, body, primary, secondary }: C
               {eyebrow}
             </Eyebrow>
 
-            <h2 className="text-3xl font-bold text-white sm:text-4xl">{title}</h2>
+            <h2 className="text-3xl font-bold text-hi sm:text-4xl">{title}</h2>
 
-            <p className="max-w-xl text-slate-400">{body}</p>
+            <p className="max-w-xl text-ink/60">{body}</p>
 
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button

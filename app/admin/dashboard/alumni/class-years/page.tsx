@@ -14,8 +14,8 @@ export default async function ClassYearsPage() {
     <div className="mx-auto max-w-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Alumni Class Years</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-bold text-hi">Alumni Class Years</h1>
+          <p className="mt-1 text-sm text-ink/60">
             Drag to reorder — this controls the filter pills and section order on the public Alumni page.
           </p>
         </div>
@@ -27,7 +27,7 @@ export default async function ClassYearsPage() {
 
       <div className="mt-6">
         {classYears.length === 0 ? (
-          <p className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 text-center text-sm text-slate-500">
+          <p className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-6 text-center text-sm text-ink/50">
             No class years yet.
           </p>
         ) : (
