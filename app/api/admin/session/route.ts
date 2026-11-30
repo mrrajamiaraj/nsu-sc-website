@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/admin/access";
+import { adminGate } from "@/lib/admin/guard";
 import { INACTIVITY_COOKIE, INACTIVITY_LIMIT_MS } from "@/lib/supabase/cookies";
 
 export const dynamic = "force-dynamic";
@@ -11,13 +11,10 @@ export const dynamic = "force-dynamic";
 // server, so they stay static. Answers yes/no and nothing else.
 export async function GET() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   const lastActive = Number((await cookies()).get(INACTIVITY_COOKIE)?.value ?? 0);
   const fresh = !lastActive || Date.now() - lastActive <= INACTIVITY_LIMIT_MS;
-  const admin = Boolean(user) && fresh && (await isAdmin(supabase));
+  // Only an admin past the authenticator-app step (aal2) counts.
+  const admin = fresh && (await adminGate(supabase)) === "ok";
 
   return NextResponse.json({ admin }, { headers: { "Cache-Control": "private, no-store" } });
 }

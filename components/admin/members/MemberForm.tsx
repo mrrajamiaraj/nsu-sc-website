@@ -9,6 +9,7 @@ import { Select } from "@/components/admin/Select";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import type { Member, MemberTier, Team } from "@/lib/types";
+import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
 
 type FormAction = (prevState: { error?: string; notice?: string } | undefined, formData: FormData) => Promise<{ error?: string; notice?: string }>;
 
@@ -88,13 +89,7 @@ export function MemberForm({
       <FormField label="WhatsApp (optional)" htmlFor="whatsapp" hint="Only if it's different from the phone number.">
         <Input id="whatsapp" name="whatsapp" defaultValue={member?.whatsapp ?? ""} placeholder="+880 1XXX-XXXXXX" />
       </FormField>
-      <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-hi/15 bg-hi/5 px-4 py-3 text-sm text-ink/85">
-        <input type="checkbox" name="showPhonePublicly" defaultChecked={member?.showPhonePublicly ?? false} className="mt-0.5 h-4 w-4 accent-blue-500" />
-        <span>
-          Show phone publicly
-          <span className="mt-0.5 block text-xs text-ink/60">Off by default. When on, the phone and WhatsApp appear on this member&rsquo;s card on the Members page.</span>
-        </span>
-      </label>
+      <ShowContactToggle defaultChecked={member?.showContactPublicly ?? false} what="the email, phone and WhatsApp" />
       <FormField label="Facebook (optional)" htmlFor="facebook">
         <Input
           id="facebook"

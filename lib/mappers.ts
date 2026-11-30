@@ -74,8 +74,10 @@ export function mapPlayerRow(row: Record<string, unknown>): Player {
     teamId: row.team_id as string,
     name: row.name as string,
     photo: (row.photo as string | null) ?? null,
-    email: row.email as string,
+    // Contact fields are only present on admin pages (lib/contacts.ts withContacts).
+    email: (row.email as string | null) ?? "",
     phone: (row.phone as string | null) ?? null,
+    showContactPublicly: row.show_contact_publicly === true,
     facebook: httpsUrl(row.facebook), // web links only (S-08)
     position: row.position as string,
     bio: row.bio as string,
@@ -110,7 +112,7 @@ export function mapMemberRow(row: Record<string, unknown>): Member {
     sport: (row.sport as string | null) ?? null,
     instagram: httpsUrl(row.instagram), // web links only (S-08)
     whatsapp: (row.whatsapp as string | null) ?? null,
-    showPhonePublicly: row.show_phone_publicly === true,
+    showContactPublicly: row.show_contact_publicly === true,
     photoFocusX: row.photo_focus_x == null ? null : Number(row.photo_focus_x),
     photoFocusY: row.photo_focus_y == null ? null : Number(row.photo_focus_y),
     photoZoom: row.photo_zoom == null ? null : Number(row.photo_zoom),
@@ -142,6 +144,7 @@ export function mapAlumniRow(row: Record<string, unknown>): AlumniProfile {
     quote: (row.quote as string | null) ?? null,
     facebook: httpsUrl(row.facebook), // web links only (S-08)
     phone: (row.phone as string | null) ?? null,
+    showContactPublicly: row.show_contact_publicly === true,
     sortOrder: row.sort_order as number,
   };
 }

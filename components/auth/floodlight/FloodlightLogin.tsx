@@ -8,6 +8,7 @@ import { Check, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import type { LoginState } from "@/app/admin/login/actions";
 import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { Turnstile } from "@/components/auth/Turnstile";
 import s from "./floodlight.module.css";
 
 // The admin login as a night stadium: pull the cord, the floodlight warms up, and the card
@@ -420,6 +421,8 @@ export function FloodlightLogin({ action, logoUrl, next, notice }: { action: Act
                     </Link>
                   </div>
                 </div>
+
+                <Turnstile resetKey={state} />
 
                 {message && (
                   <p role="alert" className="rounded-[10px] border border-[#ff9b8f]/30 bg-[#ff9b8f]/[0.08] px-4 py-3 text-[14px] text-[#ffc2ba]">

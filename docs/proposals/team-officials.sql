@@ -1,6 +1,6 @@
 -- Team officials: each squad's Team Manager, Coach and Team In-Charges, with a role and an
 -- order. Run in Supabase > SQL Editor (also at the end of RUN-ALL.sql). Reviewed by hand; it
--- is NOT in supabase/migrations. Safe to run again. Needs admin-access.sql first (is_admin()).
+-- is NOT in supabase/migrations. Safe to run again. Needs supabase/migrations/0034 first (is_admin()).
 --
 -- A club member is LINKED (member_id): their name and photo are always read from the member
 -- record, so a new photo in Admin > Members shows on the team page too. Only someone outside

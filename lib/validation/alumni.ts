@@ -10,6 +10,7 @@ export const alumniSchema = z.object({
   quote: z.string().optional().nullable(),
   facebook: optionalUrlSchema,
   phone: optionalPhoneSchema,
+  showContactPublicly: z.boolean(),
 });
 
 export const alumniClassYearSchema = z.object({

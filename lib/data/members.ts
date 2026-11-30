@@ -7,7 +7,7 @@ import type { Member, Panel } from "@/lib/types";
 
 const activePanelRow = cached(async () => (await publicClient().from("panels").select("*").eq("is_active", true).maybeSingle()).data ?? null, "active-panel-v1", [TAGS.members]);
 const memberRows = cached(
-  // No personal contact fields: those come from member_public_contacts() when a card opens.
+  // No personal contact fields: those come from contact_details when a card opens (only if the member opted in).
   async (panelId: string) => readPublic((cols) => publicClient().from("members").select(cols).eq("panel_id", panelId).order("sort_order"), MEMBER_COLUMNS),
   "panel-members-v1",
   [TAGS.members],

@@ -5,6 +5,7 @@ export const playerSchema = z.object({
   name: requiredString("Name"),
   email: emailSchema,
   phone: optionalPhoneSchema,
+  showContactPublicly: z.boolean(),
   facebook: optionalUrlSchema,
   position: requiredString("Position"),
   bio: requiredString("Bio"),

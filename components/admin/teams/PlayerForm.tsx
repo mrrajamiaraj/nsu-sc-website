@@ -8,6 +8,7 @@ import { Textarea } from "@/components/admin/Textarea";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import type { Player } from "@/lib/types";
+import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
 
 type FormAction = (prevState: { error?: string } | undefined, formData: FormData) => Promise<{ error?: string }>;
 
@@ -49,6 +50,7 @@ export function PlayerForm({ player, action }: { player?: Player; action: FormAc
       <FormField label="Phone (optional)" htmlFor="phone">
         <Input id="phone" name="phone" type="tel" defaultValue={player?.phone ?? ""} />
       </FormField>
+      <ShowContactToggle defaultChecked={player?.showContactPublicly ?? false} what="the email and phone" />
       <FormField label="Facebook (optional)" htmlFor="facebook">
         <Input
           id="facebook"

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/admin/access";
+import { adminGate } from "@/lib/admin/guard";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -23,12 +23,10 @@ function isAllowedImageUrl(raw: string) {
 // bucket sends no CORS headers, and the image optimizer is off (images.unoptimized).
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   // Defense in depth — middleware already enforces sign-in for /admin/**.
-  if (!user) return new NextResponse(null, { status: 401 });
-  if (!(await isAdmin(supabase))) return new NextResponse(null, { status: 403 });
+  const gate = await adminGate(supabase);
+  if (gate === "signed-out") return new NextResponse(null, { status: 401 });
+  if (gate !== "ok") return new NextResponse(null, { status: 403 });
 
   const url = request.nextUrl.searchParams.get("url");
   if (!url || !isAllowedImageUrl(url)) return new NextResponse(null, { status: 400 });

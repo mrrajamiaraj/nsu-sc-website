@@ -23,13 +23,13 @@ const cspEnforced = ["frame-ancestors 'none'", "base-uri 'self'", "object-src 'n
 const cspReportOnly = [
   "default-src 'self'",
   // Vercel Speed Insights: same-origin (/_vercel) in production, va.vercel-scripts.com in dev.
-  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://challenges.cloudflare.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${unique(imageHosts)}`,
   `media-src 'self' blob: ${unique(imageHosts)}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://va.vercel-scripts.com ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}${dev ? " ws:" : ""}`,
-  "frame-src https://www.openstreetmap.org",
+  `connect-src 'self' https://va.vercel-scripts.com https://challenges.cloudflare.com ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}${dev ? " ws:" : ""}`,
+  "frame-src https://www.openstreetmap.org https://challenges.cloudflare.com", // the login's Turnstile check
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-ancestors 'none'",

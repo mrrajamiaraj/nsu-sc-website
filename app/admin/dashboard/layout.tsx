@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { ShieldOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/admin/access";
+import { adminGate } from "@/lib/admin/guard";
 import { logoutAction } from "@/lib/auth-actions";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ReactNode } from "react";
@@ -17,8 +17,12 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     redirect("/admin/login");
   }
 
+  const gate = await adminGate(supabase);
+  // An admin who hasn't done the authenticator-app step this session.
+  if (gate === "needs-mfa") redirect("/admin/mfa");
+
   // Signed in, but not on the admin list.
-  if (!(await isAdmin(supabase))) {
+  if (gate !== "ok") {
     return (
       <main className="flex min-h-screen min-h-dvh items-center justify-center bg-page px-4 text-ink">
         <div className="w-full max-w-[400px] rounded-2xl border border-hi/10 bg-surface/90 p-8 text-center">

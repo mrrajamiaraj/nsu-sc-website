@@ -6,6 +6,7 @@ import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
+import { saveContacts } from "@/lib/contacts";
 import { uploadImage } from "@/lib/storage";
 import { alumniClassYearSchema, alumniSchema } from "@/lib/validation/alumni";
 import type { AlumniProfile } from "@/lib/types";
@@ -20,8 +21,17 @@ function parseForm(formData: FormData) {
     quote: formData.get("quote") || null,
     facebook: formData.get("facebook"),
     phone: formData.get("phone"),
+    showContactPublicly: formData.get("showContactPublicly") === "on",
   });
 }
+
+// The phone goes to contact_details, never onto the alumni row.
+const alumniContacts = (data: { phone?: string | null; showContactPublicly: boolean }) => ({
+  email: null,
+  phone: data.phone || null,
+  whatsapp: null,
+  showPublicly: data.showContactPublicly,
+});
 
 function revalidateAlumniPaths() {
   // Every cached page that shows this data, not only the paths below.
@@ -75,7 +85,6 @@ export async function createAlumni(_prevState: { error?: string } | undefined, f
       current_role_title: parsed.data.currentRole || null,
       quote: parsed.data.quote,
       facebook: parsed.data.facebook || null,
-      phone: parsed.data.phone || null,
       photo,
       sort_order: await nextSortOrder(supabase, parsed.data.classYearId, parsed.data.tier),
     })
@@ -83,6 +92,9 @@ export async function createAlumni(_prevState: { error?: string } | undefined, f
     .single();
 
   if (error) return { error: error.message };
+
+  const contactError = await saveContacts(supabase, "alumni", data.id, alumniContacts(parsed.data));
+  if (contactError) return { error: contactError };
 
   await logAuditEvent(supabase, { action: "CREATE_ALUMNI", targetTable: "alumni", targetId: data.id });
   revalidateAlumniPaths();
@@ -103,7 +115,6 @@ export async function updateAlumni(id: string, _prevState: { error?: string } | 
     current_role_title: parsed.data.currentRole || null,
     quote: parsed.data.quote,
     facebook: parsed.data.facebook || null,
-    phone: parsed.data.phone || null,
   };
 
   const { data: existing } = await supabase.from("alumni").select("class_year_id, tier").eq("id", id).maybeSingle();
@@ -122,6 +133,9 @@ export async function updateAlumni(id: string, _prevState: { error?: string } | 
 
   const { error } = await supabase.from("alumni").update(updates).eq("id", id);
   if (error) return { error: error.message };
+
+  const contactError = await saveContacts(supabase, "alumni", id, alumniContacts(parsed.data));
+  if (contactError) return { error: contactError };
 
   await logAuditEvent(supabase, { action: "UPDATE_ALUMNI", targetTable: "alumni", targetId: id });
   revalidateAlumniPaths();

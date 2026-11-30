@@ -59,6 +59,8 @@ export interface Player {
   photo: string | null;
   email: string;
   phone: string | null;
+  /** Email and phone are visible to visitors only when this is on (contact_details.show_publicly). */
+  showContactPublicly: boolean;
   facebook: string | null;
   position: string; // free text; may carry a jersey number ("Libero (L) · #19") or a staff role
   bio: string;
@@ -92,8 +94,8 @@ export interface Member {
   sport: string | null;
   instagram: string | null;
   whatsapp: string | null;
-  /** Phone and WhatsApp show on the public page only when this is on. */
-  showPhonePublicly: boolean;
+  /** Email, phone and WhatsApp are visible to visitors only when this is on (contact_details.show_publicly). */
+  showContactPublicly: boolean;
   /** Portrait crop, set by hand for a photo the automatic framing gets wrong. null = automatic. */
   photoFocusX: number | null; // 0–100, % across
   photoFocusY: number | null; // 0–100, % down
@@ -151,6 +153,8 @@ export interface AlumniProfile {
   quote: string | null;
   facebook: string | null;
   phone: string | null;
+  /** The phone is visible to visitors only when this is on (contact_details.show_publicly). */
+  showContactPublicly: boolean;
   sortOrder: number; // order within its (class year, tier) group
 }
 

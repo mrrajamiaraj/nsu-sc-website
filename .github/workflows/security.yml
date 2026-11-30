@@ -29,6 +29,8 @@ jobs:
         run: node --test security/unit.test.mjs
       - name: Every admin action checks for an admin (S-03)
         run: node security/check-admin-guards.mjs
+      - name: Database rules (migrations replayed on an in-memory Postgres)
+        run: node security/db-rules.mjs
       # Fails on high/critical advisories. next@14 has two that only Next 16 clears (S-06),
       # so this step reports without blocking until that upgrade is done.
       - name: npm audit (production dependencies)

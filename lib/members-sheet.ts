@@ -178,9 +178,10 @@ export function contactsOf(m: Member): PanelContact[] {
   social("facebook", m.facebook);
   social("instagram", m.instagram);
   social("linkedin", m.linkedin);
-  const email = m.email?.trim();
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) out.push({ key: "email", value: email, href: `mailto:${email}`, copy: email });
-  if (m.showPhonePublicly) {
+  // Email, phone and WhatsApp only for a member who chose "Show contact publicly".
+  if (m.showContactPublicly) {
+    const email = m.email?.trim();
+    if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) out.push({ key: "email", value: email, href: `mailto:${email}`, copy: email });
     const phone = m.phone?.trim();
     if (phone) out.push({ key: "phone", value: phone, href: `tel:${phone.replace(/[^\d+]/g, "")}`, copy: phone });
     const wa = waNumber(m.whatsapp?.trim() || phone || "");

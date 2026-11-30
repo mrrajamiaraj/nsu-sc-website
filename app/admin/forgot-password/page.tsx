@@ -6,6 +6,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { FormField } from "@/components/admin/FormField";
 import { Input } from "@/components/admin/Input";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { Turnstile } from "@/components/auth/Turnstile";
 import { requestPasswordResetAction } from "./actions";
 
 const initialState: { message?: string; error?: string } = {};
@@ -26,6 +27,7 @@ export default function ForgotPasswordPage() {
             <Input id="email" name="email" type="email" required autoComplete="email" />
           </FormField>
 
+          <Turnstile resetKey={state} />
           {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
           {state?.message && <p className="text-sm text-emerald-400">{state.message}</p>}
 

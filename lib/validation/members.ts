@@ -20,7 +20,7 @@ export const memberSchema = z
     sport: z.string().trim().max(40).optional().nullable(),
     instagram: optionalUrlSchema,
     whatsapp: optionalPhoneSchema,
-    showPhonePublicly: z.boolean(),
+    showContactPublicly: z.boolean(),
     photoFocusX: optionalNumber(0, 100, "Photo focus is 0–100."),
     photoFocusY: optionalNumber(0, 100, "Photo focus is 0–100."),
     photoZoom: optionalNumber(0.5, 3, "Photo zoom is 0.5–3."),

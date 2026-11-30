@@ -9,6 +9,7 @@ import { logAuditEvent } from "@/lib/audit";
 import { uploadImage } from "@/lib/storage";
 import { teamSchema } from "@/lib/validation/teams";
 import { playerSchema } from "@/lib/validation/players";
+import { saveContacts } from "@/lib/contacts";
 
 function parseTeamForm(formData: FormData) {
   return teamSchema.safeParse({
@@ -142,12 +143,21 @@ function parsePlayerForm(formData: FormData) {
     name: formData.get("name"),
     email: formData.get("email"),
     phone: formData.get("phone"),
+    showContactPublicly: formData.get("showContactPublicly") === "on",
     facebook: formData.get("facebook"),
     position: formData.get("position"),
     bio: formData.get("bio"),
     gender: formData.get("gender") || null,
   });
 }
+
+// Email and phone go to contact_details, never onto the player row.
+const playerContacts = (data: { email: string; phone?: string | null; showContactPublicly: boolean }) => ({
+  email: data.email,
+  phone: data.phone || null,
+  whatsapp: null,
+  showPublicly: data.showContactPublicly,
+});
 
 export async function createPlayer(teamId: string, _prevState: { error?: string } | undefined, formData: FormData) {
   await requireAdmin();
@@ -179,8 +189,6 @@ export async function createPlayer(teamId: string, _prevState: { error?: string 
     .insert({
       team_id: teamId,
       name: parsed.data.name,
-      email: parsed.data.email,
-      phone: parsed.data.phone || null,
       facebook: parsed.data.facebook || null,
       position: parsed.data.position,
       bio: parsed.data.bio,
@@ -192,6 +200,9 @@ export async function createPlayer(teamId: string, _prevState: { error?: string 
     .single();
 
   if (error) return { error: error.message };
+
+  const contactError = await saveContacts(supabase, "player", data.id, playerContacts(parsed.data));
+  if (contactError) return { error: contactError };
 
   await logAuditEvent(supabase, { action: "CREATE_PLAYER", targetTable: "players", targetId: data.id });
   revalidateTeamPaths(teamId);
@@ -211,8 +222,6 @@ export async function updatePlayer(
   const supabase = await createClient();
   const updates: Record<string, unknown> = {
     name: parsed.data.name,
-    email: parsed.data.email,
-    phone: parsed.data.phone || null,
     facebook: parsed.data.facebook || null,
     position: parsed.data.position,
     bio: parsed.data.bio,
@@ -230,6 +239,9 @@ export async function updatePlayer(
 
   const { error } = await supabase.from("players").update(updates).eq("id", playerId);
   if (error) return { error: error.message };
+
+  const contactError = await saveContacts(supabase, "player", playerId, playerContacts(parsed.data));
+  if (contactError) return { error: contactError };
 
   await logAuditEvent(supabase, { action: "UPDATE_PLAYER", targetTable: "players", targetId: playerId });
   revalidateTeamPaths(teamId);

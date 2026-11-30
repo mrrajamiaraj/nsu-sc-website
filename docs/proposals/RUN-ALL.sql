@@ -1,6 +1,9 @@
 -- ALL pending database updates in one go. Paste the whole file into Supabase > SQL Editor > Run.
+-- FIRST run supabase/migrations/0034_security_hardening.sql (the admin list, contact details and
+-- admin-only writes); these updates rely on it.
 -- Safe to run again: every change is 'if not exists' or keyed, so a second run changes nothing new.
--- Order: member photo crop fields, event details, speed indexes, blog stories, admin access list, team officials, personal-data lockdown.
+-- Order: member photo crop fields, event details, speed indexes, blog stories, access rules for
+-- the new tables, team officials.
 -- The last result lists who is on the admin list: check that only club admins are there.
 
 -- ============================================================================
@@ -14,8 +17,8 @@
 -- additional_info column. Each value shows on /members only once it is filled in for that
 -- member in Admin > Members.
 --
--- Phone numbers and WhatsApp stay off the public page until "Show phone publicly" is turned
--- on for that member (off by default).
+-- Email, phone and WhatsApp are NOT here: they live in contact_details
+-- (supabase/migrations/0034), visible to visitors only with "Show contact publicly".
 --
 -- photo_focus_x / photo_focus_y / photo_zoom hand-tune one portrait's crop. Empty means the
 -- site frames the photo automatically (head top at 12% of the card, chin near 45%).
@@ -27,14 +30,11 @@ alter table public.members
   add column if not exists batch text,
   add column if not exists sport text,
   add column if not exists instagram text,
-  add column if not exists whatsapp text,
-  add column if not exists show_phone_publicly boolean not null default false,
   add column if not exists photo_focus_x numeric check (photo_focus_x between 0 and 100),
   add column if not exists photo_focus_y numeric check (photo_focus_y between 0 and 100),
   add column if not exists photo_zoom numeric check (photo_zoom between 0.5 and 3);
 
 commit;
-
 
 -- ============================================================================
 -- docs/proposals/events-schema.sql
@@ -146,7 +146,6 @@ create table if not exists public.event_organisers (
 -- Seed: NSU Chess & Carrom Season 1 (2019) is shown from lib/events-hub.ts (ARCHIVE_ONLY)
 -- until a real events row with code NCC'19 / season 1 exists; add it in the admin to replace it.
 
-
 -- ============================================================================
 -- docs/proposals/perf-indexes.sql
 -- ============================================================================
@@ -176,7 +175,6 @@ create index if not exists blog_posts_date_idx on public.blog_posts (date desc, 
 
 -- Alumni: by panel (class year), in order.
 create index if not exists alumni_year_order_idx on public.alumni (class_year_id, sort_order);
-
 
 -- ============================================================================
 -- docs/proposals/blog-gazette.sql
@@ -389,151 +387,28 @@ grant execute on function public.clap_blog_post(uuid) to anon, authenticated;
 
 commit;
 
-
 -- ============================================================================
--- docs/proposals/admin-access.sql
+-- docs/proposals/event-tables-access.sql
 -- ============================================================================
--- Admin access list + login limit. Run in Supabase > SQL Editor (also included at the end of
--- RUN-ALL.sql). Reviewed by hand; it is NOT in supabase/migrations. Safe to run again.
+-- Access rules for the tables the other proposals add. Run in Supabase > SQL Editor (also part
+-- of RUN-ALL.sql). Reviewed by hand; it is NOT in supabase/migrations. Safe to run again.
+-- Needs supabase/migrations/0034_security_hardening.sql first (public.is_admin()).
 --
--- What it does:
---   1. admin_users: the accounts allowed into /admin. public.is_admin() says whether the
---      signed-in account is on it. The site's login, dashboard and admin toolbar use it.
---   2. Fills the list ONCE (only while it is empty) with every confirmed account that exists
---      today. The last result of this script lists them: check that only club admins are there.
---   3. Login limit: 5 wrong tries from one address in 10 minutes -> wait. Only a hash of the
---      address is kept, for one day.
---   4. Content writes become admin-only: every "any signed-in account may write" rule now
---      requires is_admin(). Before this, anyone who signed up could edit the site.
---   5. Access rules for the event tables added by events-schema.sql (public read, admin write).
+-- (This replaces the old admin-access.sql: the admin list, is_admin() and admin-only writes on
+-- the existing tables are now in migration 0034.)
 --
--- Add an admin later (they sign up / are invited first, in Authentication > Users):
---   insert into public.admin_users (user_id) select id from auth.users where email = 'name@example.com';
--- Remove one:
---   delete from public.admin_users where user_id = (select id from auth.users where email = 'name@example.com');
+--   1. Event tables from events-schema.sql: everyone reads, admins write.
+--   2. "Notify me" sign-ups: visitors can add one; only admins can read or remove them.
+--   3. Safety net: any rule left that lets EVERY signed-in account write becomes admin-only.
 
 begin;
 
--- 1. The list --------------------------------------------------------------------------
-create table if not exists public.admin_users (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  added_at timestamptz not null default now()
-);
-alter table public.admin_users enable row level security;
-
-create or replace function public.is_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (select 1 from public.admin_users where user_id = auth.uid());
-$$;
-revoke all on function public.is_admin() from public;
-grant execute on function public.is_admin() to anon, authenticated;
-
--- Admins can see the list; nobody can change it through the API (only here, in SQL).
-drop policy if exists "admin_users_admin_read" on public.admin_users;
-create policy "admin_users_admin_read" on public.admin_users for select to authenticated using (public.is_admin());
-
--- 2. First fill (skipped once the list has anyone on it) ---------------------------------
-insert into public.admin_users (user_id)
-select id from auth.users
-where email_confirmed_at is not null
-  and not exists (select 1 from public.admin_users)
-on conflict do nothing;
-
--- 3. Login limit per address ------------------------------------------------------------
-create table if not exists public.admin_login_ip_failures (
-  key text not null check (key ~ '^[0-9a-f]{64}$'), -- sha-256 of the address, never the address
-  at timestamptz not null default now()
-);
-create index if not exists admin_login_ip_failures_key_at on public.admin_login_ip_failures (key, at desc);
-alter table public.admin_login_ip_failures enable row level security; -- no policies: functions only
-
--- Seconds to wait before the next try (0 = go ahead).
-create or replace function public.admin_login_ip_wait(p_key text)
-returns integer
-language plpgsql
-stable
-security definer
-set search_path = ''
-as $$
-declare
-  n integer;
-  oldest timestamptz;
-begin
-  select count(*), min(at) into n, oldest
-  from (
-    select at from public.admin_login_ip_failures
-    where key = p_key and at > now() - interval '10 minutes'
-    order by at desc
-    limit 5
-  ) recent;
-  if n < 5 then
-    return 0;
-  end if;
-  return greatest(0, ceil(extract(epoch from (oldest + interval '10 minutes' - now()))))::integer;
-end;
-$$;
-
-create or replace function public.admin_login_ip_fail(p_key text)
-returns void
-language sql
-security definer
-set search_path = ''
-as $$
-  delete from public.admin_login_ip_failures where at < now() - interval '1 day';
-  insert into public.admin_login_ip_failures (key) values (p_key);
-$$;
-
-revoke all on function public.admin_login_ip_wait(text) from public;
-revoke all on function public.admin_login_ip_fail(text) from public;
-grant execute on function public.admin_login_ip_wait(text) to anon, authenticated;
-grant execute on function public.admin_login_ip_fail(text) to anon, authenticated;
-
--- 4. Writes: admin-only ----------------------------------------------------------------
--- Every public-schema rule for the "authenticated" role that allows everything (true)
--- now requires is_admin(). Rules for visitors (anon) are not touched.
-do $$
-declare
-  p record;
-begin
-  for p in
-    select schemaname, tablename, policyname, cmd
-    from pg_policies
-    where schemaname = 'public'
-      and roles = array['authenticated']::name[]
-      and coalesce(qual, 'true') = 'true'
-      and coalesce(with_check, 'true') = 'true'
-  loop
-    if p.cmd = 'INSERT' then
-      execute format('alter policy %I on %I.%I with check (public.is_admin())', p.policyname, p.schemaname, p.tablename);
-    elsif p.cmd in ('SELECT', 'DELETE') then
-      execute format('alter policy %I on %I.%I using (public.is_admin())', p.policyname, p.schemaname, p.tablename);
-    else
-      execute format('alter policy %I on %I.%I using (public.is_admin()) with check (public.is_admin())', p.policyname, p.schemaname, p.tablename);
-    end if;
-    raise notice 'admin-only now: %.%', p.tablename, p.policyname;
-  end loop;
-
-  -- The old Supabase "media" bucket (photos are on Cloudflare R2 now) had the same rule.
-  begin
-    alter policy media_authenticated_insert on storage.objects with check (bucket_id = 'media' and public.is_admin());
-    alter policy media_authenticated_update on storage.objects using (bucket_id = 'media' and public.is_admin());
-    alter policy media_authenticated_delete on storage.objects using (bucket_id = 'media' and public.is_admin());
-  exception when others then
-    raise notice 'storage rules left as they were: %', sqlerrm;
-  end;
-end;
-$$;
-
--- 5. Event tables from events-schema.sql (skipped if that hasn't been run) ---------------
 do $$
 declare
   t text;
+  p record;
 begin
+  -- 1.
   foreach t in array array['event_matches', 'event_awards', 'event_partners', 'event_organisers'] loop
     if to_regclass('public.' || t) is null then
       continue;
@@ -545,31 +420,44 @@ begin
     execute format('create policy %I on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t || '_admin_write', t);
   end loop;
 
-  -- "Notify me" sign-ups: visitors can add one; only admins can read or remove them.
+  -- 2.
   if to_regclass('public.event_notify_signups') is not null then
     drop policy if exists "notify_signups_admin_read" on public.event_notify_signups;
     create policy "notify_signups_admin_read" on public.event_notify_signups for select to authenticated using (public.is_admin());
     drop policy if exists "notify_signups_admin_delete" on public.event_notify_signups;
     create policy "notify_signups_admin_delete" on public.event_notify_signups for delete to authenticated using (public.is_admin());
   end if;
+
+  -- 3.
+  for p in
+    select tablename, policyname, cmd
+    from pg_policies
+    where schemaname = 'public'
+      and roles = array['authenticated']::name[]
+      and cmd <> 'SELECT'
+      and coalesce(qual, 'true') = 'true'
+      and coalesce(with_check, 'true') = 'true'
+  loop
+    if p.cmd = 'INSERT' then
+      execute format('alter policy %I on public.%I with check (public.is_admin())', p.policyname, p.tablename);
+    elsif p.cmd = 'DELETE' then
+      execute format('alter policy %I on public.%I using (public.is_admin())', p.policyname, p.tablename);
+    else
+      execute format('alter policy %I on public.%I using (public.is_admin()) with check (public.is_admin())', p.policyname, p.tablename);
+    end if;
+    raise notice 'admin-only now: %.%', p.tablename, p.policyname;
+  end loop;
 end;
 $$;
 
 commit;
-
--- Who is on the admin list now (check this):
-select u.email, a.added_at
-from public.admin_users a
-join auth.users u on u.id = a.user_id
-order by a.added_at;
-
 
 -- ============================================================================
 -- docs/proposals/team-officials.sql
 -- ============================================================================
 -- Team officials: each squad's Team Manager, Coach and Team In-Charges, with a role and an
 -- order. Run in Supabase > SQL Editor (also at the end of RUN-ALL.sql). Reviewed by hand; it
--- is NOT in supabase/migrations. Safe to run again. Needs admin-access.sql first (is_admin()).
+-- is NOT in supabase/migrations. Safe to run again. Needs supabase/migrations/0034 first (is_admin()).
 --
 -- A club member is LINKED (member_id): their name and photo are always read from the member
 -- record, so a new photo in Admin > Members shows on the team page too. Only someone outside
@@ -662,78 +550,15 @@ delete from public.players where id in (select player_id from typed_officials);
 
 commit;
 
+-- Every squad's officials now:
+select t.name as team, o.role, coalesce(m.name, o.name) as official, case when o.member_id is null then 'not a member' else 'member' end as linked
+from public.team_officials o
+join public.teams t on t.id = o.team_id
+left join public.members m on m.id = o.member_id
+order by t.name, case o.role when 'Team Manager' then 0 when 'Coach' then 1 else 2 end, o.sort_order;
 
--- ============================================================================
--- docs/proposals/security-pii.sql
--- ============================================================================
--- Personal data: the public (anon) key may no longer read emails or phone numbers.
--- security/REPORT.md, S-01. Run in Supabase > SQL Editor (also included at the end of
--- RUN-ALL.sql, after members-album.sql, which adds the columns this refers to). Safe to run
--- again. Reviewed by hand; it is NOT in supabase/migrations.
---
--- Before: anyone with the site's public key could read every member's, player's and
--- alumnus's email and phone number straight from the database (88 / 122 / 140 rows).
--- After:
---   - anon can read every column EXCEPT members.email/phone/whatsapp, players.email/phone
---     and alumni.phone (column privileges; RLS on rows is unchanged);
---   - a member's chosen contacts come from member_public_contacts(): email, and phone and
---     WhatsApp only when "Show phone publicly" is on, and only for the active panel;
---   - admins (the authenticated role) still read and edit everything in Admin.
--- The site already reads only the public columns (lib/data/public-columns.ts).
--- If a column is added to one of these tables later, grant it to anon too, or public pages
--- that select it will fail: re-running this file does that.
-
-begin;
-
-do $$
-declare
-  t record;
-  cols text;
-begin
-  for t in
-    select * from (values
-      ('members', array['email', 'phone', 'whatsapp']),
-      ('players', array['email', 'phone']),
-      ('alumni', array['phone'])
-    ) as x(tbl, hide)
-  loop
-    select string_agg(quote_ident(column_name), ', ' order by ordinal_position)
-      into cols
-      from information_schema.columns
-     where table_schema = 'public' and table_name = t.tbl and column_name <> all (t.hide);
-    execute format('revoke select on public.%I from anon', t.tbl);
-    execute format('grant select (%s) on public.%I to anon', cols, t.tbl);
-    raise notice 'anon can no longer read % on %', array_to_string(t.hide, ', '), t.tbl;
-  end loop;
-end;
-$$;
-
--- A member's public contacts, by the rule the Members page shows.
-create or replace function public.member_public_contacts(p_member_id uuid)
-returns table (email text, phone text, whatsapp text)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select m.email,
-         case when m.show_phone_publicly then m.phone end,
-         case when m.show_phone_publicly then m.whatsapp end
-    from public.members m
-    join public.panels p on p.id = m.panel_id and p.is_active
-   where m.id = p_member_id;
-$$;
-revoke all on function public.member_public_contacts(uuid) from public;
-grant execute on function public.member_public_contacts(uuid) to anon, authenticated;
-
-commit;
-
--- Check: this should now fail with "permission denied for column email" when run as anon
--- (it's only a description here; the SQL editor runs as the owner):
---   set role anon; select email from public.members limit 1; reset role;
-
--- (The admin list again, so it's the result the SQL editor shows. Check it.)
-select u.email, a.added_at
-from public.admin_users a
+-- (The admin list, so it's the result the SQL editor shows. Check it.)
+select u.email, a.created_at
+from public.admins a
 join auth.users u on u.id = a.user_id
-order by a.added_at;
+order by a.created_at;

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { mapMemberRow } from "@/lib/mappers";
+import { withContacts } from "@/lib/contacts";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { MemberForm } from "@/components/admin/members/MemberForm";
 import { updateMember } from "../../actions";
@@ -10,7 +11,8 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
   const supabase = await createClient();
   const { data: row } = await supabase.from("members").select("*").eq("id", id).maybeSingle();
   if (!row) notFound();
-  const member = mapMemberRow(row);
+  const [withContact] = await withContacts(supabase, "member", [row]);
+  const member = mapMemberRow(withContact);
 
   const [{ data: teams }, { data: staffRows }, officials] = await Promise.all([
     supabase.from("teams").select("id, name").order("name"),

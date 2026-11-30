@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { mapAlumniClassYearRow, mapAlumniRow } from "@/lib/mappers";
+import { withContacts } from "@/lib/contacts";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { AlumniForm } from "@/components/admin/alumni/AlumniForm";
 import { updateAlumni } from "../../actions";
@@ -13,7 +14,8 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
     supabase.from("alumni_class_years").select("*").order("sort_order"),
   ]);
   if (!row) notFound();
-  const alumnus = mapAlumniRow(row);
+  const [withContact] = await withContacts(supabase, "alumni", [row]);
+  const alumnus = mapAlumniRow(withContact);
   const classYears = (classYearRows ?? []).map(mapAlumniClassYearRow);
 
   return (

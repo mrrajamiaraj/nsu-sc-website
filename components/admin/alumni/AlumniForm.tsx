@@ -8,6 +8,7 @@ import { Select } from "@/components/admin/Select";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import type { AlumniClassYear, AlumniProfile } from "@/lib/types";
+import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
 
 type FormAction = (prevState: { error?: string } | undefined, formData: FormData) => Promise<{ error?: string }>;
 
@@ -71,6 +72,7 @@ export function AlumniForm({
       <FormField label="Phone (optional)" htmlFor="phone">
         <Input id="phone" name="phone" type="tel" defaultValue={alumnus?.phone ?? ""} />
       </FormField>
+      <ShowContactToggle defaultChecked={alumnus?.showContactPublicly ?? false} what="the phone number" />
       {/* 4:5 keeps uploads consistent; the Alumni page shows them as cut-outs framed by the person. */}
       <ImageUploader name="photo" label="Photo" existingUrl={alumnus?.photo} aspectRatio={4 / 5} />
 

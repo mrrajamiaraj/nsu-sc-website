@@ -4,7 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { safeNext } from "../lib/admin/access.ts";
 import { sniffImage, sniffVideo } from "../lib/file-signature.ts";
-import { stripPrivate } from "../lib/data/public-columns.ts";
+import { stripPrivate, MEMBER_COLUMNS, PLAYER_COLUMNS, ALUMNI_COLUMNS } from "../lib/data/public-columns.ts";
+import { contactRow } from "../lib/contacts.ts";
+import { gateFor } from "../lib/admin/gate.ts";
+import { clientIp, lockoutKey } from "../lib/admin/lockout.ts";
 import { httpsUrl } from "../lib/safe-url.ts";
 
 test("?next= only accepts same-site paths (no open redirect)", () => {
@@ -33,8 +36,34 @@ test("uploads are typed by content, not by name", () => {
 });
 
 test("public rows never carry email, phone or WhatsApp", () => {
-  const [row] = stripPrivate([{ id: 1, name: "A", email: "a@b.c", phone: "01700000000", whatsapp: "x", facebook: "f" }]);
+  const [row] = stripPrivate([{ id: 1, name: "A", email: "a@b.c", phone: "01700000000", whatsapp: "x", show_phone_publicly: true, facebook: "f" }]);
   assert.deepEqual(row, { id: 1, name: "A", facebook: "f" });
+  for (const cols of [MEMBER_COLUMNS, PLAYER_COLUMNS, ALUMNI_COLUMNS]) assert.doesNotMatch(cols, /email|phone|whatsapp/);
+});
+
+test("contact details: saved only when there is something, private unless switched on", () => {
+  assert.equal(contactRow("member", "id1", { email: " ", phone: "", whatsapp: null, showPublicly: true }), null);
+  const row = contactRow("player", "id2", { email: " p@x.y ", phone: null, showPublicly: false });
+  assert.equal(row.email, "p@x.y");
+  assert.equal(row.show_publicly, false);
+  assert.equal(row.person_type, "player");
+});
+
+test("admin area: password alone isn't enough (aal2 needed)", () => {
+  assert.equal(gateFor(false, false, null), "signed-out");
+  assert.equal(gateFor(true, false, "aal2"), "not-admin");
+  assert.equal(gateFor(true, true, "aal1"), "needs-mfa");
+  assert.equal(gateFor(true, true, undefined), "needs-mfa");
+  assert.equal(gateFor(true, true, "aal2"), "ok");
+});
+
+test("login lockout is per (address, email), never one shared row", () => {
+  const a = lockoutKey("1.2.3.4", "Admin@Example.com");
+  assert.match(a, /^[0-9a-f]{64}$/);
+  assert.equal(a, lockoutKey(" 1.2.3.4", "admin@example.com "), "same pair, same key");
+  assert.notEqual(a, lockoutKey("5.6.7.8", "admin@example.com"), "an attacker's address doesn't lock the admin's");
+  assert.notEqual(a, lockoutKey("1.2.3.4", "other@example.com"));
+  assert.equal(clientIp(new Map([["x-forwarded-for", "9.9.9.9, 10.0.0.1"]])), "9.9.9.9");
 });
 
 

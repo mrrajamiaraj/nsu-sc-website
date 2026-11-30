@@ -19,9 +19,13 @@ export async function requestPasswordResetAction(
   // header (which the sender controls: S-09). Local development may use its own origin.
   const origin = process.env.NODE_ENV === "production" ? SITE_URL : ((await headers()).get("origin") ?? SITE_URL);
 
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+  // With CAPTCHA on in Supabase Auth, the reset needs the Turnstile token too.
+  const captcha = formData.get("captchaToken");
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/auth/confirm?next=/admin/reset-password`,
+    captchaToken: typeof captcha === "string" && captcha ? captcha : undefined,
   });
+  if (error && /captcha/i.test(error.message)) return { error: "Please complete the “I’m human” check and try again." };
 
   // UC-14 A1: same generic message regardless of whether the email exists — no enumeration.
   return { message: "If an account exists for that email, a password reset link has been sent." };

@@ -6,6 +6,7 @@ import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
+import { saveContacts } from "@/lib/contacts";
 import { uploadImage } from "@/lib/storage";
 import { memberSchema } from "@/lib/validation/members";
 import { panelSchema } from "@/lib/validation/panels";
@@ -78,7 +79,7 @@ function parseMemberForm(formData: FormData) {
     sport: formData.get("sport") || null,
     instagram: formData.get("instagram") || null,
     whatsapp: formData.get("whatsapp") || null,
-    showPhonePublicly: formData.get("showPhonePublicly") === "on",
+    showContactPublicly: formData.get("showContactPublicly") === "on",
     photoFocusX: formData.get("photoFocusX") || null,
     photoFocusY: formData.get("photoFocusY") || null,
     photoZoom: formData.get("photoZoom") || null,
@@ -95,15 +96,16 @@ function albumFields(data: ParsedMember) {
     batch: data.batch || null,
     sport: data.sport || null,
     instagram: data.instagram,
-    whatsapp: data.whatsapp,
-    show_phone_publicly: data.showPhonePublicly,
     photo_focus_x: data.photoFocusX,
     photo_focus_y: data.photoFocusY,
     photo_zoom: data.photoZoom,
   };
 }
 const missingColumn = (message: string) => /column|schema cache/i.test(message);
-const MISSING_NOTICE = "Saved, but department, batch, sport, Instagram, WhatsApp, \"Show phone publicly\" and the photo crop need the database update in docs/proposals/members-album.sql.";
+const MISSING_NOTICE = "Saved, but department, batch, sport, Instagram and the photo crop need the database update in docs/proposals/members-album.sql.";
+
+// Email, phone and WhatsApp go to contact_details, never onto the member row.
+const contactsOf = (data: ParsedMember) => ({ email: data.email, phone: data.phone, whatsapp: data.whatsapp, showPublicly: data.showContactPublicly });
 
 async function getActivePanelId(supabase: Awaited<ReturnType<typeof createClient>>) {
   const { data } = await supabase.from("panels").select("id").eq("is_active", true).maybeSingle();
@@ -143,8 +145,6 @@ export async function createMember(_prevState: { error?: string; notice?: string
     name: parsed.data.name,
     designation: parsed.data.designation,
     tier: parsed.data.tier,
-    email: parsed.data.email,
-    phone: parsed.data.phone,
     facebook: parsed.data.facebook,
     linkedin: parsed.data.linkedin,
     additional_info: parsed.data.additionalInfo,
@@ -159,6 +159,9 @@ export async function createMember(_prevState: { error?: string; notice?: string
   }
   const { data, error } = result;
   if (error) return { error: error.message };
+
+  const contactError = await saveContacts(supabase, "member", data.id, contactsOf(parsed.data));
+  if (contactError) return { error: contactError };
 
   const staffError = await saveTeamStaff(supabase, data.id, parsed.data.tier, formData);
   if (staffError) return { error: staffError };
@@ -179,8 +182,6 @@ export async function updateMember(id: string, _prevState: { error?: string; not
     name: parsed.data.name,
     designation: parsed.data.designation,
     tier: parsed.data.tier,
-    email: parsed.data.email,
-    phone: parsed.data.phone,
     facebook: parsed.data.facebook,
     linkedin: parsed.data.linkedin,
     additional_info: parsed.data.additionalInfo,
@@ -202,6 +203,9 @@ export async function updateMember(id: string, _prevState: { error?: string; not
     notice = MISSING_NOTICE;
   }
   if (error) return { error: error.message };
+
+  const contactError = await saveContacts(supabase, "member", id, contactsOf(parsed.data));
+  if (contactError) return { error: contactError };
 
   const staffError = await saveTeamStaff(supabase, id, parsed.data.tier, formData);
   if (staffError) return { error: staffError };
