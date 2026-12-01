@@ -12,7 +12,7 @@ import path from "node:path";
 
 const BASE = process.argv[2] ?? "http://localhost:3100";
 const OUT = process.argv[3] ?? "perf/results/run";
-const ROUTES = [
+const ALL_ROUTES = [
   "/",
   "/events",
   "/events/ncc/2026",
@@ -27,6 +27,8 @@ const ROUTES = [
   "/blog/mridul-futsal-league-bangladesh-2026",
   "/contact",
 ];
+// PERF_ROUTES="/,/events" measures only those.
+const ROUTES = process.env.PERF_ROUTES ? process.env.PERF_ROUTES.split(",") : ALL_ROUTES;
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const LH = path.resolve("node_modules/.bin/lighthouse" + (process.platform === "win32" ? ".cmd" : ""));
 const tmp = path.resolve(path.dirname(OUT), "lh-tmp");

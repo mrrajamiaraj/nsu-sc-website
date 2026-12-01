@@ -1,4 +1,5 @@
-import { Newsreader, Noto_Sans_Bengali } from "next/font/google";
+import { Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 
 // Fonts that only some pages need. Loaded by the components that use them (next/font adds the
 // files to those pages only), not by the root layout.
@@ -14,10 +15,14 @@ export const newsFont = Newsreader({
   preload: false,
 });
 
-// Bengali script for one line on the Contact form ("বাংলা"). Not preloaded: it is a few glyphs
-// below the fold.
-export const banglaFont = Noto_Sans_Bengali({
-  subsets: ["bengali"],
+// Bengali for the footer line and the Contact form's language note: Noto Sans Bengali (OFL) cut
+// down to the glyphs those strings use, at the one weight they're set in (400), plus printable
+// ASCII for the Latin inside them. 8.5 KB instead of two Google files (131 KB) on every page.
+// Made with fontTools (instancer + subsetter, all layout features kept for conjuncts). After
+// adding Bengali text anywhere, rebuild it: see app/fonts/README.md.
+export const banglaFont = localFont({
+  src: "../app/fonts/noto-sans-bengali-subset.woff2",
+  weight: "400",
   variable: "--font-bangla",
   display: "swap",
   preload: false,

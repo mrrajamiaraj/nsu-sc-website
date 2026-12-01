@@ -204,7 +204,14 @@ export function Gazette({
   const title = "The NSU SC Gazette";
 
   return (
-    <section aria-labelledby="gazette-heading" lang="en" className={`overflow-hidden bg-table py-20 md:py-24 ${newsFont.variable}`}>
+    // content-visibility: the browser skips this section's layout (and so the 270 KB Newsreader
+    // download) until it nears the screen; it looks the same once there. The size is a guess for
+    // the scrollbar; "auto" keeps the real one after the first render.
+    <section
+      aria-labelledby="gazette-heading"
+      lang="en"
+      className={`overflow-hidden bg-table py-20 [contain-intrinsic-size:auto_1500px] [content-visibility:auto] md:py-24 ${newsFont.variable}`}
+    >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8" style={{ perspective: 1200 }} onPointerMove={onMove} onPointerLeave={onLeave}>
         <motion.div
           initial="hidden"
