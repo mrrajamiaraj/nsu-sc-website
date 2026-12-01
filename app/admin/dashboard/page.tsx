@@ -1,45 +1,38 @@
-import { createClient } from "@/lib/supabase/server";
+import { Suspense } from "react";
+import { getAdminSession } from "@/lib/admin/session";
+import { getDashboardEvents, getDashboardSummary } from "@/lib/admin/dashboard-data";
 import { mapEventRow } from "@/lib/mappers";
 import { todayInDhaka, registrationState } from "@/lib/events";
 import { NeedsAttention } from "@/components/admin/NeedsAttention";
+import { FitnessSkeleton } from "@/components/admin/ui/Skeletons";
 import { ControlRoomView, type ControlRoomData } from "@/components/admin/control/ControlRoomView";
 import { commentary, type AuditRow } from "@/lib/admin/commentary";
 import { daysUntil, filled, nextEvent, pct } from "@/lib/admin/control-room";
 
 export const dynamic = "force-dynamic";
 
-const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+// The site_content keys the "stands" read (not the whole table: the About history and the reel
+// are long and aren't needed here).
+const STAND_KEYS = ["site_logo", "home_tagline", "home_badge", "home_featured_event", "about_hero_subtitle", "about_story_heading", "about_history", "about_mission_text", "about_vision_text", "about_core_values", "contact_email", "contact_phone", "contact_address", "contact_hours"];
 
 async function loadControlRoom(): Promise<ControlRoomData> {
-  const supabase = await createClient();
+  const { supabase } = await getAdminSession();
   const today = todayInDhaka();
   const year = today.slice(0, 4);
 
-  const { data: panel } = await supabase.from("panels").select("id").eq("is_active", true).maybeSingle();
-  const [members, membersWithPhoto, players, squads, squadPlayers, events, achievements, achievementsWithPhoto, posts, postsWithCover, alumni, alumniWithPhoto, partners, partnersWithLogo, site, audit] =
-    await Promise.all([
-      panel ? count(supabase.from("members").select("id", { count: "exact", head: true }).eq("panel_id", panel.id)) : 0,
-      panel ? count(supabase.from("members").select("id", { count: "exact", head: true }).eq("panel_id", panel.id).not("photo", "is", null)) : 0,
-      count(supabase.from("players").select("id", { count: "exact", head: true })),
-      count(supabase.from("teams").select("id", { count: "exact", head: true })),
-      supabase.from("players").select("team_id"),
-      supabase.from("events").select("*"),
-      count(supabase.from("achievements").select("id", { count: "exact", head: true })),
-      count(supabase.from("achievements").select("id", { count: "exact", head: true }).not("photo", "is", null)),
-      count(supabase.from("blog_posts").select("id", { count: "exact", head: true })),
-      count(supabase.from("blog_posts").select("id", { count: "exact", head: true }).not("cover_image", "is", null)),
-      count(supabase.from("alumni").select("id", { count: "exact", head: true })),
-      count(supabase.from("alumni").select("id", { count: "exact", head: true }).not("photo", "is", null)),
-      count(supabase.from("sponsors").select("id", { count: "exact", head: true })),
-      count(supabase.from("sponsors").select("id", { count: "exact", head: true }).not("logo", "is", null)),
-      supabase.from("site_content").select("page_key, content, featured_event_id"),
-      supabase.from("audit_log").select("id, action, target_table, target_id, actor_label, created_at").order("created_at", { ascending: false }).limit(12),
-    ]);
+  // One summary call (counters), the shared events query, the stands' content and the feed.
+  const [summary, events, site, audit] = await Promise.all([
+    getDashboardSummary(),
+    getDashboardEvents(),
+    supabase.from("site_content").select("page_key, content, featured_event_id").in("page_key", STAND_KEYS),
+    supabase.from("audit_log").select("id, action, target_table, target_id, actor_label, created_at").order("created_at", { ascending: false }).limit(12),
+  ]);
+  const { members, members_with_photo: membersWithPhoto, players, squads, achievements, achievements_with_photo: achievementsWithPhoto, posts, posts_with_cover: postsWithCover, alumni, alumni_with_photo: alumniWithPhoto, partners, partners_with_logo: partnersWithLogo } = summary;
 
   const eventList = (events.data ?? []).map(mapEventRow);
   const content = new Map((site.data ?? []).map((r) => [r.page_key as string, r]));
   const text = (key: string) => (content.get(key)?.content as string | undefined) ?? null;
-  const squadsWithPlayers = new Set((squadPlayers.data ?? []).map((r) => r.team_id as string)).size;
+  const squadsWithPlayers = summary.squads_with_players;
 
   // Names for the commentary: the records each audit row points at.
   const auditRows = (audit.data ?? []) as AuditRow[];
@@ -85,5 +78,15 @@ async function loadControlRoom(): Promise<ControlRoomData> {
 }
 
 export default async function ControlRoomPage() {
-  return <ControlRoomView data={await loadControlRoom()} fitness={<NeedsAttention />} />;
+  // The Fitness check streams in after the rest of the Control Room.
+  return (
+    <ControlRoomView
+      data={await loadControlRoom()}
+      fitness={
+        <Suspense fallback={<FitnessSkeleton />}>
+          <NeedsAttention />
+        </Suspense>
+      }
+    />
+  );
 }

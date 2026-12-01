@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ChevronRight, XCircle } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { mapBlogPostRow, mapEventRow, mapRegistrationRow, mapTeamRow } from "@/lib/mappers";
+import { mapEventRow, mapRegistrationRow } from "@/lib/mappers";
 import { todayInDhaka } from "@/lib/events";
-import { adminProfile } from "@/lib/admin/guard";
+import { getAdminSession } from "@/lib/admin/session";
+import { getDashboardEvents, getDashboardSummary } from "@/lib/admin/dashboard-data";
 import { backupsConfigured } from "@/lib/backups";
 import {
   type AttentionCheck,
@@ -24,18 +24,20 @@ const VISIBLE_ITEMS = 5;
 // Runs every check against live data. A failed query marks only its own checks
 // as "couldn't check" — never as clear.
 async function loadChecks(): Promise<AttentionCheck[]> {
-  const supabase = await createClient();
+  const { supabase, role } = await getAdminSession();
   const today = todayInDhaka();
-  const [registration, posts, events, teams, players, me] = await Promise.all([
+  // The summary and the events are shared with the Control Room (one query each per request).
+  const [registration, summaryResult, events, backup] = await Promise.all([
     supabase.from("registration_settings").select("*").eq("id", 1).maybeSingle(),
-    supabase.from("blog_posts").select("*").order("date", { ascending: false }),
-    supabase.from("events").select("*").order("date", { ascending: false }),
-    supabase.from("teams").select("*").order("name"),
-    supabase.from("players").select("team_id"),
-    adminProfile(supabase),
+    getDashboardSummary().then(
+      (summary) => ({ summary, error: false }),
+      () => ({ summary: null, error: true }),
+    ),
+    getDashboardEvents(),
+    // The monthly "take a backup offline" reminder, for the super admins who can download one.
+    role === "super_admin" ? supabase.from("audit_log").select("created_at").eq("action", "BACKUP_DOWNLOADED").order("created_at", { ascending: false }).limit(1).maybeSingle() : null,
   ]);
-  // The monthly "take a backup offline" reminder, for the super admins who can download one.
-  const backup = me?.role === "super_admin" ? await supabase.from("audit_log").select("created_at").eq("action", "BACKUP_DOWNLOADED").order("created_at", { ascending: false }).limit(1).maybeSingle() : null;
+  const summary = summaryResult.summary;
 
   const eventList = events.error ? [] : (events.data ?? []).map(mapEventRow);
 
@@ -62,8 +64,8 @@ async function loadChecks(): Promise<AttentionCheck[]> {
       id: "blog",
       title: "Blog posts with no article text",
       hint: "Add the article body, or delete the post if it was a placeholder.",
-      failed: Boolean(posts.error),
-      items: posts.error ? [] : checkEmptyBlogPosts((posts.data ?? []).map(mapBlogPostRow)),
+      failed: summaryResult.error,
+      items: summary ? checkEmptyBlogPosts(summary.empty_posts.map((p) => ({ ...p, content: "" }))) : [],
     },
     {
       id: "stale-status",
@@ -90,14 +92,8 @@ async function loadChecks(): Promise<AttentionCheck[]> {
       id: "squads",
       title: "Squads with no players",
       hint: "Add the roster when the squad is announced. Until then the public page says it's not posted yet.",
-      failed: Boolean(teams.error || players.error),
-      items:
-        teams.error || players.error
-          ? []
-          : checkEmptySquads(
-              (teams.data ?? []).map(mapTeamRow),
-              new Set((players.data ?? []).map((row) => row.team_id as string)),
-            ),
+      failed: summaryResult.error,
+      items: summary ? checkEmptySquads(summary.empty_squads, new Set()) : [],
     },
   ];
 }
