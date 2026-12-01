@@ -1,20 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/admin/access";
-import { gateFor, type AdminGate } from "@/lib/admin/gate";
-import { allows, isRole, type AdminRole } from "@/lib/admin/roles";
+import { getAdminSession } from "@/lib/admin/session";
+import type { AdminGate } from "@/lib/admin/gate";
+import { allows, type AdminRole } from "@/lib/admin/roles";
 
 export type { AdminGate };
 
-export async function adminGate(supabase: SupabaseClient): Promise<AdminGate> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return "signed-out";
-  const admin = await isAdmin(supabase);
-  if (!admin) return "not-admin";
-  const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  return gateFor(true, admin, data?.currentLevel);
+// All three read the request's one admin session (lib/admin/session.ts). The `supabase`
+// parameters are kept so existing callers don't change; the session has its own client.
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function adminGate(_supabase?: SupabaseClient): Promise<AdminGate> {
+  return (await getAdminSession()).gate;
 }
 
 export interface AdminProfile {
@@ -23,14 +19,10 @@ export interface AdminProfile {
 }
 
 /** The signed-in admin's role and squads (their own row of public.admins). */
-export async function adminProfile(supabase: SupabaseClient): Promise<AdminProfile | null> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data, error } = await supabase.from("admins").select("role, squad_ids, deactivated_at").eq("user_id", user.id).maybeSingle();
-  if (error || !data || data.deactivated_at) return null;
-  return { role: isRole(data.role) ? data.role : "editor", squadIds: (data.squad_ids as string[] | null) ?? [] };
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function adminProfile(_supabase?: SupabaseClient): Promise<AdminProfile | null> {
+  const session = await getAdminSession();
+  return session.role ? { role: session.role, squadIds: session.squadIds } : null;
 }
 
 /**
@@ -42,13 +34,9 @@ export async function adminProfile(supabase: SupabaseClient): Promise<AdminProfi
  * Throws for anyone else; a real admin never sees it.
  */
 export async function requireAdmin(roles?: readonly AdminRole[]) {
-  const supabase = await createClient();
-  const gate = await adminGate(supabase);
-  if (gate === "needs-mfa") throw new Error("Enter the code from your authenticator app first (Admin > sign in).");
-  if (gate !== "ok") throw new Error("You don't have admin access.");
-  if (roles) {
-    const profile = await adminProfile(supabase);
-    if (!allows(profile?.role ?? null, roles)) throw new Error("Your admin role can't make this change. Ask a super admin.");
-  }
-  return supabase;
+  const session = await getAdminSession();
+  if (session.gate === "needs-mfa") throw new Error("Enter the code from your authenticator app first (Admin > sign in).");
+  if (session.gate !== "ok") throw new Error("You don't have admin access.");
+  if (roles && !allows(session.role, roles)) throw new Error("Your admin role can't make this change. Ask a super admin.");
+  return session.supabase;
 }

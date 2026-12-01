@@ -13,7 +13,7 @@ const OPEN = ["/admin/login", "/admin/forgot-password", "/admin/reset-password",
 const isOpen = (path: string) => OPEN.some((p) => path === p || path.startsWith(`${p}/`));
 
 // Runs for /admin/:path* only (see middleware.ts), so public pages stay static and cached.
-// Authentication only: whether the account is on the admin list is checked by the dashboard
+// Session refresh and sign-in only (no database queries): whether the account is on the admin list is checked by the dashboard
 // layout (and enforced on the data by row-level security).
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -31,9 +31,10 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Refreshes an expiring session (rewriting the cookies) and verifies the JWT locally against
+  // the project's ES256 keys: no Auth server round trip on every admin request.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
   const { pathname, search } = request.nextUrl;
 
   // Keeps the cookies Supabase refreshed on whatever response we send.

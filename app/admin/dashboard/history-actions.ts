@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireAdmin } from "@/lib/admin/guard";
+import { getAdminSession } from "@/lib/admin/session";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
 import { TAGS } from "@/lib/data/cache";
@@ -64,9 +65,7 @@ export async function restoreDeleted(txid: number): Promise<RestoreResult> {
 export async function undoLastDelete(): Promise<RestoreResult> {
   await requireAdmin();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getAdminSession();
   const since = new Date(Date.now() - 2 * 60_000).toISOString();
   const { data } = await supabase
     .from("revisions")

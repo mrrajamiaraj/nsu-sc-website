@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
-import { adminProfile } from "@/lib/admin/guard";
+import { getAdminSession } from "@/lib/admin/session";
 import { ROLE_HELP, ROLE_LABEL, ROLES, isRole } from "@/lib/admin/roles";
 import { AdminRow, InviteForm } from "./AdminForms";
 
@@ -10,25 +9,18 @@ export const dynamic = "force-dynamic";
 
 // The admin list (super admins only): who has access, with which role, MFA and last sign-in.
 export default async function AdminsPage() {
-  const supabase = await createClient();
-  const me = await adminProfile(supabase);
-  if (me?.role !== "super_admin") redirect("/admin/dashboard");
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, role, user } = await getAdminSession();
+  if (role !== "super_admin") redirect("/admin/dashboard");
 
-  const [{ data: rows }, { data: teams }] = await Promise.all([
+  // Emails, last sign-in and MFA come from Supabase Auth (server key only), fetched alongside.
+  const service = serviceClient();
+  const [{ data: rows }, { data: teams }, listed] = await Promise.all([
     supabase.from("admins").select("user_id, role, squad_ids, deactivated_at, created_at").order("created_at"),
     supabase.from("teams").select("id, name").order("name"),
+    service ? service.auth.admin.listUsers({ page: 1, perPage: 200 }) : null,
   ]);
-
-  // Emails, last sign-in and MFA come from Supabase Auth (server key only).
-  const service = serviceClient();
   const accounts = new Map<string, { email: string; lastSignIn: string | null; mfa: boolean }>();
-  if (service) {
-    const { data } = await service.auth.admin.listUsers({ page: 1, perPage: 200 });
-    for (const u of data?.users ?? []) accounts.set(u.id, { email: u.email ?? "", lastSignIn: u.last_sign_in_at ?? null, mfa: (u.factors ?? []).some((f) => f.status === "verified") });
-  }
+  for (const u of listed?.data?.users ?? []) accounts.set(u.id, { email: u.email ?? "", lastSignIn: u.last_sign_in_at ?? null, mfa: (u.factors ?? []).some((f) => f.status === "verified") });
 
   const squads = (teams ?? []).map((t) => ({ id: t.id as string, name: t.name as string }));
 

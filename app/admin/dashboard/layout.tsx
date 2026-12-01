@@ -1,23 +1,19 @@
 import { redirect } from "next/navigation";
 import { ShieldOff } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { adminGate, adminProfile } from "@/lib/admin/guard";
+import { getAdminSession } from "@/lib/admin/session";
 import { logoutAction } from "@/lib/auth-actions";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ReactNode } from "react";
 
 export default async function AdminDashboardLayout({ children }: { children: ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // One check for the whole request; the page and its actions reuse it (lib/admin/session.ts).
+  const { user, gate, role } = await getAdminSession();
 
   // Defense in depth — middleware already sends signed-out visitors to the login page.
   if (!user) {
     redirect("/admin/login");
   }
 
-  const gate = await adminGate(supabase);
   // An admin who hasn't done the authenticator-app step this session.
   if (gate === "needs-mfa") redirect("/admin/mfa");
 
@@ -41,9 +37,8 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     );
   }
 
-  const profile = await adminProfile(supabase);
   return (
-    <AdminShell email={user.email ?? ""} role={profile?.role ?? null}>
+    <AdminShell email={user.email} role={role}>
       {children}
     </AdminShell>
   );

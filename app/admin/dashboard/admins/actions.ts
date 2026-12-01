@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/guard";
+import { getAdminSession } from "@/lib/admin/session";
 import { SUPER, isRole } from "@/lib/admin/roles";
 import { createClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
@@ -34,9 +35,7 @@ export async function inviteAdmin(_prev: AdminFormState | undefined, formData: F
   if (!service) return { error: "Inviting needs SUPABASE_SERVICE_ROLE_KEY on the server (Vercel settings)." };
 
   const supabase = await createClient();
-  const {
-    data: { user: me },
-  } = await supabase.auth.getUser();
+  const { user: me } = await getAdminSession();
 
   let userId: string | undefined;
   const invited = await service.auth.admin.inviteUserByEmail(email, { redirectTo: `${SITE_URL}/admin/welcome` });
@@ -62,9 +61,7 @@ export async function inviteAdmin(_prev: AdminFormState | undefined, formData: F
 export async function updateAdminRole(userId: string, _prev: AdminFormState | undefined, formData: FormData): Promise<AdminFormState> {
   await requireAdmin(SUPER);
   const supabase = await createClient();
-  const {
-    data: { user: me },
-  } = await supabase.auth.getUser();
+  const { user: me } = await getAdminSession();
   if (me?.id === userId) return { error: "You can't change your own role. Ask another super admin." };
   const role = formData.get("role");
   if (!isRole(role)) return { error: "Choose a role." };
@@ -82,9 +79,7 @@ export async function updateAdminRole(userId: string, _prev: AdminFormState | un
 export async function setAdminActive(userId: string, active: boolean) {
   await requireAdmin(SUPER);
   const supabase = await createClient();
-  const {
-    data: { user: me },
-  } = await supabase.auth.getUser();
+  const { user: me } = await getAdminSession();
   if (me?.id === userId) throw new Error("You can't deactivate yourself.");
   const { error } = await supabase
     .from("admins")
