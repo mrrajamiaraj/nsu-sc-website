@@ -1,45 +1,16 @@
-"use client";
-
-import { useFormState } from "react-dom";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { FormField } from "@/components/admin/FormField";
-import { Input } from "@/components/admin/Input";
-import { SubmitButton } from "@/components/admin/SubmitButton";
+import type { Metadata } from "next";
+import { FloodlightPage } from "@/components/auth/floodlight/Scenery";
+import { ResetForm } from "@/components/auth/floodlight/PasswordForms";
+import { getSiteContent } from "@/lib/data/site-content";
 import { updatePasswordAction } from "./actions";
 
-const initialState: { error?: string } = {};
+export const metadata: Metadata = { title: "Choose a password" };
 
-export default function ResetPasswordPage() {
-  const [state, formAction] = useFormState(updatePasswordAction, initialState);
-
+export default async function ResetPasswordPage() {
+  const logoUrl = await getSiteContent("site_logo");
   return (
-    <div className="flex min-h-screen min-h-dvh items-center justify-center bg-page px-4">
-      <GlassCard className="w-full max-w-md">
-        <h1 className="text-2xl font-bold text-hi">Set New Password</h1>
-        <p className="mt-1 text-sm text-ink/60">Choose a new password for your admin account.</p>
-
-        <form action={formAction} className="mt-6 space-y-5">
-          <FormField label="New Password" htmlFor="password">
-            <Input id="password" name="password" type="password" required minLength={12} autoComplete="new-password" />
-          </FormField>
-          <FormField label="Confirm Password" htmlFor="confirmPassword">
-            <Input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              required
-              minLength={8}
-              autoComplete="new-password"
-            />
-          </FormField>
-
-          {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
-
-          <SubmitButton className="w-full" pendingLabel="Saving...">
-            Update Password
-          </SubmitButton>
-        </form>
-      </GlassCard>
-    </div>
+    <FloodlightPage title="Choose a password" subline="For your NSU SC admin account. You'll sign in with it next." logoUrl={logoUrl}>
+      <ResetForm action={updatePasswordAction} />
+    </FloodlightPage>
   );
 }
