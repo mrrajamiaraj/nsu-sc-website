@@ -107,14 +107,14 @@ export function ImageUploader({
             <ImagePlus className="h-6 w-6 text-accent/70" />
           )}
         </div>
-        <div className="flex flex-col items-start gap-2">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <input
             ref={inputRef}
             type="file"
             name={name}
             accept="image/jpeg,image/png,image/webp"
             onChange={handleChange}
-            className="max-w-full text-[13px] text-ink/60 file:mr-3 file:h-10 file:cursor-pointer file:rounded-[10px] file:border file:border-hi/20 file:bg-transparent file:px-3.5 file:text-[13px] file:font-semibold file:text-hi hover:file:border-accent hover:file:text-accent"
+            className="w-full min-w-0 max-w-full text-[13px] text-ink/60 file:mr-3 file:h-10 file:cursor-pointer file:rounded-[10px] file:border file:border-hi/20 file:bg-transparent file:px-3.5 file:text-[13px] file:font-semibold file:text-hi hover:file:border-accent hover:file:text-accent"
           />
           {rawFile ? (
             <button
