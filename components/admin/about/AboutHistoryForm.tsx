@@ -4,20 +4,22 @@ import { useFormState } from "react-dom";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 
-type FormAction = (
-  prevState: { error?: string; success?: boolean } | undefined,
-  formData: FormData,
-) => Promise<{ error?: string; success?: boolean }>;
+type FormAction = (prevState: { error?: string; success?: boolean } | undefined, formData: FormData) => Promise<{ error?: string; success?: boolean }>;
 
 export function AboutHistoryForm({ defaultValue, action }: { defaultValue: string; action: FormAction }) {
   const [state, formAction] = useFormState(action, {});
 
   return (
-    <form action={formAction} className="space-y-5">
+    <form action={formAction} className="space-y-4">
       <RichTextEditor name="history" defaultValue={defaultValue} />
-      {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
-      {state?.success && <p className="text-sm text-emerald-400">Saved.</p>}
-      <SubmitButton>Save History</SubmitButton>
+      <div className="flex flex-wrap items-center gap-3">
+        <SubmitButton doneLabel="Saved">Save history</SubmitButton>
+        {state?.error && (
+          <p role="alert" className="text-[13px] text-[#F87171] [[data-theme=light]_&]:text-[#B91C1C]">
+            {state.error}
+          </p>
+        )}
+      </div>
     </form>
   );
 }

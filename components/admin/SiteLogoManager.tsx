@@ -4,59 +4,55 @@ import Image from "next/image";
 import { useFormState } from "react-dom";
 import { Trash2 } from "lucide-react";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { buttonClass } from "@/components/admin/ui/Backstage";
+import { cn } from "@/lib/utils";
 
 type UploadAction = (prevState: { error?: string } | undefined, formData: FormData) => Promise<{ error?: string }>;
 
-export function SiteLogoManager({
-  logoUrl,
-  onUpload,
-  onRemove,
-}: {
-  logoUrl: string;
-  onUpload: UploadAction;
-  onRemove: () => Promise<void>;
-}) {
+// The crest in the navbar, footer and Gazette masthead. Without one, the site shows its text badge.
+export function SiteLogoManager({ logoUrl, onUpload, onRemove }: { logoUrl: string; onUpload: UploadAction; onRemove: () => Promise<void> }) {
   const [state, formAction] = useFormState(onUpload, {});
 
   return (
-    <div>
-      <div className="flex items-center gap-4">
-        {logoUrl ? (
-          <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-hi/10 bg-hi/5">
-            <Image src={logoUrl} alt="Site logo" fill sizes="64px" className="object-contain p-1" />
-          </div>
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-hi/10 bg-hi/5 text-xs font-semibold text-ink/60">
-            NSU
-          </div>
-        )}
-        <div>
-          <p className="text-sm text-hi">{logoUrl ? "Custom logo" : "Default text badge"}</p>
-          <p className="text-xs text-ink/50">Shown in the navbar and footer on every page.</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-4">
+        <span className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-hi/10 bg-surface-2">
+          {logoUrl ? (
+            <Image src={logoUrl} alt="Club crest" fill sizes="64px" className="object-contain p-1.5" />
+          ) : (
+            <span className="font-display text-[15px] font-extrabold uppercase text-ink/60">NSU</span>
+          )}
+        </span>
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold text-hi">{logoUrl ? "Club crest" : "Text badge"}</p>
+          <p className="text-[13px] text-ink/60">In the navbar, the footer and the Gazette masthead.</p>
         </div>
         {logoUrl && (
-          <form action={onRemove}>
-            <button
-              type="submit"
-              className="ml-auto flex items-center gap-1.5 rounded-full border border-hi/10 px-3 py-1.5 text-xs text-red-300 transition-colors hover:border-red-400/40 hover:bg-red-500/10"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
+          <form action={onRemove} className="ml-auto">
+            <button type="submit" className={cn(buttonClass("danger", "sm"))}>
+              <Trash2 className="h-4 w-4" />
               Remove
             </button>
           </form>
         )}
       </div>
 
-      <form action={formAction} className="mt-4 flex items-center gap-3">
+      <form action={formAction} className="flex flex-wrap items-center gap-3">
         <input
           type="file"
           name="logo"
           accept="image/jpeg,image/png,image/webp"
-          className="text-sm text-ink/60 file:mr-4 file:rounded-full file:border-0 file:bg-hi/10 file:px-4 file:py-2 file:text-sm file:text-hi hover:file:bg-hi/20"
+          aria-label="Crest image"
+          className="min-w-0 flex-1 text-[13px] text-ink/60 file:mr-4 file:min-h-[40px] file:rounded-[10px] file:border file:border-hi/20 file:bg-transparent file:px-4 file:text-[13px] file:font-semibold file:text-hi hover:file:border-hi/40"
         />
-        <SubmitButton pendingLabel="Uploading...">Upload</SubmitButton>
+        <SubmitButton pendingLabel="Uploading…">{logoUrl ? "Replace" : "Upload"}</SubmitButton>
       </form>
-      {state?.error && <p className="mt-2 text-sm text-red-400">{state.error}</p>}
+      <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink/45">PNG or WebP with a transparent background works best</p>
+      {state?.error && (
+        <p role="alert" className="text-[13px] text-[#F87171] [[data-theme=light]_&]:text-[#B91C1C]">
+          {state.error}
+        </p>
+      )}
     </div>
   );
 }

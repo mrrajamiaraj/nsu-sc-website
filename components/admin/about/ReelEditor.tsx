@@ -3,12 +3,14 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useFormState } from "react-dom";
-import { Pencil, Plus } from "lucide-react";
+import { Film, Pencil, Plus } from "lucide-react";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { FormField } from "@/components/admin/FormField";
 import { Input } from "@/components/admin/Input";
 import { Textarea } from "@/components/admin/Textarea";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { EmptyState, MetaLine, buttonClass, editFrame } from "@/components/admin/ui/Backstage";
+import { cn } from "@/lib/utils";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import type { StoredFrame } from "@/lib/reel";
 
@@ -42,24 +44,28 @@ export function ReelEditor({
   return (
     <div className="space-y-5">
       {frames.length === 0 ? (
-        <div className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-5 text-sm text-ink/70">
-          <p>The page shows frames built from the club&rsquo;s records. Copy them here to edit them, or add frames from scratch.</p>
-          <form action={onImport} className="mt-3">
-            <SubmitButton pendingLabel="Copying…">Start from the current frames</SubmitButton>
-          </form>
-        </div>
+        <EmptyState
+          icon={Film}
+          sentence="The page shows frames built from the club's records. Copy them here to edit them, or add frames from scratch."
+          action={
+            <form action={onImport}>
+              <SubmitButton pendingLabel="Copying…">Start from the current frames</SubmitButton>
+            </form>
+          }
+        />
       ) : (
         <ul className="space-y-2">
           {frames.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 rounded-xl border border-hi/10 bg-hi/[0.03] p-3">
-              <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded bg-hi/10">
+            <li key={f.id} className={cn("flex items-center gap-3 rounded-[12px] border border-hi/[0.08] bg-surface p-2.5 pr-3 shadow-[inset_0_1px_0_rgb(var(--c-hi)/0.05)]", editFrame)}>
+              <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-[8px] bg-surface-2">
                 {f.photo && <Image src={f.photo} alt="" fill sizes="96px" className="object-cover" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-hi">
-                  {f.year} · {f.title}
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-[18px] font-extrabold leading-none text-accent">{f.year}</span>
+                  <span className="truncate text-[15px] font-semibold text-hi">{f.title}</span>
                 </span>
-                <span className="block truncate text-xs text-ink/50">{f.text}</span>
+                <MetaLine className="mt-1 truncate" items={[f.text.split(/\n/)[0], !f.photo && "No photo"]} />
               </span>
               <button
                 type="button"
@@ -68,7 +74,7 @@ export function ReelEditor({
                   setFormKey((k) => k + 1);
                 }}
                 aria-label={`Edit ${f.year} ${f.title}`}
-                className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-hi/15 text-ink/75 transition hover:border-accent hover:text-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <Pencil className="h-4 w-4" />
               </button>
@@ -78,13 +84,13 @@ export function ReelEditor({
         </ul>
       )}
 
-      <form key={formKey} action={formAction} className="space-y-4 rounded-2xl border border-hi/10 bg-hi/[0.03] p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-hi">
+      <form key={formKey} action={formAction} className={cn("space-y-5 rounded-[14px] border p-5", editing ? "border-accent/50" : "border-hi/10")}>
+        <p className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/70">
           {editing ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           {editing ? `Edit frame: ${editing.year}` : "Add a frame"}
         </p>
         {editing && <input type="hidden" name="id" value={editing.id} />}
-        <div className="grid gap-4 sm:grid-cols-[120px_1fr]">
+        <div className="grid gap-5 sm:grid-cols-[120px_1fr]">
           <FormField label="Year" htmlFor="reel-year">
             <Input id="reel-year" name="year" inputMode="numeric" maxLength={4} required defaultValue={editing?.year ?? ""} placeholder="1997" />
           </FormField>
@@ -99,7 +105,11 @@ export function ReelEditor({
           <Input id="reel-href" name="href" defaultValue={editing?.href ?? ""} placeholder="/events/…" />
         </FormField>
         <ImageUploader name="photo" label={editing?.photo ? "Replace photo (optional)" : "Photo"} existingUrl={editing?.photo ?? null} aspectRatio={4 / 3} />
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+        {state.error && (
+          <p role="alert" className="text-[13px] text-[#F87171] [[data-theme=light]_&]:text-[#B91C1C]">
+            {state.error}
+          </p>
+        )}
         <div className="flex items-center gap-3">
           <SubmitButton pendingLabel="Saving…">{editing ? "Save frame" : "Add frame"}</SubmitButton>
           {editing && (
@@ -109,7 +119,7 @@ export function ReelEditor({
                 setEditing(null);
                 setFormKey((k) => k + 1);
               }}
-              className="text-sm text-ink/60 hover:text-hi"
+              className={buttonClass("ghost")}
             >
               Cancel
             </button>

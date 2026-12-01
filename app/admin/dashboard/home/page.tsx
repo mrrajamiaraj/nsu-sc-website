@@ -1,63 +1,50 @@
+import { ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapEventRow } from "@/lib/mappers";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { DEFAULT_HERO_PHOTO } from "@/lib/home";
+import { AdminButton, Card, PageHeader } from "@/components/admin/ui/Backstage";
 import { HomeContentForm } from "@/components/admin/HomeContentForm";
 import { SiteLogoManager } from "@/components/admin/SiteLogoManager";
 import { updateHomeContent, updateSiteLogo, removeSiteLogo } from "../actions";
 
+// "The front door": the crest, the homepage hero's words and the event pinned under it.
 export default async function HomeContentPage() {
   const supabase = await createClient();
-  const { data: logoRow } = await supabase
-    .from("site_content")
-    .select("content")
-    .eq("page_key", "site_logo")
-    .maybeSingle();
-  const { data: taglineRow } = await supabase
-    .from("site_content")
-    .select("content")
-    .eq("page_key", "home_tagline")
-    .maybeSingle();
-  const { data: orgNameRow } = await supabase
-    .from("site_content")
-    .select("content")
-    .eq("page_key", "home_badge")
-    .maybeSingle();
-  const { data: videoRow } = await supabase
-    .from("site_content")
-    .select("content")
-    .eq("page_key", "home_video_url")
-    .maybeSingle();
-  const { data: featuredRow } = await supabase
-    .from("site_content")
-    .select("featured_event_id")
-    .eq("page_key", "home_featured_event")
-    .maybeSingle();
-  const { data: eventRows } = await supabase.from("events").select("*").order("date", { ascending: false });
+  const [{ data: rows }, { data: eventRows }] = await Promise.all([
+    supabase.from("site_content").select("page_key, content, images, featured_event_id").in("page_key", ["site_logo", "home_tagline", "home_badge", "home_video_url", "home_featured_event", "home_hero_image"]),
+    supabase.from("events").select("*").order("date", { ascending: false }),
+  ]);
+  const row = (key: string) => (rows ?? []).find((r) => r.page_key === key);
   const events = (eventRows ?? []).map(mapEventRow);
+  const heroPhoto = ((row("home_hero_image")?.images as string[] | null) ?? [])[0] ?? DEFAULT_HERO_PHOTO;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Backstage / Site / Home"
+        title="The"
+        outline="Front door"
+        subline="The crest on every page, and the first thing a visitor reads on the homepage."
+        actions={
+          <AdminButton href="/" variant="secondary" icon={ExternalLink}>
+            View homepage
+          </AdminButton>
+        }
+      />
 
-      <div>
-        <h1 className="text-2xl font-bold text-hi">Site Logo</h1>
-        <GlassCard className="mt-6">
-          <SiteLogoManager logoUrl={logoRow?.content ?? ""} onUpload={updateSiteLogo} onRemove={removeSiteLogo} />
-        </GlassCard>
-      </div>
+      <Card number="00" label="Club crest" className="max-w-3xl" frame>
+        <SiteLogoManager logoUrl={(row("site_logo")?.content as string | null) ?? ""} onUpload={updateSiteLogo} onRemove={removeSiteLogo} />
+      </Card>
 
-      <div>
-        <h2 className="text-xl font-bold text-hi">Home Content</h2>
-        <GlassCard className="mt-4">
-          <HomeContentForm
-            tagline={taglineRow?.content ?? ""}
-            orgName={orgNameRow?.content ?? ""}
-            videoUrl={videoRow?.content ?? ""}
-            featuredEventId={(featuredRow?.featured_event_id as string | null) ?? null}
-            events={events}
-            action={updateHomeContent}
-          />
-        </GlassCard>
-      </div>
+      <HomeContentForm
+        tagline={(row("home_tagline")?.content as string | null) ?? ""}
+        orgName={(row("home_badge")?.content as string | null) ?? ""}
+        videoUrl={(row("home_video_url")?.content as string | null) ?? ""}
+        featuredEventId={(row("home_featured_event")?.featured_event_id as string | null) ?? null}
+        events={events}
+        heroPhoto={heroPhoto}
+        action={updateHomeContent}
+      />
     </div>
   );
 }
