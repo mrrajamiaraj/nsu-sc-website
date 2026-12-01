@@ -37,15 +37,19 @@ export function Wipe({ as: Tag = "span", className, children, delay = 0 }: { as?
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.8 });
+  // Lines are counted once the headline is within 800px of the screen, not on mount: measuring
+  // forces layout, and on the homepage that would pull the Gazette's fonts in at load (its
+  // section waits with content-visibility). The strips are in place long before it shows.
+  const near = useInView(ref, { once: true, margin: "800px 0px" });
   const [lines, setLines] = useState(0);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
-    if (reduce || !el) return;
+    if (reduce || !el || !near) return;
     const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
     if (lineHeight > 0) setLines(Math.max(1, Math.round(el.offsetHeight / lineHeight)));
-  }, [reduce]);
+  }, [reduce, near]);
 
   return (
     <Tag ref={ref} className={cn("relative", className)}>
