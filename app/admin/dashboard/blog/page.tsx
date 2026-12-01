@@ -14,7 +14,7 @@ import { deleteBlogPost } from "./actions";
 // without a body isn't printed, so it's flagged here.
 export default async function AdminBlogPage() {
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("blog_posts").select("*").order("date", { ascending: false });
+  const { data: rows } = await supabase.from("blog_posts").select("id, title, category, sport, date, author, slug, cover_image, content").order("date", { ascending: false });
   const posts = (rows ?? []).map(mapBlogPostRow).map((post) => ({ post, printed: hasVisibleContent(post.content) }));
   const year = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }).slice(0, 4);
 

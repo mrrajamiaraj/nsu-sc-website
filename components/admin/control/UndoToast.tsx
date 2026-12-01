@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { RotateCcw, X } from "lucide-react";
 import { undoLastDelete } from "@/app/admin/dashboard/history-actions";
 
@@ -16,7 +15,6 @@ const SECONDS = 10;
  * deleted with it) back from the change history; later it can still be restored from the Bench.
  */
 export function UndoToast() {
-  const router = useRouter();
   const [label, setLabel] = useState<string | null>(null);
   const [left, setLeft] = useState(SECONDS);
   const [status, setStatus] = useState<"idle" | "working" | "done" | "error">("idle");
@@ -50,7 +48,6 @@ export function UndoToast() {
       if (result.restored > 0 && !result.failed) {
         setStatus("done");
         setMessage("Restored.");
-        router.refresh();
       } else {
         setStatus("error");
         setMessage(result.error ?? "Couldn't undo. Try the Bench.");

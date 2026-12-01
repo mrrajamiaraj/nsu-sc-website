@@ -8,7 +8,7 @@ import { createAlumni } from "../actions";
 export default async function NewAlumniPage({ searchParams }: { searchParams: Promise<{ classYear?: string }> }) {
   const { classYear } = await searchParams;
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("alumni_class_years").select("*").order("sort_order");
+  const { data: rows } = await supabase.from("alumni_class_years").select("id, label, sort_order").order("sort_order");
   const classYears = (rows ?? []).map(mapAlumniClassYearRow);
   const presetYear = classYears.find((year) => year.id === classYear);
 

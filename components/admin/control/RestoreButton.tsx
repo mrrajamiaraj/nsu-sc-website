@@ -1,13 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { RotateCcw } from "lucide-react";
 import { restoreDeleted, restoreVersion } from "@/app/admin/dashboard/history-actions";
 
 /** Restore a deleted item (Bench, by transaction) or an earlier version (History, by revision). */
 export function RestoreButton({ txid, revisionId, label = "Restore" }: { txid?: number; revisionId?: number; label?: string }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
 
@@ -17,7 +15,6 @@ export function RestoreButton({ txid, revisionId, label = "Restore" }: { txid?: 
       if (result.failed || result.error) setNote(result.error ?? "Couldn't restore everything.");
       else {
         setNote("Restored.");
-        router.refresh();
       }
     });
 

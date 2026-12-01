@@ -11,7 +11,7 @@ import { activatePanel } from "../actions";
 export default async function PanelsPage() {
   const supabase = await createClient();
   const [{ data: rows }, { data: memberRows }] = await Promise.all([
-    supabase.from("panels").select("*").order("created_at", { ascending: false }),
+    supabase.from("panels").select("id, name, is_active, created_at").order("created_at", { ascending: false }),
     supabase.from("members").select("panel_id"),
   ]);
   const panels = (rows ?? []).map(mapPanelRow);

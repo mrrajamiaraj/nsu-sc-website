@@ -51,7 +51,7 @@ export function CommandPalette({ open, onClose, role }: { open: boolean; onClose
     requestAnimationFrame(() => input.current?.focus());
   }, [open]);
 
-  // Record search, debounced.
+  // Record search, debounced (250 ms after the last keystroke).
   useEffect(() => {
     const q = query.trim();
     if (q.length < 2) {
@@ -63,7 +63,7 @@ export function CommandPalette({ open, onClose, role }: { open: boolean; onClose
       searchRecords(q)
         .then((r) => live && setHits(r))
         .catch(() => live && setHits([]));
-    }, 180);
+    }, 250);
     return () => {
       live = false;
       window.clearTimeout(t);

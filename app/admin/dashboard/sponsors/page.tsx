@@ -15,7 +15,7 @@ const GROUPS: { category: SponsorCategory; title: string }[] = [
 // public partner wall.
 export default async function AdminSponsorsPage() {
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("sponsors").select("*").order("sort_order").order("name");
+  const { data: rows } = await supabase.from("sponsors").select("id, name, logo, category, sort_order").order("sort_order").order("name");
   const sponsors = (rows ?? []).map(mapSponsorRow);
   const count = (c: SponsorCategory) => sponsors.filter((s) => s.category === c).length;
 

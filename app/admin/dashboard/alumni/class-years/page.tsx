@@ -11,7 +11,7 @@ import { deleteClassYear, reorderClassYears } from "../actions";
 export default async function ClassYearsPage() {
   const supabase = await createClient();
   const [{ data: rows }, { data: alumniRows }] = await Promise.all([
-    supabase.from("alumni_class_years").select("*").order("sort_order"),
+    supabase.from("alumni_class_years").select("id, label, sort_order").order("sort_order"),
     supabase.from("alumni").select("class_year_id"),
   ]);
   const classYears = (rows ?? []).map(mapAlumniClassYearRow);

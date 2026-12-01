@@ -14,8 +14,8 @@ const TIERS: AlumniProfile["tier"][] = ["Executive", "Sub-Executive"];
 export default async function AdminAlumniPage() {
   const supabase = await createClient();
   const [{ data: yearRows }, { data: alumniRows }] = await Promise.all([
-    supabase.from("alumni_class_years").select("*").order("sort_order"),
-    supabase.from("alumni").select("*, alumni_class_years(label)").order("sort_order"),
+    supabase.from("alumni_class_years").select("id, label, sort_order").order("sort_order"),
+    supabase.from("alumni").select("id, name, photo, class_year_id, tier, team, current_role_title, sort_order, alumni_class_years(label)").order("sort_order"),
   ]);
   const alumni = (alumniRows ?? []).map(mapAlumniRow);
   const groups = (yearRows ?? [])

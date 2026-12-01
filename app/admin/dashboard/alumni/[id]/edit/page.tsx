@@ -15,7 +15,7 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
   const supabase = await createClient();
   const [{ data: row }, { data: classYearRows }] = await Promise.all([
     supabase.from("alumni").select("*, alumni_class_years(label)").eq("id", id).maybeSingle(),
-    supabase.from("alumni_class_years").select("*").order("sort_order"),
+    supabase.from("alumni_class_years").select("id, label, sort_order").order("sort_order"),
   ]);
   if (!row) notFound();
   const [withContact] = await withContacts(supabase, "alumni", [row]);

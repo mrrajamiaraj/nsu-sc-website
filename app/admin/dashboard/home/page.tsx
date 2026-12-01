@@ -12,7 +12,8 @@ export default async function HomeContentPage() {
   const supabase = await createClient();
   const [{ data: rows }, { data: eventRows }] = await Promise.all([
     supabase.from("site_content").select("page_key, content, images, featured_event_id").in("page_key", ["site_logo", "home_tagline", "home_badge", "home_video_url", "home_featured_event", "home_hero_image"]),
-    supabase.from("events").select("*").order("date", { ascending: false }),
+    // Only what the "Pinned event" menu shows.
+    supabase.from("events").select("id, name, date").order("date", { ascending: false }),
   ]);
   const row = (key: string) => (rows ?? []).find((r) => r.page_key === key);
   const events = (eventRows ?? []).map(mapEventRow);

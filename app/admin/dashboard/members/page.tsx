@@ -11,14 +11,17 @@ const TIERS: MemberTier[] = ["Faculty Advisor", "Executive", "Sub-Executive", "G
 // "The panel album": the active panel's members by tier, in album order (drag to reorder).
 export default async function AdminMembersPage() {
   const supabase = await createClient();
-  const { data: panelRow } = await supabase.from("panels").select("*").eq("is_active", true).maybeSingle();
+  // Both at once: the active panel, and its members found through the same "is active" join.
+  const [{ data: panelRow }, { data: memberRows }] = await Promise.all([
+    supabase.from("panels").select("id, name, is_active").eq("is_active", true).maybeSingle(),
+    supabase
+      .from("members")
+      .select("id, panel_id, name, photo, designation, tier, sport, department, additional_info, sort_order, panels!inner(is_active)")
+      .eq("panels.is_active", true)
+      .order("sort_order"),
+  ]);
   const activePanel = panelRow ? mapPanelRow(panelRow) : null;
-
-  let members: Member[] = [];
-  if (activePanel) {
-    const { data: memberRows } = await supabase.from("members").select("*").eq("panel_id", activePanel.id).order("sort_order");
-    members = (memberRows ?? []).map(mapMemberRow);
-  }
+  const members: Member[] = activePanel ? (memberRows ?? []).map(mapMemberRow) : [];
   const of = (tier: MemberTier) => members.filter((m) => m.tier === tier);
 
   return (
