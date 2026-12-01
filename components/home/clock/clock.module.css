@@ -380,7 +380,7 @@
   width: max-content;
   max-width: min(240px, 80vw);
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 1px solid rgb(var(--c-hi) / 0.12);
   background: rgb(var(--c-deep));
   color: rgb(var(--c-ink));

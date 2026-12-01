@@ -29,7 +29,7 @@ function Ticket({ season, count, selected, onSelect }: { season: SeasonKey; coun
       className={cn("relative block w-[92px] shrink-0 snap-center text-left text-[#14201d] outline-offset-4", !selected && "hover:-translate-y-1")}
     >
       {/* Main part. */}
-      <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-2.5 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", selected ? "border-accent" : "border-transparent")}>
+      <span className={cn("block rounded-t-[10px] border-2 border-b-0 bg-[#efeae0] px-2.5 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", selected ? "border-accent" : "border-transparent")}>
         <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/75")}>Season</span>
         <span className={cn("mt-0.5 block font-display font-extrabold uppercase leading-none", season === "undated" ? "text-[19px]" : "text-[28px]")}>{label}</span>
       </span>
@@ -37,7 +37,7 @@ function Ticket({ season, count, selected, onSelect }: { season: SeasonKey; coun
       <motion.span
         animate={{ y: selected && !reduce ? 6 : 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 20 }}
-        className={cn("relative block rounded-b-[8px] border-2 border-t-0 bg-[#efeae0] px-2.5 pb-2.5 pt-2", selected ? "border-accent" : "border-transparent")}
+        className={cn("relative block rounded-b-[10px] border-2 border-t-0 bg-[#efeae0] px-2.5 pb-2.5 pt-2", selected ? "border-accent" : "border-transparent")}
         style={{ WebkitMask: NOTCHES, mask: NOTCHES }}
       >
         <span aria-hidden className="absolute inset-x-3 top-0 border-t-2 border-dotted border-[#14201d]/35" />

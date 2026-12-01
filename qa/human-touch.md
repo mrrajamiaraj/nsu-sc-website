@@ -63,9 +63,9 @@ No 🏆 emoji is left in JSX; `lib/season-view.ts` strips emoji from admin-typed
 - `public/images` holds only the crest and four event images. No stock files found by name. **open:** a visual check of the media bucket by the media team (the scan can't tell a stock photo from a real one).
 
 ## 5. Small visual habits
-Listed for the next pass; each needs a design-preserving decision page by page:
-- Decorative pills that repeat obvious information (e.g. status words on every finished archive item).
-- Radius values outside 6 / 10 / 14 / 20px.
+- **Corner radii: fixed.** The scale is 6 / 10 / 14 / 20px. `tailwind.config.ts` now maps `rounded-lg/xl/2xl` to 10/14/20px (Tailwind's defaults are 8/12/16, between the steps), and the one-off values moved to the nearest step: alumni panel cards 12→14, event tickets 8→10, About stand 18→20, login card 16→14 and its field 7→6, home clock 8→10. The 2–4px corners on tickets, photo frames and small tags are print details and stay.
+- **Decorative pills: fixed.** Finished events already show no status mark (`StatusMark` returns nothing for them). The one live redundant pill was the sport tag in a team page's "Last result" cell (the page is already that sport's); it's plain text now. The pill-style `Eyebrow`, `StatusBadge`, `ProfileCard` and `IconChip` aren't used on any public page.
+- **Glows: kept on purpose.** The ones left are scoreboard LEDs, stadium lights and the Join button, which belong to the floodlight look.
 
 ## 6. Technical
 | Item | Status |

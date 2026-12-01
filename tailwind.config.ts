@@ -63,7 +63,12 @@ const config: Config = {
         glow: "0 0 40px -10px rgba(63, 207, 202, 0.35)",
         panel: "0 8px 30px -12px rgba(0, 0, 0, 0.5)",
       },
+      // The club's corner scale is 6 / 10 / 14 / 20px (md / lg / xl / 2xl).
+      // Tailwind's defaults (8 / 12 / 16) sit between those steps.
       borderRadius: {
+        lg: "10px",
+        xl: "14px",
+        "2xl": "20px",
         "4xl": "2rem",
       },
     },

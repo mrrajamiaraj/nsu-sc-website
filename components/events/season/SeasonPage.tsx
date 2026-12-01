@@ -71,14 +71,14 @@ function SeasonTickets({ seasons, current, onPick }: { seasons: HubEvent[]; curr
               transition={{ type: "spring", stiffness: 380, damping: 24 }}
               className={cn("relative block w-[112px] shrink-0 snap-center text-left text-[#14201d] outline-offset-4", !on && "hover:-translate-y-1")}
             >
-              <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-3 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", on ? "border-accent" : "border-transparent")}>
+              <span className={cn("block rounded-t-[10px] border-2 border-b-0 bg-[#efeae0] px-3 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", on ? "border-accent" : "border-transparent")}>
                 <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/75")}>Season</span>
                 <span className={cn(ANTON, "mt-0.5 block text-[28px] !leading-none")}>{s.season ?? s.year ?? ""}</span>
               </span>
               <motion.span
                 animate={{ y: on && !reduce ? 6 : 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className={cn("relative block rounded-b-[8px] border-2 border-t-0 bg-[#efeae0] px-3 pb-2 pt-2", on ? "border-accent" : "border-transparent")}
+                className={cn("relative block rounded-b-[10px] border-2 border-t-0 bg-[#efeae0] px-3 pb-2 pt-2", on ? "border-accent" : "border-transparent")}
                 style={{ WebkitMask: NOTCHES, mask: NOTCHES }}
               >
                 <span aria-hidden className="absolute inset-x-3 top-0 border-t-2 border-dotted border-[#14201d]/35" />

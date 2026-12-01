@@ -295,11 +295,11 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
         data-cursor="view"
         onClick={(e) => onOpen(person, "grid", e.currentTarget)}
         title={person.now ? `Now: ${person.now}` : undefined}
-        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[12px] bg-surface text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] [isolation:isolate] focus-visible:outline-none"
+        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[14px] bg-surface text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] [isolation:isolate] focus-visible:outline-none"
       >
         <span className="sr-only">{`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}${person.now ? `. Now: ${person.now}` : ""}`} </span>
         {/* The photo is clipped to the card's own rounded edge. */}
-        <span aria-hidden className="absolute inset-0 block overflow-hidden rounded-[12px]">
+        <span aria-hidden className="absolute inset-0 block overflow-hidden rounded-[14px]">
           <motion.span layoutId={`alum-${person.slug}`} className="absolute inset-0 block">
             <span className="absolute inset-0 block transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none">
               {person.photo ? (
@@ -336,7 +336,7 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
           )}
         </span>
         {/* One frame only: a 2px teal edge on hover or focus, exactly on the card's edge. */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[12px] ring-2 ring-inset ring-transparent transition-[box-shadow] duration-200 group-hover:ring-accent group-focus-visible:ring-accent" />
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] ring-2 ring-inset ring-transparent transition-[box-shadow] duration-200 group-hover:ring-accent group-focus-visible:ring-accent" />
       </button>
     </motion.li>
   );

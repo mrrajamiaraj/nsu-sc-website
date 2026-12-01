@@ -190,7 +190,7 @@ export function SquadBoard({ data, onGroup }: { data: SquadBoardData; onGroup: (
             <Link href={result.href} className="group/res relative flex items-start gap-3">
               <Medal aria-hidden className={cn("mt-0.5 h-5 w-5 shrink-0", champion ? "text-accent" : "text-[#c3cbc9]")} />
               <span className="min-w-0">
-                <span className={cn(MONO, "inline-block rounded-full border border-accent/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-accent")}>{result.sport}</span>
+                <span className={cn(MONO, "block text-[11px] font-bold uppercase tracking-[0.14em] text-accent")}>{result.sport}</span>
                 <span className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-ink group-hover/res:underline group-hover/res:underline-offset-4">{resultLine}</span>
                 {result.year && (
                   <span className={cn(MONO, "mt-1 block text-[11px] text-ink/0 transition-colors duration-200 group-hover/res:text-ink/60 group-focus-visible/res:text-ink/60")}>{result.year}</span>
