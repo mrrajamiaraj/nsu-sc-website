@@ -10,7 +10,7 @@ import type { SportCard } from "@/lib/home";
 function squadLine(card: SportCard) {
   const names = card.squads.map((squad) => squad.label);
   const squads = names.length === 2 ? `${names[0]} & ${names[1]} squads` : `${names.join(", ")} squad`;
-  return card.athletes > 0 ? `${squads} · ${card.athletes} athletes` : `${squads} · roster coming soon`;
+  return card.athletes > 0 ? `${squads} · ${card.athletes} athletes` : `${squads} · roster not posted yet`;
 }
 
 // Horizontal row of tall cards, one per sport. Swipe on phones (the next card peeks in),

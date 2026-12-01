@@ -26,7 +26,7 @@ function Armband({ big }: { big?: boolean }) {
 }
 
 // An empty sticker space: dashed slot, "paste here" corner marks, initials.
-export function EmptySlot({ name, label = "Photo coming soon", className }: { name?: string; label?: string; className?: string }) {
+export function EmptySlot({ name, label = "No photo yet", className }: { name?: string; label?: string; className?: string }) {
   const corner = "absolute h-3 w-3 border-ink/40";
   return (
     <span className={cn("absolute inset-[10px] flex flex-col items-center justify-center rounded-[10px] border-2 border-dashed border-ink/25 text-center", className)}>

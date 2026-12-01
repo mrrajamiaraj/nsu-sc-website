@@ -78,7 +78,7 @@ function SeasonList({ list }: { list: HubEvent[] }) {
             <span className="text-[13px] tabular-nums text-ink/60">{e.yearOnly || !e.start ? "Date unknown" : dateRange(e)}</span>
             <span className="font-display text-[16px] font-extrabold uppercase text-accent">{e.code}</span>
             <span className="col-span-2 text-[15px] font-semibold text-ink md:col-span-1">{e.name}</span>
-            <span className="text-[13px] text-ink/65">{sportLabel(e.sport) ?? "—"}</span>
+            <span className="text-[13px] text-ink/65">{sportLabel(e.sport) ?? ""}</span>
             <span className="flex items-center gap-1.5 truncate text-[13px] text-ink/80">
               {e.champions[0] && <Trophy aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent" />}
               <span className="truncate">{e.champions[0]?.names ?? ""}</span>

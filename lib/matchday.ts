@@ -16,7 +16,7 @@ export interface BoardEvent {
   id: string;
   name: string;
   status: BoardStatus;
-  /** What the board's date column shows: "06 OCT", "2026" when only the year is known, or "TBA". */
+  /** What the board's date column shows: "06 OCT", "2026" when only the year is known, or "NO DATE". */
   dateLabel: string;
   /** Start of the event day in Dhaka, for the countdown; null when the exact day isn't known. */
   startsAt: string | null;
@@ -46,7 +46,7 @@ function sentenceCase(text: string): string {
 }
 
 function dateLabel(event: Event): string {
-  if (!event.date) return "TBA";
+  if (!event.date) return "NO DATE";
   if (event.yearOnly) return event.date.slice(0, 4);
   return new Date(`${event.date}T00:00:00+06:00`)
     .toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Dhaka" })

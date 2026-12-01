@@ -40,7 +40,7 @@ function Year({ value, play, delay }: { value: number | null; play: boolean; del
     const controls = animate(FOUNDED, value, { duration: 0.5, delay, ease: "easeOut", onUpdate: (v) => setShown(Math.round(v)) });
     return () => controls.stop();
   }, [play, reduce, value, delay]);
-  return <>{shown ?? "—"}</>;
+  return <>{shown ?? ""}</>;
 }
 
 // Stitching that follows the banner's outline, 10px in from the edge. Drawn in pixels from

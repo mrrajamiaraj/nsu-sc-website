@@ -91,7 +91,7 @@ function PlayerCard({ person, dim, hit }: { person: SheetPerson; dim: boolean; h
             </span>
           </span>
           <span className="absolute inset-x-0 bottom-0 block translate-y-full bg-page px-3.5 py-1.5 text-[12px] text-ink/65 transition-transform duration-200 group-hover:translate-y-0 sm:px-4">
-            {person.photo ? "Stats coming soon" : "Photo coming soon"}
+            {person.photo ? "No stats yet" : "No photo yet"}
           </span>
         </span>
       </motion.button>
@@ -165,8 +165,8 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
                     {p.captain && <span className="ml-2 rounded-full bg-[#3fcfca] px-1.5 py-0.5 font-display text-[12px] font-extrabold text-[#002e2c]">{p.captain}</span>}
                   </button>
                 </th>
-                <td className="px-3 py-2 text-[14px] text-ink/75">{p.role ?? "—"}</td>
-                <td className="px-3 py-2 font-mono text-[14px] tabular-nums text-ink/75">{p.number ?? "—"}</td>
+                <td className="px-3 py-2 text-[14px] text-ink/75">{p.role ?? ""}</td>
+                <td className="px-3 py-2 font-mono text-[14px] tabular-nums text-ink/75">{p.number ?? ""}</td>
                 <td className="px-3 py-2 text-[14px] text-ink/45">Coming soon</td>
               </tr>
             );

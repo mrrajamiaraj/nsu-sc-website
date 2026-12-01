@@ -73,7 +73,7 @@ function SeasonTickets({ seasons, current, onPick }: { seasons: HubEvent[]; curr
             >
               <span className={cn("block rounded-t-[8px] border-2 border-b-0 bg-[#efeae0] px-3 pb-2 pt-2.5 shadow-[0_8px_18px_-10px_rgba(0,0,0,0.8)]", on ? "border-accent" : "border-transparent")}>
                 <span className={cn(MONO, "block text-[9px] font-bold uppercase tracking-[0.2em] text-[#14201d]/75")}>Season</span>
-                <span className={cn(ANTON, "mt-0.5 block text-[28px] !leading-none")}>{s.season ?? s.year ?? "—"}</span>
+                <span className={cn(ANTON, "mt-0.5 block text-[28px] !leading-none")}>{s.season ?? s.year ?? ""}</span>
               </span>
               <motion.span
                 animate={{ y: on && !reduce ? 6 : 0 }}

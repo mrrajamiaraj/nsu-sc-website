@@ -55,7 +55,7 @@ const jsonLd = {
 
 // Hero text comes from the admin's Home settings; these are the club's own words if a field is empty.
 const HERO_EYEBROW = "North South University";
-const HERO_TAGLINE = "One club, every sport — compete, connect, and represent NSU.";
+const HERO_TAGLINE = "One club. Every sport. Play for NSU.";
 
 // Live strip: the admin-featured or next live/upcoming event, otherwise the latest result.
 function stripData(next: Event | null, latest: Event | null): LiveStripData | null {

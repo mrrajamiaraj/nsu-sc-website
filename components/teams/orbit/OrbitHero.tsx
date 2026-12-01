@@ -160,7 +160,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
               >
                 <button
                   type="button"
-                  aria-label={info ? `${s.name}: ${info.counts}${info.result ? `. Last result: ${info.result}` : ""}. Show the squad.` : `${s.name}: squad coming soon`}
+                  aria-label={info ? `${s.name}: ${info.counts}${info.result ? `. Last result: ${info.result}` : ""}. Show the squad.` : `${s.name}: squad not posted yet`}
                   aria-describedby={on ? `orbit-tip-${s.slug}` : undefined}
                   aria-expanded={g ? undefined : on}
                   onClick={() => choose(s.slug)}

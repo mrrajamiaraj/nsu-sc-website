@@ -102,7 +102,7 @@ const RECORDS: Record<string, Record_> = {
       {
         kind: "p",
         parts: [
-          "He led from the front. The club's account of the season credits his relentless passion, his tactical reading of the game and the sportsmanship he showed on the court, the qualities every NSUer on a team sheet is asked to carry.",
+          "He captained IM10 FC through the league and was named Best Player of the Tournament.",
         ],
       },
       {

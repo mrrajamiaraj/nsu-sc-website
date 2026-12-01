@@ -90,9 +90,9 @@ function Results({ code, rows }: { code: string; rows: ResultRow[] }) {
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}>
-              <td>{r.category ?? "—"}</td>
+              <td>{r.category ?? ""}</td>
               <td>{r.champion}</td>
-              <td>{r.runnerUp ?? "—"}</td>
+              <td>{r.runnerUp ?? ""}</td>
             </tr>
           ))}
         </tbody>

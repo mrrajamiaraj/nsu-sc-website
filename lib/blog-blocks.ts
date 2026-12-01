@@ -72,7 +72,7 @@ export function printBody(html: string, place = "Dhaka"): string {
   return blocks
     .map((block, i) => {
       let b = block;
-      if (i === first) b = b.replace(/^<p>/, `<p><span class="gz-dateline">${esc(place)} — </span>`);
+      if (i === first) b = b.replace(/^<p>/, `<p><span class="gz-dateline">${esc(place)}: </span>`);
       if (i === last) b = b.replace(/<\/p>$/, '<span class="gz-end" aria-hidden="true"> ■</span></p>');
       if (b.startsWith("<table")) b = `<div class="gz-results"><p class="gz-results-title">The results</p>${b}</div>`;
       return b;

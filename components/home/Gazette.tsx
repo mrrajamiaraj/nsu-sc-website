@@ -134,7 +134,7 @@ function Scoreboard({ scores }: { scores: ScoreLine[] }) {
             <Link href={`/events/${line.id}`} className="font-bold underline-offset-2 hover:underline focus-visible:underline focus-visible:outline-none">
               {line.event}
             </Link>
-            <span className="text-[#0b2524]/80"> — {line.result}</span>
+            <span className="text-[#0b2524]/80">: {line.result}</span>
           </li>
         ))}
       </ul>

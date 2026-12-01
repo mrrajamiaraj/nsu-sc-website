@@ -76,7 +76,7 @@ function ResultsTable({ events, q }: { events: HubEvent[]; q: string }) {
         <tbody>
           {rows.map((e) => (
             <tr key={e.id} className="group border-b border-hi/10 hover:bg-hi/[0.04]">
-              <td className="whitespace-nowrap px-3 py-3 text-[14px] tabular-nums text-ink/70">{dateRange(e) ?? "—"}</td>
+              <td className="whitespace-nowrap px-3 py-3 text-[14px] tabular-nums text-ink/70">{dateRange(e) ?? ""}</td>
               <th scope="row" className="px-3 py-3 font-normal">
                 <Link href={eventHref(e)} className="text-[15px] font-semibold text-ink hover:text-accent">
                   <span className="mr-2 font-display text-[16px] font-extrabold uppercase text-accent">
@@ -85,10 +85,10 @@ function ResultsTable({ events, q }: { events: HubEvent[]; q: string }) {
                   <Highlight text={e.name} q={q} />
                 </Link>
               </th>
-              <td className="px-3 py-3 text-[14px] text-ink/75">{sportLabel(e.sport) ?? "—"}</td>
-              <td className="px-3 py-3 text-[14px] text-ink/75">{typeLabel(e.type) ?? "—"}</td>
-              <td className="px-3 py-3 text-[14px] text-ink">{resultLine(e) ?? <span className="text-ink/35">—</span>}</td>
-              <td className="px-3 py-3 text-[14px] text-ink/75">{e.runnersUp.map((r) => r.names).join(", ") || <span className="text-ink/35">—</span>}</td>
+              <td className="px-3 py-3 text-[14px] text-ink/75">{sportLabel(e.sport) ?? ""}</td>
+              <td className="px-3 py-3 text-[14px] text-ink/75">{typeLabel(e.type) ?? ""}</td>
+              <td className="px-3 py-3 text-[14px] text-ink">{resultLine(e) ?? ""}</td>
+              <td className="px-3 py-3 text-[14px] text-ink/75">{e.runnersUp.map((r) => r.names).join(", ")}</td>
             </tr>
           ))}
         </tbody>

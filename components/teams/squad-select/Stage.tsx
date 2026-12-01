@@ -111,7 +111,7 @@ function Tilt({ children, className }: { children: ReactNode; className?: string
 }
 
 function PhotoContent({ squad, group, signup }: { squad: Squad; group: SportGroup; signup: ClubSignup }) {
-  const heading = `${group.name} — ${GENDER_LABEL[squad.gender]}`;
+  const heading = `${group.name} · ${GENDER_LABEL[squad.gender]}`;
   if (squad.athletes === 0) {
     // Recruiting moment instead of an empty roster.
     return (
@@ -163,7 +163,7 @@ function InfoCell({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const TBA = <span className="text-ink/55">To be announced</span>;
+const TBA = <span className="text-ink/55">Not named yet</span>;
 
 function InfoRow({ squad }: { squad: Squad }) {
   return (

@@ -347,7 +347,7 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
               <ul className="divide-y divide-hi/10 [perspective:900px]">
                 {events.map((item, i) => {
                   const isActive = i === active;
-                  const label = [STATUS_LABEL[item.status], item.dateLabel === "TBA" ? "date to be announced" : item.dateLabel, item.name, item.venue]
+                  const label = [STATUS_LABEL[item.status], item.dateLabel === "NO DATE" ? "no date set yet" : item.dateLabel, item.name, item.venue]
                     .filter(Boolean)
                     .join(", ");
                   return (

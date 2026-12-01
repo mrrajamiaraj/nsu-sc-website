@@ -25,7 +25,7 @@ function PullQuote({ text, attribution, url }: { text: string; attribution: stri
     <figure className="my-10">
       <button
         type="button"
-        onClick={() => copy(`“${text}” — ${attribution}\n${url}`)}
+        onClick={() => copy(`“${text}” · ${attribution}\n${url}`)}
         className="group relative block w-full border-l-[3px] border-accent py-1 pl-6 text-left transition hover:border-ink"
       ><span className="sr-only">{`Copy quote: ${text}`} </span>
         <blockquote className={cn(ANTON, "text-[30px] leading-[1.08] text-accent transition-colors group-hover:text-ink md:text-[36px]")}>{text}</blockquote>

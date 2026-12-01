@@ -267,7 +267,7 @@ function Lead({ post }: { post: GazettePost }) {
       <div className="gz-columns mt-5 md:columns-2">
         {text.map((para, i) => (
           <p key={i} className={cn("gz-copy", i === 0 && "gz-first")}>
-            {i === 0 && <span className="gz-dateline">Dhaka — </span>}
+            {i === 0 && <span className="gz-dateline">Dhaka: </span>}
             {para}
           </p>
         ))}

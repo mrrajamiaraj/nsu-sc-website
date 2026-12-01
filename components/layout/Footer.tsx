@@ -1,3 +1,4 @@
+import { banglaFont } from "@/lib/fonts";
 import Link from "next/link";
 import { ClubMark } from "@/components/layout/ClubMark";
 import { BackToTop } from "@/components/layout/BackToTop";
@@ -73,7 +74,15 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
       <BackToTop />
 
       <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-1 text-xs text-ink/50 sm:flex-row sm:justify-between">
-        <p>© {new Date().getFullYear()} NSU Games &amp; Sports Club, North South University</p>
+        <div>
+          <p>© {new Date().getFullYear()} NSU Games &amp; Sports Club, North South University</p>
+          <p className="mt-0.5">
+            Built and maintained by the NSU SC panel ·{" "}
+            <span lang="bn" className={`${banglaFont.variable} [font-family:var(--font-bangla),sans-serif]`}>
+              খেলা হবে, NSU তে
+            </span>
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <a href={`mailto:${email}`} className="tap-target self-start transition-colors hover:text-hi">
             {email}

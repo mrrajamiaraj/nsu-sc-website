@@ -79,7 +79,7 @@ function buildMailto(to: string, v: Values) {
     v.squad && `Squad: ${v.squad}`,
     v.phone.trim() && `Phone: ${v.phone.trim()}`,
   ].filter(Boolean);
-  const body = `${v.message.trim()}\n\n—\n${details.join("\n")}\nSent from the NSU SC website contact form`;
+  const body = `${v.message.trim()}\n\n----\n${details.join("\n")}\nSent from the NSU SC website contact form`;
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 

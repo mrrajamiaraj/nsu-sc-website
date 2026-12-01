@@ -25,7 +25,7 @@ const homeBody = Inter({
 
 const SITE_NAME = "NSU Games & Sports Club";
 const SITE_DESCRIPTION =
-  "The official home of the NSU Games & Sports Club at North South University — events, teams, and members.";
+  "The NSU Games & Sports Club: fixtures, results, squads and the people who run them.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

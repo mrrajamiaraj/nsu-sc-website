@@ -86,7 +86,7 @@ export function TrialsBand({ groups, club, initial }: { groups: SportGroup[]; cl
           </div>
           {squad && (
             <p className="mt-3 text-[13px] text-ink/60" aria-live="polite">
-              Asking about: {group?.name} — {GENDER_LABEL[squad.gender]}
+              Asking about: {group?.name} · {GENDER_LABEL[squad.gender]}
             </p>
           )}
 

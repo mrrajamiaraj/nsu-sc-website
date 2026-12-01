@@ -207,7 +207,7 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
                 {labelOf.get(p.panel)}
               </span>
               <span role="cell" className="hidden truncate text-[14px] text-ink/70 md:block">
-                {p.now ? <Highlight text={p.now} q={q} /> : <span className="text-ink/30">—</span>}
+                {p.now ? <Highlight text={p.now} q={q} /> : null}
               </span>
               <span role="cell" className="relative z-10 flex items-center justify-end gap-1">
                 {p.facebook && (

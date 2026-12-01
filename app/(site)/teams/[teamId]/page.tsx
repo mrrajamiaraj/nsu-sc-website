@@ -43,7 +43,7 @@ async function findTeam(param: string) {
 function names(team: Team) {
   const { sport, gender } = teamSport(team);
   const side = gender ? GENDER_LABEL[gender] : "Squad";
-  return { sport, gender, side, title: `NSU ${sport}${gender ? ` — ${side}'s squad` : ""}` };
+  return { sport, gender, side, title: `NSU ${sport}${gender ? ` · ${side}'s squad` : ""}` };
 }
 
 export async function generateMetadata({ params }: { params: { teamId: string } }): Promise<Metadata> {
@@ -130,7 +130,7 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
             {sheet.players.length > 0 || sheet.staff.length > 0 ? (
               <TeamSheet sport={slugify(sport)} groups={sheet.groups} officials={sheet.staff} cards={cards} />
             ) : null}
-            <ProfileDrawer squadLabel={`${sport} — ${side}`} honours={honours} />
+            <ProfileDrawer squadLabel={`${sport} · ${side}`} honours={honours} />
           </RosterFromUrl>
           <Reveal>
             <SquadRecord honours={honours} />

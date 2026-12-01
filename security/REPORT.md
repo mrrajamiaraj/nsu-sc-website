@@ -11,7 +11,7 @@ It moves contact details into `contact_details`, adds the admin list (`admins`),
 write admin-only, and moves the login lockout to the server. **Order matters**: the new app code
 needs the migration and the key, so do steps 1–4 before pushing the code.
 
-Status 2026-12-01 (evening): done by Claude: sign-ups off, minimum password length 12, migrations
+Status 2026-12-01 (evening): done: sign-ups off, minimum password length 12, migrations
 0034 + 0035 and RUN-ALL applied to production, the four major-upgrade Dependabot PRs closed,
 `NEXT_PUBLIC_IMAGE_VARIANTS` on Preview. Security Advisor: only "leaked password protection"
 (Pro plan only) is left.
