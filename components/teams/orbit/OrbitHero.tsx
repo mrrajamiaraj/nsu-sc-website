@@ -106,7 +106,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
 
   const choose = (slug: string) => {
     const g = bySlug.get(slug);
-    // No squad yet: the click shows "Squad coming soon".
+    // No squad yet: the click shows "Squad not posted yet".
     if (!g) {
       setActive(slug);
       return;
@@ -189,7 +189,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
                         </>
                       ) : (
                         <>
-                          <span className="mt-1 block text-[13px] text-ink">Squad coming soon</span>
+                          <span className="mt-1 block text-[13px] text-ink">Squad not posted yet</span>
                           <Link href={interestHref(s.name)} className="mt-2 inline-flex min-h-[32px] items-center text-[13px] font-semibold text-accent hover:text-accent-strong">
                             Register interest →
                           </Link>

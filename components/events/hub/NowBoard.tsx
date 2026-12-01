@@ -163,7 +163,7 @@ const toBoard = (e: HubEvent): BoardEvent => ({
   id: e.id,
   name: e.name,
   status: "upcoming",
-  dateLabel: e.start ? new Date(`${e.start}T00:00:00+06:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Dhaka" }).toUpperCase() : "TBA",
+  dateLabel: e.start ? new Date(`${e.start}T00:00:00+06:00`).toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "Asia/Dhaka" }).toUpperCase() : "NO DATE",
   startsAt: e.start ? `${e.start}T00:00:00+06:00` : null,
   venue: e.venue,
   poster: e.poster,

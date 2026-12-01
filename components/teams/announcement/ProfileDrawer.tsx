@@ -202,13 +202,6 @@ export function ProfileDrawer({
                           </div>
                         </dl>
 
-                        {current.group !== "Officials" && (
-                          <div className="mt-6">
-                            <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Stats</h3>
-                            <p className="mt-2 text-[14px] text-ink/60">Stats coming soon.</p>
-                          </div>
-                        )}
-
                         {current.bio && <p className="mt-6 whitespace-pre-line text-[15px] leading-relaxed text-ink/80">{current.bio}</p>}
 
                         {honours.length > 0 && current.group !== "Officials" && (

@@ -139,7 +139,7 @@ function PhotoContent({ squad, group, signup }: { squad: Squad; group: SportGrou
         />
       ) : (
         <CourtLines sport={group.slug}>
-          <p className="-mt-10 text-[13px] font-semibold uppercase tracking-[0.18em] text-ink/55">Squad photo coming soon</p>
+          <p className="-mt-10 text-[13px] font-semibold uppercase tracking-[0.18em] text-ink/55">No squad photo yet</p>
         </CourtLines>
       )}
       {/* Scrim under the title only, so the text reads on any photo. */}

@@ -37,6 +37,11 @@ Status: **fixed** = changed in code · **SQL** = rewritten in `docs/proposals/hu
 | `components/teams/orbit/OrbitHero.tsx:163` | aria "squad coming soon" | "squad not posted yet" | fixed |
 | `components/teams/squad-select/Stage.tsx:184–187` | Coach/manager "TBA" | "Not named yet" | fixed |
 | `lib/matchday.ts:49` | Undated event "TBA" on the split-flap board | "NO DATE" (short enough for the flaps) | fixed |
+| `components/teams/announcement/TeamSheet.tsx` (List view) | "Key stat" column reading "Coming soon" on every row | Column removed: no stats are stored | fixed |
+| `components/teams/announcement/ProfileDrawer.tsx` | "Stats" heading with "Stats coming soon." | Section removed | fixed |
+| `components/teams/orbit/OrbitHero.tsx` | "Squad coming soon" | "Squad not posted yet" | fixed |
+| `components/teams/squad-select/Stage.tsx` | "Squad photo coming soon" | "No squad photo yet" | fixed |
+| `components/events/hub/NowBoard.tsx` | Undated upcoming event "TBA" | "NO DATE" | fixed |
 
 ### Naming
 - "NSUSC" appears only inside real event names ("NSUSC Shuttle Masters", "NSUSC Sports Carnival"). These are the club's own names from the posters, so they stay. Everywhere else the site already uses "NSU Games & Sports Club" / "NSU SC".

@@ -134,7 +134,7 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
   };
   return (
     <div className="no-scrollbar overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-left">
+      <table className="w-full min-w-[440px] border-collapse text-left">
         <caption className="sr-only">Players. Column headers sort the list.</caption>
         <thead>
           <tr className="border-b border-hi/15">
@@ -144,9 +144,6 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
             {head("name", "Name")}
             {head("role", "Role")}
             {head("number", "No.")}
-            <th scope="col" className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/55">
-              Key stat
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -167,7 +164,6 @@ function RosterTable({ players, query }: { players: SheetPerson[]; query: string
                 </th>
                 <td className="px-3 py-2 text-[14px] text-ink/75">{p.role ?? ""}</td>
                 <td className="px-3 py-2 font-mono text-[14px] tabular-nums text-ink/75">{p.number ?? ""}</td>
-                <td className="px-3 py-2 text-[14px] text-ink/45">Coming soon</td>
               </tr>
             );
           })}
