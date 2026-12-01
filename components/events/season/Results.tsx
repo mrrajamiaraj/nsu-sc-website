@@ -24,7 +24,7 @@ function ShareResult({ e, r, className }: { e: HubEvent; r: ResultRow; className
   return (
     <button type="button" onClick={() => copy(shareText(e, r))} aria-live="polite" className={cn(MONO, "inline-flex min-h-[32px] items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-accent hover:underline", className)}>
       {copied ? <Check aria-hidden className="h-3.5 w-3.5" /> : <Share2 aria-hidden className="h-3.5 w-3.5" />}
-      {copied ? "Copied ✓" : "Share this result"}
+      {copied ? "Copied" : "Share this result"}
     </button>
   );
 }

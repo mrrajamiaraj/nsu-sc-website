@@ -76,7 +76,7 @@ function ShareAction({ e }: { e: HubEvent }) {
     <span className="flex flex-wrap gap-2">
       <button type="button" onClick={share} aria-live="polite" className={BTN_GHOST}>
         {copied ? <Check aria-hidden className="h-4 w-4 text-accent" /> : <Share2 aria-hidden className="h-4 w-4" />}
-        {copied ? "Copied ✓" : "Share"}
+        {copied ? "Copied" : "Share"}
       </button>
       <a href={wa} target="_blank" rel="noopener noreferrer" className={BTN_GHOST}>
         WhatsApp

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, Check, X } from "lucide-react";
 import { DoubleRule, HRule, Kicker, Label, MONO, PrintedPhoto, SPOT, Scribble, Sheet, ThickThin, TurnLink, VRule } from "@/components/blog/paper/Paper";
 import { categoryKey, dateline, newsDate, pageOf, postHref, type GazettePost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
@@ -132,7 +132,14 @@ function Clap({ id, initial }: { id: string; initial: number | null }) {
     <p className={cn(MONO, "text-[11px]")}>
       <button type="button" onClick={send} disabled={sent} aria-pressed={sent} className={cn(SPOT, "font-bold hover:underline disabled:no-underline")}>
         <motion.span key={String(sent)} initial={sent && !reduce ? { scale: 1.3 } : false} animate={{ scale: 1 }} className="inline-block">
-          {sent ? "✓ Congrats sent" : "Send congrats"}
+          {sent ? (
+            <>
+              <Check aria-hidden className="mr-1 inline h-3 w-3 align-[-1px]" strokeWidth={2.5} />
+              Congrats sent
+            </>
+          ) : (
+            "Send congrats"
+          )}
         </motion.span>
       </button>{" "}
       <span aria-live="polite" className="font-normal">
@@ -158,7 +165,14 @@ function ShareLine({ title }: { title: string }) {
       </a>
       <span aria-hidden>·</span>
       <button type="button" onClick={() => copy(url)} aria-live="polite" className={cn(SPOT, "tap-44 uppercase hover:underline")}>
-        {copied ? "Link copied ✓" : "Copy link"}
+        {copied ? (
+          <>
+            Link copied
+            <Check aria-hidden className="ml-1 inline h-3 w-3 align-[-1px]" strokeWidth={2.5} />
+          </>
+        ) : (
+          "Copy link"
+        )}
       </button>
     </p>
   );
