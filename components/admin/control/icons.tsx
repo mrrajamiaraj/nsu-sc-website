@@ -2,6 +2,7 @@ import {
   ArchiveRestore,
   BookOpen,
   CalendarDays,
+  DatabaseBackup,
   ClipboardList,
   GraduationCap,
   Handshake,
@@ -38,4 +39,5 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   logs: ScrollText,
   admins: ShieldCheck,
   bench: ArchiveRestore,
+  backups: DatabaseBackup,
 };

@@ -26,7 +26,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Unit tests (?next=, uploads, links, XSS, private fields)
-        run: node --test security/unit.test.mjs security/control-room.test.mjs
+        run: node --test security/unit.test.mjs security/control-room.test.mjs security/backups.test.mjs
       - name: Every admin action checks for an admin (S-03)
         run: node security/check-admin-guards.mjs
       - name: Database rules (migrations replayed on an in-memory Postgres)

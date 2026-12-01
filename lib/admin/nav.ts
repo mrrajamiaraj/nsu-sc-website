@@ -19,7 +19,8 @@ export type NavIcon =
   | "registration"
   | "logs"
   | "admins"
-  | "bench";
+  | "bench"
+  | "backups";
 
 export interface NavItem {
   href: string;
@@ -72,6 +73,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/admin/dashboard/audit-log", label: "Audit log", icon: "logs", keywords: "history commentary activity" },
       { href: "/admin/dashboard/bench", label: "Bench", icon: "bench", keywords: "deleted restore undo trash bin" },
       { href: "/admin/dashboard/admins", label: "Admins", icon: "admins", keywords: "roles invite users access", roles: SUPER },
+      { href: "/admin/dashboard/backups", label: "Backups", icon: "backups", keywords: "database dump download restore vault", roles: SUPER },
     ],
   },
 ];

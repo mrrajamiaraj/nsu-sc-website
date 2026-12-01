@@ -1,0 +1,155 @@
+name: Database backup
+
+# Weekly encrypted dump of the Supabase database to the private R2 bucket "nsusc-backups".
+# Restore steps: docs/BACKUP-RESTORE.md. The admin's Backups page lists and downloads them.
+#
+# Never upload the dump as an artifact, never print it, never echo a secret. Secrets are masked
+# in the log by GitHub; the passphrase reaches gpg on stdin, not on the command line.
+on:
+  schedule:
+    - cron: "30 20 * * 6" # Saturday 20:30 UTC = Sunday 02:30 Dhaka
+  workflow_dispatch: # "Run now" (also from the admin's Backups page)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      BACKUP_R2_ACCOUNT_ID: ${{ secrets.BACKUP_R2_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2 doesn't take the AWS CLI's default flexible checksums.
+      AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+      AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
+      BUCKET: nsusc-backups
+      # Tables that always have rows; one dropping to 0 since the last backup fails the job.
+      CORE_TABLES: "members panels teams players events achievements blog_posts alumni alumni_class_years site_content sponsors admins"
+    steps:
+      - name: Check the backup secrets
+        id: ready
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE BACKUP_R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Backup skipped::Repository secrets not set:${missing}. See docs/BACKUP-RESTORE.md (Setup)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install the Supabase CLI
+        if: steps.ready.outputs.ok == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+
+      - name: Dump, check, encrypt and upload
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$RUNNER_TEMP/backup"
+          mkdir -p "$work" && cd "$work"
+          trap 'rm -f "$work"/*.sql "$work"/*.tar.gz' EXIT
+
+          endpoint="https://${BACKUP_R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
+          r2() { aws --endpoint-url "$endpoint" --only-show-errors "$@"; }
+          date="$(TZ=Asia/Dhaka date +%F)"
+          month="${date:0:7}"
+          name="nsusc-db-${date}"
+
+          # 1. Dump: structure (RLS, functions, triggers), roles, and the public tables' rows.
+          #    Auth (logins, password hashes, authenticator secrets) is deliberately left out.
+          supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f roles.sql
+          supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy --schema public -f data.sql
+
+          for f in schema.sql roles.sql data.sql; do
+            [ -s "$f" ] || { echo "::error::$f is empty"; exit 1; }
+          done
+          grep -q '^CREATE TABLE' schema.sql || { echo "::error::schema.sql has no tables"; exit 1; }
+          grep -q '^COPY ' data.sql || { echo "::error::data.sql has no table data"; exit 1; }
+
+          # 2. Manifest: row counts per public table (counts only, no data), commit and date.
+          counts="$(psql "$SUPABASE_DB_URL" -X -A -t -v ON_ERROR_STOP=1 -c "
+            select coalesce(json_object_agg(table_name,
+              (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from public.%I', table_name), false, true, '')))[1]::text::bigint
+              order by table_name), '{}'::json)
+            from information_schema.tables
+            where table_schema = 'public' and table_type = 'BASE TABLE'")"
+          jq -n \
+            --arg date "$date" \
+            --arg created "$(date -u +%FT%TZ)" \
+            --arg commit "$GITHUB_SHA" \
+            --argjson tables "$counts" \
+            --argjson schema "$(stat -c%s schema.sql)" \
+            --argjson roles "$(stat -c%s roles.sql)" \
+            --argjson data "$(stat -c%s data.sql)" \
+            '{date: $date, created_at: $created, commit: $commit, tables: $tables,
+              total_rows: ([$tables[]] | add // 0),
+              files: {"schema.sql": $schema, "roles.sql": $roles, "data.sql": $data}}' > manifest.json
+          [ "$(jq '.tables | length' manifest.json)" -gt 0 ] || { echo "::error::No tables counted"; exit 1; }
+
+          # 3. Health check against the last backup: a core table that had rows must still have them.
+          prev_key="$(r2 s3api list-objects-v2 --bucket "$BUCKET" --prefix weekly/manifest- --query 'sort_by(Contents, &Key)[-1].Key' --output text 2>/dev/null || true)"
+          if [ -n "$prev_key" ] && [ "$prev_key" != "None" ]; then
+            r2 s3 cp "s3://$BUCKET/$prev_key" previous.json
+            for t in $CORE_TABLES; do
+              before="$(jq -r --arg t "$t" '.tables[$t] // 0' previous.json)"
+              now="$(jq -r --arg t "$t" '.tables[$t] // 0' manifest.json)"
+              if [ "$before" -gt 0 ] && [ "$now" -eq 0 ]; then
+                echo "::error::Table $t had $before rows in the last backup and has 0 now. Not uploading."
+                exit 1
+              fi
+            done
+          fi
+
+          # 4. Bundle and encrypt (AES-256), then delete everything unencrypted.
+          tar czf "${name}.tar.gz" schema.sql roles.sql data.sql manifest.json
+          gpg --batch --yes --quiet --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output "${name}.tar.gz.gpg" "${name}.tar.gz" <<< "$BACKUP_PASSPHRASE"
+          rm -f schema.sql roles.sql data.sql "${name}.tar.gz"
+          [ -s "${name}.tar.gz.gpg" ] || { echo "::error::Encryption produced no file"; exit 1; }
+
+          # 5. Upload: this week's copy, plus the month's copy if the month has none yet (normally
+          #    the first Sunday; a failed first Sunday is covered by the next run).
+          r2 s3 cp "${name}.tar.gz.gpg" "s3://$BUCKET/weekly/${name}.tar.gz.gpg"
+          r2 s3 cp manifest.json "s3://$BUCKET/weekly/manifest-${date}.json" --content-type application/json
+          if ! r2 s3api head-object --bucket "$BUCKET" --key "monthly/nsusc-db-${month}.tar.gz.gpg" > /dev/null 2>&1; then
+            r2 s3 cp "s3://$BUCKET/weekly/${name}.tar.gz.gpg" "s3://$BUCKET/monthly/nsusc-db-${month}.tar.gz.gpg"
+            r2 s3 cp manifest.json "s3://$BUCKET/monthly/manifest-${month}.json" --content-type application/json
+            echo "Stored as this month's backup too."
+          fi
+          r2 s3api head-object --bucket "$BUCKET" --key "weekly/${name}.tar.gz.gpg" > /dev/null
+          echo "Uploaded ${name}.tar.gz.gpg ($(stat -c%s "${name}.tar.gz.gpg") bytes, $(jq .total_rows manifest.json) rows in $(jq '.tables | length' manifest.json) tables)."
+
+          # 6. Retention: the last 8 weekly and 12 monthly backups (and their manifests).
+          prune() {
+            local prefix="$1" keep="$2" keys count k stamp
+            keys="$(r2 s3api list-objects-v2 --bucket "$BUCKET" --prefix "${prefix}/nsusc-db-" --query 'Contents[].Key' --output text | tr '\t' '\n' | grep -v '^None$' | sort || true)"
+            count="$(printf '%s\n' "$keys" | grep -c . || true)"
+            if [ "$count" -gt "$keep" ]; then
+              printf '%s\n' "$keys" | head -n "$((count - keep))" | while read -r k; do
+                stamp="${k#"${prefix}"/nsusc-db-}"
+                stamp="${stamp%.tar.gz.gpg}"
+                r2 s3 rm "s3://$BUCKET/$k"
+                r2 s3 rm "s3://$BUCKET/${prefix}/manifest-${stamp}.json" || true
+                echo "Removed $k"
+              done
+            fi
+          }
+          prune weekly 8
+          prune monthly 12

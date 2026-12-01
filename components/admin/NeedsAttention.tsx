@@ -3,8 +3,11 @@ import { AlertTriangle, CheckCircle2, ChevronRight, XCircle } from "lucide-react
 import { createClient } from "@/lib/supabase/server";
 import { mapBlogPostRow, mapEventRow, mapRegistrationRow, mapTeamRow } from "@/lib/mappers";
 import { todayInDhaka } from "@/lib/events";
+import { adminProfile } from "@/lib/admin/guard";
+import { backupsConfigured } from "@/lib/backups";
 import {
   type AttentionCheck,
+  checkBackupDownload,
   checkEmptyBlogPosts,
   checkEmptySquads,
   checkMissingBanner,
@@ -23,17 +26,31 @@ const VISIBLE_ITEMS = 5;
 async function loadChecks(): Promise<AttentionCheck[]> {
   const supabase = await createClient();
   const today = todayInDhaka();
-  const [registration, posts, events, teams, players] = await Promise.all([
+  const [registration, posts, events, teams, players, me] = await Promise.all([
     supabase.from("registration_settings").select("*").eq("id", 1).maybeSingle(),
     supabase.from("blog_posts").select("*").order("date", { ascending: false }),
     supabase.from("events").select("*").order("date", { ascending: false }),
     supabase.from("teams").select("*").order("name"),
     supabase.from("players").select("team_id"),
+    adminProfile(supabase),
   ]);
+  // The monthly "take a backup offline" reminder, for the super admins who can download one.
+  const backup = me?.role === "super_admin" ? await supabase.from("audit_log").select("created_at").eq("action", "BACKUP_DOWNLOADED").order("created_at", { ascending: false }).limit(1).maybeSingle() : null;
 
   const eventList = events.error ? [] : (events.data ?? []).map(mapEventRow);
 
   return [
+    ...(backup
+      ? [
+          {
+            id: "backup",
+            title: "Offline backup",
+            hint: "Download this month's backup and keep it offline (a USB drive or another account), in case the hosted copies are ever lost.",
+            failed: Boolean(backup.error),
+            items: backup.error ? [] : checkBackupDownload(backupsConfigured(), (backup.data?.created_at as string | undefined) ?? null, new Date()),
+          },
+        ]
+      : []),
     {
       id: "registration",
       title: "Sign-up form link",
@@ -72,7 +89,7 @@ async function loadChecks(): Promise<AttentionCheck[]> {
     {
       id: "squads",
       title: "Squads with no players",
-      hint: "Add the roster when the squad is announced. Until then the public page says it's coming soon.",
+      hint: "Add the roster when the squad is announced. Until then the public page says it's not posted yet.",
       failed: Boolean(teams.error || players.error),
       items:
         teams.error || players.error

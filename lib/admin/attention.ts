@@ -122,9 +122,31 @@ export function checkEmptySquads(teams: Pick<Team, "id" | "name">[], teamIdsWith
     .map((team) => ({
       id: team.id,
       label: team.name,
-      detail: "No players listed; the public page says the roster is coming soon.",
+      detail: "No players listed; the public page says the roster is not posted yet.",
       href: `/admin/dashboard/teams/${team.id}/edit`,
     }));
+}
+
+/** Days a downloaded backup stays "fresh" before the Fitness check asks for another. */
+export const BACKUP_DOWNLOAD_DAYS = 30;
+
+/**
+ * Monthly reminder to take a backup offline. `configured`: the Backups page can reach the bucket.
+ * `lastDownload`: ISO time of the last "Backup downloaded" audit entry, or null.
+ */
+export function checkBackupDownload(configured: boolean, lastDownload: string | null, now: Date): AttentionItem[] {
+  const href = "/admin/dashboard/backups";
+  if (!configured) return [{ id: "backup-setup", label: "Backups aren't set up yet", detail: "Follow the Setup steps in docs/BACKUP-RESTORE.md.", href }];
+  const days = lastDownload ? Math.floor((now.getTime() - Date.parse(lastDownload)) / 86400000) : null;
+  if (days !== null && days <= BACKUP_DOWNLOAD_DAYS) return [];
+  return [
+    {
+      id: "backup-download",
+      label: "Download this month's backup and keep it offline",
+      detail: days === null ? "No backup has been downloaded yet." : `Last downloaded ${days} days ago.`,
+      href,
+    },
+  ];
 }
 
 export function needsAttentionCount(checks: AttentionCheck[]): number {

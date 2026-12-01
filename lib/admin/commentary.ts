@@ -43,6 +43,8 @@ const VERB: Array<[RegExp, string, CommentaryLine["tone"]]> = [
   [/^MFA_ENROLLED$/, "set up two-step sign-in", "login"],
   [/^MFA_VERIFIED$/, "passed two-step sign-in", "login"],
   [/^PASSWORD_RESET$/, "reset their password", "login"],
+  [/^BACKUP_DOWNLOADED$/, "downloaded a database backup", "other"],
+  [/^BACKUP_STARTED$/, "started a database backup", "other"],
   [/^(CREATE|ADD)/, "added", "create"],
   [/^(DELETE|REMOVE)/, "removed", "delete"],
   [/^REORDER/, "reordered", "update"],
