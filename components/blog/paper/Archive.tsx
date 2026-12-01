@@ -41,7 +41,8 @@ function snippet(p: GazettePost, q: string): string | null {
   return `${start > 0 ? "…" : ""}${para.slice(start, at + needle.length + 80).trim()}…`;
 }
 
-function Story({ post, index, q }: { post: GazettePost; index: number; q: string }) {
+/** One story on an archive sheet (the admin's live card shows it on its own). */
+export function Story({ post, index, q }: { post: GazettePost; index: number; q: string }) {
   const extra = snippet(post, q);
   return (
     <article className="group mb-6 flow-root break-inside-avoid border-b border-[#0b2524]/25 pb-6">

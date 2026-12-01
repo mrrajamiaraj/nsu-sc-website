@@ -1,55 +1,104 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Plus, Pencil } from "lucide-react";
+import { ExternalLink, Newspaper, Pencil, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapBlogPostRow } from "@/lib/mappers";
-import { Table, TableHead, TableBody, TableRow, TableCell, EmptyState } from "@/components/admin/Table";
+import { hasVisibleContent } from "@/lib/sanitize";
+import { dateline, postSlug } from "@/lib/blog";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
-import { Button } from "@/components/ui/Button";
-import { formatDate } from "@/lib/format";
+import { AdminButton, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame } from "@/components/admin/ui/Backstage";
+import { cn } from "@/lib/utils";
 import { deleteBlogPost } from "./actions";
 
+// "The newsroom": every story, newest first (the order the Gazette prints them). A story
+// without a body isn't printed, so it's flagged here.
 export default async function AdminBlogPage() {
   const supabase = await createClient();
   const { data: rows } = await supabase.from("blog_posts").select("*").order("date", { ascending: false });
-  const posts = (rows ?? []).map(mapBlogPostRow);
+  const posts = (rows ?? []).map(mapBlogPostRow).map((post) => ({ post, printed: hasVisibleContent(post.content) }));
+  const year = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }).slice(0, 4);
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-hi">Blog</h1>
-        <Button href="/admin/dashboard/blog/new" size="sm">
-          <Plus className="h-4 w-4" />
-          Add Post
-        </Button>
+    <div className="space-y-8">
+      <div>
+        <PageHeader
+          eyebrow="Backstage / Newsroom / Gazette"
+          title="The"
+          outline="Newsroom"
+          subline="Every Gazette story, newest first, as the paper prints them. The newest one leads the front page."
+          actions={
+            <>
+              <AdminButton href="/blog" variant="secondary" icon={ExternalLink}>
+                View the Gazette
+              </AdminButton>
+              <AdminButton href="/admin/dashboard/blog/new" icon={Plus}>
+                New story
+              </AdminButton>
+            </>
+          }
+        />
+        {posts.length > 0 && (
+          <StatStrip
+            stats={[
+              { label: "Stories", value: posts.length },
+              { label: `Filed in ${year}`, value: posts.filter(({ post }) => post.date.startsWith(year)).length },
+              { label: "No cover photo", value: posts.filter(({ post }) => !post.coverImage).length, tone: "warn" },
+              { label: "Not printed", value: posts.filter(({ printed }) => !printed).length, tone: "warn" },
+            ]}
+          />
+        )}
       </div>
 
-      <div className="mt-6">
-        <Table>
-          <TableHead columns={["Title", "Category", "Date", "Author", "Actions"]} />
-          <TableBody>
-            {posts.map((post) => (
-              <TableRow key={post.id}>
-                <TableCell>{post.title}</TableCell>
-                <TableCell>{post.category}</TableCell>
-                <TableCell>{formatDate(post.date)}</TableCell>
-                <TableCell>{post.author}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/admin/dashboard/blog/${post.id}/edit`}
-                      className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Link>
-                    <ConfirmDeleteButton action={deleteBlogPost.bind(null, post.id)} itemLabel={post.title} />
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        {!posts.length && <EmptyState message="No blog posts yet." />}
-      </div>
+      {posts.length === 0 ? (
+        <EmptyState
+          icon={Newspaper}
+          sentence="No stories yet. File the first one and it leads the front page."
+          action={
+            <AdminButton href="/admin/dashboard/blog/new" icon={Plus}>
+              New story
+            </AdminButton>
+          }
+        />
+      ) : (
+        <ul className="space-y-3">
+          {posts.map(({ post, printed }, i) => (
+            <li
+              key={post.id}
+              className={cn(
+                "flex flex-wrap items-center gap-4 rounded-[14px] border bg-surface p-4 shadow-[inset_0_1px_0_rgb(var(--c-hi)/0.05)] sm:flex-nowrap",
+                i === 0 && printed ? "border-accent/50" : "border-hi/[0.08]",
+                editFrame,
+              )}
+            >
+              <span className="relative hidden aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[10px] bg-surface-2 sm:block">
+                {post.coverImage ? (
+                  <Image src={post.coverImage} alt="" fill sizes="96px" className="object-cover grayscale-[35%]" />
+                ) : (
+                  <Newspaper aria-hidden className="absolute inset-0 m-auto h-5 w-5 text-ink/35" />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  {!printed ? <StatusChip status="warning">Not printed</StatusChip> : i === 0 ? <StatusChip status="live">Front page</StatusChip> : null}
+                  <MetaLine items={[post.category, post.sport, dateline(post.date)]} />
+                </div>
+                <p className="mt-1.5 text-[17px] font-semibold leading-snug text-hi [text-wrap:balance]">{post.title}</p>
+                <MetaLine className="mt-1 truncate" items={[`By ${post.author}`, `/blog/${postSlug(post)}`]} />
+              </div>
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                <Link
+                  href={`/admin/dashboard/blog/${post.id}/edit`}
+                  aria-label={`Edit ${post.title}`}
+                  className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-hi/15 text-ink/75 transition hover:border-accent hover:text-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Link>
+                <ConfirmDeleteButton action={deleteBlogPost.bind(null, post.id)} itemLabel={post.title} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

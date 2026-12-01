@@ -9,14 +9,18 @@ import { Bold, Italic, List, ListOrdered, Heading2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { newsFont } from "@/lib/fonts";
 
-export function RichTextEditor({ name, defaultValue }: { name: string; defaultValue?: string }) {
+export function RichTextEditor({ name, defaultValue, onChange }: { name: string; defaultValue?: string; /** Called with the HTML after each edit. */ onChange?: (html: string) => void }) {
   const [html, setHtml] = useState(defaultValue ?? "");
 
   const editor = useEditor({
     extensions: [StarterKit, ImageExt, LinkExt.configure({ openOnClick: false })],
     content: defaultValue || "",
     immediatelyRender: false,
-    onUpdate: ({ editor }) => setHtml(editor.getHTML()),
+    onUpdate: ({ editor }) => {
+      const next = editor.getHTML();
+      setHtml(next);
+      onChange?.(next);
+    },
   });
 
   if (!editor) return null;
