@@ -12,6 +12,8 @@ import { Select } from "@/components/admin/Select";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { OFFICIAL_ROLES, type OfficialRole } from "@/lib/types";
+import { EmptyState } from "@/components/admin/ui/Backstage";
+import { FIELD } from "@/components/admin/ui/field";
 import { cn } from "@/lib/utils";
 
 export type EditorOfficial = { id: string; memberId: string | null; name: string; photo: string | null; role: OfficialRole; member: boolean; detail: string | null };
@@ -21,7 +23,7 @@ type Result = { error?: string; success?: boolean };
 
 function Thumb({ photo, name, size = 40 }: { photo: string | null; name: string; size?: number }) {
   return (
-    <span className="relative block shrink-0 overflow-hidden rounded-full bg-hi/10" style={{ width: size, height: size }}>
+    <span className="relative block shrink-0 overflow-hidden rounded-full bg-surface-2" style={{ width: size, height: size }}>
       {photo ? (
         <Image src={photo} alt="" fill sizes={`${size * 3}px`} className="object-cover" style={{ objectPosition: "50% 20%" }} />
       ) : (
@@ -84,8 +86,8 @@ export function OfficialsEditor({
               <div className="flex min-w-0 items-center gap-3">
                 <Thumb photo={o.photo} name={o.name} />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-hi">{o.name}</p>
-                  <p className="text-xs text-ink/50">{o.member ? (o.detail ?? "Club member") : "Not a club member"}</p>
+                  <p className="truncate text-[15px] font-semibold text-hi">{o.name}</p>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink/50">{o.member ? (o.detail ?? "Club member") : "Not a club member"}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -98,10 +100,10 @@ export function OfficialsEditor({
                     name="role"
                     defaultValue={o.role}
                     onChange={(e) => e.currentTarget.form?.requestSubmit()}
-                    className="rounded-full border border-hi/15 bg-hi/5 px-3 py-2 text-xs text-hi"
+                    className={cn(FIELD, "h-9 w-auto pr-8 text-[13px]")}
                   >
                     {OFFICIAL_ROLES.map((r) => (
-                      <option key={r} value={r} className="bg-slate-900">
+                      <option key={r} value={r}>
                         {r}
                       </option>
                     ))}
@@ -113,17 +115,17 @@ export function OfficialsEditor({
           )}
         />
       ) : (
-        <p className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-6 text-center text-sm text-ink/50">No officials yet.</p>
+        <EmptyState icon={UserRound} sentence="No officials yet. Add the team manager, coach and in-charges below." />
       )}
 
-      <form ref={form} action={formAction} className="space-y-4 rounded-2xl border border-hi/10 bg-hi/[0.03] p-4">
-        <p className="text-sm font-semibold text-hi">Add an official</p>
+      <form ref={form} action={formAction} className="space-y-4 rounded-[14px] border border-dashed border-hi/20 p-5">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/55">Add an official</p>
 
         {!outsider ? (
           <FormField label="Member" htmlFor="official-search" hint="Their name and photo come from Admin > Members, so a new photo there shows here too.">
             <input type="hidden" name="memberId" value={picked?.id ?? ""} />
             {picked ? (
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-accent/40 bg-hi/5 px-3 py-2">
+              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-accent/40 bg-deep px-3 py-2">
                 <span className="flex items-center gap-3">
                   <Thumb photo={picked.photo} name={picked.name} />
                   <span>
@@ -131,7 +133,7 @@ export function OfficialsEditor({
                     {picked.designation && <span className="block text-xs text-ink/50">{picked.designation}</span>}
                   </span>
                 </span>
-                <button type="button" onClick={() => setPicked(null)} className="text-xs font-semibold text-ink/75 hover:text-hi">
+                <button type="button" onClick={() => setPicked(null)} className="min-h-[32px] text-[13px] font-semibold text-accent hover:underline">
                   Change
                 </button>
               </div>
@@ -150,7 +152,7 @@ export function OfficialsEditor({
                         aria-selected={false}
                         disabled={taken.has(m.id)}
                         onClick={() => setPicked(m)}
-                        className={cn("flex w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-hi/10 disabled:cursor-not-allowed disabled:opacity-40")}
+                        className={cn("flex w-full items-center gap-3 rounded-[10px] px-2 py-1.5 text-left hover:bg-hi/[0.06] disabled:cursor-not-allowed disabled:opacity-40")}
                       >
                         <Thumb photo={m.photo} name={m.name} size={36} />
                         <span className="min-w-0 flex-1">
@@ -180,21 +182,21 @@ export function OfficialsEditor({
         )}
 
         <label className="flex items-center gap-2 text-sm text-ink/75">
-          <input type="checkbox" name="outsider" checked={outsider} onChange={(e) => setOutsider(e.target.checked)} className="h-4 w-4 rounded" />
+          <input type="checkbox" name="outsider" checked={outsider} onChange={(e) => setOutsider(e.target.checked)} className="h-4 w-4 accent-[#3fcfca]" />
           Not a club member (e.g. an outside coach)
         </label>
 
         <FormField label="Role" htmlFor="official-role">
           <Select id="official-role" name="role" defaultValue="Team In-Charge">
             {OFFICIAL_ROLES.map((r) => (
-              <option key={r} value={r} className="bg-slate-900">
+              <option key={r} value={r}>
                 {r}
               </option>
             ))}
           </Select>
         </FormField>
 
-        {state.error && <p className="text-sm text-red-400">{state.error}</p>}
+        {state.error && <p role="alert" className="text-[13px] text-[#F87171] [[data-theme=light]_&]:text-[#B91C1C]">{state.error}</p>}
         <SubmitButton pendingLabel="Adding…">Add official</SubmitButton>
       </form>
     </div>

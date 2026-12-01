@@ -5,12 +5,12 @@
  */
 export function ShowContactToggle({ defaultChecked, what }: { defaultChecked: boolean; what: string }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-hi/15 bg-hi/5 px-4 py-3 text-sm text-ink/85">
-      <input type="checkbox" name="showContactPublicly" defaultChecked={defaultChecked} className="mt-0.5 h-4 w-4 accent-blue-500" />
+    <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border border-hi/10 px-4 py-3">
+      <input type="checkbox" name="showContactPublicly" defaultChecked={defaultChecked} className="mt-0.5 h-4 w-4 shrink-0 accent-[#3fcfca]" />
       <span>
-        Show contact publicly
-        <span className="mt-0.5 block text-xs text-ink/60">
-          Off by default. When it&rsquo;s off, {what} are visible to admins only. Turn it on only with the person&rsquo;s permission.
+        <span className="block text-[13px] font-semibold text-ink/85">Show contact publicly</span>
+        <span className="mt-0.5 block text-[12px] leading-snug text-ink/55">
+          Off by default. While it&rsquo;s off, {what} are visible to admins only. Turn it on only with the person&rsquo;s permission.
         </span>
       </span>
     </label>

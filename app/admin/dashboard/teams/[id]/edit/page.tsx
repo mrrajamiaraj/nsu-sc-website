@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ExternalLink, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapTeamRow, mapPlayerRow } from "@/lib/mappers";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { AdminButton, Card, MetaLine, PageHeader, shortId } from "@/components/admin/ui/Backstage";
+import { parsePosition } from "@/lib/team-sheet";
+import { teamSlug } from "@/lib/squads";
 import { TeamForm } from "@/components/admin/teams/TeamForm";
 import { PlayerList } from "@/components/admin/teams/PlayerList";
 import { OfficialsEditor, type EditorOfficial } from "@/components/admin/teams/OfficialsEditor";
@@ -42,56 +43,57 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
     };
   });
 
+  const squadSize = players.filter((p) => !parsePosition(p.position).staff).length;
+
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-hi">Edit Team</h1>
-        <GlassCard className="mt-6">
-          <TeamForm team={team} action={updateTeam.bind(null, id)} />
-        </GlassCard>
+        <PageHeader
+          eyebrow={`Backstage / Squads / Teams / ${team.name}`}
+          title="Edit"
+          outline={team.name}
+          actions={
+            <AdminButton href={`/teams/${teamSlug(team)}`} variant="secondary" size="sm" icon={ExternalLink}>
+              View on site
+            </AdminButton>
+          }
+        />
+        <MetaLine className="mt-3" items={[`ID ${shortId(team.id)}`, `${squadSize} player${squadSize === 1 ? "" : "s"}`, `${officials.length} official${officials.length === 1 ? "" : "s"}`]} />
       </div>
 
-      <div>
-        <h2 className="text-xl font-bold text-hi">Officials</h2>
-        <p className="mt-1 text-sm text-ink/60">Team Manager, Coach and Team In-Charges, shown above the players on the team page. Drag to set the order.</p>
-        <div className="mt-4">
-          {officialsMissing ? (
-            <p className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-4 text-sm text-amber-200">
-              Officials are managed here once docs/proposals/RUN-ALL.sql has been run in Supabase. Until then, tick &ldquo;Team Manager of&rdquo; / &ldquo;Team In-charge of&rdquo; on each member in Admin &gt; Members.
-            </p>
-          ) : (
-            <OfficialsEditor
-              officials={officials}
-              members={(memberRows ?? []).map((m) => ({ id: m.id as string, name: m.name as string, photo: (m.photo as string | null) ?? null, designation: (m.designation as string | null) ?? null }))}
-              onAdd={addOfficial.bind(null, id)}
-              onRole={setOfficialRole.bind(null, id)}
-              onReorder={reorderOfficials.bind(null, id)}
-              onRemove={removeOfficial.bind(null, id)}
-            />
-          )}
-        </div>
-      </div>
+      <TeamForm team={team} players={squadSize} action={updateTeam.bind(null, id)} />
 
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-hi">Players</h2>
-          <Link
-            href={`/admin/dashboard/teams/${id}/players/new`}
-            className="flex items-center gap-2 rounded-full border border-hi/15 bg-hi/5 px-4 py-2 text-sm text-ink/75 hover:bg-hi/10"
-          >
-            <Plus className="h-4 w-4" />
-            Add Player
-          </Link>
-        </div>
-        <div className="mt-4">
-          <PlayerList
-            teamId={id}
-            players={players}
-            onReorder={reorderPlayers.bind(null, id)}
-            onDelete={deletePlayer.bind(null, id)}
+      <Card number="03" label={`Officials · ${officials.length}`} title="Manager, coach and in-charges">
+        <p className="-mt-2 mb-5 text-[14px] text-ink/65">Shown above the players on the team page. Drag to set the order.</p>
+        {officialsMissing ? (
+          <p className="rounded-[10px] border border-[#FBBF24]/40 p-4 text-[13px] text-[#FBBF24] [[data-theme=light]_&]:text-[#B45309]">
+            Officials are managed here once docs/proposals/RUN-ALL.sql has been run in Supabase. Until then, tick &ldquo;Team Manager of&rdquo; / &ldquo;Team In-charge of&rdquo; on each member in Admin &gt; Members.
+          </p>
+        ) : (
+          <OfficialsEditor
+            officials={officials}
+            members={(memberRows ?? []).map((m) => ({ id: m.id as string, name: m.name as string, photo: (m.photo as string | null) ?? null, designation: (m.designation as string | null) ?? null }))}
+            onAdd={addOfficial.bind(null, id)}
+            onRole={setOfficialRole.bind(null, id)}
+            onReorder={reorderOfficials.bind(null, id)}
+            onRemove={removeOfficial.bind(null, id)}
           />
-        </div>
-      </div>
+        )}
+      </Card>
+
+      <Card
+        number="04"
+        label={`Players · ${players.length}`}
+        title="The squad"
+        actions={
+          <AdminButton href={`/admin/dashboard/teams/${id}/players/new`} size="sm" icon={Plus}>
+            New player
+          </AdminButton>
+        }
+      >
+        <p className="-mt-2 mb-5 text-[14px] text-ink/65">Drag to set the order on the team sheet.</p>
+        <PlayerList teamId={id} players={players} onReorder={reorderPlayers.bind(null, id)} onDelete={deletePlayer.bind(null, id)} />
+      </Card>
       <RevisionHistory table="teams" id={id} />
     </div>
   );

@@ -1,14 +1,17 @@
-import { GlassCard } from "@/components/ui/GlassCard";
+import { PageHeader } from "@/components/admin/ui/Backstage";
 import { TeamForm } from "@/components/admin/teams/TeamForm";
 import { createTeam } from "../actions";
 
 export default function NewTeamPage() {
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-hi">Add Team</h1>
-      <GlassCard className="mt-6">
-        <TeamForm action={createTeam} />
-      </GlassCard>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Backstage / Squads / Teams / New"
+        title="New"
+        outline="Squad"
+        subline="Add officials and players from the edit page once the squad is saved."
+      />
+      <TeamForm action={createTeam} />
     </div>
   );
 }

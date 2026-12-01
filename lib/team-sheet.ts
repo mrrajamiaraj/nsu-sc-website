@@ -166,7 +166,7 @@ function linksOf(person: { facebook?: string | null }): SheetLink[] {
 }
 
 // Club write-ups like "NSU MAIN CRICKET TEAM PLAYER" or "." say nothing about the player.
-const usefulBio = (bio: string) => (bio.trim().length >= 30 && !/main\s+.*team\s+(player|manager)/i.test(bio) ? bio.trim() : null);
+export const usefulBio = (bio: string) => (bio.trim().length >= 30 && !/main\s+.*team\s+(player|manager)/i.test(bio) ? bio.trim() : null);
 
 /** Where a role sits among the officials: Team Manager, Coach, Team In-Charge, the rest. */
 export const officialRank = (role: string | null) =>
