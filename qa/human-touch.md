@@ -11,7 +11,7 @@ Status: **fixed** = changed in code · **SQL** = rewritten in `docs/proposals/hu
 | File | Text | Fix | Status |
 |---|---|---|---|
 | `app/layout.tsx:28` | Site description "…North South University — events, teams, and members." | "The NSU Games & Sports Club: fixtures, results, squads and the people who run them." | fixed |
-| `app/(site)/page.tsx:58` | Hero tagline "One club, every sport — compete, connect, and represent NSU." | "One club. Every sport. Play for NSU." | fixed |
+| `app/(site)/page.tsx:58` + `site_content.home_tagline` | Hero tagline "One club, every sport — compete, connect, and represent NSU." | "One club. Every sport. Play for NSU." The live line comes from the admin's Home settings, so the SQL file updates it too | fixed + SQL |
 | `app/(site)/teams/[teamId]/page.tsx:46, 133` | "NSU Football — Men's squad", drawer label | "·" | fixed |
 | `components/teams/squad-select/Stage.tsx:114`, `TrialsBand.tsx:89` | "Football — Men" | "·" | fixed |
 | `components/blog/paper/FrontPage.tsx:270`, `lib/blog-blocks.ts:75` | Dateline "Dhaka — " | "Dhaka: " | fixed |
@@ -24,6 +24,7 @@ Status: **fixed** = changed in code · **SQL** = rewritten in `docs/proposals/hu
 - `lib/trophy.ts:105`: Mridul story "relentless passion, his tactical reading of the game…" → plain facts. **fixed**
 - Database: 9 of 10 achievement stories and titles (e.g. "We are thrilled… prestigious… testament… journey", "A Proud Milestone for NSUSC!") and 24 of 26 event descriptions ("electrifying", "incredible", "unforgettable", emoji, exclamation marks). **SQL**: `docs/proposals/human-touch.sql` rewrites them from facts already in each text (nothing added); each update is guarded by the old text's md5, so anything edited in the admin since is left alone. Tested on a copy of the data: all 36 rows come out clean and a second run changes nothing.
 - One blog post (Mridul's) uses "journey" once. **open:** left to the Gazette editor.
+- Admin-only About fields (`about_mission_text`, `about_vision_text`, `about_core_values`, `about_hero_subtitle`, `about_story_highlights`) still read like marketing ("world-class", "state-of-the-art training facilities", "professional coaching staff", "since 1992"). The public About page no longer shows them. **open:** the panel should confirm or delete these claims; they weren't rewritten because the facts can't be checked from here.
 - Data error found: the Shuttle Masters 2026 description said "2025". The SQL text says 2026.
 
 ### "Coming soon" / "TBA" filler

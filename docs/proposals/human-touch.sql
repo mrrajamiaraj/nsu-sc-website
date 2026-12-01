@@ -305,4 +305,11 @@ update public.events
 set description = $d$NSU Chess & Carrom 2026, organised by the NSU Games & Sports Club: chess and carrom tournaments for NSU students.$d$
 where id = 'a7dfeee3-fdb6-4c20-a2f1-1530aa61fe1d' and md5(description) = '32add9f96eba51bdaa61294a531483c9';
 
+-- ===== Site content: the home page tagline (the hero line under the club name) =====
+-- old:
+--   One club, every sport — compete, connect, and represent NSU.
+update public.site_content
+set content = $t$One club. Every sport. Play for NSU.$t$
+where page_key = 'home_tagline' and md5(content) = '3be8788e95eb4834a9c8345cca31f6c2';
+
 commit;
