@@ -1,26 +1,36 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { Pencil } from "lucide-react";
+import { Pencil, UserRound } from "lucide-react";
 import { SortableList } from "@/components/admin/SortableList";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
+import { Card, EmptyState, MetaLine } from "@/components/admin/ui/Backstage";
+import { normaliseMemberName } from "@/lib/members-sheet";
 import type { Member, MemberTier } from "@/lib/types";
 
 function MemberRow({ member, onDelete }: { member: Member; onDelete: (id: string) => Promise<void> }) {
+  const name = normaliseMemberName(member.name);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p className="text-sm font-semibold text-hi">{member.name}</p>
-        <p className="text-xs text-ink/50">{member.designation}</p>
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-2">
+          {member.photo ? <Image src={member.photo} alt="" fill sizes="40px" className="object-cover object-top" /> : <UserRound aria-hidden className="h-4 w-4 text-ink/40" />}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-[15px] font-semibold text-hi">{name}</p>
+          <MetaLine className="truncate" items={[member.designation, member.sport, member.department]} />
+        </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <Link
           href={`/admin/dashboard/members/${member.id}/edit`}
-          className="rounded-full border border-hi/15 bg-hi/5 p-2 text-ink/75 hover:bg-hi/10"
+          aria-label={`Edit ${name}`}
+          className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-hi/15 text-ink/75 transition hover:border-accent hover:text-accent active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Pencil className="h-4 w-4" />
         </Link>
-        <ConfirmDeleteButton action={onDelete.bind(null, member.id)} itemLabel={member.name} />
+        <ConfirmDeleteButton action={onDelete.bind(null, member.id)} itemLabel={name} />
       </div>
     </div>
   );
@@ -38,21 +48,12 @@ export function MemberTierGroup({
   onDelete: (id: string) => Promise<void>;
 }) {
   return (
-    <div>
-      <h2 className="text-lg font-semibold text-hi">{tier}</h2>
-      <div className="mt-3">
-        {members.length === 0 ? (
-          <p className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-6 text-center text-sm text-ink/50">
-            No {tier} members yet.
-          </p>
-        ) : (
-          <SortableList
-            items={members}
-            onReorder={onReorder}
-            renderItem={(member) => <MemberRow member={member} onDelete={onDelete} />}
-          />
-        )}
-      </div>
-    </div>
+    <Card label={`${tier} · ${members.length}`}>
+      {members.length === 0 ? (
+        <EmptyState icon={UserRound} sentence={`No ${tier.toLowerCase()} members on this panel yet.`} />
+      ) : (
+        <SortableList items={members} onReorder={onReorder} renderItem={(member) => <MemberRow member={member} onDelete={onDelete} />} />
+      )}
+    </Card>
   );
 }

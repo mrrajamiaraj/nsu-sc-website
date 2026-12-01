@@ -3,7 +3,8 @@
 import { useFormState } from "react-dom";
 import { FormField } from "@/components/admin/FormField";
 import { Input } from "@/components/admin/Input";
-import { SubmitButton } from "@/components/admin/SubmitButton";
+import { Card } from "@/components/admin/ui/Backstage";
+import { SaveBar } from "@/components/admin/ui/Editor";
 
 type FormAction = (prevState: { error?: string } | undefined, formData: FormData) => Promise<{ error?: string }>;
 
@@ -11,12 +12,13 @@ export function PanelForm({ action }: { action: FormAction }) {
   const [state, formAction] = useFormState(action, {});
 
   return (
-    <form action={formAction} className="space-y-5">
-      <FormField label="Name" htmlFor="name">
-        <Input id="name" name="name" required placeholder="e.g. Panel 2026-27" />
-      </FormField>
-      {state?.error && <p className="text-sm text-red-400">{state.error}</p>}
-      <SubmitButton>Create Panel</SubmitButton>
+    <form action={formAction} className="max-w-2xl">
+      <Card number="01" label="The panel" frame>
+        <FormField label="Name" htmlFor="name" hint="The term it serves, e.g. Panel 2026-27. It stays hidden until you make it active.">
+          <Input id="name" name="name" required placeholder="e.g. Panel 2026-27" />
+        </FormField>
+      </Card>
+      <SaveBar status="draft" statusLabel="New" cancelHref="/admin/dashboard/members/panels" submitLabel="Add panel" error={state?.error} />
     </form>
   );
 }

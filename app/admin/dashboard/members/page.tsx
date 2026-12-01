@@ -1,81 +1,73 @@
-import Link from "next/link";
-import { Plus, Settings } from "lucide-react";
+import { CalendarRange, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapMemberRow, mapPanelRow } from "@/lib/mappers";
-import { Button } from "@/components/ui/Button";
+import { AdminButton, EmptyState, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
 import { MemberTierGroup } from "@/components/admin/members/MemberTierGroup";
 import { deleteMember, reorderMembers } from "./actions";
 import type { Member, MemberTier } from "@/lib/types";
 
-const TIERS: MemberTier[] = ["Executive", "Sub-Executive", "General", "Faculty Advisor"];
+const TIERS: MemberTier[] = ["Faculty Advisor", "Executive", "Sub-Executive", "General"];
 
+// "The panel album": the active panel's members by tier, in album order (drag to reorder).
 export default async function AdminMembersPage() {
   const supabase = await createClient();
   const { data: panelRow } = await supabase.from("panels").select("*").eq("is_active", true).maybeSingle();
   const activePanel = panelRow ? mapPanelRow(panelRow) : null;
 
-  const membersByTier: Record<MemberTier, Member[]> = {
-    Executive: [],
-    "Sub-Executive": [],
-    General: [],
-    "Faculty Advisor": [],
-  };
-
+  let members: Member[] = [];
   if (activePanel) {
-    const { data: memberRows } = await supabase
-      .from("members")
-      .select("*")
-      .eq("panel_id", activePanel.id)
-      .order("sort_order");
-    const members = (memberRows ?? []).map(mapMemberRow);
-    for (const tier of TIERS) {
-      membersByTier[tier] = members.filter((m) => m.tier === tier);
-    }
+    const { data: memberRows } = await supabase.from("members").select("*").eq("panel_id", activePanel.id).order("sort_order");
+    members = (memberRows ?? []).map(mapMemberRow);
   }
+  const of = (tier: MemberTier) => members.filter((m) => m.tier === tier);
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-hi">Members</h1>
-          <p className="mt-1 text-sm text-ink/60">
-            {activePanel ? `Active panel: ${activePanel.name}` : "No active panel set."}
-          </p>
-        </div>
-        <div className="flex gap-3">
-          <Link
-            href="/admin/dashboard/members/panels"
-            className="flex items-center gap-2 rounded-full border border-hi/15 bg-hi/5 px-4 py-2 text-sm text-ink/75 hover:bg-hi/10"
-          >
-            <Settings className="h-4 w-4" />
-            Manage Panels
-          </Link>
-          {activePanel && (
-            <Button href="/admin/dashboard/members/new" size="sm">
-              <Plus className="h-4 w-4" />
-              Add Member
-            </Button>
-          )}
-        </div>
+    <div className="space-y-8">
+      <div>
+        <PageHeader
+          eyebrow="Backstage / People / Members"
+          title="The"
+          outline="Panel album"
+          subline={activePanel ? `${activePanel.name}. Drag within a tier to set the order on the Members page.` : "No panel is active yet."}
+          actions={
+            <>
+              <AdminButton href="/admin/dashboard/members/panels" variant="secondary" icon={CalendarRange}>
+                Panels
+              </AdminButton>
+              {activePanel && (
+                <AdminButton href="/admin/dashboard/members/new" icon={Plus}>
+                  New member
+                </AdminButton>
+              )}
+            </>
+          }
+        />
+        {activePanel && (
+          <StatStrip
+            stats={[
+              { label: "Members", value: members.length },
+              { label: "Executive", value: of("Executive").length },
+              { label: "Sub-Executive", value: of("Sub-Executive").length },
+              { label: "No bio on the card", value: members.filter((m) => !m.additionalInfo?.trim()).length, tone: "warn" },
+            ]}
+          />
+        )}
       </div>
 
-      {!activePanel && (
-        <p className="mt-8 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-6 text-sm text-amber-300">
-          No panel is currently active. Create and activate a panel under &quot;Manage Panels&quot; before adding
-          members.
-        </p>
-      )}
-
-      {activePanel && (
-        <div className="mt-8 space-y-8">
+      {!activePanel ? (
+        <EmptyState
+          icon={CalendarRange}
+          sentence="No panel is active. Create one and make it active before adding members."
+          action={
+            <AdminButton href="/admin/dashboard/members/panels" icon={CalendarRange}>
+              Go to panels
+            </AdminButton>
+          }
+        />
+      ) : (
+        <div className="grid gap-6 xl:grid-cols-2">
           {TIERS.map((tier) => (
-            <MemberTierGroup
-              key={tier}
-              tier={tier}
-              members={membersByTier[tier]}
-              onReorder={reorderMembers.bind(null, activePanel.id, tier)}
-              onDelete={deleteMember}
-            />
+            <MemberTierGroup key={tier} tier={tier} members={of(tier)} onReorder={reorderMembers.bind(null, activePanel.id, tier)} onDelete={deleteMember} />
           ))}
         </div>
       )}

@@ -1,38 +1,67 @@
-import { Plus } from "lucide-react";
+import { CalendarRange, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapPanelRow } from "@/lib/mappers";
-import { Button } from "@/components/ui/Button";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { AdminButton, EmptyState, MetaLine, PageHeader, StatusChip, ago, editFrame, shortId } from "@/components/admin/ui/Backstage";
 import { ActivatePanelButton } from "@/components/admin/members/ActivatePanelButton";
+import { cn } from "@/lib/utils";
 import { activatePanel } from "../actions";
 
+// "Panels": each term's committee. One is active: that's the panel the Members page shows and
+// new members join.
 export default async function PanelsPage() {
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("panels").select("*").order("created_at", { ascending: false });
+  const [{ data: rows }, { data: memberRows }] = await Promise.all([
+    supabase.from("panels").select("*").order("created_at", { ascending: false }),
+    supabase.from("members").select("panel_id"),
+  ]);
   const panels = (rows ?? []).map(mapPanelRow);
+  const created = new Map((rows ?? []).map((r) => [r.id as string, r.created_at as string | null]));
+  const size = (id: string) => (memberRows ?? []).filter((m) => m.panel_id === id).length;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-hi">Panels</h1>
-        <Button href="/admin/dashboard/members/panels/new" size="sm">
-          <Plus className="h-4 w-4" />
-          Add Panel
-        </Button>
-      </div>
+    <div className="space-y-8">
+      <PageHeader
+        eyebrow="Backstage / People / Panels"
+        title="The"
+        outline="Panels"
+        subline="One panel is active at a time. It's the one the Members page shows and the one new members join."
+        actions={
+          <>
+            <AdminButton href="/admin/dashboard/members" variant="secondary">
+              Members
+            </AdminButton>
+            <AdminButton href="/admin/dashboard/members/panels/new" icon={Plus}>
+              New panel
+            </AdminButton>
+          </>
+        }
+      />
 
-      <div className="mt-6 space-y-3">
-        {panels.map((panel) => (
-          <GlassCard key={panel.id} className="flex items-center justify-between p-4">
-            <div>
-              <p className="font-semibold text-hi">{panel.name}</p>
-              <p className="text-xs text-ink/50">{panel.isActive ? "Active" : "Archived"}</p>
-            </div>
-            {!panel.isActive && <ActivatePanelButton panelId={panel.id} action={activatePanel} />}
-          </GlassCard>
-        ))}
-        {!panels.length && <p className="text-center text-sm text-ink/50">No panels yet.</p>}
-      </div>
+      {panels.length === 0 ? (
+        <EmptyState icon={CalendarRange} sentence="No panels yet. Add the current term's panel to start." />
+      ) : (
+        <ul className="space-y-3">
+          {panels.map((panel) => (
+            <li
+              key={panel.id}
+              className={cn(
+                "group flex flex-wrap items-center justify-between gap-4 rounded-[14px] border bg-surface p-5 shadow-[inset_0_1px_0_rgb(var(--c-hi)/0.05)]",
+                panel.isActive ? "border-accent/50" : "border-hi/[0.08]",
+                editFrame,
+              )}
+            >
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="font-display text-[22px] font-extrabold uppercase leading-none text-hi">{panel.name}</p>
+                  {panel.isActive ? <StatusChip status="live">Active</StatusChip> : <StatusChip status="archived">Past</StatusChip>}
+                </div>
+                <MetaLine className="mt-2" items={[`${size(panel.id)} member${size(panel.id) === 1 ? "" : "s"}`, ago(created.get(panel.id)) && `Created ${ago(created.get(panel.id))}`, `ID ${shortId(panel.id)}`]} />
+              </div>
+              {!panel.isActive && <ActivatePanelButton panelId={panel.id} panelName={panel.name} action={activatePanel} />}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

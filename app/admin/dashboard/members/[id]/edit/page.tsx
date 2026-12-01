@@ -2,7 +2,10 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { mapMemberRow } from "@/lib/mappers";
 import { withContacts } from "@/lib/contacts";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { ExternalLink } from "lucide-react";
+import { AdminButton, MetaLine, PageHeader, shortId } from "@/components/admin/ui/Backstage";
+import { getCutoutFrames, getHeadFrames } from "@/lib/data/cutouts";
+import { normaliseMemberName } from "@/lib/members-sheet";
 import { MemberForm } from "@/components/admin/members/MemberForm";
 import { updateMember } from "../../actions";
 import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
@@ -22,18 +25,34 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
     supabase.from("team_officials").select("team_id").eq("member_id", id),
   ]);
   const teamRows = officials.error ? staffRows : officials.data;
+  // The same frames the Members page uses, so the live card crops the photo the same way.
+  const photos = member.photo ? [member.photo] : [];
+  const [frames, heads] = await Promise.all([getCutoutFrames(photos), getHeadFrames(photos)]);
+  const name = normaliseMemberName(member.name);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-hi">Edit Member</h1>
-      <GlassCard className="mt-6">
-        <MemberForm
-          member={member}
-          action={updateMember.bind(null, id)}
-          teams={teams ?? []}
-          staffTeamIds={(teamRows ?? []).map((staff) => staff.team_id as string)}
+    <div className="space-y-6">
+      <div>
+        <PageHeader
+          eyebrow={`Backstage / People / Members / ${member.tier}`}
+          title="Edit"
+          outline={name}
+          actions={
+            <AdminButton href="/members" variant="secondary" size="sm" icon={ExternalLink}>
+              View album
+            </AdminButton>
+          }
         />
-      </GlassCard>
+        <MetaLine className="mt-3" items={[`ID ${shortId(member.id)}`, member.tier, member.designation]} />
+      </div>
+      <MemberForm
+        member={member}
+        action={updateMember.bind(null, id)}
+        teams={teams ?? []}
+        staffTeamIds={(teamRows ?? []).map((staff) => staff.team_id as string)}
+        frame={member.photo ? (frames[member.photo] ?? null) : null}
+        head={member.photo ? (heads[member.photo] ?? null) : null}
+      />
       <RevisionHistory table="members" id={id} />
     </div>
   );
