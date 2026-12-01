@@ -5,6 +5,7 @@ import { withContacts } from "@/lib/contacts";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { AlumniForm } from "@/components/admin/alumni/AlumniForm";
 import { updateAlumni } from "../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditAlumniPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,6 +25,7 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
       <GlassCard className="mt-6">
         <AlumniForm alumnus={alumnus} classYears={classYears} action={updateAlumni.bind(null, id)} />
       </GlassCard>
+      <RevisionHistory table="alumni" id={id} />
     </div>
   );
 }

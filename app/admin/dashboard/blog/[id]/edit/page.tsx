@@ -4,6 +4,7 @@ import { getBlogLinkOptions } from "@/lib/data/blog-options";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { BlogPostForm } from "@/components/admin/blog/BlogPostForm";
 import { updateBlogPost } from "../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditBlogPostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,6 +17,7 @@ export default async function EditBlogPostPage({ params }: { params: Promise<{ i
       <GlassCard className="mt-6">
         <BlogPostForm post={post} action={updateBlogPost.bind(null, id)} {...options} />
       </GlassCard>
+      <RevisionHistory table="blog_posts" id={id} />
     </div>
   );
 }

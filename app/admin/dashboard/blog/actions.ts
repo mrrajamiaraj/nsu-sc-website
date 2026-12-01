@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { NEWSROOM } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -67,7 +68,7 @@ function revalidateBlogPaths(id?: string) {
 }
 
 export async function createBlogPost(_prevState: { error?: string; notice?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(NEWSROOM);
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const noBody = bodyError(parsed.data.content);
@@ -112,7 +113,7 @@ export async function createBlogPost(_prevState: { error?: string; notice?: stri
 }
 
 export async function updateBlogPost(id: string, _prevState: { error?: string; notice?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(NEWSROOM);
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const noBody = bodyError(parsed.data.content);
@@ -153,7 +154,7 @@ export async function updateBlogPost(id: string, _prevState: { error?: string; n
 }
 
 export async function deleteBlogPost(id: string) {
-  await requireAdmin();
+  await requireAdmin(NEWSROOM);
   const supabase = await createClient();
   const { error } = await supabase.from("blog_posts").delete().eq("id", id);
   if (error) throw new Error(error.message);

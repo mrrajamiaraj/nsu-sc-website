@@ -4,6 +4,7 @@ import { mapSponsorRow } from "@/lib/mappers";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { SponsorForm } from "@/components/admin/sponsors/SponsorForm";
 import { updateSponsor } from "../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditSponsorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,6 +19,7 @@ export default async function EditSponsorPage({ params }: { params: Promise<{ id
       <GlassCard className="mt-6">
         <SponsorForm sponsor={sponsor} action={updateSponsor.bind(null, id)} />
       </GlassCard>
+      <RevisionHistory table="sponsors" id={id} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import {
+  ArchiveRestore,
   BookOpen,
   CalendarDays,
   ClipboardList,
@@ -10,6 +11,7 @@ import {
   Newspaper,
   Phone,
   ScrollText,
+  ShieldCheck,
   Shirt,
   Trophy,
   UserCog,
@@ -34,4 +36,6 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   contact: Phone,
   registration: ClipboardList,
   logs: ScrollText,
+  admins: ShieldCheck,
+  bench: ArchiveRestore,
 };

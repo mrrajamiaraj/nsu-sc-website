@@ -89,3 +89,29 @@ test("blog HTML: script payloads are removed", async () => {
   for (const bad of [/onerror/i, /javascript:/i, /<script/i, /<svg/i, /onclick/i, /<iframe/i, /data:image/i]) assert.doesNotMatch(dirty, bad);
   assert.match(dirty, /target="_blank" rel="noopener noreferrer"/);
 });
+
+test("admin-guard checker: accepted and refused first lines", async () => {
+  const { isGuard, unguarded } = await import("./check-admin-guards.mjs");
+  for (const ok of [
+    "await requireAdmin();",
+    "  await requireAdmin();  ",
+    "const supabase = await requireAdmin();",
+    "let db = await requireAdmin();",
+    'await requireAdmin(["super_admin", "editor"]);',
+    "const supabase = await requireAdmin(['super_admin']);",
+    "await requireAdmin(EDITORS);",
+  ])
+    assert.equal(isGuard(ok), true, ok);
+  for (const bad of [
+    "requireAdmin();",
+    "const supabase = await createClient();",
+    "await requireAdmin(); doSomething();",
+    "// await requireAdmin();",
+    "await requireAdmin(role);",
+    "var x = await requireAdmin();",
+    "",
+  ])
+    assert.equal(isGuard(bad), false, bad);
+  const src = '"use server";\nexport async function a() {\n  await requireAdmin();\n}\nexport async function b(x: string) {\n  const y = 1;\n}\n';
+  assert.deepEqual(unguarded(src), ["b"]);
+});

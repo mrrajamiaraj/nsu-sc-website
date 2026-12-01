@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CornerDownLeft, Search, Zap } from "lucide-react";
-import { NAV_ITEMS, QUICK_ACTIONS, type NavItem } from "@/lib/admin/nav";
+import { NAV_ITEMS, QUICK_ACTIONS, visibleTo, type NavItem } from "@/lib/admin/nav";
+import type { AdminRole } from "@/lib/admin/roles";
 import { NAV_ICONS } from "@/components/admin/control/icons";
 import { searchRecords, type SearchHit } from "@/app/admin/dashboard/search-actions";
 import { cn } from "@/lib/utils";
@@ -33,7 +34,7 @@ const matches = (item: NavItem, q: string) => `${item.label} ${item.keywords ?? 
  * ⌘K / Ctrl+K: jump to any section or record ("Eraj", "NCC"), or run a quick action
  * ("New event season"). Arrow keys move, Enter opens, Esc closes.
  */
-export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CommandPalette({ open, onClose, role }: { open: boolean; onClose: () => void; role: AdminRole | null }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -71,14 +72,16 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
 
   const entries = useMemo<Entry[]>(() => {
     const q = query.trim().toLowerCase();
+    const pages = NAV_ITEMS.filter((i) => visibleTo(i, role));
+    const actions = QUICK_ACTIONS.filter((i) => visibleTo(i, role));
     const page = (i: NavItem, kind: "page" | "action"): Entry => ({ key: `${kind}:${i.href}`, label: i.label, detail: kind === "page" ? "Go to" : "Action", href: i.href, kind, icon: i.icon });
-    if (!q) return [...recent.map((r) => ({ ...r, key: `recent:${r.href}` })), ...QUICK_ACTIONS.map((i) => page(i, "action")), ...NAV_ITEMS.map((i) => page(i, "page"))];
+    if (!q) return [...recent.map((r) => ({ ...r, key: `recent:${r.href}` })), ...actions.map((i) => page(i, "action")), ...pages.map((i) => page(i, "page"))];
     return [
-      ...NAV_ITEMS.filter((i) => matches(i, q)).map((i) => page(i, "page")),
-      ...QUICK_ACTIONS.filter((i) => matches(i, q)).map((i) => page(i, "action")),
+      ...pages.filter((i) => matches(i, q)).map((i) => page(i, "page")),
+      ...actions.filter((i) => matches(i, q)).map((i) => page(i, "action")),
       ...hits.map((h) => ({ key: h.id, label: h.label, detail: h.detail, href: h.href, kind: "record" as const })),
     ];
-  }, [query, hits, recent]);
+  }, [query, hits, recent, role]);
 
   useEffect(() => setCursor((c) => Math.min(c, Math.max(0, entries.length - 1))), [entries.length]);
 

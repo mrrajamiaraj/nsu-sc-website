@@ -6,6 +6,7 @@ import { EventForm } from "@/components/admin/events/EventForm";
 import { EventGalleryManager } from "@/components/admin/events/EventGalleryManager";
 import { getAllSeries } from "@/lib/data/events";
 import { addEventPhotos, removeEventPhoto, saveEventCaptions, updateEvent } from "../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditEventPage({ params }: { params: { id: string } }) {
   const { id } = params;
@@ -40,6 +41,7 @@ export default async function EditEventPage({ params }: { params: { id: string }
           />
         </GlassCard>
       </div>
+      <RevisionHistory table="events" id={id} />
     </div>
   );
 }

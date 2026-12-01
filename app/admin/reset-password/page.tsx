@@ -20,7 +20,7 @@ export default function ResetPasswordPage() {
 
         <form action={formAction} className="mt-6 space-y-5">
           <FormField label="New Password" htmlFor="password">
-            <Input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" />
+            <Input id="password" name="password" type="password" required minLength={12} autoComplete="new-password" />
           </FormField>
           <FormField label="Confirm Password" htmlFor="confirmPassword">
             <Input

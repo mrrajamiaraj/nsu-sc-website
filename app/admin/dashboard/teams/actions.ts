@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { EDITORS, SQUADS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -33,7 +34,7 @@ export async function updateTeamsStats(
   _prevState: { error?: string; success?: boolean } | undefined,
   formData: FormData,
 ) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const championships = (formData.get("championships") as string)?.trim();
   const medals = (formData.get("medals") as string)?.trim();
   const winRate = (formData.get("winRate") as string)?.trim();
@@ -63,7 +64,7 @@ export async function updateTeamsStats(
 }
 
 export async function createTeam(_prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = parseTeamForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -99,7 +100,7 @@ export async function createTeam(_prevState: { error?: string } | undefined, for
 }
 
 export async function updateTeam(id: string, _prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = parseTeamForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -129,7 +130,7 @@ export async function updateTeam(id: string, _prevState: { error?: string } | un
 }
 
 export async function deleteTeam(id: string) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const supabase = await createClient();
   const { error } = await supabase.from("teams").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -160,7 +161,7 @@ const playerContacts = (data: { email: string; phone?: string | null; showContac
 });
 
 export async function createPlayer(teamId: string, _prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(SQUADS);
   const parsed = parsePlayerForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -215,7 +216,7 @@ export async function updatePlayer(
   _prevState: { error?: string } | undefined,
   formData: FormData,
 ) {
-  await requireAdmin();
+  await requireAdmin(SQUADS);
   const parsed = parsePlayerForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -249,7 +250,7 @@ export async function updatePlayer(
 }
 
 export async function deletePlayer(teamId: string, playerId: string) {
-  await requireAdmin();
+  await requireAdmin(SQUADS);
   const supabase = await createClient();
   const { error } = await supabase.from("players").delete().eq("id", playerId);
   if (error) throw new Error(error.message);
@@ -259,7 +260,7 @@ export async function deletePlayer(teamId: string, playerId: string) {
 }
 
 export async function reorderPlayers(teamId: string, orderedIds: string[]) {
-  await requireAdmin();
+  await requireAdmin(SQUADS);
   const supabase = await createClient();
   const { error } = await supabase.rpc("reorder_players", { p_team_id: teamId, p_ordered_ids: orderedIds });
   if (error) throw new Error(error.message);

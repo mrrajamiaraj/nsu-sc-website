@@ -10,6 +10,7 @@ import { OfficialsEditor, type EditorOfficial } from "@/components/admin/teams/O
 import { updateTeam, deletePlayer, reorderPlayers } from "../../actions";
 import { addOfficial, removeOfficial, reorderOfficials, setOfficialRole } from "../../officials-actions";
 import type { OfficialRole } from "@/lib/types";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditTeamPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -91,6 +92,7 @@ export default async function EditTeamPage({ params }: { params: Promise<{ id: s
           />
         </div>
       </div>
+      <RevisionHistory table="teams" id={id} />
     </div>
   );
 }

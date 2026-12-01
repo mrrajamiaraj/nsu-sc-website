@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Modal } from "./Modal";
 import { SubmitButton } from "./SubmitButton";
+import { announceDelete } from "./control/UndoToast";
 
 export function ConfirmDeleteButton({
   action,
@@ -27,9 +28,16 @@ export function ConfirmDeleteButton({
 
       <Modal open={open} onClose={() => setOpen(false)} title="Confirm Delete">
         <p className="text-sm text-ink/75">
-          Are you sure you want to delete <span className="text-hi">{itemLabel}</span>? This cannot be undone.
+          Delete <span className="text-hi">{itemLabel}</span>? You can undo it for 10 seconds, or restore it from the Bench for 30 days.
         </p>
-        <form action={action} className="mt-6 flex justify-end gap-3">
+        <form
+          action={async () => {
+            await action();
+            setOpen(false);
+            announceDelete(itemLabel);
+          }}
+          className="mt-6 flex justify-end gap-3"
+        >
           <button
             type="button"
             onClick={() => setOpen(false)}

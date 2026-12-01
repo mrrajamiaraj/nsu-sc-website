@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { EDITORS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ export async function updateRegistrationSettings(
   _prevState: { error?: string; success?: boolean } | undefined,
   formData: FormData,
 ) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = registrationSchema.safeParse({
     isOpen: formData.get("isOpen") === "true",
     googleFormUrl: formData.get("googleFormUrl") || null,

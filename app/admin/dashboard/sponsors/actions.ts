@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { EDITORS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -33,7 +34,7 @@ async function nextSortOrder(supabase: SupabaseClient, category: SponsorCategory
 }
 
 export async function createSponsor(_prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = sponsorSchema.safeParse({ name: formData.get("name"), category: formData.get("category") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -67,7 +68,7 @@ export async function createSponsor(_prevState: { error?: string } | undefined, 
 }
 
 export async function updateSponsor(id: string, _prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = sponsorSchema.safeParse({ name: formData.get("name"), category: formData.get("category") });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -97,7 +98,7 @@ export async function updateSponsor(id: string, _prevState: { error?: string } |
 }
 
 export async function deleteSponsor(id: string) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const supabase = await createClient();
   const { error } = await supabase.from("sponsors").delete().eq("id", id);
   if (error) throw new Error(error.message);
@@ -107,7 +108,7 @@ export async function deleteSponsor(id: string) {
 }
 
 export async function reorderSponsors(category: SponsorCategory, orderedIds: string[]) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const supabase = await createClient();
   const { error } = await supabase.rpc("reorder_sponsors", { p_category: category, p_ordered_ids: orderedIds });
   if (error) throw new Error(error.message);

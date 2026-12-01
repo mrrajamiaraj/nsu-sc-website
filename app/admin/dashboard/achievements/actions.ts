@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { EDITORS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -27,7 +28,7 @@ function revalidateAchievementPaths(id?: string) {
 }
 
 export async function createAchievement(_prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -64,7 +65,7 @@ export async function createAchievement(_prevState: { error?: string } | undefin
 }
 
 export async function updateAchievement(id: string, _prevState: { error?: string } | undefined, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -98,7 +99,7 @@ export async function addAchievementGalleryImage(
   _prevState: { error?: string } | undefined,
   formData: FormData,
 ) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const file = formData.get("image") as File | null;
   if (!file || file.size === 0) return { error: "Choose an image to upload." };
 
@@ -124,7 +125,7 @@ export async function addAchievementGalleryImage(
 }
 
 export async function removeAchievementGalleryImage(id: string, url: string) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const supabase = await createClient();
   const { data: existing } = await supabase.from("achievements").select("gallery").eq("id", id).maybeSingle();
   const gallery = ((existing?.gallery as string[] | null) ?? []).filter((img) => img !== url);
@@ -139,7 +140,7 @@ export async function removeAchievementGalleryImage(id: string, url: string) {
 }
 
 export async function deleteAchievement(id: string) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const supabase = await createClient();
   const { error } = await supabase.from("achievements").delete().eq("id", id);
   if (error) throw new Error(error.message);

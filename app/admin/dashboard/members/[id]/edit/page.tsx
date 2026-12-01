@@ -5,6 +5,7 @@ import { withContacts } from "@/lib/contacts";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { MemberForm } from "@/components/admin/members/MemberForm";
 import { updateMember } from "../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditMemberPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -33,6 +34,7 @@ export default async function EditMemberPage({ params }: { params: Promise<{ id:
           staffTeamIds={(teamRows ?? []).map((staff) => staff.team_id as string)}
         />
       </GlassCard>
+      <RevisionHistory table="members" id={id} />
     </div>
   );
 }

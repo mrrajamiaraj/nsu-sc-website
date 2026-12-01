@@ -1,6 +1,7 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
+import { EDITORS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -33,7 +34,7 @@ function revalidateSeries() {
 }
 
 export async function createSeries(_prevState: FormState, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = parse(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -51,7 +52,7 @@ export async function createSeries(_prevState: FormState, formData: FormData) {
 }
 
 export async function updateSeries(id: string, _prevState: FormState, formData: FormData) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const parsed = parse(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
@@ -74,7 +75,7 @@ export async function updateSeries(id: string, _prevState: FormState, formData: 
 
 // Seasons are kept; they just stop belonging to a series.
 export async function deleteSeries(id: string) {
-  await requireAdmin();
+  await requireAdmin(EDITORS);
   const supabase = await createClient();
   const { error } = await supabase.from("event_series").delete().eq("id", id);
   if (error) throw new Error(error.message);

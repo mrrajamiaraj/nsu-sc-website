@@ -5,6 +5,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { AchievementForm } from "@/components/admin/achievements/AchievementForm";
 import { AboutGalleryManager } from "@/components/admin/about/AboutGalleryManager";
 import { addAchievementGalleryImage, removeAchievementGalleryImage, updateAchievement } from "../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditAchievementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -29,6 +30,7 @@ export default async function EditAchievementPage({ params }: { params: Promise<
           onRemove={removeAchievementGalleryImage.bind(null, id)}
         />
       </GlassCard>
+      <RevisionHistory table="achievements" id={id} />
     </div>
   );
 }

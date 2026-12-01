@@ -29,10 +29,21 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 insert into auth.users values ('${ADMIN}', 'admin@example.com', now()), ('${OTHER}', 'other@example.com', now());
+select set_config('app.first_admin_email', 'admin@example.com', false);
 `);
 
 const files = readdirSync(dir).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
-for (const f of files) {
+// Production order: migrations up to 0035, then RUN-ALL.sql, then 0036 and later.
+const LATER = "0036";
+async function applyFile(f) {
+  try {
+    await db.exec(readFileSync(join(dir, f), "utf8").replace(/create extension[^;]*;/gi, ""));
+  } catch (e) {
+    console.error(`FAILED in ${f}: ${e.message}`);
+    process.exit(1);
+  }
+}
+for (const f of files.filter((f) => f < LATER)) {
   if (f.startsWith("0034")) {
     // Production also has the original lockout RPCs (an untracked migration) and real contact data.
     await db.exec(`
@@ -46,14 +57,9 @@ for (const f of files) {
       insert into alumni (name, tier, class_year_id, phone) values ('Alum One', 'Executive', (select id from alumni_class_years limit 1), '01911111111');
     `);
   }
-  try {
-    await db.exec(readFileSync(join(dir, f), "utf8").replace(/create extension[^;]*;/gi, ""));
-  } catch (e) {
-    console.error(`FAILED in ${f}: ${e.message}`);
-    process.exit(1);
-  }
+  await applyFile(f);
 }
-console.log(`applied ${files.length} migrations`);
+console.log(`applied ${files.filter((f) => f < LATER).length} migrations`);
 let failures = 0;
 const ok = (cond, label) => {
   console.log(`${cond ? "PASS" : "FAIL"}  ${label}`);
@@ -99,6 +105,8 @@ try {
   console.error(`FAILED in RUN-ALL.sql: ${e.message}`);
   process.exit(1);
 }
+for (const f of files.filter((f) => f >= LATER)) await applyFile(f);
+console.log(`then ${files.filter((f) => f >= LATER).length} later migration(s)`);
 
 // Anon
 let r = await as("anon", null, "select email from members limit 1");
@@ -199,6 +207,52 @@ ok(Boolean(r.error), "malformed key refused");
 await db.exec(`update admin_security set locked_until = now() - interval '1 second', updated_at = now() - interval '16 minutes' where key = '${K1}'`);
 await as("service_role", null, `select public.admin_record_login_result('${K1}', false, 'x')`);
 ok(Number((await one(`select failed_attempts from admin_security where key = '${K1}'`)).failed_attempts) === 1, "after the lock expires, counting starts again");
+
+// Roles (0036) ---------------------------------------------------------------------------
+const EDITOR = "33333333-3333-3333-3333-333333333333", MEDIA = "44444444-4444-4444-4444-444444444444";
+const SQUAD = "55555555-5555-5555-5555-555555555555", GONE = "66666666-6666-6666-6666-666666666666";
+const [T1, T2] = (await db.query("select id from teams order by name limit 2")).rows.map((t) => t.id);
+await db.exec(`
+  insert into auth.users values ('${EDITOR}', 'e@x.y', now()), ('${MEDIA}', 'm@x.y', now()), ('${SQUAD}', 's@x.y', now()), ('${GONE}', 'g@x.y', now());
+  insert into admins (user_id, role) values ('${EDITOR}', 'editor'), ('${MEDIA}', 'media'), ('${GONE}', 'super_admin');
+  insert into admins (user_id, role, squad_ids) values ('${SQUAD}', 'squad_manager', array['${T1}']::uuid[]);
+  update admins set deactivated_at = now() where user_id = '${GONE}';
+`);
+const upd = async (who, sql) => (await as("authenticated", who, sql)).affected ?? 0;
+ok((await upd(EDITOR, "update events set name = name")) > 0, "editor: can edit events");
+ok((await upd(MEDIA, "update events set name = name")) === 0, "media: can't edit events");
+ok((await upd(MEDIA, "update blog_posts set title = title")) > 0, "media: can edit the Gazette");
+ok((await upd(SQUAD, `update players set name = name where team_id = '${T1}'`)) > 0, "squad manager: can edit own squad's players");
+ok((await upd(SQUAD, `update players set name = name where team_id = '${T2}'`)) === 0, "squad manager: can't edit another squad's players");
+ok((await upd(SQUAD, "update teams set name = name")) === 0, "squad manager: can't edit squads themselves");
+ok((await upd(GONE, "update events set name = name")) === 0, "deactivated admin: can't edit anything");
+r = await as("authenticated", GONE, "select public.is_admin() a");
+ok(r.rows && r.rows[0].a === false, "deactivated admin: is_admin() is false");
+r = await as("authenticated", EDITOR, "select count(*)::int c from admins");
+ok(r.rows && r.rows[0].c === 1, "editor: sees only their own admin row");
+r = await as("authenticated", EDITOR, `insert into admins (user_id, role) values ('${OTHER}', 'super_admin')`);
+ok(Boolean(r.error), "editor: can't add admins");
+r = await as("authenticated", ADMIN, "select count(*)::int c from admins");
+ok(r.rows && r.rows[0].c >= 5, "super admin: sees the whole admin list");
+r = await as("anon", null, "select private.has_role(array['super_admin'])");
+ok(Boolean(r.error), "anon: the private role functions are out of reach");
+
+// Change history (0036) -------------------------------------------------------------------
+await as("authenticated", ADMIN, `update teams set description = 'History test' where id = '${T2}'`);
+r = await one(`select action, admin_id, before->>'description' b, after->>'description' a from revisions where table_name = 'teams' and row_key = '${T2}' order by id desc limit 1`);
+ok(r && r.action === "UPDATE" && r.admin_id === ADMIN && r.a === "History test" && r.b !== "History test", "an edit is recorded with who, before and after");
+const victim = (await one(`select * from players where team_id = '${T2}' limit 1`));
+await as("authenticated", ADMIN, `delete from players where id = '${victim.id}'`);
+r = await one(`select before from revisions where table_name = 'players' and row_key = '${victim.id}' and action = 'DELETE'`);
+ok(r && r.before.name === victim.name, "a delete keeps the whole row (the Bench)");
+r = await as("authenticated", ADMIN, `insert into players select * from jsonb_populate_record(null::players, '${JSON.stringify(r.before).replace(/'/g, "''")}'::jsonb)`);
+ok(!r.error && Number((await one(`select count(*) c from players where id = '${victim.id}'`)).c) === 1, "restoring from the Bench puts the row back" + (r.error ? ` (${r.error})` : ""));
+r = await as("authenticated", OTHER, "select count(*)::int c from revisions");
+ok(r.rows && r.rows[0].c === 0, "non-admin: history is empty to them");
+r = await as("anon", null, "select count(*) from revisions");
+ok(Boolean(r.error), "anon: history refused");
+r = await as("authenticated", ADMIN, "insert into revisions (table_name, row_key, action) values ('x', 'y', 'INSERT')");
+ok(Boolean(r.error), "nobody writes history by hand");
 
 // No rule lets every signed-in account write (rules that include anon are deliberate public
 // inserts, like the "Notify me" sign-ups).

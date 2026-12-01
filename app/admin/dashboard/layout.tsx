@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { ShieldOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { adminGate } from "@/lib/admin/guard";
+import { adminGate, adminProfile } from "@/lib/admin/guard";
 import { logoutAction } from "@/lib/auth-actions";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ReactNode } from "react";
@@ -41,5 +41,10 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
     );
   }
 
-  return <AdminShell email={user.email ?? ""}>{children}</AdminShell>;
+  const profile = await adminProfile(supabase);
+  return (
+    <AdminShell email={user.email ?? ""} role={profile?.role ?? null}>
+      {children}
+    </AdminShell>
+  );
 }

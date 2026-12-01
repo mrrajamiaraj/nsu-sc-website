@@ -5,6 +5,7 @@ import { withContacts } from "@/lib/contacts";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PlayerForm } from "@/components/admin/teams/PlayerForm";
 import { updatePlayer } from "../../../../actions";
+import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
 export default async function EditPlayerPage({
   params,
@@ -24,6 +25,7 @@ export default async function EditPlayerPage({
       <GlassCard className="mt-6">
         <PlayerForm player={player} action={updatePlayer.bind(null, id, playerId)} />
       </GlassCard>
+      <RevisionHistory table="players" id={playerId} />
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { NAV_GROUPS, activeItem } from "@/lib/admin/nav";
+import { activeItem, navFor } from "@/lib/admin/nav";
+import type { AdminRole } from "@/lib/admin/roles";
 import { NAV_ICONS } from "@/components/admin/control/icons";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +13,7 @@ import { cn } from "@/lib/utils";
  * "on air" light. From md up it can shrink to icons (remembered per browser); on phones it
  * slides in over the page from the Broadcast bar's menu button.
  */
-export function DugoutRail({ open, collapsed, onToggleCollapsed }: { open: boolean; collapsed: boolean; onToggleCollapsed: () => void }) {
+export function DugoutRail({ open, collapsed, onToggleCollapsed, role }: { open: boolean; collapsed: boolean; onToggleCollapsed: () => void; role: AdminRole | null }) {
   const pathname = usePathname();
   const active = activeItem(pathname);
 
@@ -39,7 +40,7 @@ export function DugoutRail({ open, collapsed, onToggleCollapsed }: { open: boole
       </div>
 
       <div className="flex-1 overflow-y-auto px-2 py-3">
-        {NAV_GROUPS.map((group) => (
+        {navFor(role).map((group) => (
           <div key={group.label} className="mb-3">
             <p className={cn("px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45", collapsed && "md:sr-only")}>{group.label}</p>
             <ul>
