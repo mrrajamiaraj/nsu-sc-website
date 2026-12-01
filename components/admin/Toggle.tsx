@@ -1,7 +1,9 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import s from "@/components/admin/ui/backstage.module.css";
 
+// A physical switch, like the site's theme toggle: off sits in a pressed socket, on is a raised
+// glossy knob with a teal LED.
 export function Toggle({
   checked,
   onChange,
@@ -14,24 +16,11 @@ export function Toggle({
   disabled?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className={cn(
-        "relative inline-flex h-7 w-12 items-center rounded-full transition-colors disabled:opacity-50",
-        checked ? "bg-brand-gradient" : "bg-hi/15",
-      )}
-    >
+    <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)} className={s.switch}>
       {label && <span className="sr-only">{label}</span>}
-      <span
-        className={cn(
-          "inline-block h-5 w-5 transform rounded-full bg-white transition-transform",
-          checked ? "translate-x-6" : "translate-x-1",
-        )}
-      />
+      <span aria-hidden className={s.knob}>
+        <span className={s.led} />
+      </span>
     </button>
   );
 }

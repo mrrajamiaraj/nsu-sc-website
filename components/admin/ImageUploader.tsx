@@ -1,5 +1,7 @@
 "use client";
 
+import frame from "@/components/admin/ui/backstage.module.css";
+
 import { useRef, useState, type ChangeEvent } from "react";
 import { Crop, ImagePlus } from "lucide-react";
 import { validateImageFile } from "@/lib/validation/shared";
@@ -10,10 +12,13 @@ export function ImageUploader({
   label,
   existingUrl,
   aspectRatio = 1,
+  onPreview,
 }: {
   name: string;
   label: string;
   existingUrl?: string | null;
+  /** Called with the new preview URL after a crop, so a live card can show it. */
+  onPreview?: (url: string) => void;
   /** width / height of the crop frame, e.g. 16 / 10 for a banner or 1 for a square photo */
   aspectRatio?: number;
 }) {
@@ -74,7 +79,9 @@ export function ImageUploader({
       dataTransfer.items.add(croppedFile);
       inputRef.current.files = dataTransfer.files;
     }
-    setPreview(URL.createObjectURL(croppedFile));
+    const url = URL.createObjectURL(croppedFile);
+    setPreview(url);
+    onPreview?.(url);
     setLastCrop(crop);
     setCropping(false);
   }
@@ -90,14 +97,14 @@ export function ImageUploader({
 
   return (
     <div>
-      <label className="text-sm font-medium text-ink/75">{label}</label>
+      <label className="text-[13px] font-semibold text-ink/85">{label}</label>
       <div className="mt-2 flex items-center gap-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-hi/15 bg-hi/5">
+        <div className={`relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[12px] ${frame.photoFrame}`}>
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element -- blob/remote preview, not a next/image candidate
             <img src={preview} alt="" className="h-full w-full object-cover" />
           ) : (
-            <ImagePlus className="h-6 w-6 text-ink/50" />
+            <ImagePlus className="h-6 w-6 text-accent/70" />
           )}
         </div>
         <div className="flex flex-col items-start gap-2">
@@ -107,13 +114,13 @@ export function ImageUploader({
             name={name}
             accept="image/jpeg,image/png,image/webp"
             onChange={handleChange}
-            className="text-sm text-ink/60 file:mr-4 file:rounded-full file:border-0 file:bg-hi/10 file:px-4 file:py-2 file:text-sm file:text-hi hover:file:bg-hi/20"
+            className="max-w-full text-[13px] text-ink/60 file:mr-3 file:h-10 file:cursor-pointer file:rounded-[10px] file:border file:border-hi/20 file:bg-transparent file:px-3.5 file:text-[13px] file:font-semibold file:text-hi hover:file:border-accent hover:file:text-accent"
           />
           {rawFile ? (
             <button
               type="button"
               onClick={() => setCropping(true)}
-              className="inline-flex items-center gap-1.5 text-xs text-accent hover:text-accent"
+              className="inline-flex min-h-[32px] items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
             >
               <Crop className="h-3.5 w-3.5" />
               Adjust crop
@@ -124,7 +131,7 @@ export function ImageUploader({
                 type="button"
                 onClick={recropExisting}
                 disabled={loadingExisting}
-                className="inline-flex items-center gap-1.5 text-xs text-accent hover:text-accent disabled:opacity-50"
+                className="inline-flex min-h-[32px] items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline disabled:opacity-50"
               >
                 <Crop className="h-3.5 w-3.5" />
                 {loadingExisting ? "Loading…" : "Re-crop current image"}
@@ -133,8 +140,8 @@ export function ImageUploader({
           )}
         </div>
       </div>
-      {error && <p className="mt-1.5 text-sm text-red-400">{error}</p>}
-      <p className="mt-1 text-xs text-ink/50">JPG, PNG, or WebP. Max 10MB.</p>
+      {error && <p role="alert" className="mt-1.5 text-[13px] text-[#F87171] [[data-theme=light]_&]:text-[#B91C1C]">{error}</p>}
+      <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-ink/50">JPG, PNG or WebP · max 10 MB</p>
 
       {cropping && rawFile && (
         <ImageCropModal

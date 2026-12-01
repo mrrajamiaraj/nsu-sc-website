@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapSponsorRow } from "@/lib/mappers";
-import { Button } from "@/components/ui/Button";
+import { AdminButton, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
 import { SponsorCategoryGroup } from "@/components/admin/sponsors/SponsorCategoryGroup";
 import { deleteSponsor, reorderSponsors } from "./actions";
 import type { SponsorCategory } from "@/lib/types";
@@ -11,27 +11,39 @@ const GROUPS: { category: SponsorCategory; title: string }[] = [
   { category: "Media", title: "Media Partners" },
 ];
 
+// "The kit wall": every partner as a plate, grouped by tier; drag to set the order of the
+// public partner wall.
 export default async function AdminSponsorsPage() {
   const supabase = await createClient();
   const { data: rows } = await supabase.from("sponsors").select("*").order("sort_order").order("name");
   const sponsors = (rows ?? []).map(mapSponsorRow);
+  const count = (c: SponsorCategory) => sponsors.filter((s) => s.category === c).length;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-hi">Sponsors</h1>
-          <p className="mt-1 text-sm text-ink/60">
-            Drag to reorder — this controls the order on the public About page.
-          </p>
-        </div>
-        <Button href="/admin/dashboard/sponsors/new" size="sm">
-          <Plus className="h-4 w-4" />
-          Add Sponsor
-        </Button>
+    <div className="space-y-8">
+      <div>
+        <PageHeader
+          eyebrow="Backstage / Partners / Sponsors"
+          title="The"
+          outline="Kit wall"
+          subline="Drag to reorder. This sets the order of the partner wall on the public About page."
+          actions={
+            <AdminButton href="/admin/dashboard/sponsors/new" icon={Plus}>
+              New sponsor
+            </AdminButton>
+          }
+        />
+        <StatStrip
+          stats={[
+            { label: "Partners", value: sponsors.length },
+            { label: "Corporate", value: count("Corporate") },
+            { label: "Media", value: count("Media") },
+            { label: "Missing logos", value: sponsors.filter((s) => !s.logo).length, tone: "warn" },
+          ]}
+        />
       </div>
 
-      <div className="mt-8 space-y-8">
+      <div className="grid gap-6 xl:grid-cols-2">
         {GROUPS.map(({ category, title }) => (
           <SponsorCategoryGroup
             key={category}

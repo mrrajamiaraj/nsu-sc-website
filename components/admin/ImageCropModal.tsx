@@ -1,5 +1,7 @@
 "use client";
 
+import { buttonClass } from "@/components/admin/ui/Backstage";
+
 import {
   useCallback,
   useEffect,
@@ -154,7 +156,7 @@ export function ImageCropModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-hi/10 bg-surface p-5">
+      <div className="w-full max-w-md rounded-[14px] border border-hi/10 bg-surface p-5 shadow-[0_24px_60px_-20px_rgb(var(--c-shadow)/0.7)]">
         <h3 className="text-sm font-medium text-ink/85">Adjust image</h3>
 
         <div
@@ -207,14 +209,14 @@ export function ImageCropModal({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-full px-4 py-2 text-sm text-ink/75 hover:bg-hi/5"
+            className={buttonClass("secondary")}
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleApply}
-            className="rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-hi hover:bg-blue-500"
+            className={buttonClass("primary")}
           >
             Apply
           </button>

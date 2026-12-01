@@ -1,0 +1,191 @@
+/* Backstage: the admin's own design marks. Admin only; the public site never uses these.
+   Colours come from the theme tokens, so both themes work. */
+
+/* ---- Edit frame: corner brackets in teal on hover/focus, the sign that "you can change this" */
+.frame {
+  position: relative;
+}
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 150ms ease;
+  --c: rgb(var(--c-accent));
+  --l: 12px;
+  --w: 1.5px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l);
+  background-repeat: no-repeat;
+}
+.frame:hover::after,
+.frame:focus-within::after {
+  opacity: 1;
+}
+/* Table rows can't hold a positioned ::after reliably, so they draw the corners as their own
+   background instead. */
+.frameRow {
+  --c: rgb(var(--c-accent));
+  --l: 10px;
+  --w: 1.5px;
+}
+.frameRow:hover,
+.frameRow:focus-within {
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l),
+    rgb(var(--c-hi) / 0.04);
+  background-repeat: no-repeat;
+}
+
+/* ---- Toggle: a physical switch. Off = the knob sits in a pressed socket; on = a raised,
+   glossy knob and a teal LED. */
+.switch {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(var(--c-well));
+  box-shadow:
+    inset 0 2px 4px rgb(var(--c-shadow) / 0.55),
+    inset 0 -1px 0 rgb(var(--c-hi) / 0.06),
+    0 0 0 1px rgb(var(--c-hi) / 0.1);
+  transition: background-color 200ms ease;
+}
+.switch[aria-checked="true"] {
+  background: rgb(var(--c-accent) / 0.22);
+}
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(var(--c-ink) / 0.55), rgb(var(--c-ink) / 0.35));
+  box-shadow: inset 0 1px 1px rgb(var(--c-shadow) / 0.4);
+  transition:
+    transform 220ms cubic-bezier(0.3, 1.4, 0.5, 1),
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+.switch[aria-checked="true"] .knob {
+  transform: translateX(22px);
+  background: linear-gradient(180deg, #ffffff, #dfe8e6);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.led {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    background 200ms ease,
+    box-shadow 200ms ease;
+}
+.switch[aria-checked="true"] .led {
+  background: rgb(var(--c-accent));
+  box-shadow: 0 0 6px rgb(var(--c-glow) / 0.9);
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.switch:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+}
+
+/* ---- Skeleton: shaped like the real content, a slow sweep instead of a spinner */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--c-hi) / 0.06);
+  border-radius: 8px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(var(--c-hi) / 0.07), transparent);
+  animation: sweep 1.4s ease-in-out infinite;
+}
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---- Save button: morphs to a check for a moment after saving */
+.saved {
+  animation: saved 1.6s ease;
+}
+@keyframes saved {
+  0%,
+  80% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame::after,
+  .knob,
+  .switch,
+  .led {
+    transition: none;
+  }
+  .skeleton::after,
+  .saved {
+    animation: none;
+  }
+}
+
+/* ---- Select chevron (kept out of class names: tailwind-merge reads untyped bg-[...] as a colour) */
+.select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233fcfca' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+}
+:global([data-theme="light"]) .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23006663' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* ---- Photo frame for uploads: dashed edge, teal corners top-left and bottom-right */
+.photoFrame {
+  --c: rgb(var(--c-accent));
+  border: 1px dashed rgb(var(--c-hi) / 0.2);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 2px 14px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 14px 2px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 14px no-repeat,
+    rgb(var(--c-deep));
+}

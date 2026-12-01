@@ -1,14 +1,12 @@
-import { GlassCard } from "@/components/ui/GlassCard";
+import { PageHeader } from "@/components/admin/ui/Backstage";
 import { SponsorForm } from "@/components/admin/sponsors/SponsorForm";
 import { createSponsor } from "../actions";
 
 export default function NewSponsorPage() {
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-hi">Add Sponsor</h1>
-      <GlassCard className="mt-6">
-        <SponsorForm action={createSponsor} />
-      </GlassCard>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Backstage / Partners / Sponsors / New" title="New" outline="Sponsor" />
+      <SponsorForm action={createSponsor} />
     </div>
   );
 }

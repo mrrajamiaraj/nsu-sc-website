@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { mapSponsorRow } from "@/lib/mappers";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { MetaLine, PageHeader, shortId } from "@/components/admin/ui/Backstage";
 import { SponsorForm } from "@/components/admin/sponsors/SponsorForm";
 import { updateSponsor } from "../../actions";
 import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
@@ -14,11 +14,12 @@ export default async function EditSponsorPage({ params }: { params: Promise<{ id
   const sponsor = mapSponsorRow(row);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-hi">Edit Sponsor</h1>
-      <GlassCard className="mt-6">
-        <SponsorForm sponsor={sponsor} action={updateSponsor.bind(null, id)} />
-      </GlassCard>
+    <div className="space-y-6">
+      <div>
+        <PageHeader eyebrow={`Backstage / Partners / Sponsors / ${sponsor.name}`} title="Edit" outline={sponsor.name} />
+        <MetaLine className="mt-3" items={[`ID ${shortId(sponsor.id)}`, sponsor.category === "Media" ? "Media partner" : "Corporate partner", `Position #${sponsor.sortOrder + 1}`]} />
+      </div>
+      <SponsorForm sponsor={sponsor} action={updateSponsor.bind(null, id)} />
       <RevisionHistory table="sponsors" id={id} />
     </div>
   );

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getAchievementById } from "@/lib/data/achievements";
 import { getTeams } from "@/lib/data/teams";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { Card, MetaLine, PageHeader, shortId } from "@/components/admin/ui/Backstage";
 import { AchievementForm } from "@/components/admin/achievements/AchievementForm";
 import { AboutGalleryManager } from "@/components/admin/about/AboutGalleryManager";
 import { addAchievementGalleryImage, removeAchievementGalleryImage, updateAchievement } from "../../actions";
@@ -13,23 +13,21 @@ export default async function EditAchievementPage({ params }: { params: Promise<
   if (!achievement) notFound();
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-hi">Edit Achievement</h1>
-      <GlassCard className="mt-6">
-        <AchievementForm achievement={achievement} teams={teams} action={updateAchievement.bind(null, id)} />
-      </GlassCard>
+    <div className="space-y-6">
+      <div>
+        <PageHeader eyebrow="Backstage / Glory / Achievements / Edit" title="Edit" outline={achievement.title.length > 34 ? `${achievement.title.slice(0, 32).trimEnd()}…` : achievement.title} />
+        <MetaLine className="mt-3" items={[`ID ${shortId(achievement.id)}`, achievement.teamName || "Club-wide", achievement.date ? achievement.date.slice(0, 4) : "Undated"]} />
+      </div>
+      <AchievementForm achievement={achievement} teams={teams} action={updateAchievement.bind(null, id)} />
 
-      <h2 className="mt-10 text-xl font-bold text-hi">Slider Photos</h2>
-      <p className="mt-1 text-sm text-ink/60">
-        Shown in the slider on the achievement page, after the main photo above.
-      </p>
-      <GlassCard className="mt-4">
+      <Card number="04" label="Slider photos" frame>
+        <p className="-mt-2 mb-4 text-[13px] text-ink/60">Shown in the slider on the achievement page, after the main photo.</p>
         <AboutGalleryManager
           images={achievement.gallery}
           onAdd={addAchievementGalleryImage.bind(null, id)}
           onRemove={removeAchievementGalleryImage.bind(null, id)}
         />
-      </GlassCard>
+      </Card>
       <RevisionHistory table="achievements" id={id} />
     </div>
   );

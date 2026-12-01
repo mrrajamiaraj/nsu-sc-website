@@ -1,18 +1,21 @@
 import { forwardRef, type SelectHTMLAttributes } from "react";
+import { FIELD } from "@/components/admin/ui/field";
 import { cn } from "@/lib/utils";
+import st from "@/components/admin/ui/backstage.module.css";
 
-export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
-  ({ className, children, ...props }, ref) => (
-    <select
-      ref={ref}
-      className={cn(
-        "w-full rounded-2xl border border-hi/15 bg-hi/5 px-4 py-3 text-sm text-hi focus:border-accent/60 focus:outline-none",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-    </select>
-  ),
-);
+// Native select (keyboard and screen readers just work) with the field style and a drawn chevron.
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(({ className, children, ...props }, ref) => (
+  <select
+    ref={ref}
+    className={cn(
+      FIELD,
+      "h-11 appearance-none pr-10",
+      st.select,
+      className,
+    )}
+    {...props}
+  >
+    {children}
+  </select>
+));
 Select.displayName = "Select";

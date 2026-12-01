@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import { Modal } from "./Modal";
 import { SubmitButton } from "./SubmitButton";
 import { announceDelete } from "./control/UndoToast";
+import { buttonClass } from "./ui/Backstage";
 
 export function ConfirmDeleteButton({
   action,
@@ -20,15 +21,15 @@ export function ConfirmDeleteButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full border border-red-400/25 bg-red-400/10 p-2 text-red-300 transition-colors hover:bg-red-400/20"
+        className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#F87171]/35 text-[#F87171] transition-[background-color,transform] hover:bg-[#F87171]/10 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F87171]"
         aria-label={`Delete ${itemLabel}`}
       >
         <Trash2 className="h-4 w-4" />
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Confirm Delete">
-        <p className="text-sm text-ink/75">
-          Delete <span className="text-hi">{itemLabel}</span>? You can undo it for 10 seconds, or restore it from the Bench for 30 days.
+      <Modal open={open} onClose={() => setOpen(false)} title="Delete?">
+        <p className="text-[14px] leading-relaxed text-ink/75">
+          Delete <span className="font-semibold text-hi">{itemLabel}</span>? You can undo it for 10 seconds, or restore it from the Bench for 30 days.
         </p>
         <form
           action={async () => {
@@ -38,14 +39,10 @@ export function ConfirmDeleteButton({
           }}
           className="mt-6 flex justify-end gap-3"
         >
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="rounded-full border border-hi/15 bg-hi/5 px-4 py-2 text-sm text-ink/75 hover:bg-hi/10"
-          >
+          <button type="button" onClick={() => setOpen(false)} className={buttonClass("secondary")}>
             Cancel
           </button>
-          <SubmitButton pendingLabel="Deleting..." className="!bg-red-500 !shadow-none hover:!brightness-110">
+          <SubmitButton variant="danger" pendingLabel="Deleting…" doneLabel="Deleted">
             Delete
           </SubmitButton>
         </form>
