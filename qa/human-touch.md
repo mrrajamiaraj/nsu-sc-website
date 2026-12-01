@@ -22,7 +22,9 @@ Status: **fixed** = changed in code · **SQL** = rewritten in `docs/proposals/hu
 
 ### Hype words and filler
 - `lib/trophy.ts:105`: Mridul story "relentless passion, his tactical reading of the game…" → plain facts. **fixed**
-- Database: 9 of 10 achievement stories (e.g. "We are thrilled… prestigious… testament… journey", title "A Proud Milestone for NSUSC!"), 24 of 26 event descriptions ("electrifying", "incredible", "unforgettable", exclamation marks) and 1 blog post ("journey"). **SQL**: rewritten as facts already in each text; nothing invented.
+- Database: 9 of 10 achievement stories and titles (e.g. "We are thrilled… prestigious… testament… journey", "A Proud Milestone for NSUSC!") and 24 of 26 event descriptions ("electrifying", "incredible", "unforgettable", emoji, exclamation marks). **SQL**: `docs/proposals/human-touch.sql` rewrites them from facts already in each text (nothing added); each update is guarded by the old text's md5, so anything edited in the admin since is left alone. Tested on a copy of the data: all 36 rows come out clean and a second run changes nothing.
+- One blog post (Mridul's) uses "journey" once. **open:** left to the Gazette editor.
+- Data error found: the Shuttle Masters 2026 description said "2025". The SQL text says 2026.
 
 ### "Coming soon" / "TBA" filler
 
@@ -33,7 +35,7 @@ Status: **fixed** = changed in code · **SQL** = rewritten in `docs/proposals/hu
 | `components/teams/announcement/TeamSheet.tsx:94` | "Stats coming soon" / "Photo coming soon" | "No stats yet" / "No photo yet" | fixed |
 | `components/teams/orbit/OrbitHero.tsx:163` | aria "squad coming soon" | "squad not posted yet" | fixed |
 | `components/teams/squad-select/Stage.tsx:184–187` | Coach/manager "TBA" | "Not named yet" | fixed |
-| `lib/matchday.ts:49` | Undated event "TBA" on the split-flap board | "DATE TBC" kept short for the flaps → "NO DATE" | fixed |
+| `lib/matchday.ts:49` | Undated event "TBA" on the split-flap board | "NO DATE" (short enough for the flaps) | fixed |
 
 ### Naming
 - "NSUSC" appears only inside real event names ("NSUSC Shuttle Masters", "NSUSC Sports Carnival"). These are the club's own names from the posters, so they stay. Everywhere else the site already uses "NSU Games & Sports Club" / "NSU SC".
