@@ -1,6 +1,9 @@
 // npm on Windows leaves two Linux-only peer packages out of package-lock.json, and `npm ci` on
 // GitHub's Linux runners then refuses the lockfile (see .github/workflows/security.yml).
-// Run after any `npm install` on Windows: node scripts/fix-lockfile-emnapi.mjs
+// After changing dependencies on Windows, write the lockfile with the npm version CI uses and
+// then run this:
+//   npx npm@11.19.1 install --package-lock-only --ignore-scripts
+//   node scripts/fix-lockfile-emnapi.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 
 const file = new URL("../package-lock.json", import.meta.url);
