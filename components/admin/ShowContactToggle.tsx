@@ -10,7 +10,7 @@ export function ShowContactToggle({ defaultChecked, what }: { defaultChecked: bo
       <span>
         <span className="block text-[13px] font-semibold text-ink/85">Show contact publicly</span>
         <span className="mt-0.5 block text-[12px] leading-snug text-ink/55">
-          Off by default. While it&rsquo;s off, {what} are visible to admins only. Turn it on only with the person&rsquo;s permission.
+          Off by default. While it&rsquo;s off, only admins can see {what}. Turn it on only with the person&rsquo;s permission.
         </span>
       </span>
     </label>

@@ -62,15 +62,39 @@ const RANK: [RegExp, number][] = [
 const rank = (role: string) => RANK.find(([re]) => re.test(role))?.[1] ?? 9;
 const byRank = (people: RelayPerson[]) => [...people].sort((a, b) => rank(a.role) - rank(b.role));
 
-// "2022-2025" -> 2022, 2025.
-function term(label: string): { start: number; end: number } | null {
+// "2022-2025" -> 2022, 2025, slug "2022-25", label "2022–25". A label that doesn't read as a
+// term gives null, and that class year stays off the Alumni page.
+export function relayTerm(label: string): { start: number; end: number; slug: string; label: string } | null {
   const m = label.match(/(\d{4})\s*[-–]\s*(\d{2,4})/);
   if (!m) return null;
   const start = Number(m[1]);
   const end = m[2].length === 2 ? Math.floor(start / 100) * 100 + Number(m[2]) : Number(m[2]);
-  return { start, end };
+  return { start, end, slug: `${start}-${String(end).slice(-2)}`, label: `${start}–${String(end).slice(-2)}` };
 }
-const short = (start: number, end: number) => `${start}–${String(end).slice(-2)}`;
+
+/** One alumnus as the Alumni page shows them (name and role tidied; the record is untouched). */
+export function relayPerson(
+  a: AlumniProfile,
+  slug: string,
+  panel: string,
+  frames: Record<string, CutoutFrame> = {},
+  heads: Record<string, HeadFrame> = {},
+): RelayPerson {
+  return {
+    id: a.id,
+    slug,
+    name: alumniName(a.name),
+    role: roleOf(a.team, a.tier),
+    committee: a.tier,
+    panel,
+    photo: a.photo,
+    frame: a.photo ? (frames[a.photo] ?? null) : null,
+    head: a.photo ? (heads[a.photo] ?? null) : null,
+    now: a.currentRole?.trim() || null,
+    quote: a.quote?.trim() || null,
+    facebook: a.facebook,
+  };
+}
 
 export function buildRelay(
   classYears: AlumniClassYear[],
@@ -90,32 +114,16 @@ export function buildRelay(
 
   const panels: RelayPanel[] = [];
   for (const year of classYears) {
-    const t = term(year.label);
+    const t = relayTerm(year.label);
     const members = alumni.filter((a) => a.classYearId === year.id).sort((a, b) => a.sortOrder - b.sortOrder);
     // Only panels with people on record (empty years stay out of the relay).
     if (!t || members.length === 0) continue;
-    const slug = `${t.start}-${String(t.end).slice(-2)}`;
-    const people = members.map((a): RelayPerson => {
-      const name = alumniName(a.name);
-      return {
-        id: a.id,
-        slug: slugOf(name),
-        name,
-        role: roleOf(a.team, a.tier),
-        committee: a.tier,
-        panel: slug,
-        photo: a.photo,
-        frame: a.photo ? (frames[a.photo] ?? null) : null,
-        head: a.photo ? (heads[a.photo] ?? null) : null,
-        now: a.currentRole?.trim() || null,
-        quote: a.quote?.trim() || null,
-        facebook: a.facebook,
-      };
-    });
+    const slug = t.slug;
+    const people = members.map((a) => relayPerson(a, slugOf(alumniName(a.name)), slug, frames, heads));
     const executives = people.filter((p) => p.committee === "Executive");
     panels.push({
       slug,
-      label: short(t.start, t.end),
+      label: t.label,
       start: t.start,
       end: t.end,
       executives: byRank(executives),

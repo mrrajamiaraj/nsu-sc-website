@@ -1,39 +1,63 @@
-import { Plus } from "lucide-react";
+import { CalendarRange, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapAlumniClassYearRow } from "@/lib/mappers";
-import { Button } from "@/components/ui/Button";
+import { relayTerm } from "@/lib/alumni-relay";
+import { AdminButton, EmptyState, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
 import { ClassYearList } from "@/components/admin/alumni/ClassYearList";
 import { deleteClassYear, reorderClassYears } from "../actions";
 
+// Class years: one per past panel. The Alumni page orders panels by their years on its own, so
+// the drag order here only sets the order of the class year menu in the alumni editor.
 export default async function ClassYearsPage() {
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("alumni_class_years").select("*").order("sort_order");
+  const [{ data: rows }, { data: alumniRows }] = await Promise.all([
+    supabase.from("alumni_class_years").select("*").order("sort_order"),
+    supabase.from("alumni").select("class_year_id"),
+  ]);
   const classYears = (rows ?? []).map(mapAlumniClassYearRow);
+  const counts: Record<string, number> = {};
+  for (const a of alumniRows ?? []) {
+    const id = a.class_year_id as string;
+    counts[id] = (counts[id] ?? 0) + 1;
+  }
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-hi">Alumni Class Years</h1>
-          <p className="mt-1 text-sm text-ink/60">
-            Drag to reorder — this controls the filter pills and section order on the public Alumni page.
-          </p>
-        </div>
-        <Button href="/admin/dashboard/alumni/class-years/new" size="sm">
-          <Plus className="h-4 w-4" />
-          Add Year
-        </Button>
-      </div>
-
-      <div className="mt-6">
-        {classYears.length === 0 ? (
-          <p className="rounded-2xl border border-hi/10 bg-hi/[0.02] p-6 text-center text-sm text-ink/50">
-            No class years yet.
-          </p>
-        ) : (
-          <ClassYearList classYears={classYears} onReorder={reorderClassYears} onDelete={deleteClassYear} />
+    <div className="space-y-8">
+      <div>
+        <PageHeader
+          eyebrow="Backstage / People / Alumni / Class years"
+          title="Class"
+          outline="Years"
+          subline="One per past panel. The Alumni page puts them in order by year, newest first; dragging here only orders the menu in the alumni editor."
+          actions={
+            <>
+              <AdminButton href="/admin/dashboard/alumni" variant="secondary">
+                Alumni
+              </AdminButton>
+              <AdminButton href="/admin/dashboard/alumni/class-years/new" icon={Plus}>
+                New class year
+              </AdminButton>
+            </>
+          }
+        />
+        {classYears.length > 0 && (
+          <StatStrip
+            stats={[
+              { label: "Class years", value: classYears.length },
+              { label: "Not a term", value: classYears.filter((y) => !relayTerm(y.label)).length, tone: "warn" },
+              { label: "Empty", value: classYears.filter((y) => !counts[y.id]).length, tone: "warn" },
+            ]}
+          />
         )}
       </div>
+
+      {classYears.length === 0 ? (
+        <EmptyState icon={CalendarRange} sentence="No class years yet. Add a past panel's years to start." />
+      ) : (
+        <div className="max-w-3xl">
+          <ClassYearList classYears={classYears} counts={counts} onReorder={reorderClassYears} onDelete={deleteClassYear} />
+        </div>
+      )}
     </div>
   );
 }

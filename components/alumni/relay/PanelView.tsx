@@ -28,7 +28,7 @@ function arrange(ranked: RelayPerson[]) {
 }
 
 // "Now: …" card over a hovered person, or an invitation to fill it in.
-function NowCard({ person }: { person: RelayPerson }) {
+export function NowCard({ person }: { person: RelayPerson }) {
   return (
     <span className="block w-max max-w-[17rem] rounded-lg border border-hi/15 bg-shade px-3 py-2 text-left text-[13px] leading-snug shadow-[0_14px_28px_-12px_rgba(0,0,0,0.8)]">
       {person.now ? (
@@ -94,7 +94,7 @@ function NowBubble({ person, stage }: { person: RelayPerson; stage: RefObject<HT
  */
 // `lead`: the president, the line-up's main image. Only that one loads at high priority; the
 // rest load normally (and not at all in the layout a phone or desktop isn't showing).
-function Figure({ person, sizes, lead = false }: { person: RelayPerson; sizes: string; lead?: boolean }) {
+export function Figure({ person, sizes, lead = false }: { person: RelayPerson; sizes: string; lead?: boolean }) {
   if (!person.photo) {
     return (
       <span className="absolute inset-0 block">
@@ -285,8 +285,57 @@ function SwipeRow({ people, onOpen }: { people: RelayPerson[]; onOpen: OpenPerso
 
 // ---- Sub-executives: alumni cards in full colour, all the same size, "Now" inside the card.
 
-function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; panel: RelayPanel; index: number; onOpen: OpenPerson }) {
+/**
+ * The card's picture and text. Sits inside a 3:4 box that has the `group` class (hover and
+ * focus lift it); the admin's live card shows it on its own.
+ */
+export function AlumniCardFace({ person, panelLabel, layoutId }: { person: RelayPerson; panelLabel: string; layoutId?: string }) {
   const style = portraitStyle(person.head, null);
+  const role = person.role !== "Sub-Executive" ? person.role : null;
+  return (
+    <>
+      {/* The photo is clipped to the card's own rounded edge. */}
+      <span aria-hidden className="absolute inset-0 block overflow-hidden rounded-[14px]">
+        <motion.span layoutId={layoutId} className="absolute inset-0 block">
+          <span className="absolute inset-0 block transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none">
+            {person.photo ? (
+              style ? (
+                <span className="absolute block" style={style.box}>
+                  <Image src={person.photo} alt="" fill sizes="(min-width: 768px) 220px, 50vw" className="select-none" style={style.img} draggable={false} />
+                </span>
+              ) : (
+                <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes="(min-width: 768px) 220px, 50vw" />
+              )
+            ) : (
+              <>
+                <Silhouette />
+                <span className="absolute inset-x-0 top-[36%] text-center font-display text-[36px] font-extrabold text-ink/45">{initials(person.name)}</span>
+              </>
+            )}
+          </span>
+        </motion.span>
+        <span className="alumni-grain pointer-events-none absolute inset-0" />
+        {/* Readable text on every photo: clear above 45% of the height, solid from 90%. */}
+        <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_45%,#0b1a18_90%)]" />
+      </span>
+      <span aria-hidden className="absolute right-0 top-3 rounded-l-[4px] bg-[#3fcfca] px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.14em] text-[#002e2c]">
+        Alumni
+      </span>
+      <span aria-hidden data-theme="dark" className="absolute inset-x-0 bottom-0 block px-3 pb-3">
+        <span className="line-clamp-2 font-display text-[20px] font-extrabold uppercase leading-[0.95] text-ink">{person.name}</span>
+        {role && <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.1em] text-accent/80">{role}</span>}
+        <span className="mt-1 block font-mono text-[11px] text-ink/50">Panel {panelLabel}</span>
+        {person.now && (
+          <span className="mt-1 block truncate text-[12px] leading-snug text-ink/60 [font-family:var(--font-home),system-ui,sans-serif] group-hover:whitespace-normal group-focus-visible:whitespace-normal">
+            Now: {person.now}
+          </span>
+        )}
+      </span>
+    </>
+  );
+}
+
+function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; panel: RelayPanel; index: number; onOpen: OpenPerson }) {
   const role = person.role !== "Sub-Executive" ? person.role : null;
   return (
     <motion.li variants={{ in: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0 } }} transition={{ duration: 0.3, delay: 0.2 + Math.min(index, 12) * 0.03 }} className="w-full min-w-0">
@@ -298,43 +347,7 @@ function AlumniCard({ person, panel, index, onOpen }: { person: RelayPerson; pan
         className="group relative block aspect-[3/4] w-full overflow-hidden rounded-[14px] bg-surface text-left shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] [isolation:isolate] focus-visible:outline-none"
       >
         <span className="sr-only">{`${person.name}${role ? `, ${role}` : ""}, Panel ${panel.label}${person.now ? `. Now: ${person.now}` : ""}`} </span>
-        {/* The photo is clipped to the card's own rounded edge. */}
-        <span aria-hidden className="absolute inset-0 block overflow-hidden rounded-[14px]">
-          <motion.span layoutId={`alum-${person.slug}`} className="absolute inset-0 block">
-            <span className="absolute inset-0 block transition-transform duration-300 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none">
-              {person.photo ? (
-                style ? (
-                  <span className="absolute block" style={style.box}>
-                    <Image src={person.photo} alt="" fill sizes="(min-width: 768px) 220px, 50vw" className="select-none" style={style.img} draggable={false} />
-                  </span>
-                ) : (
-                  <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes="(min-width: 768px) 220px, 50vw" />
-                )
-              ) : (
-                <>
-                  <Silhouette />
-                  <span className="absolute inset-x-0 top-[36%] text-center font-display text-[36px] font-extrabold text-ink/45">{initials(person.name)}</span>
-                </>
-              )}
-            </span>
-          </motion.span>
-          <span className="alumni-grain pointer-events-none absolute inset-0" />
-          {/* Readable text on every photo: clear above 45% of the height, solid from 90%. */}
-          <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_45%,#0b1a18_90%)]" />
-        </span>
-        <span aria-hidden className="absolute right-0 top-3 rounded-l-[4px] bg-[#3fcfca] px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.14em] text-[#002e2c]">
-          Alumni
-        </span>
-        <span aria-hidden data-theme="dark" className="absolute inset-x-0 bottom-0 block px-3 pb-3">
-          <span className="line-clamp-2 font-display text-[20px] font-extrabold uppercase leading-[0.95] text-ink">{person.name}</span>
-          {role && <span className="mt-1 block truncate text-[12px] font-semibold uppercase tracking-[0.1em] text-accent/80">{role}</span>}
-          <span className="mt-1 block font-mono text-[11px] text-ink/50">Panel {panel.label}</span>
-          {person.now && (
-            <span className="mt-1 block truncate text-[12px] leading-snug text-ink/60 [font-family:var(--font-home),system-ui,sans-serif] group-hover:whitespace-normal group-focus-visible:whitespace-normal">
-              Now: {person.now}
-            </span>
-          )}
-        </span>
+        <AlumniCardFace person={person} panelLabel={panel.label} layoutId={`alum-${person.slug}`} />
         {/* One frame only: a 2px teal edge on hover or focus, exactly on the card's edge. */}
         <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[14px] ring-2 ring-inset ring-transparent transition-[box-shadow] duration-200 group-hover:ring-accent group-focus-visible:ring-accent" />
       </button>

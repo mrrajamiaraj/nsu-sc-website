@@ -1,33 +1,37 @@
-import Link from "next/link";
+import { CalendarRange } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapAlumniClassYearRow } from "@/lib/mappers";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { AdminButton, EmptyState, PageHeader } from "@/components/admin/ui/Backstage";
 import { AlumniForm } from "@/components/admin/alumni/AlumniForm";
 import { createAlumni } from "../actions";
 
-export default async function NewAlumniPage({ searchParams }: { searchParams: { classYear?: string } }) {
+export default async function NewAlumniPage({ searchParams }: { searchParams: Promise<{ classYear?: string }> }) {
+  const { classYear } = await searchParams;
   const supabase = await createClient();
   const { data: rows } = await supabase.from("alumni_class_years").select("*").order("sort_order");
   const classYears = (rows ?? []).map(mapAlumniClassYearRow);
-  const presetYear = classYears.find((year) => year.id === searchParams.classYear);
+  const presetYear = classYears.find((year) => year.id === classYear);
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold text-hi">
-        Add Alumnus{presetYear && <span className="text-ink/60"> — Alumni of {presetYear.label}</span>}
-      </h1>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Backstage / People / Alumni / New"
+        title="New"
+        outline="Alumnus"
+        subline={presetYear ? `Joins the ${presetYear.label} panel.` : "Someone who served on a past panel."}
+      />
       {classYears.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-6 text-sm text-amber-300">
-          No class years exist yet.{" "}
-          <Link href="/admin/dashboard/alumni/class-years/new" className="underline">
-            Add one
-          </Link>{" "}
-          before adding an alumnus.
-        </p>
+        <EmptyState
+          icon={CalendarRange}
+          sentence="No class years yet. Add the panel's years first, then the people on it."
+          action={
+            <AdminButton href="/admin/dashboard/alumni/class-years/new" icon={CalendarRange}>
+              Add a class year
+            </AdminButton>
+          }
+        />
       ) : (
-        <GlassCard className="mt-6">
-          <AlumniForm classYears={classYears} defaultClassYearId={presetYear?.id} action={createAlumni} />
-        </GlassCard>
+        <AlumniForm classYears={classYears} defaultClassYearId={presetYear?.id} action={createAlumni} />
       )}
     </div>
   );
