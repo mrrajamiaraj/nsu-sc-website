@@ -1,5 +1,130 @@
 # Performance report
 
+## Speed pass, 2026-12-01 (admin auth, dashboard, fonts)
+
+Commits 01ae632, 4cb8727, 27f9aad, 00c9f3b, cc5c369. Migration 0037 is applied in production.
+**Not deployed yet:** the "live after" and admin columns are filled in once it is pushed.
+
+### How it was measured
+
+- **Local:** `PERF_ROUTES=... node perf/measure.mjs` on a production build on :3100.
+  - Before = a3bed0a, after = cc5c369, same machine and settings.
+  - Lighthouse 12, mobile = Moto G Power on slow 4G (simulated).
+  - Built on Windows, these builds have no font preloads (an empty `next-font-manifest`; the
+    Linux build on Vercel has them) and full-size photos (`NEXT_PUBLIC_IMAGE_VARIANTS` unset
+    locally). Absolute numbers are therefore worse than production; the before/after
+    difference is what counts.
+- **Live:** the same script against https://nsusc.org (one mobile + one desktop load per
+  route). PageSpeed Insights was out of its shared daily quota.
+- **Cache:** `curl` twice per route. The second response is `X-Vercel-Cache: HIT` on all four
+  routes; time after the TLS handshake on a HIT is 75–110 ms from Dhaka.
+
+### Public pages (mobile)
+
+| Route | Score local | FCP ms local | LCP ms local | Font KB local | Live before: score / FCP / LCP ms | Live after |
+|---|---|---|---|---|---|---|
+| / | 65 → 76 | 4064 → 1962 | 10668 → 6045 | 490 → 366* | 67 / 3391 / 7019 | after deploy |
+| /events | 66 → 82 | 2711 → 2110 | 7315 → 4223 | 198 → 75 | 72 / 2339 / 5776 | after deploy |
+| /teams | 71 → 76 | 2711 → 1960 | 8249 → 6516 | 212 → 88 | 76 / 2123 / 5606 | after deploy |
+| /members | 68 → 67 | 2560 → 1960 | 10531 → 7825 | 198 → 75 | 70 / 1583 / 5333 | after deploy |
+
+\* Lighthouse lays out the whole page for its full-page screenshot, so it still loads the
+homepage Gazette's Newsreader (270 KB). Real visitors now load it only when they scroll to the
+Gazette (checked in Chrome: `document.fonts` shows it unloaded until then).
+
+TTFB is 9–18 ms locally and the pages are served from the CDN cache live, so the remaining
+mobile LCP is download and render time, not the server:
+- **LCP element:** the big heading text on /, /events and /teams; a member portrait on /members.
+- **Images:** all come from the rate-limited `pub-….r2.dev` host (see "Still to do").
+
+### Admin
+
+Admin pages need a signed-in, two-step-verified session, so they couldn't be timed here: the
+Chrome used for testing wasn't signed in, and Claude doesn't type passwords. These are the
+**round trips** a page waits on, counted from the code:
+
+| | Before (a3bed0a) | After |
+|---|---|---|
+| Middleware | `getUser()`: 1 Auth server call | `getClaims()`: 0 (JWT checked locally against the ES256 keys; the key list is cached) |
+| Layout + guards | `getUser()` ×3, `is_admin()`, admins row: 5 calls, one after another | admins row: 1 query, shared by the layout, page and actions (React cache) |
+| Pages calling `adminProfile()` again | + `getUser()` + admins row: 2 more | 0 (cached) |
+| Control Room data | panel, then 16 queries in parallel (2 waves), then record titles | 1 summary call + events + stands + feed in one parallel wave, then record titles |
+| Fitness check | 5 queries (every story's full text, all events, teams, all players) + role + backup: 3 waves, blocking the page | registration + backup; summary and events reused; streams in under Suspense |
+| Navigation | blank until the server answers | the route's skeleton (loading.tsx) at once |
+
+From Tokyo (Vercel hnd1 → Supabase ap-northeast-1), an Auth `getUser()` is typically 20–60 ms
+and a PostgREST query 5–20 ms. The six serial calls removed before any page data should take
+roughly 100–250 ms off every admin page.
+
+**To be measured after deploy**, with the browser's Navigation Timing in a signed-in tab:
+`/admin/dashboard/home`, `/admin/dashboard/members`, `/admin/dashboard/events`, and an edit page.
+
+### Targets
+
+| Target | Status |
+|---|---|
+| Admin TTFB < 400 ms | expected; to be confirmed after deploy |
+| Skeleton < 100 ms on navigation | done: every admin route has loading.tsx (shown without a server round trip) |
+| Public TTFB < 200 ms cached | met: CDN HIT on every route, 75–110 ms after the handshake from Dhaka |
+| Public LCP < 2.0 s mobile (Lighthouse) | **not met**: 4.2–7.8 s locally (pessimistic, see above), 5.3–7.0 s live before deploy. The rest needs a media domain on Cloudflare's cache (see "Still to do"), and smaller JS on /members. |
+
+### What changed
+
+- **Admin session** (`lib/admin/session.ts`): `getAdminSession()` runs once per request.
+  - The user and MFA level come from `getClaims()`.
+  - "Is an admin" is the account's own admins row.
+  - `adminGate`, `adminProfile`, `requireAdmin`, the layout, `/admin`, Admins and the history
+    actions all read it.
+  - The middleware only refreshes the session and redirects signed-out visitors.
+- **Dashboard:** `admin_dashboard_summary()` (migration 0037, security invoker, signed-in only)
+  replaces ~20 queries. The Control Room and the Fitness check share it and one events query.
+- **Admin lists:**
+  - explicit columns on members, alumni, class years, Gazette, panels, partners and the Home
+    event menu;
+  - members loads its panel and members together;
+  - Restore and Undo no longer call `router.refresh()`;
+  - the palette search waits 250 ms.
+  - Not changed, on purpose:
+    - edit pages fetch one whole row, which the form needs;
+    - /events reads full rows for the hub's status and results logic;
+    - grouped, drag-ordered lists (members by tier, alumni by panel, players by squad) aren't
+      paginated, because reordering needs the whole group, and the largest has 143 rows. The
+      audit log is already paginated.
+- **Fonts:**
+  - Noto Sans Bengali from Google (two files, 131 KB on every page) is replaced by an 8.5 KB
+    subset (`app/fonts/`). It renders identically (screenshots compared).
+  - The homepage Gazette uses `content-visibility: auto`, and its headline wipe counts lines
+    only near the screen, so Newsreader no longer loads with the page.
+- **Region:** `vercel.json` pins `hnd1`, which the project already used.
+
+### Checked, no change needed
+
+- Every public route is static or ISR and served from cache. There are no `cookies()` or
+  `headers()` calls or cookie clients on public routes; the middleware runs only on `/admin`.
+- Above-the-fold content renders without JavaScript (tested with JS off). The only elements
+  starting at `opacity: 0` are decorative: card glare, a hover hint, the nav glass.
+- Admin list thumbnails use the 96 px stored copy through the image loader.
+- Fonts: Inter and Barlow Condensed on every page. Anton appears only in the /teams and
+  /achievements headings. Newsreader is used only by the Gazette and the blog. All are woff2,
+  Latin subset.
+
+### Still to do
+
+- **Owner:**
+  - **Push** these commits.
+  - **A media domain on Cloudflare's cache**, e.g. `media.nsusc.org` on the R2 bucket, then set
+    `NEXT_PUBLIC_MEDIA_URL` on Vercel. Every image currently comes from `pub-….r2.dev`, which
+    is rate-limited and not cached at the edge. This is the biggest remaining mobile LCP item.
+- **After deploy:**
+  - rerun the live column;
+  - time the four admin pages in a signed-in tab.
+- **Code, optional:**
+  - AVIF copies (the stored sizes are WebP, with no optimizer);
+  - /members total blocking time;
+  - Newsreader's optical-size axis (a smaller file, but a slight change in letter shapes, so
+    it's left alone).
+
+
 Before → after on a production build, measured with `node perf/measure.mjs` (Lighthouse 12, simulated throttling: **mobile** = Moto G Power on slow 4G, **desktop** = desktop preset). The baseline is commit 3f12d97, before any performance work; see [baseline.md](baseline.md). "Server ms" is the response time from localhost (render or cache), so it shows render cost, not network distance.
 
 The **final** column (after commit 0636b1c) ran with sized images switched on (`NEXT_PUBLIC_IMAGE_VARIANTS=1`), served from a local copy of the bucket with the same immutable cache header, because writing the copies to the production bucket is waiting on the admin (see "Still to do"). Everything else is the code as committed.

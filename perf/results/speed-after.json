@@ -1,0 +1,170 @@
+{
+  "base": "http://localhost:3100",
+  "at": "2026-12-01T17:12:58.466Z",
+  "results": {
+    "/": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 191,
+        "htmlGzKB": 27,
+        "r2dev": 212,
+        "opacity0": 39,
+        "fetchMs": 19
+      },
+      "mobile": {
+        "score": 76,
+        "ttfb": 11,
+        "fcp": 1962,
+        "lcp": 6045,
+        "cls": 0.005,
+        "tbt": 98,
+        "jsKB": 296,
+        "imgKB": 1663,
+        "fontKB": 366,
+        "docKB": 28,
+        "totalKB": 2560,
+        "dom": 1367
+      },
+      "desktop": {
+        "score": 96,
+        "ttfb": 18,
+        "fcp": 450,
+        "lcp": 1313,
+        "cls": 0.01,
+        "tbt": 0,
+        "jsKB": 296,
+        "imgKB": 1663,
+        "fontKB": 366,
+        "docKB": 28,
+        "totalKB": 2560,
+        "dom": 1367
+      }
+    },
+    "/events": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=300, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 450,
+        "htmlGzKB": 57,
+        "r2dev": 971,
+        "opacity0": 17,
+        "fetchMs": 34
+      },
+      "mobile": {
+        "score": 82,
+        "ttfb": 18,
+        "fcp": 2110,
+        "lcp": 4223,
+        "cls": 0,
+        "tbt": 153,
+        "jsKB": 314,
+        "imgKB": 459,
+        "fontKB": 75,
+        "docKB": 58,
+        "totalKB": 1119,
+        "dom": 2541
+      },
+      "desktop": {
+        "score": 95,
+        "ttfb": 26,
+        "fcp": 492,
+        "lcp": 1420,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 314,
+        "imgKB": 1308,
+        "fontKB": 75,
+        "docKB": 58,
+        "totalKB": 2012,
+        "dom": 2546
+      }
+    },
+    "/teams": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 204,
+        "htmlGzKB": 35,
+        "r2dev": 385,
+        "opacity0": 10,
+        "fetchMs": 14
+      },
+      "mobile": {
+        "score": 76,
+        "ttfb": 9,
+        "fcp": 1960,
+        "lcp": 6516,
+        "cls": 0.001,
+        "tbt": 9,
+        "jsKB": 322,
+        "imgKB": 948,
+        "fontKB": 88,
+        "docKB": 37,
+        "totalKB": 1673,
+        "dom": 659
+      },
+      "desktop": {
+        "score": 95,
+        "ttfb": 8,
+        "fcp": 451,
+        "lcp": 1513,
+        "cls": 0.046,
+        "tbt": 0,
+        "jsKB": 322,
+        "imgKB": 948,
+        "fontKB": 88,
+        "docKB": 37,
+        "totalKB": 1673,
+        "dom": 664
+      }
+    },
+    "/members": {
+      "headers": {
+        "status": 200,
+        "cache": "s-maxage=3600, stale-while-revalidate",
+        "vercelCache": null,
+        "nextCache": "HIT",
+        "htmlKB": 402,
+        "htmlGzKB": 38,
+        "r2dev": 812,
+        "opacity0": 11,
+        "fetchMs": 25
+      },
+      "mobile": {
+        "score": 67,
+        "ttfb": 13,
+        "fcp": 1960,
+        "lcp": 7825,
+        "cls": 0,
+        "tbt": 305,
+        "jsKB": 284,
+        "imgKB": 1295,
+        "fontKB": 75,
+        "docKB": 39,
+        "totalKB": 1878,
+        "dom": 1708
+      },
+      "desktop": {
+        "score": 92,
+        "ttfb": 22,
+        "fcp": 450,
+        "lcp": 1708,
+        "cls": 0,
+        "tbt": 15,
+        "jsKB": 284,
+        "imgKB": 1815,
+        "fontKB": 75,
+        "docKB": 39,
+        "totalKB": 2399,
+        "dom": 1713
+      }
+    }
+  }
+}

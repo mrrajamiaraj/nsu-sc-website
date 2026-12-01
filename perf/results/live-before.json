@@ -1,0 +1,170 @@
+{
+  "base": "https://nsusc.org",
+  "at": "2026-12-01T17:03:19.971Z",
+  "results": {
+    "/": {
+      "headers": {
+        "status": 200,
+        "cache": "public, max-age=0, must-revalidate",
+        "vercelCache": "HIT",
+        "nextCache": null,
+        "htmlKB": 192,
+        "htmlGzKB": 27,
+        "r2dev": 212,
+        "opacity0": 39,
+        "fetchMs": 218
+      },
+      "mobile": {
+        "score": 67,
+        "ttfb": 82,
+        "fcp": 3391,
+        "lcp": 7019,
+        "cls": 0,
+        "tbt": 113,
+        "jsKB": 274,
+        "imgKB": 375,
+        "fontKB": 496,
+        "docKB": 26,
+        "totalKB": 1359,
+        "dom": 1383
+      },
+      "desktop": {
+        "score": 90,
+        "ttfb": 46,
+        "fcp": 881,
+        "lcp": 1848,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 273,
+        "imgKB": 387,
+        "fontKB": 496,
+        "docKB": 26,
+        "totalKB": 1370,
+        "dom": 1382
+      }
+    },
+    "/events": {
+      "headers": {
+        "status": 200,
+        "cache": "public, max-age=0, must-revalidate",
+        "vercelCache": "HIT",
+        "nextCache": null,
+        "htmlKB": 452,
+        "htmlGzKB": 56,
+        "r2dev": 972,
+        "opacity0": 17,
+        "fetchMs": 1243
+      },
+      "mobile": {
+        "score": 72,
+        "ttfb": 75,
+        "fcp": 2339,
+        "lcp": 5776,
+        "cls": 0,
+        "tbt": 136,
+        "jsKB": 289,
+        "imgKB": 88,
+        "fontKB": 223,
+        "docKB": 43,
+        "totalKB": 846,
+        "dom": 2541
+      },
+      "desktop": {
+        "score": 92,
+        "ttfb": 80,
+        "fcp": 643,
+        "lcp": 1419,
+        "cls": 0,
+        "tbt": 111,
+        "jsKB": 290,
+        "imgKB": 103,
+        "fontKB": 223,
+        "docKB": 43,
+        "totalKB": 900,
+        "dom": 2546
+      }
+    },
+    "/teams": {
+      "headers": {
+        "status": 200,
+        "cache": "public, max-age=0, must-revalidate",
+        "vercelCache": "HIT",
+        "nextCache": null,
+        "htmlKB": 206,
+        "htmlGzKB": 36,
+        "r2dev": 385,
+        "opacity0": 10,
+        "fetchMs": 165
+      },
+      "mobile": {
+        "score": 76,
+        "ttfb": 81,
+        "fcp": 2123,
+        "lcp": 5606,
+        "cls": 0,
+        "tbt": 4,
+        "jsKB": 294,
+        "imgKB": 99,
+        "fontKB": 235,
+        "docKB": 27,
+        "totalKB": 864,
+        "dom": 659
+      },
+      "desktop": {
+        "score": 91,
+        "ttfb": 79,
+        "fcp": 885,
+        "lcp": 1713,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 294,
+        "imgKB": 77,
+        "fontKB": 235,
+        "docKB": 27,
+        "totalKB": 841,
+        "dom": 664
+      }
+    },
+    "/members": {
+      "headers": {
+        "status": 200,
+        "cache": "public, max-age=0, must-revalidate",
+        "vercelCache": "HIT",
+        "nextCache": null,
+        "htmlKB": 405,
+        "htmlGzKB": 38,
+        "r2dev": 812,
+        "opacity0": 11,
+        "fetchMs": 299
+      },
+      "mobile": {
+        "score": 70,
+        "ttfb": 221,
+        "fcp": 1583,
+        "lcp": 5333,
+        "cls": 0,
+        "tbt": 251,
+        "jsKB": 260,
+        "imgKB": 415,
+        "fontKB": 222,
+        "docKB": 34,
+        "totalKB": 1109,
+        "dom": 1707
+      },
+      "desktop": {
+        "score": 91,
+        "ttfb": 53,
+        "fcp": 508,
+        "lcp": 1734,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 259,
+        "imgKB": 373,
+        "fontKB": 223,
+        "docKB": 34,
+        "totalKB": 1067,
+        "dom": 1712
+      }
+    }
+  }
+}
