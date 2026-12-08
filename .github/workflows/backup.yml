@@ -68,7 +68,11 @@ jobs:
           trap 'rm -f "$work"/*.sql "$work"/*.tar.gz "$work"/dump.sh' EXIT
 
           endpoint="https://${BACKUP_R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-          r2() { aws --endpoint-url "$endpoint" --only-show-errors "$@"; }
+          # --only-show-errors exists for "aws s3 ..." only; "aws s3api ..." rejects it.
+          r2() {
+            if [ "$1" = s3 ]; then aws --endpoint-url "$endpoint" --only-show-errors "$@"
+            else aws --endpoint-url "$endpoint" "$@"; fi
+          }
           date="$(TZ=Asia/Dhaka date +%F)"
           month="${date:0:7}"
           name="nsusc-db-${date}"
