@@ -32,6 +32,8 @@ jobs:
       AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
       AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
       BUCKET: nsusc-backups
+      # The Postgres image Supabase CLI 3.2.0 dumps with (pg_dump 17, matching the server).
+      PG_IMAGE: public.ecr.aws/supabase/postgres:17.12.0.000
       # Tables that always have rows; one dropping to 0 since the last backup fails the job.
       CORE_TABLES: "members panels teams players events achievements blog_posts alumni alumni_class_years site_content sponsors admins"
     steps:
@@ -63,7 +65,7 @@ jobs:
           umask 077
           work="$RUNNER_TEMP/backup"
           mkdir -p "$work" && cd "$work"
-          trap 'rm -f "$work"/*.sql "$work"/*.tar.gz' EXIT
+          trap 'rm -f "$work"/*.sql "$work"/*.tar.gz "$work"/dump.sh' EXIT
 
           endpoint="https://${BACKUP_R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
           r2() { aws --endpoint-url "$endpoint" --only-show-errors "$@"; }
@@ -73,9 +75,22 @@ jobs:
 
           # 1. Dump: structure (RLS, functions, triggers), roles, and the public tables' rows.
           #    Auth (logins, password hashes, authenticator secrets) is deliberately left out.
-          supabase db dump --remote="$SUPABASE_DB_URL" -f schema.sql
-          supabase db dump --remote="$SUPABASE_DB_URL" --role-only -f roles.sql
-          supabase db dump --remote="$SUPABASE_DB_URL" --data-only --use-copy --schema public -f data.sql
+          #    SUPABASE_DB_URL logs in as the read-only role "nsusc_backup" (pg_read_all_data +
+          #    BYPASSRLS), which can't SET ROLE postgres. So take the CLI's own dump script
+          #    (--dry-run prints it without connecting), drop its --role "postgres", and run it
+          #    in the CLI's Postgres 17 image.
+          dump() {
+            local out="$1"; shift
+            supabase db dump --remote="$SUPABASE_DB_URL" --dry-run "$@" 2>/dev/null \
+              | sed 's/--role "postgres"//' > dump.sh
+            grep -q '^pg_dump' dump.sh || { echo "::error::No dump script for $out"; exit 1; }
+            docker run --rm --network host --entrypoint bash -v "$work/dump.sh:/dump.sh:ro" \
+              "$PG_IMAGE" /dump.sh > "$out"
+            rm -f dump.sh
+          }
+          dump schema.sql
+          dump roles.sql --role-only
+          dump data.sql --data-only --use-copy --schema public
 
           for f in schema.sql roles.sql data.sql; do
             [ -s "$f" ] || { echo "::error::$f is empty"; exit 1; }
