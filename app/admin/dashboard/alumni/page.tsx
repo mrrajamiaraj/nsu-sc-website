@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mapAlumniClassYearRow, mapAlumniRow } from "@/lib/mappers";
 import { relayTerm } from "@/lib/alumni-relay";
 import { AdminButton, Card, EmptyState, PageHeader, StatStrip, StatusChip } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { AlumniTierGroup } from "@/components/admin/alumni/AlumniTierGroup";
 import { deleteAlumni, reorderAlumni } from "./actions";
 import type { AlumniProfile } from "@/lib/types";
@@ -39,9 +40,11 @@ export default async function AdminAlumniPage() {
                 Class years
               </AdminButton>
               {groups.length > 0 && (
-                <AdminButton href="/admin/dashboard/alumni/new" icon={Plus}>
-                  New alumnus
-                </AdminButton>
+                <IfCan>
+                  <AdminButton href="/admin/dashboard/alumni/new" icon={Plus}>
+                    New alumnus
+                  </AdminButton>
+                </IfCan>
               )}
             </>
           }
@@ -63,9 +66,11 @@ export default async function AdminAlumniPage() {
           icon={CalendarRange}
           sentence="No class years yet. Add a past panel's years, then the people on it."
           action={
-            <AdminButton href="/admin/dashboard/alumni/class-years/new" icon={CalendarRange}>
-              Add a class year
-            </AdminButton>
+            <IfCan>
+              <AdminButton href="/admin/dashboard/alumni/class-years/new" icon={CalendarRange}>
+                Add a class year
+              </AdminButton>
+            </IfCan>
           }
         />
       ) : (

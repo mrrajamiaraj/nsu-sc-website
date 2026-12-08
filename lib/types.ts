@@ -168,6 +168,8 @@ export interface BlogPost {
   author: string;
   date: string; // ISO date
   readTimeMinutes: number;
+  /** "draft" stories aren't on the site (supabase/migrations/0038). */
+  status: "draft" | "published";
   // Gazette fields (docs/proposals/blog-gazette.sql); null until that SQL has been run.
   slug: string | null;
   sport: string | null;

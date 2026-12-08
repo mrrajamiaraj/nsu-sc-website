@@ -25,7 +25,7 @@ async function loadControlRoom(): Promise<ControlRoomData> {
     getDashboardSummary(),
     getDashboardEvents(),
     supabase.from("site_content").select("page_key, content, featured_event_id").in("page_key", STAND_KEYS),
-    supabase.from("audit_log").select("id, action, target_table, target_id, actor_label, created_at").order("created_at", { ascending: false }).limit(12),
+    supabase.from("audit_log").select("id, action, target_table, target_id, actor_label, created_at, metadata").order("created_at", { ascending: false }).limit(12),
   ]);
   const { members, members_with_photo: membersWithPhoto, players, squads, achievements, achievements_with_photo: achievementsWithPhoto, posts, posts_with_cover: postsWithCover, alumni, alumni_with_photo: alumniWithPhoto, partners, partners_with_logo: partnersWithLogo } = summary;
 
@@ -78,10 +78,16 @@ async function loadControlRoom(): Promise<ControlRoomData> {
 }
 
 export default async function ControlRoomPage() {
+  const { supabase, access } = await getAdminSession();
+  const [data, pending] = await Promise.all([
+    loadControlRoom(),
+    access?.superAdmin ? supabase.from("admin_requests").select("id", { count: "exact", head: true }).eq("status", "pending") : Promise.resolve({ count: 0 }),
+  ]);
   // The Fitness check streams in after the rest of the Control Room.
   return (
     <ControlRoomView
-      data={await loadControlRoom()}
+      data={data}
+      pendingRequests={pending.count ?? 0}
       fitness={
         <Suspense fallback={<FitnessSkeleton />}>
           <NeedsAttention />

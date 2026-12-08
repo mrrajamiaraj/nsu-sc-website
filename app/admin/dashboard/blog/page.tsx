@@ -7,6 +7,7 @@ import { hasVisibleContent } from "@/lib/sanitize";
 import { dateline, postSlug } from "@/lib/blog";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { AdminButton, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { cn } from "@/lib/utils";
 import { deleteBlogPost } from "./actions";
 
@@ -14,8 +15,9 @@ import { deleteBlogPost } from "./actions";
 // without a body isn't printed, so it's flagged here.
 export default async function AdminBlogPage() {
   const supabase = await createClient();
-  const { data: rows } = await supabase.from("blog_posts").select("id, title, category, sport, date, author, slug, cover_image, content").order("date", { ascending: false });
-  const posts = (rows ?? []).map(mapBlogPostRow).map((post) => ({ post, printed: hasVisibleContent(post.content) }));
+  const { data: rows } = await supabase.from("blog_posts").select("id, title, category, sport, date, author, slug, cover_image, content, status").order("date", { ascending: false });
+  const posts = (rows ?? []).map(mapBlogPostRow).map((post) => ({ post, printed: post.status === "published" && hasVisibleContent(post.content) }));
+  const front = posts.find(({ printed }) => printed)?.post.id;
   const year = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }).slice(0, 4);
 
   return (
@@ -31,9 +33,11 @@ export default async function AdminBlogPage() {
               <AdminButton href="/blog" variant="secondary" icon={ExternalLink}>
                 View the Gazette
               </AdminButton>
-              <AdminButton href="/admin/dashboard/blog/new" icon={Plus}>
-                New story
-              </AdminButton>
+              <IfCan>
+                <AdminButton href="/admin/dashboard/blog/new" icon={Plus}>
+                  New story
+                </AdminButton>
+              </IfCan>
             </>
           }
         />
@@ -43,7 +47,8 @@ export default async function AdminBlogPage() {
               { label: "Stories", value: posts.length },
               { label: `Filed in ${year}`, value: posts.filter(({ post }) => post.date.startsWith(year)).length },
               { label: "No cover photo", value: posts.filter(({ post }) => !post.coverImage).length, tone: "warn" },
-              { label: "Not printed", value: posts.filter(({ printed }) => !printed).length, tone: "warn" },
+              { label: "Drafts", value: posts.filter(({ post }) => post.status === "draft").length },
+              { label: "Not printed", value: posts.filter(({ post, printed }) => !printed && post.status !== "draft").length, tone: "warn" },
             ]}
           />
         )}
@@ -54,19 +59,21 @@ export default async function AdminBlogPage() {
           icon={Newspaper}
           sentence="No stories yet. File the first one and it leads the front page."
           action={
-            <AdminButton href="/admin/dashboard/blog/new" icon={Plus}>
-              New story
-            </AdminButton>
+            <IfCan>
+              <AdminButton href="/admin/dashboard/blog/new" icon={Plus}>
+                New story
+              </AdminButton>
+            </IfCan>
           }
         />
       ) : (
         <ul className="space-y-3">
-          {posts.map(({ post, printed }, i) => (
+          {posts.map(({ post, printed }) => (
             <li
               key={post.id}
               className={cn(
                 "flex flex-wrap items-center gap-4 rounded-[14px] border bg-surface p-4 shadow-[inset_0_1px_0_rgb(var(--c-hi)/0.05)] sm:flex-nowrap",
-                i === 0 && printed ? "border-accent/50" : "border-hi/[0.08]",
+                post.id === front ? "border-accent/50" : "border-hi/[0.08]",
                 editFrame,
               )}
             >
@@ -79,7 +86,7 @@ export default async function AdminBlogPage() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  {!printed ? <StatusChip status="warning">Not printed</StatusChip> : i === 0 ? <StatusChip status="live">Front page</StatusChip> : null}
+                  {post.status === "draft" ? <StatusChip status="draft">Draft</StatusChip> : !printed ? <StatusChip status="warning">Not printed</StatusChip> : post.id === front ? <StatusChip status="live">Front page</StatusChip> : null}
                   <MetaLine items={[post.category, post.sport, dateline(post.date)]} />
                 </div>
                 <p className="mt-1.5 text-[17px] font-semibold leading-snug text-hi [text-wrap:balance]">{post.title}</p>

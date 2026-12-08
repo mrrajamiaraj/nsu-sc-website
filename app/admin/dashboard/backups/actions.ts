@@ -1,7 +1,6 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
-import { SUPER } from "@/lib/admin/roles";
 import { logAuditEvent } from "@/lib/audit";
 import { backupLink, backupsConfigured, canStartBackup, isBackupKey, startBackupWorkflow } from "@/lib/backups";
 
@@ -9,7 +8,7 @@ type Result = { url?: string; error?: string };
 
 /** A 10-minute download link for one backup; logged as "Backup downloaded" (who and when). */
 export async function downloadBackup(key: string): Promise<Result> {
-  const supabase = await requireAdmin(SUPER);
+  const supabase = await requireAdmin("backups", "view");
   if (!backupsConfigured()) return { error: "Backups aren't set up on this site yet." };
   if (!isBackupKey(key)) return { error: "That isn't a backup file." };
   const url = backupLink(key);
@@ -19,7 +18,7 @@ export async function downloadBackup(key: string): Promise<Result> {
 
 /** Starts the backup workflow on GitHub ("Run backup now"). */
 export async function runBackupNow(): Promise<{ ok?: true; error?: string }> {
-  const supabase = await requireAdmin(SUPER);
+  const supabase = await requireAdmin("backups");
   if (!canStartBackup()) return { error: "Starting a backup from here needs GITHUB_ACTIONS_TOKEN on Vercel. Use Run workflow on GitHub instead." };
   const error = await startBackupWorkflow();
   if (error) return { error };

@@ -13,6 +13,7 @@ import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
 import { Story } from "@/components/blog/paper/Archive";
 import { gazetteFonts } from "@/components/blog/paper/fonts";
 import { CATEGORIES, SPORTS, postSlug, type Category, type GazettePost } from "@/lib/blog";
+import { useCan } from "@/components/admin/AccessProvider";
 import { cn } from "@/lib/utils";
 import type { BlogPost } from "@/lib/types";
 
@@ -44,6 +45,10 @@ export function BlogPostForm({ post, action, events, achievements, teams }: { po
   const [date, setDate] = useState(post?.date ?? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }));
   const [slug, setSlug] = useState(post?.slug ?? "");
   const [cover, setCover] = useState<string | null>(post?.coverImage ?? null);
+  const canPublish = useCan("publish", "gazette");
+  // Writers without Publish file drafts; the server and the database hold them to that too.
+  const [status, setStatus] = useState<"draft" | "published">(canPublish ? (post?.status ?? "published") : "draft");
+  const liveLocked = !canPublish && post?.status === "published";
 
   const text = plain(body);
   const words = text ? text.split(" ").length : 0;
@@ -209,16 +214,51 @@ export function BlogPostForm({ post, action, events, achievements, teams }: { po
           </div>
         </Card>
       </EditorGrid>
+      <fieldset className="mt-6 rounded-[14px] border border-hi/[0.08] bg-surface p-4 sm:p-5">
+        <legend className="px-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">On the site</legend>
+        <input type="hidden" name="status" value={status} />
+        {canPublish ? (
+          <div role="radiogroup" aria-label="Story status" className="flex flex-wrap gap-2">
+            {(
+              [
+                ["published", "Published", "In the Gazette once saved"],
+                ["draft", "Draft", "Only admins see it"],
+              ] as const
+            ).map(([value, label, help]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={status === value}
+                onClick={() => setStatus(value)}
+                className={cn(
+                  "min-h-[44px] rounded-[10px] border px-4 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                  status === value ? "border-accent/70 bg-accent/[0.08]" : "border-hi/10 hover:border-hi/25",
+                )}
+              >
+                <span className="block text-[14px] font-semibold text-hi">{label}</span>
+                <span className="block text-[12px] text-ink/60">{help}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-[14px] text-ink/75">
+            {liveLocked
+              ? "This story is live. Changing a live story needs Publish access: ask the Super Admin or an editor."
+              : "Saved as a draft. Someone with Publish access puts it in the Gazette."}
+          </p>
+        )}
+      </fieldset>
       {state?.notice && (
         <p role="status" className={cn(warn, "mt-6 px-4 py-3 text-[13px]")}>
           {state.notice}
         </p>
       )}
       <SaveBar
-        status={post ? (words ? "published" : "warning") : "draft"}
-        statusLabel={post ? (words ? "In the Gazette" : "Not printed") : "New"}
+        status={status === "draft" ? "draft" : post ? (words ? "published" : "warning") : "draft"}
+        statusLabel={status === "draft" ? "Draft" : post ? (words ? "In the Gazette" : "Not printed") : "New"}
         cancelHref="/admin/dashboard/blog"
-        submitLabel={post ? "Save changes" : "Publish story"}
+        submitLabel={status === "draft" ? "Save draft" : post ? "Save changes" : "Publish story"}
         error={state?.error}
       />
     </form>

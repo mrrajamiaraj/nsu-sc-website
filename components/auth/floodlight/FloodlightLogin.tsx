@@ -355,9 +355,12 @@ export function FloodlightLogin({ action, logoUrl, next, notice }: { action: Act
             </>
           )}
 
-          <div className="mt-6 border-t border-white/10 pt-4 text-[14px]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-white/10 pt-4 text-[14px]">
             <Link href="/" className={cn("tap-target rounded text-[#f4f1ea]/65 hover:text-[#f4f1ea]", focusRing)}>
               ← Back to website
+            </Link>
+            <Link href="/admin/request-access" className={cn("tap-target rounded text-[#f4f1ea]/65 hover:text-[#f4f1ea]", focusRing)}>
+              Need access? <span className="text-[#3fcfca] underline-offset-4 hover:underline">Request it</span>
             </Link>
           </div>
         </section>

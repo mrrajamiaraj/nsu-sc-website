@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Layers, Pencil, Plus } from "lucide-react";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { AdminButton, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame, shortId } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { getAllEvents, getAllSeries } from "@/lib/data/events";
 import { cn } from "@/lib/utils";
 import { deleteSeries } from "./actions";
@@ -25,9 +26,11 @@ export default async function AdminSeriesPage() {
               <AdminButton href="/admin/dashboard/events" variant="secondary">
                 All events
               </AdminButton>
-              <AdminButton href="/admin/dashboard/events/series/new" icon={Plus}>
-                New series
-              </AdminButton>
+              <IfCan creates="series">
+                <AdminButton href="/admin/dashboard/events/series/new" icon={Plus}>
+                  New series
+                </AdminButton>
+              </IfCan>
             </>
           }
         />
@@ -46,9 +49,11 @@ export default async function AdminSeriesPage() {
           icon={Layers}
           sentence="No series yet. Add one to group the seasons of a yearly event."
           action={
-            <AdminButton href="/admin/dashboard/events/series/new" icon={Plus}>
-              New series
-            </AdminButton>
+            <IfCan creates="series">
+              <AdminButton href="/admin/dashboard/events/series/new" icon={Plus}>
+                New series
+              </AdminButton>
+            </IfCan>
           }
         />
       ) : (

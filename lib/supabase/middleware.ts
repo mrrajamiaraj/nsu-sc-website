@@ -9,7 +9,7 @@ import {
 } from "@/lib/supabase/cookies";
 
 // Reachable without a session. Everything else under /admin needs one.
-const OPEN = ["/admin/login", "/admin/forgot-password", "/admin/reset-password", "/admin/welcome"];
+const OPEN = ["/admin/login", "/admin/forgot-password", "/admin/reset-password", "/admin/welcome", "/admin/request-access", "/admin/confirm"];
 const isOpen = (path: string) => OPEN.some((p) => path === p || path.startsWith(`${p}/`));
 
 // Runs for /admin/:path* only (see middleware.ts), so public pages stay static and cached.

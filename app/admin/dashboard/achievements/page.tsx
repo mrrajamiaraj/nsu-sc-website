@@ -4,6 +4,7 @@ import { Pencil, Plus, Trophy } from "lucide-react";
 import { getAchievements } from "@/lib/data/achievements";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { AdminButton, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame, shortId } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { ResultTag, SportLabel } from "@/components/achievements/trophy/shared";
 import { ledgerOrder, trophyEntries } from "@/lib/trophy";
 import { cn } from "@/lib/utils";
@@ -25,9 +26,11 @@ export default async function AdminAchievementsPage() {
           outline="Trophy shelf"
           subline="Every title, podium and personal award, in the order the public trophy room shows them."
           actions={
-            <AdminButton href="/admin/dashboard/achievements/new" icon={Plus}>
-              New achievement
-            </AdminButton>
+            <IfCan>
+              <AdminButton href="/admin/dashboard/achievements/new" icon={Plus}>
+                New achievement
+              </AdminButton>
+            </IfCan>
           }
         />
         <StatStrip
@@ -45,9 +48,11 @@ export default async function AdminAchievementsPage() {
           icon={Trophy}
           sentence="The shelf is empty. Add the club's first title, podium or award."
           action={
-            <AdminButton href="/admin/dashboard/achievements/new" icon={Plus}>
-              New achievement
-            </AdminButton>
+            <IfCan>
+              <AdminButton href="/admin/dashboard/achievements/new" icon={Plus}>
+                New achievement
+              </AdminButton>
+            </IfCan>
           }
         />
       ) : (

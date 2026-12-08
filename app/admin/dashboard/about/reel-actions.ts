@@ -1,7 +1,6 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
-import { EDITORS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -33,7 +32,7 @@ async function save(supabase: Awaited<ReturnType<typeof createClient>>, frames: 
 
 /** Adds a frame, or updates the one whose id is in the form. */
 export async function saveReelFrame(_prev: Result | undefined, formData: FormData): Promise<Result> {
-  await requireAdmin(EDITORS);
+  await requireAdmin("site");
   const year = String(formData.get("year") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const text = String(formData.get("text") ?? "").trim();
@@ -67,7 +66,7 @@ export async function saveReelFrame(_prev: Result | undefined, formData: FormDat
 }
 
 export async function removeReelFrame(id: string) {
-  await requireAdmin(EDITORS);
+  await requireAdmin("site");
   const supabase = await createClient();
   const frames = await load(supabase);
   const gone = frames.find((f) => f.id === id);
@@ -79,7 +78,7 @@ export async function removeReelFrame(id: string) {
 
 /** Copies the frames the page shows today (built from the club's records) into the CMS. */
 export async function importBuiltInFrames() {
-  await requireAdmin(EDITORS);
+  await requireAdmin("site");
   const supabase = await createClient();
   if ((await load(supabase)).length) return;
   const [events, achievements] = await Promise.all([getAllEvents(), getAchievements()]);

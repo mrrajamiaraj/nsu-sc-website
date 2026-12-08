@@ -1,17 +1,16 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { adminProfile } from "@/lib/admin/guard";
+import { getAdminSession } from "@/lib/admin/session";
+import { can } from "@/lib/admin/permissions";
 import { BackupsView } from "@/components/admin/backups/BackupsView";
 import { LINK_SECONDS, OVERDUE_DAYS, canStartBackup, listBackups, missingBackupEnv, type Backup } from "@/lib/backups";
 import { downloadBackup, runBackupNow } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-// Database backups (super admins only; the dashboard layout already requires two-step sign-in).
+// Database backups (Backups / view; the layout gates the section, starting one needs Backups / edit).
 export default async function BackupsPage() {
   const supabase = await createClient();
-  const me = await adminProfile(supabase);
-  if (me?.role !== "super_admin") redirect("/admin/dashboard");
+  const { access } = await getAdminSession();
 
   const missing = missingBackupEnv();
   let backups: Backup[] = [];
@@ -29,7 +28,7 @@ export default async function BackupsPage() {
     <BackupsView
       data={{
         missing,
-        canRun: canStartBackup(),
+        canRun: canStartBackup() && can(access, "backups", "edit"),
         backups,
         listError,
         lastDownload: (last?.created_at as string | null) ?? null,

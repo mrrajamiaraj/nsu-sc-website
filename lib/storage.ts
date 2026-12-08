@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { validateImageFile, validateVideoFile } from "@/lib/validation/shared";
 import { sniffImage, sniffVideo } from "@/lib/file-signature";
 import { VARIANT_WIDTHS } from "@/lib/image-loader";
+import { requireAdmin } from "@/lib/admin/guard";
 
 // Cloudflare R2 (S3-compatible).
 // requestChecksumCalculation/responseChecksumValidation must be forced to WHEN_REQUIRED:
@@ -50,7 +51,9 @@ async function uploadVariants(key: string, image: Buffer) {
 }
 
 // Uploads re-validate server-side — the client's own check can't be trusted.
+// Every upload also needs Photos / edit (the admin's access), whatever the section.
 export async function uploadImage(entityFolder: string, file: File): Promise<string> {
+  await requireAdmin("media", "edit");
   const invalid = validateImageFile(file);
   if (invalid) throw new Error(invalid);
 
@@ -79,6 +82,7 @@ export async function uploadImage(entityFolder: string, file: File): Promise<str
 
 // No compression — sharp can't touch video, so this uploads the file as-is.
 export async function uploadVideo(entityFolder: string, file: File): Promise<string> {
+  await requireAdmin("media", "edit");
   const invalid = validateVideoFile(file);
   if (invalid) throw new Error(invalid);
 

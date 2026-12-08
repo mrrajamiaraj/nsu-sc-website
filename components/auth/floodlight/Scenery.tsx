@@ -99,12 +99,12 @@ export function Scenery() {
 }
 
 /** A sign-in screen with the lights on: the card in the beam, the crest, an Anton title. */
-export function FloodlightPage({ title, subline, logoUrl = null, children }: { title: string; subline?: ReactNode; logoUrl?: string | null; children: ReactNode }) {
+export function FloodlightPage({ title, subline, logoUrl = null, wide = false, children }: { title: string; subline?: ReactNode; logoUrl?: string | null; wide?: boolean; children: ReactNode }) {
   return (
     <main data-theme="dark" data-lights="on" data-ready="" className={cn(s.scene, anton.variable)}>
       <Scenery />
       <div className={s.cardSlot}>
-        <section aria-labelledby="floodlight-title" className={cn(s.card, "p-6 sm:p-8")}>
+        <section aria-labelledby="floodlight-title" className={cn(s.card, wide && s.cardWide, "p-6 sm:p-8")}>
           <Link href="/" aria-label="NSU Games & Sports Club home" className={cn("relative block h-10 w-10 rounded-full", focusRing)}>
             {logoUrl ? (
               <Image src={logoUrl} alt="" fill sizes="40px" className="object-contain" />

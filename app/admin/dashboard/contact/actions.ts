@@ -1,7 +1,6 @@
 "use server";
 
 import { requireAdmin } from "@/lib/admin/guard";
-import { EDITORS } from "@/lib/admin/roles";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +10,7 @@ export async function updateContactContent(
   _prevState: { error?: string; success?: boolean } | undefined,
   formData: FormData,
 ) {
-  await requireAdmin(EDITORS);
+  await requireAdmin("site");
   const address = (formData.get("address") as string)?.trim();
   const phone = (formData.get("phone") as string)?.trim();
   const email = (formData.get("email") as string)?.trim();

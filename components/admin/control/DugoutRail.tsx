@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { activeItem, navFor } from "@/lib/admin/nav";
-import type { AdminRole } from "@/lib/admin/roles";
+import type { Access } from "@/lib/admin/permissions";
 import { NAV_ICONS } from "@/components/admin/control/icons";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,20 @@ import { cn } from "@/lib/utils";
  * "on air" light. From md up it can shrink to icons (remembered per browser); on phones it
  * slides in over the page from the Broadcast bar's menu button.
  */
-export function DugoutRail({ open, collapsed, onToggleCollapsed, role }: { open: boolean; collapsed: boolean; onToggleCollapsed: () => void; role: AdminRole | null }) {
+export function DugoutRail({
+  open,
+  collapsed,
+  onToggleCollapsed,
+  access,
+  pendingRequests = 0,
+}: {
+  open: boolean;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  access: Access | null;
+  /** Access requests waiting for the Super Admin: a badge on "Admin team". */
+  pendingRequests?: number;
+}) {
   const pathname = usePathname();
   const active = activeItem(pathname);
 
@@ -40,7 +53,7 @@ export function DugoutRail({ open, collapsed, onToggleCollapsed, role }: { open:
       </div>
 
       <div className="flex-1 overflow-y-auto px-2 py-3">
-        {navFor(role).map((group) => (
+        {navFor(access).map((group) => (
           <div key={group.label} className="mb-3">
             <p className={cn("px-3 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45", collapsed && "md:sr-only")}>{group.label}</p>
             <ul>
@@ -62,6 +75,18 @@ export function DugoutRail({ open, collapsed, onToggleCollapsed, role }: { open:
                       {on && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-accent shadow-[0_0_10px_2px_rgba(63,207,202,0.55)]" />}
                       <Icon aria-hidden className={cn("h-4 w-4 shrink-0", on && "text-accent")} />
                       <span className={cn("truncate", collapsed && "md:sr-only")}>{item.label}</span>
+                      {item.href === "/admin/dashboard/team" && pendingRequests > 0 && (
+                        <span
+                          className={cn(
+                            "ml-auto inline-flex min-w-[20px] items-center justify-center rounded-full bg-[#3fcfca] px-1.5 font-mono text-[11px] font-semibold leading-5 text-[#002e2c]",
+                            collapsed && "md:absolute md:right-1 md:top-1 md:ml-0 md:min-w-[16px] md:px-1 md:text-[9px] md:leading-4",
+                          )}
+                        >
+                          <span className="sr-only">, </span>
+                          {pendingRequests}
+                          <span className="sr-only"> waiting</span>
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );

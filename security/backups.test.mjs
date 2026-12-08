@@ -42,10 +42,14 @@ test("the monthly download reminder", () => {
   assert.equal(late[0].href, "/admin/dashboard/backups");
 });
 
-test("only super admins see Backups", () => {
-  const has = (role) => navFor(role).some((g) => g.items.some((i) => i.href === "/admin/dashboard/backups"));
-  assert.equal(has("super_admin"), true);
-  for (const role of ["editor", "squad_manager", "media", null]) assert.equal(has(role), false, String(role));
+test("only admins with Backups access see Backups", async () => {
+  const { PRESETS } = await import("../lib/admin/permissions.ts");
+  const has = (access) => navFor(access).some((g) => g.items.some((i) => i.href === "/admin/dashboard/backups"));
+  const as = (k) => ({ superAdmin: PRESETS[k].superAdmin, permissions: PRESETS[k].permissions, squadIds: [], seriesIds: [] });
+  assert.equal(has(as("super_admin")), true);
+  assert.equal(has({ superAdmin: false, permissions: { backups: ["view"] }, squadIds: [], seriesIds: [] }), true);
+  for (const k of ["editor", "squad_manager", "gazette_writer", "viewer"]) assert.equal(has(as(k)), false, k);
+  assert.equal(has(null), false);
 });
 
 test("backup actions read as sentences in the audit log", () => {

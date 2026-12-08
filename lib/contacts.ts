@@ -26,7 +26,13 @@ export function contactRow(type: PersonType, id: string, c: ContactFields) {
 }
 
 /** Saves (or clears) one person's contact details. Returns an error message, or null. */
+//
+// Only for admins with Contact details / edit. For anyone else the form doesn't show the fields,
+// so nothing is saved (and nothing cleared): the existing row stays as it was.
 export async function saveContacts(supabase: SupabaseClient, type: PersonType, id: string, c: ContactFields): Promise<string | null> {
+  // Loaded here so contactRow() stays importable by the node tests (no "@/" paths there).
+  const { allowed } = await import("@/lib/admin/guard");
+  if (!(await allowed("contacts", "edit"))) return null;
   const row = contactRow(type, id, c);
   const { error } = row
     ? await supabase.from("contact_details").upsert(row, { onConflict: "person_type,person_id" })
@@ -36,7 +42,8 @@ export async function saveContacts(supabase: SupabaseClient, type: PersonType, i
 
 /**
  * Adds email, phone, whatsapp and show_contact_publicly to each row, for the admin pages (the
- * admin's session can read every contact row). Rows without contact details get nulls.
+ * admin's session can read every contact row it may see). Rows without contact details, and
+ * every row for admins without Contact details / view, get nulls.
  */
 export async function withContacts<T extends Record<string, unknown>>(supabase: SupabaseClient, type: PersonType, rows: T[]): Promise<T[]> {
   const ids = rows.map((r) => r.id as string).filter(Boolean);

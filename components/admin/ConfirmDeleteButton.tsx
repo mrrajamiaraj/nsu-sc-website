@@ -6,15 +6,22 @@ import { Modal } from "./Modal";
 import { SubmitButton } from "./SubmitButton";
 import { announceDelete } from "./control/UndoToast";
 import { buttonClass } from "./ui/Backstage";
+import { useCan } from "./AccessProvider";
+import type { Section } from "@/lib/admin/permissions";
 
 export function ConfirmDeleteButton({
   action,
   itemLabel,
+  section,
 }: {
   action: () => Promise<void>;
   itemLabel: string;
+  /** The section whose Delete action this needs; defaults to the page's section. */
+  section?: Section;
 }) {
   const [open, setOpen] = useState(false);
+  // Hidden for admins without Delete here (the action and the database refuse it anyway).
+  if (!useCan("delete", section)) return null;
 
   return (
     <>

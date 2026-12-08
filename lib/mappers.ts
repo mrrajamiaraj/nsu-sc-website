@@ -168,6 +168,7 @@ export function mapBlogPostRow(row: Record<string, unknown>): BlogPost {
     author: row.author as string,
     date: row.date as string,
     readTimeMinutes: row.read_time_minutes as number,
+    status: row.status === "draft" ? "draft" : "published",
     slug: (row.slug as string | null | undefined) ?? null,
     sport: (row.sport as string | null | undefined) ?? null,
     authorRole: (row.author_role as string | null | undefined) ?? null,

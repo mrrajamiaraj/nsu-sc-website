@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mapEventRow } from "@/lib/mappers";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { AdminButton, Card, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame, shortId, type Status } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { SportIcon } from "@/components/home/SportIcon";
 import { dateRange, hubEvents, sportIcon, sportLabel, type HubEvent, type HubStatus } from "@/lib/events-hub";
 import { cn } from "@/lib/utils";
@@ -104,9 +105,11 @@ export default async function AdminEventsPage() {
               <AdminButton href="/admin/dashboard/events/series" variant="secondary" icon={Layers}>
                 Series{seriesCount ? ` (${seriesCount})` : ""}
               </AdminButton>
-              <AdminButton href="/admin/dashboard/events/new" icon={Plus}>
-                New event
-              </AdminButton>
+              <IfCan section="events">
+                <AdminButton href="/admin/dashboard/events/new" icon={Plus}>
+                  New event
+                </AdminButton>
+              </IfCan>
             </>
           }
         />
@@ -125,9 +128,11 @@ export default async function AdminEventsPage() {
           icon={CalendarDays}
           sentence="No events yet. Add the club's first tournament."
           action={
-            <AdminButton href="/admin/dashboard/events/new" icon={Plus}>
-              New event
-            </AdminButton>
+            <IfCan section="events">
+              <AdminButton href="/admin/dashboard/events/new" icon={Plus}>
+                New event
+              </AdminButton>
+            </IfCan>
           }
         />
       ) : (

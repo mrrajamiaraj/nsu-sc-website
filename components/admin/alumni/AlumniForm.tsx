@@ -8,6 +8,7 @@ import { Textarea } from "@/components/admin/Textarea";
 import { Select } from "@/components/admin/Select";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
+import { ContactsGate } from "@/components/admin/access/ContactsGate";
 import { Card } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
 import { AlumniCardFace, Figure, NowCard } from "@/components/alumni/relay/PanelView";
@@ -147,10 +148,12 @@ export function AlumniForm({
             <FormField label="Facebook" htmlFor="facebook" hint="A button on their profile drawer.">
               <Input id="facebook" name="facebook" type="url" defaultValue={alumnus?.facebook ?? ""} placeholder="https://www.facebook.com/..." />
             </FormField>
+            <ContactsGate>
             <FormField label="Phone" htmlFor="phone" hint="For the club. The Alumni page doesn't show phone numbers.">
               <Input id="phone" name="phone" type="tel" defaultValue={alumnus?.phone ?? ""} placeholder="+880 1XXX-XXXXXX" />
             </FormField>
             <ShowContactToggle defaultChecked={alumnus?.showContactPublicly ?? false} what="the phone number" />
+            </ContactsGate>
           </div>
         </Card>
       </EditorGrid>

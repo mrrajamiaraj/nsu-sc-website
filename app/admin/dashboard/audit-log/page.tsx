@@ -42,7 +42,7 @@ export default async function AuditLogPage({ searchParams }: { searchParams: Pro
   });
 
   const supabase = await createClient();
-  let query = supabase.from("audit_log").select("id, action, target_table, target_id, actor_label, created_at", {
+  let query = supabase.from("audit_log").select("id, action, target_table, target_id, actor_label, created_at, metadata", {
     count: "exact",
   });
   if (kind === "edits") query = query.not("action", "in", signInList);

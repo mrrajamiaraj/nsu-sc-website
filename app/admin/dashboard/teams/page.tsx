@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mapTeamRow } from "@/lib/mappers";
 import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { AdminButton, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame, shortId } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { parsePosition } from "@/lib/team-sheet";
 import { teamSlug, teamSport } from "@/lib/squads";
 import { cn } from "@/lib/utils";
@@ -49,9 +50,11 @@ export default async function AdminTeamsPage() {
           outline="Dressing room"
           subline="Every squad by sport. Open one to edit its photo, officials and players."
           actions={
-            <AdminButton href="/admin/dashboard/teams/new" icon={Plus}>
-              New squad
-            </AdminButton>
+            <IfCan creates="team">
+              <AdminButton href="/admin/dashboard/teams/new" icon={Plus}>
+                New squad
+              </AdminButton>
+            </IfCan>
           }
         />
         <StatStrip
@@ -69,9 +72,11 @@ export default async function AdminTeamsPage() {
           icon={Shirt}
           sentence="No squads yet. Add the first one, e.g. Football Male."
           action={
-            <AdminButton href="/admin/dashboard/teams/new" icon={Plus}>
-              New squad
-            </AdminButton>
+            <IfCan creates="team">
+              <AdminButton href="/admin/dashboard/teams/new" icon={Plus}>
+                New squad
+              </AdminButton>
+            </IfCan>
           }
         />
       ) : (

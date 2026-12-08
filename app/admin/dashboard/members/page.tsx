@@ -2,6 +2,7 @@ import { CalendarRange, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapMemberRow, mapPanelRow } from "@/lib/mappers";
 import { AdminButton, EmptyState, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { MemberTierGroup } from "@/components/admin/members/MemberTierGroup";
 import { deleteMember, reorderMembers } from "./actions";
 import type { Member, MemberTier } from "@/lib/types";
@@ -38,9 +39,11 @@ export default async function AdminMembersPage() {
                 Panels
               </AdminButton>
               {activePanel && (
-                <AdminButton href="/admin/dashboard/members/new" icon={Plus}>
-                  New member
-                </AdminButton>
+                <IfCan>
+                  <AdminButton href="/admin/dashboard/members/new" icon={Plus}>
+                    New member
+                  </AdminButton>
+                </IfCan>
               )}
             </>
           }

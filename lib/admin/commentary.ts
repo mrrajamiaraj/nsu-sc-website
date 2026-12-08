@@ -10,6 +10,8 @@ export interface AuditRow {
   target_id: string | null;
   actor_label: string | null;
   created_at: string;
+  /** Admin-team rows carry the person's name here (the audit triggers in 0038). */
+  metadata?: { name?: unknown } | null;
 }
 
 export interface CommentaryLine {
@@ -35,6 +37,9 @@ const SECTION: Record<string, { label: string; href: (id: string) => string | nu
   panels: { label: "Panels", href: () => "/admin/dashboard/members/panels" },
   site_content: { label: "Site", href: () => "/admin/dashboard/home" },
   registration_settings: { label: "Registration", href: () => "/admin/dashboard/registration" },
+  admins: { label: "Admin team", href: () => "/admin/dashboard/team?tab=admins" },
+  admin_requests: { label: "Admin team", href: () => "/admin/dashboard/team?tab=requests" },
+  admin_invites: { label: "Admin team", href: () => "/admin/dashboard/team?tab=invites" },
 };
 
 const VERB: Array<[RegExp, string, CommentaryLine["tone"]]> = [
@@ -45,6 +50,22 @@ const VERB: Array<[RegExp, string, CommentaryLine["tone"]]> = [
   [/^PASSWORD_RESET$/, "reset their password", "login"],
   [/^BACKUP_DOWNLOADED$/, "downloaded a database backup", "other"],
   [/^BACKUP_STARTED$/, "started a database backup", "other"],
+  // The admin team (written by database triggers, supabase/migrations/0038).
+  [/^ADMIN_ADDED$/, "gave admin access to", "create"],
+  [/^ADMIN_REMOVED$/, "removed admin access for", "delete"],
+  [/^ADMIN_DEACTIVATED$/, "deactivated", "update"],
+  [/^ADMIN_REACTIVATED$/, "reactivated", "update"],
+  [/^ADMIN_MADE_SUPER$/, "made a Super Admin:", "update"],
+  [/^ADMIN_ACCESS_CHANGED$/, "changed the access of", "update"],
+  [/^ADMIN_REQUEST_RECEIVED$/, "asked for admin access", "other"],
+  [/^ADMIN_REQUEST_APPROVED$/, "approved an admin request", "create"],
+  [/^ADMIN_REQUEST_REJECTED$/, "turned down an admin request", "update"],
+  [/^ADMIN_REQUEST_WITHDRAWN$/, "withdrew their admin request", "other"],
+  [/^ADMIN_REQUEST_INFO_ASKED$/, "asked an applicant for more information", "other"],
+  [/^ADMIN_INVITED$/, "invited an admin", "create"],
+  [/^ADMIN_INVITE_REVOKED$/, "revoked an admin invitation", "delete"],
+  [/^ADMIN_INVITE_ACCEPTED$/, "accepted an admin invitation", "create"],
+  [/^ADMIN_INVITE_RESENT$/, "resent an admin invitation", "other"],
   [/^(CREATE|ADD)/, "added", "create"],
   [/^(DELETE|REMOVE)/, "removed", "delete"],
   [/^REORDER/, "reordered", "update"],
@@ -69,9 +90,12 @@ const dhaka = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(iso).t
 export function commentary(row: AuditRow, titles: Record<string, string> = {}, names: Record<string, string> = {}): CommentaryLine {
   const [, verb, tone] = VERB.find(([re]) => re.test(row.action)) ?? [null, row.action.toLowerCase().replace(/_/g, " "), "other" as const];
   const section = row.target_table ? SECTION[row.target_table] : undefined;
-  const title = row.target_id ? titles[row.target_id] : undefined;
-  const what = tone === "login" ? "" : title ? ` ${title}` : section ? ` a record` : "";
-  const where = tone !== "login" && section ? ` (${section.label})` : "";
+  const named = typeof row.metadata?.name === "string" && row.metadata.name ? row.metadata.name : undefined;
+  const title = (row.target_id ? titles[row.target_id] : undefined) ?? named;
+  // Admin-team lines name the person (or are whole sentences already) and need no "(section)".
+  const team = row.target_table?.startsWith("admin") ?? false;
+  const what = tone === "login" ? "" : row.target_table === "admins" ? ` ${title ?? "someone"}` : team ? "" : title ? ` ${title}` : section ? ` a record` : "";
+  const where = tone !== "login" && section && !team ? ` (${section.label})` : "";
   const deleted = tone === "delete";
   return {
     id: row.id,

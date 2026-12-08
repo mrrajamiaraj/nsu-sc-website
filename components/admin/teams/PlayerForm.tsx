@@ -9,6 +9,7 @@ import { Select } from "@/components/admin/Select";
 import { Textarea } from "@/components/admin/Textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
+import { ContactsGate } from "@/components/admin/access/ContactsGate";
 import { Card } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
 import { normaliseName, parsePosition, usefulBio } from "@/lib/team-sheet";
@@ -98,6 +99,7 @@ export function PlayerForm({ player, teamId, action }: { player?: Player; teamId
 
         <Card number="03" label="Contact" frame>
           <div className="space-y-5">
+            <ContactsGate>
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField label="Email" htmlFor="email">
                 <Input id="email" name="email" type="email" required defaultValue={player?.email} />
@@ -107,6 +109,7 @@ export function PlayerForm({ player, teamId, action }: { player?: Player; teamId
               </FormField>
             </div>
             <ShowContactToggle defaultChecked={player?.showContactPublicly ?? false} what="the email and phone" />
+            </ContactsGate>
             <FormField label="Facebook" htmlFor="facebook" hint="The only link shown on the player's public card.">
               <Input id="facebook" name="facebook" type="url" defaultValue={player?.facebook ?? ""} placeholder="https://www.facebook.com/..." />
             </FormField>

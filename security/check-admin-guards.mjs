@@ -1,18 +1,22 @@
 // Fails if any exported Server Action under app/admin/dashboard doesn't start with a
-// requireAdmin() call (security/REPORT.md, S-03). Accepted first statements:
-//   await requireAdmin();
-//   await requireAdmin(["super_admin", "editor"]);          (limited to some roles)
-//   const supabase = await requireAdmin();                  (keeping its client)
-//   const supabase = await requireAdmin(["super_admin"]);
-//   await requireAdmin(EDITORS);                            (a role list from lib/admin/roles.ts)
+// requireAdmin() call (security/REPORT.md, S-03). Accepted first statements (lib/admin/guard.ts):
+//   await requireAdmin();                                   (any admin)
+//   await requireAdmin("events");                           (a section; "edit" by default)
+//   const supabase = await requireAdmin("backups", "view"); (keeping its client)
+//   await requireTeam(teamId);  await requireTeam(null, "delete");   (squad scope)
+//   await requireSeries(id);  await requireEvent(id, "delete");      (event-series scope)
+//   const r = await superAdmin(true);                       (Super Admin, fresh MFA)
 // Run: node security/check-admin-guards.mjs
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-// The optional argument: an array of quoted role names, or a CONSTANT role list.
-const ROLES = String.raw`(\[\s*(["'][a-z_]+["']\s*,\s*)*["'][a-z_]+["']\s*\]|[A-Z][A-Z_]*)?`;
-export const GUARD = new RegExp(String.raw`^(?:(?:const|let)\s+\w+\s*=\s*)?await requireAdmin\(${ROLES}\);$`);
+// requireAdmin's optional section and action, as string literals.
+const STR = String.raw`"[a-z_]+"`;
+const ADMIN = String.raw`requireAdmin\((?:${STR}(?:\s*,\s*${STR})?)?\)`;
+// The scoped guards take one expression without semicolons (an id, null, or a form value).
+const SCOPED = String.raw`require(?:Team|Series|Event)\([^;]+\)|(?:requireSuperAdmin|superAdmin)\([^;]*\)`;
+export const GUARD = new RegExp(String.raw`^(?:(?:const|let)\s+\w+\s*=\s*)?await (?:${ADMIN}|${SCOPED});$`);
 
 /** Whether this first line of an action is an accepted admin check. */
 export const isGuard = (line) => GUARD.test(line.trim());

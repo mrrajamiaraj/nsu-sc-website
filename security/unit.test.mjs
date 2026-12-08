@@ -97,9 +97,13 @@ test("admin-guard checker: accepted and refused first lines", async () => {
     "  await requireAdmin();  ",
     "const supabase = await requireAdmin();",
     "let db = await requireAdmin();",
-    'await requireAdmin(["super_admin", "editor"]);',
-    "const supabase = await requireAdmin(['super_admin']);",
-    "await requireAdmin(EDITORS);",
+    'await requireAdmin("events");',
+    'const supabase = await requireAdmin("backups", "view");',
+    "await requireTeam(teamId);",
+    'await requireTeam(null, "delete");',
+    'await requireSeries(String(formData.get("seriesId") ?? "") || null);',
+    'await requireEvent(id, "delete");',
+    "const r = await superAdmin(true);",
   ])
     assert.equal(isGuard(ok), true, ok);
   for (const bad of [
@@ -108,6 +112,9 @@ test("admin-guard checker: accepted and refused first lines", async () => {
     "await requireAdmin(); doSomething();",
     "// await requireAdmin();",
     "await requireAdmin(role);",
+    "await requireAdmin(EDITORS);",
+    'await requireAdmin("events"); doSomething();',
+    "await requireTeam(id); x();",
     "var x = await requireAdmin();",
     "",
   ])

@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapSponsorRow } from "@/lib/mappers";
 import { AdminButton, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { SponsorCategoryGroup } from "@/components/admin/sponsors/SponsorCategoryGroup";
 import { deleteSponsor, reorderSponsors } from "./actions";
 import type { SponsorCategory } from "@/lib/types";
@@ -28,9 +29,11 @@ export default async function AdminSponsorsPage() {
           outline="Kit wall"
           subline="Drag to reorder. This sets the order of the partner wall on the public About page."
           actions={
-            <AdminButton href="/admin/dashboard/sponsors/new" icon={Plus}>
-              New sponsor
-            </AdminButton>
+            <IfCan>
+              <AdminButton href="/admin/dashboard/sponsors/new" icon={Plus}>
+                New sponsor
+              </AdminButton>
+            </IfCan>
           }
         />
         <StatStrip

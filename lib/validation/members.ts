@@ -24,13 +24,15 @@ export const memberSchema = z
     photoFocusX: optionalNumber(0, 100, "Photo focus is 0–100."),
     photoFocusY: optionalNumber(0, 100, "Photo focus is 0–100."),
     photoZoom: optionalNumber(0.5, 3, "Photo zoom is 0.5–3."),
+    /** The contact fields weren't shown (no Contact details access): don't require them. */
+    contactsHidden: z.boolean().optional(),
   })
   // Sub-Executive members don't always have a distinct designation.
   .refine((data) => data.tier === "Sub-Executive" || Boolean(data.designation), {
     message: "Designation is required.",
     path: ["designation"],
   })
-  .refine((data) => Boolean(data.email || data.phone || data.facebook || data.linkedin), {
+  .refine((data) => data.contactsHidden || Boolean(data.email || data.phone || data.facebook || data.linkedin), {
     message: "Provide at least one contact option: email, phone, Facebook, or LinkedIn.",
     path: ["email"],
   });

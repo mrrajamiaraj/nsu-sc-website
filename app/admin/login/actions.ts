@@ -104,12 +104,18 @@ export async function loginAction(_prev: LoginState | undefined, formData: FormD
 
   if (error) return { error: "Wrong email or password.", kind: "wrong" };
 
+  const cookieStore = await cookies();
   if (!(await isAdmin(supabase))) {
+    // Someone who asked for access goes to the waiting room (their own request, nothing else).
+    const { data: request } = await supabase.from("admin_requests").select("id").eq("user_id", signedIn.user!.id).limit(1).maybeSingle();
+    if (request) {
+      cookieStore.set(INACTIVITY_COOKIE, String(Date.now()), hardenCookie({ maxAge: INACTIVITY_LIMIT_MS / 1000 }));
+      return { ok: { firstName: await firstName(supabase, signedIn.user, email), next: "/admin/waiting" } };
+    }
     await supabase.auth.signOut();
     return { error: "You don't have admin access.", kind: "denied" };
   }
 
-  const cookieStore = await cookies();
   cookieStore.set(INACTIVITY_COOKIE, String(Date.now()), hardenCookie({ maxAge: INACTIVITY_LIMIT_MS / 1000 }));
   cookieStore.set(ADMIN_HINT_COOKIE, "1", ADMIN_HINT_OPTIONS);
 

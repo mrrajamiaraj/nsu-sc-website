@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { useCan } from "@/components/admin/AccessProvider";
 import { Card, StatusChip, buttonClass, type Status } from "@/components/admin/ui/Backstage";
 import { cn } from "@/lib/utils";
 
@@ -39,9 +40,12 @@ export function SaveBar({
   error?: string;
 }) {
   const bar = useRef<HTMLDivElement>(null);
+  // View-only admins see the form but get no Save (the server would refuse it anyway).
+  const canEdit = useCan("edit");
 
   // ⌘S / Ctrl S saves this form.
   useEffect(() => {
+    if (!canEdit) return;
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
@@ -50,7 +54,7 @@ export function SaveBar({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [canEdit]);
 
   return (
     <div
@@ -59,7 +63,9 @@ export function SaveBar({
     >
       <div className="flex flex-wrap items-center gap-3">
         <StatusChip status={status}>{statusLabel}</StatusChip>
-        {error ? (
+        {!canEdit ? (
+          <p className="text-[13px] text-ink/65">View only: your access doesn&apos;t include changing this.</p>
+        ) : error ? (
           <p role="alert" className="text-[13px] text-[#F87171] [[data-theme=light]_&]:text-[#B91C1C]">
             {error}
           </p>
@@ -68,9 +74,9 @@ export function SaveBar({
         )}
         <div className="ml-auto flex items-center gap-2">
           <Link href={cancelHref} className={cn(buttonClass("ghost"))}>
-            Cancel
+            {canEdit ? "Cancel" : "Back"}
           </Link>
-          <SubmitButton>{submitLabel}</SubmitButton>
+          {canEdit && <SubmitButton>{submitLabel}</SubmitButton>}
         </div>
       </div>
     </div>

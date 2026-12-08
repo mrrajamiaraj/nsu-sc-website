@@ -285,6 +285,9 @@
   min-height: 100svh;
   padding: calc(10svh + 196px) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
+.card.cardWide {
+  max-width: 560px;
+}
 .card {
   position: relative;
   width: 100%;

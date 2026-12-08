@@ -1,7 +1,6 @@
 "use server";
 
-import { requireAdmin } from "@/lib/admin/guard";
-import { NEWSROOM } from "@/lib/admin/roles";
+import { allowed, requireAdmin } from "@/lib/admin/guard";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { TAGS } from "@/lib/data/cache";
 import { redirect } from "next/navigation";
@@ -27,6 +26,13 @@ const text = (formData: FormData, key: string) => {
   const v = String(formData.get(key) ?? "").trim();
   return v || null;
 };
+
+// Draft or live. Without Gazette / publish everything is saved as a draft (the database refuses
+// anything else, supabase/migrations/0038).
+async function statusOf(formData: FormData) {
+  if (!(await allowed("gazette", "publish"))) return "draft";
+  return formData.get("status") === "draft" ? "draft" : "published";
+}
 
 // The Gazette's own fields (docs/proposals/blog-gazette.sql adds these columns).
 function gazetteFields(formData: FormData, title: string) {
@@ -68,10 +74,12 @@ function revalidateBlogPaths(id?: string) {
 }
 
 export async function createBlogPost(_prevState: { error?: string; notice?: string } | undefined, formData: FormData) {
-  await requireAdmin(NEWSROOM);
+  await requireAdmin("gazette");
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-  const noBody = bodyError(parsed.data.content);
+  const status = await statusOf(formData);
+  // A draft can be saved half-written; a live story needs its body.
+  const noBody = status === "published" ? bodyError(parsed.data.content) : null;
   if (noBody) return { error: noBody };
 
   const supabase = await createClient();
@@ -96,6 +104,7 @@ export async function createBlogPost(_prevState: { error?: string; notice?: stri
     date: parsed.data.date,
     read_time_minutes: readTime(content),
     cover_image: coverImage,
+    status,
   };
   let result = await supabase.from("blog_posts").insert({ ...base, ...gazetteFields(formData, parsed.data.title) }).select("id").single();
   let notice: string | null = null;
@@ -113,10 +122,12 @@ export async function createBlogPost(_prevState: { error?: string; notice?: stri
 }
 
 export async function updateBlogPost(id: string, _prevState: { error?: string; notice?: string } | undefined, formData: FormData) {
-  await requireAdmin(NEWSROOM);
+  await requireAdmin("gazette");
   const parsed = parseForm(formData);
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
-  const noBody = bodyError(parsed.data.content);
+  const status = await statusOf(formData);
+  // A draft can be saved half-written; a live story needs its body.
+  const noBody = status === "published" ? bodyError(parsed.data.content) : null;
   if (noBody) return { error: noBody };
 
   const supabase = await createClient();
@@ -127,6 +138,7 @@ export async function updateBlogPost(id: string, _prevState: { error?: string; n
     category: parsed.data.category,
     author: parsed.data.author,
     date: parsed.data.date,
+    status,
   };
   updates.read_time_minutes = readTime(updates.content as string);
 
@@ -154,7 +166,7 @@ export async function updateBlogPost(id: string, _prevState: { error?: string; n
 }
 
 export async function deleteBlogPost(id: string) {
-  await requireAdmin(NEWSROOM);
+  await requireAdmin("gazette", "delete");
   const supabase = await createClient();
   const { error } = await supabase.from("blog_posts").delete().eq("id", id);
   if (error) throw new Error(error.message);

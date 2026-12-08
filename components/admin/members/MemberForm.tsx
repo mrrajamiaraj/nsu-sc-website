@@ -9,6 +9,7 @@ import { Select } from "@/components/admin/Select";
 import { Toggle } from "@/components/admin/Toggle";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
+import { ContactsGate } from "@/components/admin/access/ContactsGate";
 import { Card, buttonClass } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
 import { CardFront } from "@/components/members/album/Card";
@@ -174,6 +175,7 @@ export function MemberForm({
         <Card number={staffRole && teams.length > 0 ? "04" : "03"} label="Contact" frame>
           <div className="space-y-5">
             <p className="-mt-2 text-[13px] text-ink/60">At least one of email, phone, Facebook or LinkedIn. The card back only shows the ones filled in.</p>
+            <ContactsGate>
             <div className="grid gap-5 sm:grid-cols-3">
               <FormField label="Email" htmlFor="email">
                 <Input id="email" name="email" type="email" defaultValue={member?.email ?? ""} />
@@ -186,6 +188,7 @@ export function MemberForm({
               </FormField>
             </div>
             <ShowContactToggle defaultChecked={member?.showContactPublicly ?? false} what="the email, phone and WhatsApp" />
+            </ContactsGate>
             <div className="grid gap-5 sm:grid-cols-3">
               <FormField label="Facebook" htmlFor="facebook">
                 <Input id="facebook" name="facebook" type="url" defaultValue={member?.facebook ?? ""} placeholder="https://facebook.com/..." />

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mapAlumniClassYearRow } from "@/lib/mappers";
 import { relayTerm } from "@/lib/alumni-relay";
 import { AdminButton, EmptyState, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
+import { IfCan } from "@/components/admin/access/IfCan";
 import { ClassYearList } from "@/components/admin/alumni/ClassYearList";
 import { deleteClassYear, reorderClassYears } from "../actions";
 
@@ -34,9 +35,11 @@ export default async function ClassYearsPage() {
               <AdminButton href="/admin/dashboard/alumni" variant="secondary">
                 Alumni
               </AdminButton>
-              <AdminButton href="/admin/dashboard/alumni/class-years/new" icon={Plus}>
-                New class year
-              </AdminButton>
+              <IfCan>
+                <AdminButton href="/admin/dashboard/alumni/class-years/new" icon={Plus}>
+                  New class year
+                </AdminButton>
+              </IfCan>
             </>
           }
         />

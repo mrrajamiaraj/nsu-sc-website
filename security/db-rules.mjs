@@ -208,34 +208,166 @@ await db.exec(`update admin_security set locked_until = now() - interval '1 seco
 await as("service_role", null, `select public.admin_record_login_result('${K1}', false, 'x')`);
 ok(Number((await one(`select failed_attempts from admin_security where key = '${K1}'`)).failed_attempts) === 1, "after the lock expires, counting starts again");
 
-// Roles (0036) ---------------------------------------------------------------------------
-const EDITOR = "33333333-3333-3333-3333-333333333333", MEDIA = "44444444-4444-4444-4444-444444444444";
-const SQUAD = "55555555-5555-5555-5555-555555555555", GONE = "66666666-6666-6666-6666-666666666666";
+// Permissions (0038) ------------------------------------------------------------------------
+const U = (n) => `${n}${n}${n}${n}${n}${n}${n}${n}-${n}${n}${n}${n}-${n}${n}${n}${n}-${n}${n}${n}${n}-${n}${n}${n}${n}${n}${n}${n}${n}${n}${n}${n}${n}`;
+const EVENTS = U(3), WRITER = U(4), SQUAD = U(5), GONE = U(6), VIEWER = U(7), EXPIRED = U(8), APPLICANT = U(9), ORGANISER = U("a"), INVITEE = U("b");
 const [T1, T2] = (await db.query("select id from teams order by name limit 2")).rows.map((t) => t.id);
+const ALL = ["events", "registration", "teams", "members", "alumni", "achievements", "gazette", "partners", "site", "media", "inbox", "audit_log"];
+const perms = (o) => `'${JSON.stringify(o)}'::jsonb`;
 await db.exec(`
-  insert into auth.users values ('${EDITOR}', 'e@x.y', now()), ('${MEDIA}', 'm@x.y', now()), ('${SQUAD}', 's@x.y', now()), ('${GONE}', 'g@x.y', now());
-  insert into admins (user_id, role) values ('${EDITOR}', 'editor'), ('${MEDIA}', 'media'), ('${GONE}', 'super_admin');
-  insert into admins (user_id, role, squad_ids) values ('${SQUAD}', 'squad_manager', array['${T1}']::uuid[]);
+  insert into auth.users values ('${EVENTS}', 'events@x.y', now()), ('${WRITER}', 'w@x.y', now()), ('${SQUAD}', 's@x.y', now()), ('${GONE}', 'g@x.y', now()),
+    ('${VIEWER}', 'v@x.y', now()), ('${EXPIRED}', 'old@x.y', now()), ('${APPLICANT}', 'applicant@northsouth.edu', now()), ('${ORGANISER}', 'o@x.y', now());
+  insert into admins (user_id, role, permissions) values
+    ('${EVENTS}', 'admin', ${perms({ events: ["view", "edit", "publish", "delete"], registration: ["view", "edit"], media: ["view", "edit", "delete"], achievements: ["view", "edit"] })}),
+    ('${WRITER}', 'admin', ${perms({ gazette: ["view", "edit"], media: ["view", "edit"] })}),
+    ('${VIEWER}', 'admin', ${perms(Object.fromEntries(ALL.map((s) => [s, ["view"]])))}),
+    ('${GONE}', 'super_admin', '{}');
+  insert into admins (user_id, role, permissions, squad_ids) values ('${SQUAD}', 'admin', ${perms({ teams: ["view", "edit"], media: ["view", "edit"] })}, array['${T1}']::uuid[]);
+  insert into admins (user_id, role, permissions, expires_at) values ('${EXPIRED}', 'admin', ${perms({ events: ["view", "edit", "delete"] })}, now() - interval '1 day');
   update admins set deactivated_at = now() where user_id = '${GONE}';
+  insert into event_series (id, name, abbreviation, slug) values ('${U("c")}', 'Series One', 'S1', 's1'), ('${U("d")}', 'Series Two', 'S2', 's2');
+  insert into events (name, series_id, status, description, date, venue) values ('S1 season', '${U("c")}', 'Upcoming', 'x', '2027-01-01', 'x'), ('S2 season', '${U("d")}', 'Upcoming', 'x', '2027-01-01', 'x');
+  insert into admins (user_id, role, permissions, series_ids) values ('${ORGANISER}', 'admin', ${perms({ events: ["view", "edit"] })}, array['${U("c")}']::uuid[]);
+  insert into blog_posts (title, excerpt, content, category, author, date, status) values ('Draft story', 'x', 'x', 'News', 'x', '2026-01-01', 'draft');
+  insert into achievements (team_id, title, description, date) values ('${T1}', 'Cup', 'x', '2026-01-01');
 `);
 const upd = async (who, sql) => (await as("authenticated", who, sql)).affected ?? 0;
-ok((await upd(EDITOR, "update events set name = name")) > 0, "editor: can edit events");
-ok((await upd(MEDIA, "update events set name = name")) === 0, "media: can't edit events");
-ok((await upd(MEDIA, "update blog_posts set title = title")) > 0, "media: can edit the Gazette");
-ok((await upd(SQUAD, `update players set name = name where team_id = '${T1}'`)) > 0, "squad manager: can edit own squad's players");
+const err = async (who, sql) => Boolean((await as("authenticated", who, sql)).error);
+const cnt = async (who, sql) => (await as("authenticated", who, sql)).rows?.[0]?.c;
+
+// Events Manager
+ok((await upd(EVENTS, "update events set name = name")) > 0, "events manager: can edit events");
+ok(!(await err(EVENTS, "insert into events (name, status, description, date, venue) values ('New', 'Upcoming', 'x', '2027-01-01', 'x')")), "events manager: can add events");
+ok((await upd(EVENTS, "update registration_settings set is_open = is_open")) > 0, "events manager: can edit registration");
+ok((await upd(EVENTS, "update achievements set title = title")) > 0, "events manager: can edit achievements");
+ok((await upd(EVENTS, "delete from achievements")) === 0, "events manager: can't delete achievements");
+ok((await upd(EVENTS, "update members set name = name")) === 0, "events manager: refused on members");
+ok((await upd(EVENTS, "update blog_posts set title = title")) === 0, "events manager: refused on the Gazette");
+ok((await cnt(EVENTS, "select count(*)::int c from contact_details")) === 1, "events manager: sees only public contacts");
+ok((await upd(EVENTS, "update contact_details set email = email")) === 0, "events manager: can't change contacts");
+ok((await cnt(EVENTS, "select count(*)::int c from audit_log")) === 0, "events manager: no audit log");
+ok((await cnt(EVENTS, "select count(*)::int c from revisions where table_name = 'contact_details'")) === 0, "events manager: contact history hidden");
+ok(!(await err(EVENTS, "insert into storage.objects (bucket_id, name) values ('media', 'e.png')")), "events manager: can upload media");
+ok((await err(EVENTS, "select private.has_role(array['x'])")), "old role helper is gone");
+
+// Squad Manager (Football Men = T1)
+ok((await upd(SQUAD, `update players set name = name where team_id = '${T1}'`)) > 0, "squad manager: edits own squad's players");
 ok((await upd(SQUAD, `update players set name = name where team_id = '${T2}'`)) === 0, "squad manager: can't edit another squad's players");
-ok((await upd(SQUAD, "update teams set name = name")) === 0, "squad manager: can't edit squads themselves");
+ok(await err(SQUAD, `insert into players (team_id, name, position) values ('${T2}', 'X', 'X')`), "squad manager: can't add to another squad");
+ok(await err(SQUAD, `update players set team_id = '${T2}' where team_id = '${T1}'`), "squad manager: can't move a player out of scope");
+ok((await upd(SQUAD, `delete from players where team_id = '${T1}'`)) === 0, "squad manager: can't delete (no delete action)");
+ok(await err(SQUAD, "insert into teams (name, description) values ('x', 'x')"), "squad manager: can't create squads");
+ok((await upd(SQUAD, `update teams set name = name where id = '${T2}'`)) === 0, "squad manager: can't edit another squad");
+ok((await upd(SQUAD, "update events set name = name")) === 0, "squad manager: refused on events");
+
+// Event organiser scoped to Series One
+ok((await upd(ORGANISER, "update events set name = name where name = 'S1 season'")) === 1, "organiser: edits own series' seasons");
+ok((await upd(ORGANISER, "update events set name = name where name = 'S2 season'")) === 0, "organiser: can't edit another series");
+ok(await err(ORGANISER, "insert into event_series (name) values ('New series')"), "organiser: can't create a series");
+ok(await err(ORGANISER, "insert into events (name, status, description, date, venue) values ('Loose', 'Upcoming', 'x', '2027-01-01', 'x')"), "organiser: can't add a season outside their series");
+
+// Gazette writer and publishing
+ok(!(await err(WRITER, "insert into blog_posts (title, excerpt, content, category, author, date, status) values ('W', 'x', 'x', 'News', 'x', '2026-01-02', 'draft')")), "writer: saves drafts");
+ok(await err(WRITER, "insert into blog_posts (title, excerpt, content, category, author, date, status) values ('W2', 'x', 'x', 'News', 'x', '2026-01-02', 'published')"), "writer: can't publish a new story");
+ok(await err(WRITER, "update blog_posts set status = 'published' where title = 'W'"), "writer: can't publish a draft");
+ok(await err(WRITER, "update blog_posts set title = title where status = 'published'"), "writer: can't change a live story");
+ok((await upd(WRITER, "update blog_posts set excerpt = 'y' where title = 'W'")) === 1, "writer: edits own draft");
+ok((await upd(ADMIN, "update blog_posts set status = 'published' where title = 'W'")) === 1, "super admin: publishes");
+r = await as("anon", null, "select count(*)::int c from blog_posts where status = 'draft'");
+ok(r.rows?.[0]?.c === 0, "anon: drafts are hidden");
+ok((await cnt(WRITER, "select count(*)::int c from blog_posts where status = 'draft'")) === 1, "writer: sees drafts");
+ok((await cnt(OTHER, "select count(*)::int c from blog_posts where status = 'draft'")) === 0, "non-admin: drafts hidden");
+r = await as("anon", null, "select count(*)::int c from blog_posts");
+ok(r.rows?.[0]?.c > 0, "anon: published stories still readable");
+
+// Making a panel live is Members / publish
+const panelId = (await one("select id from panels where name = 'Old panel'")).id;
+ok(await err(EVENTS, `update panels set is_active = true where id = '${panelId}'`) || (await upd(EVENTS, `update panels set is_active = true where id = '${panelId}'`)) === 0, "events manager: can't make a panel live");
+
+// Viewer, expired, deactivated
+for (const t of ["events", "members", "teams", "achievements", "sponsors", "site_content", "alumni", "blog_posts"]) {
+  ok((await upd(VIEWER, `update ${t} set ${t === "site_content" ? "page_key = page_key" : "id = id"}`)) === 0, `viewer: can't change ${t}`);
+}
+ok((await cnt(VIEWER, "select count(*)::int c from audit_log")) > 0, "viewer: reads the audit log");
+ok((await cnt(VIEWER, "select count(*)::int c from contact_details")) === 1, "viewer: no private contacts");
+ok((await upd(EXPIRED, "update events set name = name")) === 0, "expired admin: can't edit");
+ok((await cnt(EXPIRED, "select public.is_admin()::int c")) === 0, "expired admin: is_admin() is false");
 ok((await upd(GONE, "update events set name = name")) === 0, "deactivated admin: can't edit anything");
-r = await as("authenticated", GONE, "select public.is_admin() a");
-ok(r.rows && r.rows[0].a === false, "deactivated admin: is_admin() is false");
-r = await as("authenticated", EDITOR, "select count(*)::int c from admins");
-ok(r.rows && r.rows[0].c === 1, "editor: sees only their own admin row");
-r = await as("authenticated", EDITOR, `insert into admins (user_id, role) values ('${OTHER}', 'super_admin')`);
-ok(Boolean(r.error), "editor: can't add admins");
-r = await as("authenticated", ADMIN, "select count(*)::int c from admins");
-ok(r.rows && r.rows[0].c >= 5, "super admin: sees the whole admin list");
-r = await as("anon", null, "select private.has_role(array['super_admin'])");
-ok(Boolean(r.error), "anon: the private role functions are out of reach");
+
+// Requests
+const REQ = U("e");
+await db.exec(`insert into admin_requests (id, user_id, email, full_name, sections_requested, reason) values ('${REQ}', '${APPLICANT}', 'applicant@northsouth.edu', 'Applicant One', array['events'], 'I run fixtures')`);
+r = await as("service_role", null, `insert into admin_requests (user_id, email, full_name) values ('${OTHER}', 'someone@gmail.com', 'Gmail Person')`);
+ok(Boolean(r.error), "a non-NSU email can't request access");
+r = await as("service_role", null, `insert into admin_requests (user_id, email, full_name) values ('${APPLICANT}', 'Applicant@northsouth.edu', 'Twice')`);
+ok(Boolean(r.error), "one pending request per email");
+ok((await cnt(APPLICANT, "select count(*)::int c from admin_requests")) === 1, "applicant: sees own request");
+ok((await cnt(OTHER, "select count(*)::int c from admin_requests")) === 0, "others: can't see requests");
+ok((await cnt(EVENTS, "select count(*)::int c from admin_requests")) === 0, "admins who aren't Super Admin: can't see requests");
+ok((await cnt(APPLICANT, "select count(*)::int c from admins")) === 0, "applicant: admin list empty");
+ok((await cnt(APPLICANT, "select count(*)::int c from audit_log")) === 0, "applicant: audit log empty");
+ok((await cnt(APPLICANT, "select count(*)::int c from contact_details")) === 1, "applicant: only public contacts");
+ok((await cnt(APPLICANT, "select count(*)::int c from admin_invites")) === 0, "applicant: no invites");
+ok(await err(APPLICANT, `update admin_requests set sections_requested = array['events','contacts']`), "applicant: can't change their request");
+ok((await upd(APPLICANT, `update admin_requests set status = 'approved'`)) === 0, "applicant: can't approve themselves");
+ok(await err(APPLICANT, `insert into admins (user_id, role) values ('${APPLICANT}', 'super_admin')`), "applicant: can't add themselves");
+ok(await err(APPLICANT, `select public.approve_admin_request('${REQ}', 'super_admin', '{}', '{}', '{}', null, null)`), "applicant: approve RPC refused");
+for (const t of ["events", "members", "teams", "blog_posts"]) ok((await upd(APPLICANT, `update ${t} set id = id`)) === 0, `applicant: can't change ${t}`);
+ok((await upd(APPLICANT, `update admin_requests set status = 'withdrawn'`)) === 1, "applicant: withdraws own request");
+ok(await err(APPLICANT, `update admin_requests set status = 'pending'`) || (await upd(APPLICANT, `update admin_requests set status = 'pending'`)) === 0, "applicant: can't reopen it");
+await db.exec(`select set_config('request.jwt.claims', '{"email":"applicant@northsouth.edu"}', false)`);
+const asApplicant = async (sql) => {
+  await db.exec(`select set_config('request.jwt.claim.sub', '${APPLICANT}', false); set role authenticated;`);
+  try { return await db.query(sql); } catch (e) { return { error: e.message }; } finally { await db.exec("reset role;"); }
+};
+r = await asApplicant(`insert into admin_requests (id, user_id, email, full_name, sections_requested) values ('${U("f")}', '${APPLICANT}', 'applicant@northsouth.edu', 'Applicant One', array['gazette'])`);
+ok(!r.error, "applicant: asks again with own email" + (r.error ? ` (${r.error})` : ""));
+r = await asApplicant(`insert into admin_requests (user_id, email, full_name) values ('${APPLICANT}', 'other@northsouth.edu', 'Spoof')`);
+ok(Boolean(r.error), "applicant: can't ask in someone else's name");
+await db.exec(`select set_config('request.jwt.claims', '', false)`);
+
+// Approving
+r = await as("authenticated", ADMIN, `select public.approve_admin_request('${U("f")}', 'admin', ${perms({ gazette: ["view", "edit"] })}, '{}', '{}', null, 'Welcome')`);
+ok(!r.error, "super admin: approves" + (r.error ? ` (${r.error})` : ""));
+ok((await cnt(APPLICANT, "select public.is_admin()::int c")) === 1, "approved applicant: now an admin");
+ok((await one(`select status, decided_by from admin_requests where id = '${U("f")}'`)).decided_by === ADMIN, "decision stamped with who decided");
+r = await as("authenticated", ADMIN, `select public.approve_admin_request('${U("f")}', 'admin', '{}', '{}', '{}', null, null)`);
+ok(Boolean(r.error), "a decided request can't be decided again");
+ok(await err(ADMIN, `update admins set permissions = '{"nope":["view"]}' where user_id = '${APPLICANT}'`), "unknown sections refused");
+await as("authenticated", ADMIN, `update admins set permissions = ${perms({ gazette: ["view", "edit", "publish"] })} where user_id = '${APPLICANT}'`);
+const logged = (await db.query(`select action from audit_log where target_id in ('${U("f")}', '${REQ}', '${APPLICANT}') order by created_at`)).rows.map((x) => x.action);
+for (const a of ["ADMIN_REQUEST_RECEIVED", "ADMIN_REQUEST_WITHDRAWN", "ADMIN_REQUEST_APPROVED", "ADMIN_ADDED", "ADMIN_ACCESS_CHANGED"]) ok(logged.includes(a), `audit log has ${a}`);
+
+// The last Super Admin
+ok(await err(ADMIN, `update admins set role = 'admin' where user_id = '${ADMIN}'`), "last super admin: can't be downgraded");
+ok(await err(ADMIN, `update admins set deactivated_at = now() where user_id = '${ADMIN}'`), "last super admin: can't be deactivated");
+ok(await err(ADMIN, `update admins set expires_at = now() + interval '1 year' where user_id = '${ADMIN}'`), "last super admin: can't be given an expiry");
+ok(await err(ADMIN, `delete from admins where user_id = '${ADMIN}'`), "last super admin: can't be removed");
+ok((await upd(ADMIN, `update admins set role = 'super_admin' where user_id = '${EVENTS}'`)) === 1, "super admin: makes another Super Admin");
+ok((await upd(EVENTS, `update admins set role = 'admin' where user_id = '${ADMIN}'`)) === 1, "with two, one can be downgraded");
+ok(await err(EVENTS, `update admins set role = 'admin' where user_id = '${EVENTS}'`), "...but then the other is the last again");
+await db.exec(`update admins set role = 'super_admin' where user_id = '${ADMIN}'; update admins set role = 'admin' where user_id = '${EVENTS}'`);
+ok((await db.query(`select 1 from audit_log where action = 'ADMIN_MADE_SUPER'`)).rows.length > 0, "audit log has ADMIN_MADE_SUPER");
+
+// Invites
+ok(await err(EVENTS, `insert into admin_invites (email) values ('x@y.z')`), "non-super: can't invite");
+r = await as("authenticated", ADMIN, `insert into admin_invites (email, permissions, squad_ids) values ('Invitee@Example.com', ${perms({ teams: ["view", "edit"] })}, array['${T1}']::uuid[])`);
+ok(!r.error, "super admin: invites" + (r.error ? ` (${r.error})` : ""));
+await db.exec(`insert into admin_invites (email, permissions, expires_at) values ('late@example.com', ${perms({ events: ["view"] })}, now() - interval '1 hour')`);
+await db.exec(`insert into auth.users (id, email) values ('${INVITEE}', 'invitee@example.com'), ('${U("0")}', 'late@example.com')`);
+ok(Number((await one(`select count(*) c from admins where user_id = '${INVITEE}'`)).c) === 0, "invited account isn't an admin before accepting");
+await db.exec(`update auth.users set email_confirmed_at = now() where id in ('${INVITEE}', '${U("0")}')`);
+r = await one(`select permissions, squad_ids, role from admins where user_id = '${INVITEE}'`);
+ok(r && r.permissions.teams?.includes("edit") && r.squad_ids[0] === T1 && r.role === "admin", "accepting the invite applies the access chosen upfront");
+ok(Number((await one(`select count(*) c from admins where user_id = '${U("0")}'`)).c) === 0, "an expired invite gives no access");
+ok((await one(`select accepted_user_id from admin_invites where lower(email) = 'invitee@example.com'`)).accepted_user_id === INVITEE, "invite marked accepted");
+for (const a of ["ADMIN_INVITED", "ADMIN_INVITE_ACCEPTED"]) ok((await db.query(`select 1 from audit_log where action = '${a}'`)).rows.length > 0, `audit log has ${a}`);
+r = await as("anon", null, "select private.has_permission('events', 'edit')");
+ok(Boolean(r.error), "anon: the permission functions are out of reach");
+r = await as("anon", null, "select * from admin_requests");
+ok(Boolean(r.error), "anon: requests refused");
+r = await as("authenticated", ADMIN, "select count(*)::int c from admin_request_attempts");
+ok(Boolean(r.error) || r.rows[0].c === 0, "nobody signed in reads the rate-limit table");
 
 // Change history (0036) -------------------------------------------------------------------
 await as("authenticated", ADMIN, `update teams set description = 'History test' where id = '${T2}'`);

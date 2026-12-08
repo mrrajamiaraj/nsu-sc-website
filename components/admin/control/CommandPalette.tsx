@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CornerDownLeft, Search, Zap } from "lucide-react";
 import { NAV_ITEMS, QUICK_ACTIONS, visibleTo, type NavItem } from "@/lib/admin/nav";
-import type { AdminRole } from "@/lib/admin/roles";
+import type { Access } from "@/lib/admin/permissions";
 import { NAV_ICONS } from "@/components/admin/control/icons";
 import { searchRecords, type SearchHit } from "@/app/admin/dashboard/search-actions";
 import { cn } from "@/lib/utils";
@@ -34,7 +34,7 @@ const matches = (item: NavItem, q: string) => `${item.label} ${item.keywords ?? 
  * ⌘K / Ctrl+K: jump to any section or record ("Eraj", "NCC"), or run a quick action
  * ("New event season"). Arrow keys move, Enter opens, Esc closes.
  */
-export function CommandPalette({ open, onClose, role }: { open: boolean; onClose: () => void; role: AdminRole | null }) {
+export function CommandPalette({ open, onClose, access }: { open: boolean; onClose: () => void; access: Access | null }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -72,8 +72,8 @@ export function CommandPalette({ open, onClose, role }: { open: boolean; onClose
 
   const entries = useMemo<Entry[]>(() => {
     const q = query.trim().toLowerCase();
-    const pages = NAV_ITEMS.filter((i) => visibleTo(i, role));
-    const actions = QUICK_ACTIONS.filter((i) => visibleTo(i, role));
+    const pages = NAV_ITEMS.filter((i) => visibleTo(i, access));
+    const actions = QUICK_ACTIONS.filter((i) => visibleTo(i, access, "edit"));
     const page = (i: NavItem, kind: "page" | "action"): Entry => ({ key: `${kind}:${i.href}`, label: i.label, detail: kind === "page" ? "Go to" : "Action", href: i.href, kind, icon: i.icon });
     if (!q) return [...recent.map((r) => ({ ...r, key: `recent:${r.href}` })), ...actions.map((i) => page(i, "action")), ...pages.map((i) => page(i, "page"))];
     return [
@@ -81,7 +81,7 @@ export function CommandPalette({ open, onClose, role }: { open: boolean; onClose
       ...actions.filter((i) => matches(i, q)).map((i) => page(i, "action")),
       ...hits.map((h) => ({ key: h.id, label: h.label, detail: h.detail, href: h.href, kind: "record" as const })),
     ];
-  }, [query, hits, recent, role]);
+  }, [query, hits, recent, access]);
 
   useEffect(() => setCursor((c) => Math.min(c, Math.max(0, entries.length - 1))), [entries.length]);
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, CalendarClock, Pencil, Radio, Trophy } from "lucide-react";
+import { ArrowUpRight, CalendarClock, Pencil, Radio, Trophy, UserPlus } from "lucide-react";
 import { SplitFlap } from "@/components/admin/control/SplitFlap";
 import type { CommentaryLine } from "@/lib/admin/commentary";
 import { standTone } from "@/lib/admin/control-room";
@@ -69,7 +69,7 @@ function Stand({ stand }: { stand: Data["stands"][number] }) {
 }
 
 /** The Control Room dashboard. `fitness` is the Fitness check panel (server-rendered). */
-export function ControlRoomView({ data, fitness }: { data: Data; fitness?: ReactNode }) {
+export function ControlRoomView({ data, fitness, pendingRequests = 0 }: { data: Data; fitness?: ReactNode; pendingRequests?: number }) {
   const [top, middleLeft, middleRight, bottom] = [data.stands.slice(0, 4), data.stands[4], data.stands[5], data.stands.slice(6)];
 
   return (
@@ -81,6 +81,22 @@ export function ControlRoomView({ data, fitness }: { data: Data; fitness?: React
         </div>
         <p className="text-sm text-ink/60">Press {"⌘"}K / Ctrl K to jump anywhere.</p>
       </div>
+
+      {pendingRequests > 0 && (
+        <Link
+          href="/admin/dashboard/team?tab=requests"
+          className="flex items-center gap-4 rounded-2xl border border-accent/50 bg-accent/[0.07] p-4 transition-colors hover:bg-accent/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent font-mono text-base font-bold text-night-950">{pendingRequests}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-hi">
+              {pendingRequests === 1 ? "1 admin request is" : `${pendingRequests} admin requests are`} waiting for you
+            </span>
+            <span className="block text-sm text-ink/65">Approve with the access you choose, ask for more information, or turn it down.</span>
+          </span>
+          <UserPlus aria-hidden className="h-5 w-5 shrink-0 text-accent" />
+        </Link>
+      )}
 
       {/* Scoreboard */}
       <section aria-label="Scoreboard" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
