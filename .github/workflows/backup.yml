@@ -52,7 +52,7 @@ jobs:
 
       - name: Install the Supabase CLI
         if: steps.ready.outputs.ok == 'true'
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: 3.2.0
 
