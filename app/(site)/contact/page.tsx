@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { ContactHeader } from "@/components/contact/ContactHeader";
 import { ContactPanelFromUrl } from "@/components/contact/FromUrl";
 import { Faq, type FaqItem } from "@/components/contact/extras/Faq";

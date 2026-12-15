@@ -395,6 +395,24 @@
   color: rgb(var(--c-accent));
 }
 
+/* Phones: no mouse, so no tilt. The dials lie flat and are drawn as one picture instead of a
+   stack of separate layers, which the phone had to put together again on every scroll step. */
+@media (max-width: 767px) {
+  .box {
+    perspective: none;
+  }
+  .tilt {
+    transform: none;
+    transform-style: flat;
+  }
+  .disc {
+    transform: translate(-50%, -50%);
+  }
+  .spin {
+    will-change: auto;
+  }
+}
+
 /* Reduced motion and low-end phones: no second hand, no tilt, no spin. */
 @media (prefers-reduced-motion: reduce) {
   .second {

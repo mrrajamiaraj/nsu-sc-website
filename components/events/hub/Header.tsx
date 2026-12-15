@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useLive } from "@/lib/use-live";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { useEffect, useState } from "react";

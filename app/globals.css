@@ -357,7 +357,9 @@ html[data-lite] *::after {
 }
 
 /* Homepage matchday board: split-flap tiles. Each character sits on a small dark tile with a
-   hairline split; a changed character folds down from the top (transform/opacity only). */
+   hairline split; a changed character folds down from the top (transform/opacity only).
+   A board has a couple of hundred tiles, so a tile must stay a plain box: overflow or perspective
+   on it makes the browser treat each one as a separate piece on every scroll step. */
 .flap-tile {
   position: relative;
   display: inline-flex;
@@ -372,8 +374,6 @@ html[data-lite] *::after {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-weight: 700;
   line-height: 1;
-  overflow: hidden;
-  perspective: 12em;
   box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 .flap-tile:last-child {
@@ -397,12 +397,19 @@ html[data-lite] *::after {
 }
 @keyframes flap-down {
   from {
-    transform: rotateX(80deg);
+    transform: perspective(12em) rotateX(80deg);
     opacity: 0.35;
   }
   to {
-    transform: rotateX(0deg);
+    transform: perspective(12em) rotateX(0deg);
     opacity: 1;
+  }
+}
+/* Phones: shuffling letters change without folding (each fold is a layer of its own, dozens at once);
+   clocks and countdowns still fold. */
+@media (max-width: 767px) {
+  .flap-cycle .flap-char {
+    animation: none;
   }
 }
 /* Thin progress line under the active board row (auto-advance timer). */

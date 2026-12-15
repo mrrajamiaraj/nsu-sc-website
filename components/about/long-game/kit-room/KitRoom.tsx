@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import type { KitStat } from "@/lib/about";
 import { cn } from "@/lib/utils";

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, animate, m as motion, useDragControls, useInView, useSpring, type PanInfo } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
@@ -229,7 +229,6 @@ export function ChampionshipBanners({
   const reduce = Boolean(useReducedMotion());
   const phone = useMedia("(max-width: 767px)");
   const finePointer = useMedia("(hover: hover) and (pointer: fine)");
-  const section = useRef<HTMLElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -239,17 +238,12 @@ export function ChampionshipBanners({
   // While the phone sheet is up (or sliding away) the section must not contain it: see .lazy-section.
   const [sheetUp, setSheetUp] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
-  const spotX = useSpring(0, { stiffness: 60, damping: 18 });
+  const spotX = useSpring(0, { stiffness: 60, damping: 18 }); // from the middle of the section
   const sheetDrag = useDragControls();
 
   const banners = honours.slice(0, 6);
   const current = open !== null ? banners[open] : null;
 
-  // Spotlight starts over the middle of the section.
-  useEffect(() => {
-    const el = section.current;
-    if (el) spotX.jump(el.clientWidth / 2);
-  }, [spotX]);
 
   const close = (restoreFocus = true) => {
     setOpen(null);
@@ -269,7 +263,8 @@ export function ChampionshipBanners({
 
   const onMove = (e: ReactPointerEvent<HTMLElement>) => {
     if (!finePointer || phone || reduce) return;
-    spotX.set(e.clientX - e.currentTarget.getBoundingClientRect().left);
+    const box = e.currentTarget.getBoundingClientRect();
+    spotX.set(e.clientX - box.left - box.width / 2);
   };
 
   const onSheetDragEnd = (_: unknown, info: PanInfo) => {
@@ -280,7 +275,6 @@ export function ChampionshipBanners({
 
   return (
     <section
-      ref={section}
       aria-labelledby="fame-heading"
       onPointerMove={onMove}
       className={cn("relative overflow-hidden bg-shade pb-20 pt-16 sm:pb-24 sm:pt-20", !sheetUp && "lazy-section [--h:600px]")}
@@ -289,7 +283,7 @@ export function ChampionshipBanners({
       <motion.span
         aria-hidden
         className="pointer-events-none absolute top-0 -ml-[450px] h-full w-[900px] opacity-[0.06] [background:radial-gradient(ellipse_50%_75%_at_50%_0%,#ffffff,transparent_70%)]"
-        style={{ x: spotX, left: 0 }}
+        style={{ x: spotX, left: "50%" }}
       />
 
       <div className="relative mx-auto max-w-[1280px] px-6 lg:px-8">

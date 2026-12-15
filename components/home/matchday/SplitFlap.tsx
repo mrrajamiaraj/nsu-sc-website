@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 const STAGGER = 30;
 const TICK = 40;
+const TICK_PHONE = 80;
 
 // ---- Optional flap sound: a short filtered noise click, off until the visitor turns it on.
 let soundOn = false;
@@ -127,7 +128,7 @@ export function FlapText({
         setTiles({ chars: nextChars, flips: nextFlips });
       }
       if (done) window.clearInterval(timer);
-    }, TICK);
+    }, window.matchMedia("(max-width: 767px)").matches ? TICK_PHONE : TICK);
     return () => window.clearInterval(timer);
   }, [text, play, still, cycle, delay, replay, charset]);
 
@@ -139,7 +140,7 @@ export function FlapText({
   });
 
   return (
-    <span aria-hidden className={cn("flex flex-wrap gap-x-[0.4em] gap-y-[0.2em]", accent && "flap-accent", className)}>
+    <span aria-hidden className={cn("flex flex-wrap gap-x-[0.4em] gap-y-[0.2em]", accent && "flap-accent", cycle && "flap-cycle", className)}>
       {words
         .filter((word) => word.length > 0)
         .map((word) => (

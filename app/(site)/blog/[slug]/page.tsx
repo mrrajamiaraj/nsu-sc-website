@@ -12,7 +12,7 @@ import { getAllEvents } from "@/lib/data/events";
 import { getActivePanel, getPanelMembers } from "@/lib/data/members";
 import { getTeams } from "@/lib/data/teams";
 import { hubEvents } from "@/lib/events-hub";
-import { panelSheet } from "@/lib/members-sheet";
+import { panelSheet, thumbUrl } from "@/lib/members-sheet";
 import { absoluteUrl } from "@/lib/seo";
 import { teamSlug } from "@/lib/squads";
 import { entryPath, trophyEntries } from "@/lib/trophy";
@@ -64,7 +64,7 @@ async function panelPeople() {
   const panel = await getActivePanel();
   if (!panel) return new Map<string, { name: string; thumb: string | null }>();
   const people = panelSheet(await getPanelMembers(panel.id), {});
-  return new Map(people.map((p) => [p.slug, { name: p.name, thumb: p.thumb }]));
+  return new Map(people.map((p) => [p.slug, { name: p.name, thumb: thumbUrl(p.photo) }]));
 }
 
 // One story of the Gazette, printed as an inside page. Old links by id go on to the readable

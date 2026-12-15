@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { RotateCcw } from "lucide-react";
 
 // A public page failed to load (usually the database didn't answer). Same frame as the site;

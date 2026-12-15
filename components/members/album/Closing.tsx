@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { ArrowRight } from "lucide-react";
 import { DISPLAY, EmptySlot } from "@/components/members/album/Card";
 import { Magnetic } from "@/components/contact/interaction/Pointer";

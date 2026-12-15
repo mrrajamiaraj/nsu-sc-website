@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useState } from "react";
 import { AnimatePresence, m as motion, type MotionValue } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Share2 } from "lucide-react";

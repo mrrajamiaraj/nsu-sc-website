@@ -62,7 +62,6 @@ export interface PanelPerson {
   squads: PanelSquad[]; // the admin's Sport first, then every squad roster they're on
   bio: string | null;
   photo: string | null; // full cut-out
-  thumb: string | null; // small round head-and-shoulders WebP
   frame: CutoutFrame | null;
   head: HeadFrame | null; // where the head sits, for the album's one crop rule
   focus: PortraitFocus | null; // a crop set by hand in the admin
@@ -264,7 +263,6 @@ export function panelSheet(
         squads,
         bio: m.additionalInfo?.trim() || null,
         photo: m.photo,
-        thumb: thumbUrl(m.photo),
         frame: m.photo ? (frames[m.photo] ?? null) : null,
         head: m.photo ? (heads[m.photo] ?? null) : null,
         focus:

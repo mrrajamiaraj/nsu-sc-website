@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { Check, Pencil, Plus, X } from "lucide-react";

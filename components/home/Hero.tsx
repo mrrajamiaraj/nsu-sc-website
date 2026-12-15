@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { heroFraming, type HeroPhoto } from "@/lib/home";
 import type { ClubRegistration } from "@/lib/registration";

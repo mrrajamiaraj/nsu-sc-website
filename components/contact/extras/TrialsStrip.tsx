@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { m as motion } from "framer-motion";

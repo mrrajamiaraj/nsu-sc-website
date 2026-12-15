@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react";
 import { AnimatePresence, m as motion, useInView, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";

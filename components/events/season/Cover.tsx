@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import { m as motion, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";

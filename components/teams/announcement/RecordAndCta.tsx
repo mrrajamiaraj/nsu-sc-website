@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { ArrowRight, Trophy } from "lucide-react";
 import { Magnetic } from "@/components/contact/interaction/Pointer";
 import { trialsHref } from "@/components/teams/squad-select/shared";

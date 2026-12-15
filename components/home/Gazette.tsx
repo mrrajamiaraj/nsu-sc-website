@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { newsFont } from "@/lib/fonts";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { m as motion, useInView, useSpring, type Variants } from "framer-motion";
@@ -240,17 +240,20 @@ export function Gazette({
             <Rule className="mt-3" />
             <h2 id="gazette-heading" className="my-3 text-center font-display text-[44px] !font-extrabold uppercase leading-[0.92] tracking-[0.01em] text-[#0b2524] md:my-5 md:text-[72px] lg:text-[96px]">
               <span className="sr-only">{title}</span>
-              {/* Letters stamp in one by one; each word stays on one line. */}
+              {/* Letters stamp in one by one; each word stays on one line. Phones: the whole title lands
+                  with the sheet (seventeen letters moving at once made the page stutter there). */}
               <span aria-hidden>
                 {title.split(" ").map((word, w, words) => {
                   const offset = words.slice(0, w).join(" ").length + (w > 0 ? 1 : 0);
                   return (
                     <span key={w} className="inline-block whitespace-nowrap">
-                      {Array.from(word).map((char, i) => (
-                        <motion.span key={i} custom={offset + i} variants={stamp} className="inline-block">
-                          {char}
-                        </motion.span>
-                      ))}
+                      {phone
+                        ? word
+                        : Array.from(word).map((char, i) => (
+                            <motion.span key={i} custom={offset + i} variants={stamp} className="inline-block">
+                              {char}
+                            </motion.span>
+                          ))}
                       {w < words.length - 1 && <>&nbsp;</>}
                     </span>
                   );

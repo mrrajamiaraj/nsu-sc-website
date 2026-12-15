@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { ArrowRight, Mail, UserRound } from "lucide-react";
 import { FacebookIcon, LinkedinIcon } from "@/components/ui/SocialIcons";
 import { HomeStand } from "@/components/about/home-stand/HomeStand";

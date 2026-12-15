@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { MONTHS, WEEKDAYS, daysInMonth, dhakaParts, handAngles, progress, type DhakaParts } from "@/lib/club-clock-time";
 import type { ClockEvent } from "@/lib/club-clock";

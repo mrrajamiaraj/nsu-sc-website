@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Check, Copy } from "lucide-react";

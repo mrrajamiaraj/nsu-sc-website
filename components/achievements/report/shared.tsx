@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import type { ReportLink } from "@/lib/report";
 

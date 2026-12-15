@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMotionValue, useSpring } from "framer-motion";

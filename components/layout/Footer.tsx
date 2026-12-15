@@ -1,5 +1,5 @@
 import { banglaFont } from "@/lib/fonts";
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { ClubMark } from "@/components/layout/ClubMark";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { AdminFooterLink } from "@/components/layout/AdminLinks";
@@ -43,7 +43,6 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
                 {/* The underline draws in from the left on hover. */}
                 <Link
                   href={link.href}
-                  prefetch={false}
                   className="tap-target bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat transition-[color,background-size] duration-200 hover:bg-[length:100%_1px] hover:text-hi focus-visible:bg-[length:100%_1px]"
                 >
                   {link.label}

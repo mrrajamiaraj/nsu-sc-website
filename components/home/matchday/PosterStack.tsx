@@ -71,7 +71,8 @@ function Print({
       dragSnapToOrigin
       dragElastic={0.65}
       onDragEnd={onDragEnd}
-      style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 900, x: dragX, rotate: dragTurn }}
+      // The tilt needs a mouse; without it the prints stay flat, which is lighter to scroll past.
+      style={swipe ? { x: dragX, rotate: dragTurn } : { rotateX: tiltX, rotateY: tiltY, transformPerspective: 900, x: dragX, rotate: dragTurn }}
       className={cn("relative h-full w-full touch-pan-y bg-[#f5f1e8] p-2 shadow-[0_22px_36px_-16px_rgba(0,0,0,0.75),0_2px_6px_rgba(0,0,0,0.35)]", front && swipe && "cursor-grab active:cursor-grabbing")}
     >
       <div className="relative h-full w-full overflow-hidden bg-page">
@@ -156,7 +157,7 @@ export const PosterStack = memo(function PosterStack({
             initial={false}
             animate={animate}
             transition={transition}
-            className="absolute inset-0 [transform-style:preserve-3d]"
+            className="absolute inset-0 md:[transform-style:preserve-3d]"
             aria-hidden={depth !== 0}
           >
             <Print event={event} front={depth === 0} swipe={swipe} onSwipe={step} />

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/WarmLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpDown, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
