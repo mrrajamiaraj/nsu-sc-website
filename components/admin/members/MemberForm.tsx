@@ -180,14 +180,14 @@ export function MemberForm({
               <FormField label="Email" htmlFor="email">
                 <Input id="email" name="email" type="email" defaultValue={member?.email ?? ""} />
               </FormField>
-              <FormField label="Phone" htmlFor="phone">
+              <FormField label="Phone" htmlFor="phone" hint="Public: shown on their card on the Members page.">
                 <Input id="phone" name="phone" defaultValue={member?.phone ?? ""} placeholder="+880 1XXX-XXXXXX" />
               </FormField>
               <FormField label="WhatsApp" htmlFor="whatsapp" hint="Only if different from the phone.">
                 <Input id="whatsapp" name="whatsapp" defaultValue={member?.whatsapp ?? ""} placeholder="+880 1XXX-XXXXXX" />
               </FormField>
             </div>
-            <ShowContactToggle defaultChecked={member?.showContactPublicly ?? false} what="the email, phone and WhatsApp" />
+            <ShowContactToggle defaultChecked={member?.showContactPublicly ?? false} what="the email and WhatsApp" />
             </ContactsGate>
             <div className="grid gap-5 sm:grid-cols-3">
               <FormField label="Facebook" htmlFor="facebook">

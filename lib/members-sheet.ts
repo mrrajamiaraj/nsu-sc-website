@@ -5,8 +5,8 @@ import { teamSlug, teamSport } from "@/lib/squads";
 import type { Member, MemberTier, Player, Team } from "@/lib/types";
 
 // "The Panel Album": the active panel shaped for the Members page, built on the server.
-// Each card back shows the details the member has on record. Phone and WhatsApp leave this
-// file only for members with "Show phone publicly" on.
+// Each card back shows the details the member has on record. The phone shows for everyone on the
+// panel; email and WhatsApp leave this file only for members with "Show contact publicly" on.
 
 export type TierKey = "advisor" | "executive" | "sub-executive" | "general";
 export const TIER_KEYS: TierKey[] = ["advisor", "executive", "sub-executive", "general"];
@@ -178,12 +178,15 @@ export function contactsOf(m: Member): PanelContact[] {
   social("facebook", m.facebook);
   social("instagram", m.instagram);
   social("linkedin", m.linkedin);
-  // Email, phone and WhatsApp only for a member who chose "Show contact publicly".
+  // The phone is public for the whole panel; email and WhatsApp only for a member who chose
+  // "Show contact publicly".
+  const phone = m.phone?.trim();
   if (m.showContactPublicly) {
     const email = m.email?.trim();
     if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) out.push({ key: "email", value: email, href: `mailto:${email}`, copy: email });
-    const phone = m.phone?.trim();
-    if (phone) out.push({ key: "phone", value: phone, href: `tel:${phone.replace(/[^\d+]/g, "")}`, copy: phone });
+  }
+  if (phone) out.push({ key: "phone", value: phone, href: `tel:${phone.replace(/[^\d+]/g, "")}`, copy: phone });
+  if (m.showContactPublicly) {
     const wa = waNumber(m.whatsapp?.trim() || phone || "");
     if (wa) out.push({ key: "whatsapp", value: m.whatsapp?.trim() || phone || wa, href: `https://wa.me/${wa}`, copy: null });
   }

@@ -138,6 +138,25 @@ for (const sql of [
   ok(Boolean(r.error), `anon refused: ${sql.slice(0, 60)}  (${r.error?.slice(0, 50)})`);
 }
 
+// Phones of the active panel are public (0039); nothing else about a private row is.
+const hidden = await one(`select c.person_id id, c.phone from contact_details c join members m on m.id = c.person_id join panels p on p.id = m.panel_id where c.person_type = 'member' and p.is_active and not c.show_publicly and c.phone is not null limit 1`);
+r = await as("anon", null, `select public.panel_member_phone('${hidden.id}') phone`);
+ok(r.rows && r.rows[0].phone === hidden.phone, "anon: reads an active panel member's phone");
+r = await as("anon", null, `select * from contact_details where person_id = '${hidden.id}'`);
+ok(r.rows && r.rows.length === 0, "anon: ...but not their email or WhatsApp");
+for (const type of ["player", "alumni"]) {
+  const other = await one(`select person_id id from contact_details where person_type = '${type}' and phone is not null limit 1`);
+  r = await as("anon", null, `select public.panel_member_phone('${other.id}') phone`);
+  ok(r.rows && r.rows[0].phone === null, `anon: no phone for a ${type === "player" ? "player" : "past alumnus"}`);
+}
+await db.exec(`
+  insert into panels (id, name, is_active) values ('33333333-3333-4333-8333-333333333333', 'Past panel', false);
+  insert into members (id, panel_id, name, tier) values ('44444444-4444-4444-8444-444444444444', '33333333-3333-4333-8333-333333333333', 'Past Member', 'General');
+  insert into contact_details (person_type, person_id, phone) values ('member', '44444444-4444-4444-8444-444444444444', '01700000000');`);
+r = await as("anon", null, "select public.panel_member_phone('44444444-4444-4444-8444-444444444444') phone");
+ok(r.rows && r.rows[0].phone === null, "anon: no phone for a past panel's member");
+await db.exec("delete from members where id = '44444444-4444-4444-8444-444444444444'; delete from panels where id = '33333333-3333-4333-8333-333333333333';");
+
 // Non-admin signed-in account
 r = await as("authenticated", OTHER, "select count(*)::int c from admins");
 ok(r.rows && r.rows[0].c === 0, "non-admin: the admin list is empty to them");
