@@ -149,6 +149,17 @@ for (const type of ["player", "alumni"]) {
   r = await as("anon", null, `select public.panel_member_phone('${other.id}') phone`);
   ok(r.rows && r.rows[0].phone === null, `anon: no phone for a ${type === "player" ? "player" : "past alumnus"}`);
 }
+// Alumni phones are public too (0040), through their own function only.
+const alum = await one(`select person_id id, phone from contact_details where person_type = 'alumni' and phone is not null limit 1`);
+r = await as("anon", null, `select public.alumnus_phone('${alum.id}') phone`);
+ok(r.rows && r.rows[0].phone === alum.phone, "anon: reads an alumnus's phone");
+r = await as("anon", null, `select * from contact_details where person_id = '${alum.id}'`);
+ok(r.rows && r.rows.length === 0, "anon: ...but not their contact row");
+for (const type of ["player", "member"]) {
+  const other = await one(`select person_id id from contact_details where person_type = '${type}' and phone is not null limit 1`);
+  r = await as("anon", null, `select public.alumnus_phone('${other.id}') phone`);
+  ok(r.rows && r.rows[0].phone === null, `anon: alumnus_phone gives nothing for a ${type}`);
+}
 await db.exec(`
   insert into panels (id, name, is_active) values ('33333333-3333-4333-8333-333333333333', 'Past panel', false);
   insert into members (id, panel_id, name, tier) values ('44444444-4444-4444-8444-444444444444', '33333333-3333-4333-8333-333333333333', 'Past Member', 'General');

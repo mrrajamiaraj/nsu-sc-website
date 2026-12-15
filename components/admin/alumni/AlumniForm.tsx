@@ -7,7 +7,6 @@ import { Input } from "@/components/admin/Input";
 import { Textarea } from "@/components/admin/Textarea";
 import { Select } from "@/components/admin/Select";
 import { ImageUploader } from "@/components/admin/ImageUploader";
-import { ShowContactToggle } from "@/components/admin/ShowContactToggle";
 import { ContactsGate } from "@/components/admin/access/ContactsGate";
 import { Card } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
@@ -149,10 +148,11 @@ export function AlumniForm({
               <Input id="facebook" name="facebook" type="url" defaultValue={alumnus?.facebook ?? ""} placeholder="https://www.facebook.com/..." />
             </FormField>
             <ContactsGate>
-            <FormField label="Phone" htmlFor="phone" hint="For the club. The Alumni page doesn't show phone numbers.">
+            <FormField label="Phone" htmlFor="phone" hint="Public: shown on their profile on the Alumni page.">
               <Input id="phone" name="phone" type="tel" defaultValue={alumnus?.phone ?? ""} placeholder="+880 1XXX-XXXXXX" />
             </FormField>
-            <ShowContactToggle defaultChecked={alumnus?.showContactPublicly ?? false} what="the phone number" />
+            {/* The phone is their only contact detail and always public, so there is no switch; a choice made earlier is kept. */}
+            {alumnus?.showContactPublicly && <input type="hidden" name="showContactPublicly" value="on" />}
             </ContactsGate>
           </div>
         </Card>

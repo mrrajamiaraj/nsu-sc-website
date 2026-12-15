@@ -153,7 +153,7 @@ export interface AlumniProfile {
   quote: string | null;
   facebook: string | null;
   phone: string | null;
-  /** The phone is visible to visitors only when this is on (contact_details.show_publicly). */
+  /** Kept from before alumni phones became public (supabase/migrations/0040); the phone shows either way. */
   showContactPublicly: boolean;
   sortOrder: number; // order within its (class year, tier) group
 }

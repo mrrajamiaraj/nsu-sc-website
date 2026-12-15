@@ -5,7 +5,7 @@ import { mapAlumniClassYearRow, mapAlumniRow } from "@/lib/mappers";
 import type { AlumniClassYear, AlumniProfile } from "@/lib/types";
 
 const alumniRows = cached(
-  // No phone numbers: alumni contact details are never public.
+  // No phone numbers here, so they stay out of the page HTML; /api/alumni/<id>/phone gives them out.
   async () => readPublic((cols) => publicClient().from("alumni").select(`${cols}, alumni_class_years(label)`).order("sort_order"), ALUMNI_COLUMNS),
   "alumni-v1",
   [TAGS.alumni],

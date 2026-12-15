@@ -5,15 +5,58 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, 
 import { createPortal } from "react-dom";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
-import { ArrowLeft, ArrowRight, Trophy, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Phone, Trophy, X } from "lucide-react";
 import { FacebookIcon } from "@/components/ui/SocialIcons";
-import { useMedia } from "@/components/contact/interaction/hooks";
+import { useCopy, useMedia } from "@/components/contact/interaction/hooks";
 import { askForUpdate } from "@/components/alumni/relay/shared";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { EASE } from "@/components/teams/squad-select/shared";
 import type { RelayPanel, RelayPerson } from "@/lib/alumni-relay";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Phone numbers are fetched when a profile is opened, then kept for the visit.
+const fetched = new Map<string, string | null>();
+
+/** The phone with Call and Copy; nothing when there's no number on record. */
+function PhoneRow({ id }: { id: string }) {
+  const [phone, setPhone] = useState<string | null>(fetched.get(id) ?? null);
+  const { copied, copy } = useCopy();
+  useEffect(() => {
+    if (fetched.has(id)) return;
+    let live = true;
+    fetch(`/api/alumni/${id}/phone`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: { phone: string | null }) => {
+        fetched.set(id, d.phone);
+        if (live) setPhone(d.phone);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  if (!phone) return null;
+  const button = "inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hi/20 px-4 text-[14px] font-semibold hover:bg-hi/10";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hi/10 py-4">
+      <div className="min-w-0">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Phone</h3>
+        <p className="mt-1.5 break-words text-[16px] text-ink">{phone}</p>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className={button}>
+          <Phone aria-hidden className="h-4 w-4" />
+          Call
+        </a>
+        <button type="button" onClick={() => copy(phone)} aria-label={copied ? "phone copied" : "Copy phone"} className={button}>
+          {copied ? <Check aria-hidden className="h-4 w-4" /> : <Copy aria-hidden className="h-4 w-4" />}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 // Alumni profile: a 480px drawer from the right on desktop, a bottom sheet on phones.
 // ←/→ (arrows, or a swipe on phones) move through the same panel; Esc closes.
@@ -163,6 +206,7 @@ export function AlumniDrawer({
                       <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Now</h3>
                       <p className="mt-1.5 text-[16px] text-ink">{person.now ?? <span className="text-ink/55">Not on record yet.</span>}</p>
                     </div>
+                    <PhoneRow id={person.id} />
 
                     {person.quote && (
                       <blockquote className="mt-6 border-l-2 border-accent pl-4 text-[17px] italic leading-relaxed text-ink/85">&ldquo;{person.quote}&rdquo;</blockquote>
