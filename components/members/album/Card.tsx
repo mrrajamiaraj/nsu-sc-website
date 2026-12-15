@@ -71,6 +71,7 @@ export function CardFront({
   priority = false,
   big = false,
   mini = false,
+  ribbon,
 }: {
   person: CardPerson;
   lifted?: boolean;
@@ -80,6 +81,8 @@ export function CardFront({
   big?: boolean;
   /** Small fan cards: name only. */
   mini?: boolean;
+  /** A tag on the top right edge ("Alumni"); the crest moves to the left for it. */
+  ribbon?: string;
 }) {
   const tab = tabLabel(person);
   const plate = big ? "h-[96px] px-5" : mini ? "h-[34px] px-2" : "h-[64px] px-3";
@@ -109,8 +112,13 @@ export function CardFront({
       {/* 6px off-white inner border. */}
       <span aria-hidden className="pointer-events-none absolute inset-[6px] rounded-[10px] border border-ink/60" />
 
-      {/* Crest stamp and sport. */}
-      <span aria-hidden className={cn("album-crest absolute text-ink/80", big ? "right-3 top-3 h-10 w-10" : mini ? "right-2 top-2 h-4 w-4" : "right-3 top-3 h-7 w-7")} />
+      {/* Crest stamp (or the ribbon) and sport. */}
+      <span aria-hidden className={cn("album-crest absolute text-ink/80", big ? "right-3 top-3 h-10 w-10" : mini ? "right-2 top-2 h-4 w-4" : "right-3 top-3 h-7 w-7", ribbon && "left-3 right-auto")} />
+      {ribbon && (
+        <span aria-hidden className="absolute right-0 top-3.5 rounded-l-[4px] bg-[#3fcfca] px-2 py-[3px] text-[10px] font-bold uppercase leading-[1.5] tracking-[0.14em] text-[#002e2c]">
+          {ribbon}
+        </span>
+      )}
       {person.squads[0] && !mini && (
         <span className={cn("absolute left-3 top-3 flex items-center justify-center rounded-full bg-page/80 text-accent", big ? "h-10 w-10" : "h-7 w-7")} title={person.squads[0].sport}>
           <SportIcon sport={person.squads[0].sport} className={big ? "h-5 w-5" : "h-4 w-4"} aria-hidden />

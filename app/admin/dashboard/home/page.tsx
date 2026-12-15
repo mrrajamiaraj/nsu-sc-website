@@ -1,13 +1,14 @@
 import { ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { mapEventRow } from "@/lib/mappers";
-import { DEFAULT_HERO_PHOTO } from "@/lib/home";
+import { heroPhoto } from "@/lib/home";
 import { AdminButton, Card, PageHeader } from "@/components/admin/ui/Backstage";
 import { HomeContentForm } from "@/components/admin/HomeContentForm";
+import { HeroPhotoManager } from "@/components/admin/HeroPhotoManager";
 import { SiteLogoManager } from "@/components/admin/SiteLogoManager";
-import { updateHomeContent, updateSiteLogo, removeSiteLogo } from "../actions";
+import { updateHomeContent, updateHeroPhoto, removeHeroPhoto, updateSiteLogo, removeSiteLogo } from "../actions";
 
-// "The front door": the crest, the homepage hero's words and the event pinned under it.
+// "The front door": the crest, the homepage hero's photo and words and the event pinned under it.
 export default async function HomeContentPage() {
   const supabase = await createClient();
   const [{ data: rows }, { data: eventRows }] = await Promise.all([
@@ -17,7 +18,7 @@ export default async function HomeContentPage() {
   ]);
   const row = (key: string) => (rows ?? []).find((r) => r.page_key === key);
   const events = (eventRows ?? []).map(mapEventRow);
-  const heroPhoto = ((row("home_hero_image")?.images as string[] | null) ?? [])[0] ?? DEFAULT_HERO_PHOTO;
+  const hero = heroPhoto(row("home_hero_image")?.images as string[] | null, row("home_hero_image")?.content as string | null);
 
   return (
     <div className="space-y-8">
@@ -37,13 +38,18 @@ export default async function HomeContentPage() {
         <SiteLogoManager logoUrl={(row("site_logo")?.content as string | null) ?? ""} onUpload={updateSiteLogo} onRemove={removeSiteLogo} />
       </Card>
 
+      <Card number="00" label="Hero photo" className="max-w-3xl" frame>
+        {/* Keyed by the saved photo, so the picker starts clean after each save. */}
+        <HeroPhotoManager key={`${hero.src} ${hero.focus}`} photo={hero} onSave={updateHeroPhoto} onRemove={removeHeroPhoto} />
+      </Card>
+
       <HomeContentForm
         tagline={(row("home_tagline")?.content as string | null) ?? ""}
         orgName={(row("home_badge")?.content as string | null) ?? ""}
         videoUrl={(row("home_video_url")?.content as string | null) ?? ""}
         featuredEventId={(row("home_featured_event")?.featured_event_id as string | null) ?? null}
         events={events}
-        heroPhoto={heroPhoto}
+        heroPhoto={hero}
         action={updateHomeContent}
       />
     </div>

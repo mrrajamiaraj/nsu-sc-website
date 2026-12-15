@@ -31,7 +31,7 @@ function cardPerson(p: RelayPerson): CardPerson {
 
 /** The card's face. Fills a 3:4 box; the admin's live card shows it on its own. */
 export function AlumniCardFace({ person, priority = false }: { person: RelayPerson; priority?: boolean }) {
-  return <CardFront person={cardPerson(person)} sizes="(min-width: 768px) 420px, 90vw" priority={priority} />;
+  return <CardFront person={cardPerson(person)} sizes="(min-width: 768px) 420px, 90vw" priority={priority} ribbon="Alumni" />;
 }
 
 // The Members page's card sizes: five executives in a row (max 240px), four sub-executives

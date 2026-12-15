@@ -6,6 +6,7 @@ import { TAGS } from "@/lib/data/cache";
 import { createClient } from "@/lib/supabase/server";
 import { logAuditEvent } from "@/lib/audit";
 import { uploadImage, uploadVideo, deleteImage } from "@/lib/storage";
+import { isHeroFocus } from "@/lib/home";
 
 export async function updateHomeContent(
   _prevState: { error?: string; success?: boolean } | undefined,
@@ -80,6 +81,65 @@ export async function updateHomeContent(
   revalidatePath("/admin/dashboard/home");
   revalidatePath("/");
   return { success: true };
+}
+
+const HERO_KEY = "home_hero_image";
+
+function revalidateHome() {
+  revalidateTag(TAGS.site);
+  revalidatePath("/admin/dashboard/home");
+  revalidatePath("/");
+}
+
+// The homepage's full-screen photo. Choosing no file keeps the photo and only moves its focus.
+export async function updateHeroPhoto(_prevState: { error?: string } | undefined, formData: FormData) {
+  await requireAdmin("site");
+  const file = formData.get("photo") as File | null;
+  const focus = formData.get("focus");
+  if (!isHeroFocus(focus)) return { error: "Choose which side to keep in view." };
+
+  const supabase = await createClient();
+  const { data: existing, error: readError } = await supabase.from("site_content").select("images").eq("page_key", HERO_KEY).maybeSingle();
+  if (readError) return { error: readError.message };
+  const previous = ((existing?.images as string[] | null) ?? [])[0] ?? null;
+
+  let url = previous;
+  if (file && file.size > 0) {
+    try {
+      url = await uploadImage("home", file);
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : "Image upload failed." };
+    }
+  }
+  if (!url) return { error: "Choose a photo to upload." };
+
+  // The row doesn't exist until the first photo is saved.
+  const { error } = await supabase
+    .from("site_content")
+    .upsert({ page_key: HERO_KEY, content: focus, images: [url], updated_at: new Date().toISOString() }, { onConflict: "page_key" });
+  if (error) {
+    if (url !== previous) await deleteImage(url);
+    return { error: error.message };
+  }
+  if (previous && url !== previous) await deleteImage(previous);
+
+  await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: HERO_KEY });
+  revalidateHome();
+  return {};
+}
+
+/** Back to the club's archive photo. */
+export async function removeHeroPhoto() {
+  await requireAdmin("site");
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("site_content").select("images").eq("page_key", HERO_KEY).maybeSingle();
+
+  const { error } = await supabase.from("site_content").update({ content: "", images: [], updated_at: new Date().toISOString() }).eq("page_key", HERO_KEY);
+  if (error) throw new Error(error.message);
+
+  await deleteImage(((existing?.images as string[] | null) ?? [])[0]);
+  await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: HERO_KEY });
+  revalidateHome();
 }
 
 function revalidateSitewide() {

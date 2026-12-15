@@ -204,6 +204,10 @@ r = await as("authenticated", ADMIN, "select count(*)::int c from contact_detail
 ok(r.rows && r.rows[0].c > 1, "admin: sees all contact rows");
 r = await as("authenticated", ADMIN, "update teams set description = description");
 ok(!r.error && r.affected > 0, "admin: can update teams");
+const heroSave = "insert into site_content (page_key, content, images) values ('home_hero_image', 'right', array['x.webp']) on conflict (page_key) do update set content = excluded.content, images = excluded.images";
+r = await as("authenticated", ADMIN, heroSave);
+ok(!r.error, "admin: can save the homepage hero photo" + (r.error ? ` (${r.error})` : ""));
+ok(Boolean((await as("authenticated", OTHER, heroSave)).error), "non-admin: can't save the homepage hero photo");
 r = await as("authenticated", ADMIN, "insert into storage.objects (bucket_id, name) values ('media', 'x.png')");
 ok(!r.error, "admin: can upload to media");
 r = await as("authenticated", ADMIN, `insert into audit_log (admin_id, action) values ('${ADMIN}', 'X')`);

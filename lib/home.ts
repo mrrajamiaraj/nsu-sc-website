@@ -7,6 +7,33 @@ import type { Achievement, Player, Team } from "@/lib/types";
 // Hero: a mid-kick at the NSU Inter Batch Football Tournament 2026.
 export const DEFAULT_HERO_PHOTO =
   "https://pub-daabb81a0a394b2da1bd163e412287b8.r2.dev/events/04a052d6-5881-401b-8e98-b067c32d583b.webp";
+
+// The admin's hero photo (site content "home_hero_image"): the URL in `images`, and in `content`
+// the side that stays in view where the screen is narrower than the photo.
+export const HERO_FOCUS = { left: "20%", center: "50%", right: "80%" } as const;
+export type HeroFocus = keyof typeof HERO_FOCUS;
+export const isHeroFocus = (value: unknown): value is HeroFocus => typeof value === "string" && Object.hasOwn(HERO_FOCUS, value);
+
+export interface HeroPhoto {
+  src: string;
+  focus: HeroFocus;
+  /** False for the club's archive photo, which has its own framing and description. */
+  custom: boolean;
+}
+
+export function heroPhoto(images: string[] | null | undefined, focus: string | null | undefined): HeroPhoto {
+  const src = images?.[0];
+  return { src: src ?? DEFAULT_HERO_PHOTO, focus: isHeroFocus(focus) ? focus : "right", custom: Boolean(src) };
+}
+
+/** How the photo fills its frame, for the homepage and the admin's live card. */
+export function heroFraming(photo: HeroPhoto): { className: string; style?: { objectPosition: string } } {
+  return photo.custom
+    ? { className: "object-cover", style: { objectPosition: `${HERO_FOCUS[photo.focus]} center` } }
+    : // Slightly zoomed toward the action so the photo's own corner watermarks fall outside the frame.
+      { className: "origin-[70%_75%] scale-[1.12] object-cover object-[68%_center] lg:object-[70%_center]" };
+}
+
 // Join band: NSU SC players huddling in club kit at the Clemon Uni Campus Cricket tournament.
 export const DEFAULT_JOIN_PHOTO =
   "https://pub-daabb81a0a394b2da1bd163e412287b8.r2.dev/events/ed2c20fb-6e16-44a4-a554-222fb8e9c39b.webp";

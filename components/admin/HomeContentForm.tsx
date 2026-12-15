@@ -8,6 +8,7 @@ import { Input } from "@/components/admin/Input";
 import { Select } from "@/components/admin/Select";
 import { Card } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
+import { heroFraming, type HeroPhoto } from "@/lib/home";
 import type { Event } from "@/lib/types";
 
 type FormAction = (prevState: { error?: string; success?: boolean } | undefined, formData: FormData) => Promise<{ error?: string; success?: boolean }>;
@@ -29,7 +30,7 @@ export function HomeContentForm({
   featuredEventId: string | null;
   events: Event[];
   /** The hero photo the homepage uses. */
-  heroPhoto: string;
+  heroPhoto: HeroPhoto;
   action: FormAction;
 }) {
   const [state, formAction] = useFormState(action, {});
@@ -44,7 +45,7 @@ export function HomeContentForm({
         live={
           <div className="space-y-3">
             <div data-theme="dark" className="relative flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[14px] bg-page [clip-path:polygon(0_0,100%_0,100%_calc(100%-14px),0_100%)]">
-              <Image src={heroPhoto} alt="" fill sizes="360px" className="origin-[70%_75%] scale-[1.12] object-cover object-[68%_center]" />
+              <Image src={heroPhoto.src} alt="" fill sizes="360px" {...heroFraming(heroPhoto)} />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-page via-page/55 to-page/20" />
               <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-page/85 via-page/30 to-transparent" />
               <div className="relative px-4 pb-7 [font-family:var(--font-home),system-ui,sans-serif]">
@@ -59,7 +60,7 @@ export function HomeContentForm({
           </div>
         }
       >
-        <Card number="01" label="The hero" frame>
+        <Card number="01" label="Hero words" frame>
           <div className="space-y-5">
             <FormField label="Line above the name" htmlFor="orgName" hint="The small teal line over “NSU Games & Sports Club”.">
               <Input id="orgName" name="orgName" required defaultValue={orgName} onChange={(e) => setEyebrow(e.target.value)} />

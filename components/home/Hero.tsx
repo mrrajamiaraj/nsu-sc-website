@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { heroFraming, type HeroPhoto } from "@/lib/home";
 import type { ClubRegistration } from "@/lib/registration";
 
 interface HeroProps {
@@ -8,7 +9,8 @@ interface HeroProps {
   eyebrow: string;
   /** Admin tagline (home_tagline), shown in full under the club name. */
   tagline: string;
-  photo: string;
+  /** The admin's photo (home_hero_image), or the club's archive one. */
+  photo: HeroPhoto;
   club: ClubRegistration;
 }
 
@@ -24,13 +26,12 @@ export function Hero({ eyebrow, tagline, photo, club }: HeroProps) {
   return (
     <section data-theme="dark" className="grain hero-screen relative -mt-28 flex flex-col justify-end overflow-hidden [clip-path:polygon(0_0,100%_0,100%_calc(100%-56px),0_100%)]">
       <Image
-        src={photo}
-        alt="A player strikes the ball mid-kick at the NSU Inter Batch Football Tournament"
+        src={photo.src}
+        alt={photo.custom ? "" : "A player strikes the ball mid-kick at the NSU Inter Batch Football Tournament"}
         fill
         priority
         sizes="100vw"
-        // Slightly zoomed toward the action so the photo's own corner watermarks fall outside the frame.
-        className="origin-[70%_75%] scale-[1.12] object-cover object-[68%_center] lg:object-[70%_center]"
+        {...heroFraming(photo)}
       />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-page via-page/55 to-page/20" />
       <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-page/85 via-page/30 to-transparent" />

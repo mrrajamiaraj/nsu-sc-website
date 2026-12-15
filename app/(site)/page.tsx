@@ -24,7 +24,7 @@ import { clockData } from "@/lib/club-clock";
 import { FOUNDED, scoreLines } from "@/lib/gazette";
 import { gazettePosts } from "@/lib/blog";
 import { honourBanners } from "@/lib/honours";
-import { DEFAULT_HERO_PHOTO, DEFAULT_JOIN_PHOTO, sportCards, wallOfFame } from "@/lib/home";
+import { DEFAULT_JOIN_PHOTO, heroPhoto, sportCards, wallOfFame } from "@/lib/home";
 import { SITE_URL } from "@/lib/constants";
 import type { Event } from "@/lib/types";
 
@@ -83,11 +83,12 @@ function stripData(next: Event | null, latest: Event | null): LiveStripData | nu
 }
 
 export default async function Home() {
-  const [eyebrow, tagline, heroImages, joinImages, stats, featured, grouped, recentPosts, registration, teams, playersByTeam, achievements, allEvents, logoUrl] =
+  const [eyebrow, tagline, heroImages, heroFocus, joinImages, stats, featured, grouped, recentPosts, registration, teams, playersByTeam, achievements, allEvents, logoUrl] =
     await Promise.all([
       getSiteContent("home_badge"),
       getSiteContent("home_tagline"),
       getSiteContentImages("home_hero_image"),
+      getSiteContent("home_hero_image"),
       getSiteContentImages("home_join_image"),
       getQuickStats(),
       getFeaturedEvent(),
@@ -135,7 +136,7 @@ export default async function Home() {
         <Hero
           eyebrow={eyebrow?.trim() || HERO_EYEBROW}
           tagline={tagline?.trim() || HERO_TAGLINE}
-          photo={heroImages[0] ?? DEFAULT_HERO_PHOTO}
+          photo={heroPhoto(heroImages, heroFocus)}
           club={club}
         />
         <ClubClock data={clock} renderedAt={now.getTime()} logoUrl={logoUrl} />
