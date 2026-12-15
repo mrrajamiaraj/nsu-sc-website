@@ -14,7 +14,10 @@ import { cn } from "@/lib/utils";
 
 export const DISPLAY = "font-display";
 
-const tabLabel = (p: PanelPerson) => (p.tier === "advisor" ? "Faculty Advisor" : p.role);
+/** What a card's front needs; the Alumni page draws past panels on the same card. */
+export type CardPerson = Pick<PanelPerson, "name" | "tier" | "page" | "role" | "captain" | "squads" | "photo" | "frame" | "head" | "focus">;
+
+const tabLabel = (p: CardPerson) => (p.tier === "advisor" ? "Faculty Advisor" : p.role);
 
 // The armband the president's card wears.
 function Armband({ big }: { big?: boolean }) {
@@ -44,7 +47,7 @@ export function EmptySlot({ name, label = "No photo yet", className }: { name?: 
  * The portrait, cropped by the album's one rule (lib/portrait.ts): head top 12% down, neck
  * at 47%, head centred, or the admin's hand-set focus. Falls back to the plain cut-out frame.
  */
-function Portrait({ person, sizes, priority }: { person: PanelPerson; sizes: string; priority?: boolean }) {
+function Portrait({ person, sizes, priority }: { person: CardPerson; sizes: string; priority?: boolean }) {
   const style = portraitStyle(person.head, person.focus);
   if (!person.photo) return null;
   if (!style) return <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes={sizes} priority={priority} />;
@@ -69,7 +72,7 @@ export function CardFront({
   big = false,
   mini = false,
 }: {
-  person: PanelPerson;
+  person: CardPerson;
   lifted?: boolean;
   sizes: string;
   priority?: boolean;

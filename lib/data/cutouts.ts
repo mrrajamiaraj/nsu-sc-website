@@ -114,11 +114,11 @@ async function measureHead(url: string): Promise<HeadFrame | null> {
         neck = s.y;
       }
     }
-    // No believable neck (a hijab, long hair, a stray shape): assume the typical framing,
+    // No believable neck (a hijab, long hair, a graduation cap's brim, a stray shape): assume the typical framing,
     // where the neck sits 0.38 of the image height below the top of the head. The admin's
     // focus fields fine-tune any photo this gets wrong.
     const span = neck >= 0 ? (neck - top) / info.height : 0;
-    const found = span >= 0.15 && span <= 0.7;
+    const found = span >= 0.18 && span <= 0.7;
     if (!found) neck = -1;
     const chin = found ? neck / info.height : Math.min(0.95, top / info.height + 0.38);
     const headRows = spans.filter((s) => s.y < (neck >= 0 ? neck : top + info.height * 0.25));
@@ -129,7 +129,7 @@ async function measureHead(url: string): Promise<HeadFrame | null> {
   }
 }
 
-const measureHeadCached = (url: string) => unstable_cache(() => measureHead(url), ["cutout-head-v3", url], { revalidate: false })();
+const measureHeadCached = (url: string) => unstable_cache(() => measureHead(url), ["cutout-head-v4", url], { revalidate: false })();
 
 export async function getHeadFrames(urls: string[]): Promise<Record<string, HeadFrame>> {
   const unique = Array.from(new Set(urls.filter(Boolean)));

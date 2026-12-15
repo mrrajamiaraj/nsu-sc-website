@@ -189,7 +189,7 @@ export function Directory({ panels, onOpen }: { panels: RelayPanel[]; onOpen: Op
                 <button
                   type="button"
                   data-cursor="view"
-                  onClick={(e) => onOpen(p, "list", e.currentTarget)}
+                  onClick={(e) => onOpen(p, e.currentTarget)}
                   onFocus={() => setHover(p.id)}
                   onBlur={() => setHover(null)}
                   className="text-left text-[15px] font-semibold text-ink after:absolute after:inset-0 hover:text-accent"

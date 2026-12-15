@@ -29,7 +29,7 @@ export function RelayPage({
   const [view, setView] = useState<View>(initial.view);
   const [panel, setPanel] = useState(initial.panel);
   const [dir, setDir] = useState(1);
-  const [person, setPerson] = useState<{ slug: string; from: string } | null>(initial.person ? { slug: initial.person, from: "url" } : null);
+  const [person, setPerson] = useState<string | null>(initial.person);
   const [announce, setAnnounce] = useState("");
   const opener = useRef<HTMLElement | null>(null);
   const touched = useRef(false);
@@ -37,7 +37,7 @@ export function RelayPage({
   const everyone = useMemo(() => panels.flatMap((p) => [...p.executives, ...p.subExecutives]), [panels]);
   const current = panels.find((p) => p.slug === panel) ?? panels[0];
   const age = (slug: string) => panels.findIndex((p) => p.slug === slug); // 0 = newest
-  const open = person ? everyone.find((p) => p.slug === person.slug) ?? null : null;
+  const open = person ? everyone.find((p) => p.slug === person) ?? null : null;
   const openPanel = open ? (panels.find((p) => p.slug === open.panel) ?? null) : null;
 
   // ---- URL
@@ -49,7 +49,7 @@ export function RelayPage({
     url.searchParams.delete("person");
     if (view === "all") url.searchParams.set("view", "all");
     else url.searchParams.set("panel", panel);
-    if (person) url.searchParams.set("person", person.slug);
+    if (person) url.searchParams.set("person", person);
     window.history.replaceState(window.history.state, "", url);
   }, [view, panel, person]);
 
@@ -71,10 +71,10 @@ export function RelayPage({
     setAnnounce(view === "all" ? `Showing Panel ${current.label}` : "Showing all alumni");
   };
 
-  const onOpen: OpenPerson = (p, from, el) => {
+  const onOpen: OpenPerson = (p, el) => {
     touched.current = true;
     opener.current = el;
-    setPerson({ slug: p.slug, from });
+    setPerson(p.slug);
   };
   const close = () => {
     touched.current = true;
@@ -88,10 +88,10 @@ export function RelayPage({
     const i = list.findIndex((p) => p.id === open.id);
     const next: RelayPerson = list[(i + by + list.length) % list.length];
     touched.current = true;
-    setPerson({ slug: next.slug, from: "step" });
+    setPerson(next.slug);
   };
 
-  // ←/→ walk the relay (the line-up, scrubber and drawer handle their own arrows).
+  // ←/→ walk the relay (the scrubber and drawer handle their own arrows).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (view !== "panel" || person) return;
@@ -130,7 +130,6 @@ export function RelayPage({
       <AlumniDrawer
         person={open}
         panel={openPanel}
-        flyFrom={open && person && (person.from === "lineup" || person.from === "grid") ? `alum-${open.slug}` : undefined}
         onStep={step}
         onClose={close}
       />

@@ -4,7 +4,7 @@ import { Cutout, Silhouette, initials } from "@/components/teams/announcement/Cu
 import type { RelayPerson } from "@/lib/alumni-relay";
 import { cn } from "@/lib/utils";
 
-// "Is this you? Update your details": the drawer and the line-up hand a name and panel to the
+// "Is this you? Update your details": the drawer and the panel hand a name and panel to the
 // update form at the bottom of the page.
 export const UPDATE_EVENT = "nsusc:alumni-update"; // detail: { name, role, panel }
 export type UpdateDetail = { name: string; role: string; panel: string };

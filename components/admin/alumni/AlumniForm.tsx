@@ -10,7 +10,7 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { ContactsGate } from "@/components/admin/access/ContactsGate";
 import { Card } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
-import { AlumniCardFace, Figure, NowCard } from "@/components/alumni/relay/PanelView";
+import { AlumniCardFace } from "@/components/alumni/relay/PanelView";
 import { relayPerson, relayTerm } from "@/lib/alumni-relay";
 import type { HeadFrame } from "@/lib/data/cutouts";
 import type { CutoutFrame } from "@/lib/team-sheet";
@@ -75,22 +75,13 @@ export function AlumniForm({
       <EditorGrid
         live={
           <div className="space-y-3">
-            {tier === "Executive" ? (
-              // Executives stand in the panel line-up (the phone layout's single figure).
-              <div data-theme="dark" className="overflow-hidden rounded-[14px] bg-surface pb-5">
-                <div className="relative mx-auto mt-6 aspect-[3/4] w-[150px]">
-                  <Figure person={person} sizes="300px" />
-                </div>
-                <div className="mt-3 flex flex-col items-center gap-2 px-4 text-center">
-                  <span className="font-display text-[22px] font-extrabold uppercase leading-none text-ink">{person.name}</span>
-                  <span className="text-[13px] text-ink/60">{person.role}</span>
-                  <NowCard person={person} />
-                </div>
-              </div>
-            ) : (
-              <div className="group relative mx-auto aspect-[3/4] w-[220px] overflow-hidden rounded-[14px] bg-surface [isolation:isolate]">
-                <AlumniCardFace person={person} panelLabel={term?.label ?? "?"} />
-              </div>
+            <div className="relative mx-auto aspect-[3/4] w-[220px]">
+              <AlumniCardFace person={person} />
+            </div>
+            {person.now && (
+              <p className="text-center text-[13px] leading-snug text-ink/65">
+                <span className="font-semibold text-accent">Now:</span> {person.now}
+              </p>
             )}
             {!term && year && <p className={warn}>&ldquo;{year.label}&rdquo; doesn&rsquo;t read as a term like 2022-2025, so this panel isn&rsquo;t on the Alumni page.</p>}
             {photo && photo !== alumnus?.photo && <p className="text-[12px] text-ink/55">New photo: the site fits the crop to the head after you save.</p>}
@@ -112,7 +103,7 @@ export function AlumniForm({
                   ))}
                 </Select>
               </FormField>
-              <FormField label="Committee" htmlFor="tier" hint="Executives stand in the line-up; sub-executives get a card.">
+              <FormField label="Committee" htmlFor="tier" hint="The section their card sits in.">
                 <Select id="tier" name="tier" value={tier} onChange={(e) => setTier(e.target.value as Tier)}>
                   <option value="Executive">Executive</option>
                   <option value="Sub-Executive">Sub-Executive</option>
@@ -120,7 +111,7 @@ export function AlumniForm({
               </FormField>
             </div>
             {/* Stored in the "team" column: the Alumni page reads it as the seat held. */}
-            <FormField label="Role on the panel" htmlFor="team" hint="e.g. President, General Secretary. Empty means a plain Executive or Sub-Executive seat. The line-up is ordered by this.">
+            <FormField label="Role on the panel" htmlFor="team" hint="e.g. President, General Secretary. Empty means a plain Executive or Sub-Executive seat. Executives are ordered by this.">
               <Input id="team" name="team" defaultValue={alumnus?.team ?? ""} placeholder="e.g. General Secretary" onChange={(e) => setRole(e.target.value)} />
             </FormField>
           </div>

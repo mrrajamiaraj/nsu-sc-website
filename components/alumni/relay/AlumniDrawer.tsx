@@ -63,14 +63,11 @@ function PhoneRow({ id }: { id: string }) {
 export function AlumniDrawer({
   person,
   panel,
-  flyFrom,
   onStep,
   onClose,
 }: {
   person: RelayPerson | null;
   panel: RelayPanel | null;
-  /** layoutId of the portrait it was opened from, for the fly-in. */
-  flyFrom: string | undefined;
   onStep: (by: number) => void;
   onClose: () => void;
 }) {
@@ -183,14 +180,14 @@ export function AlumniDrawer({
                     <span aria-hidden className="pointer-events-none absolute -right-2 top-1 select-none font-display text-[150px] font-extrabold leading-[0.8] text-ink/[0.06]">
                       {panel.label.slice(2)}
                     </span>
-                    <motion.div layoutId={flyFrom} className="absolute inset-0" transition={{ duration: 0.5, ease: EASE }}>
+                    <div className="absolute inset-0">
                       <Cutout person={person} boxRatio={5 / 4} fill={0.9} sizes="480px" alt={person.name} />
                       {!person.photo && (
                         <span aria-hidden className="absolute inset-0 flex items-center justify-center pt-[18%] font-display text-[64px] font-extrabold text-ink/40">
                           {initials(person.name)}
                         </span>
                       )}
-                    </motion.div>
+                    </div>
                   </div>
 
                   <div className="px-5 pb-8 pt-6 sm:px-6">
