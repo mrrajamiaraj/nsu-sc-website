@@ -240,10 +240,15 @@ export function PosterWall({ id, label, events, q }: { id: string; label: string
   useEffect(() => {
     const wall = wallRef.current;
     if (!wall || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (wall.getBoundingClientRect().top < window.innerHeight * 0.85) return;
-    setArmed(true);
+    let waiting = false;
     const io = new IntersectionObserver(
       ([entry]) => {
+        if (!waiting) {
+          if (entry.boundingClientRect.top < window.innerHeight * 0.85) return io.disconnect();
+          waiting = true;
+          setArmed(true);
+          return;
+        }
         if (!entry.isIntersecting) return;
         setEntered(true);
         io.disconnect();
@@ -303,7 +308,7 @@ export function PosterWall({ id, label, events, q }: { id: string; label: string
   const count = `${events.length} ${label === "A–Z" ? "events" : events.length === 1 ? "tournament" : "tournaments"}`;
 
   return (
-    <section ref={wallRef} id={id} aria-labelledby={`${id}-h`} className={s.wall} data-armed={armed ? "" : undefined} data-in={entered ? "" : undefined}>
+    <section ref={wallRef} id={id} aria-labelledby={`${id}-h`} className={cn(s.wall, "lazy-section [--h:calc(min(70vw,300px)*4/3+255px)]")} data-armed={armed ? "" : undefined} data-in={entered ? "" : undefined}>
       <div className={s.inner}>
         <div>
           <div className="relative inline-block">

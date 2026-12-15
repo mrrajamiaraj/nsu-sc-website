@@ -13,7 +13,7 @@ function ReplyIndicator() {
   const { averageReplyTime } = CONTACT_EXTRAS;
   const dot = (
     <span aria-hidden className="relative flex h-2.5 w-2.5">
-      <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-60 motion-safe:animate-ping" />
+      <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-60 md:motion-safe:animate-ping" />
       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3fcfca]" />
     </span>
   );

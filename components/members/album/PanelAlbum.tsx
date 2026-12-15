@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence, LayoutGroup } from "framer-motion";
 import { AlbumCard, DISPLAY } from "@/components/members/album/Card";
 import { AlbumTabs, pageId } from "@/components/members/album/AlbumTabs";
@@ -69,7 +69,9 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
               key={page.key}
               id={pageId(page.key)}
               aria-labelledby={`${pageId(page.key)}-title`}
-              className="relative scroll-mt-[150px] rounded-[20px] border border-ink/10 bg-surface px-4 pb-10 pt-8 shadow-[inset_0_0_0_6px_rgba(245,241,232,0.025)] sm:px-6 md:pt-10 lg:px-5"
+              // Phones: rows of two 3:4 cards with 40px gaps, plus the heading (see .lazy-section).
+              style={{ "--h": `calc(${Math.ceil(page.people.length / 2)} * ((100vw - 82px) * 2 / 3 + 40px) + 68px)` } as CSSProperties}
+              className="lazy-section relative scroll-mt-[150px] rounded-[20px] border border-ink/10 bg-surface px-4 pb-10 pt-8 shadow-[inset_0_0_0_6px_rgba(245,241,232,0.025)] sm:px-6 md:pt-10 lg:px-5"
             >
               {/* The album's centre gutter. */}
               <span aria-hidden className="pointer-events-none absolute bottom-6 left-1/2 top-6 hidden w-px bg-gradient-to-b from-transparent via-black/40 to-transparent shadow-[1px_0_0_rgba(245,241,232,0.04)] md:block" />
@@ -82,7 +84,7 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
               <div className="relative mt-10 [container-type:inline-size]">
                 <ul className={cn("mx-auto flex flex-wrap justify-center gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-12", SIZES[page.key === "leadership" ? "leadership" : "other"].ul)}>
                   {page.people.map((p, i) => (
-                    <li key={p.id} className={cn("shrink-0", SIZES[page.key === "leadership" ? "leadership" : "other"].li)}>
+                    <li key={p.id} className={cn("lazy-card shrink-0 [--h:calc((100vw-82px)*2/3)]", SIZES[page.key === "leadership" ? "leadership" : "other"].li)}>
                       <AlbumCard person={p} index={i} open={open?.slug === p.slug} onOpen={(person) => openCard(person, true)} />
                     </li>
                   ))}

@@ -50,7 +50,7 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
   if (sports.length === 0) return null;
 
   return (
-    <section aria-labelledby="squads-heading" className="bg-raised py-20 text-hi">
+    <section aria-labelledby="squads-heading" className="lazy-section [--h:506px] bg-raised py-20 text-hi">
       {/* Heading and track share one container, so both margins match the heading's edges. */}
       <div className="mx-auto max-w-[1280px] px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">

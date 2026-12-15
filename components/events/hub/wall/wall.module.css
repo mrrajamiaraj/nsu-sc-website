@@ -220,6 +220,19 @@
   filter: drop-shadow(0 22px 24px rgb(0 0 0 / 0.45)) drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
 }
 
+/* Phones: a plain shadow on the paper; a filter per poster made scrolling stutter. */
+@media (max-width: 767px) {
+  .lift,
+  .item:hover .lift,
+  .item:focus-within .lift,
+  .item[data-hot] .lift {
+    filter: none;
+  }
+  .paper {
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.38);
+  }
+}
+
 /* Pasted one by one as the wall comes into view: a slap, a tiny bounce, tape last. */
 .wall[data-armed]:not([data-in]) .lift {
   opacity: 0;

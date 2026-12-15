@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { newsFont } from "@/lib/fonts";
-import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { m as motion, useSpring, type Variants } from "framer-motion";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { m as motion, useInView, useSpring, type Variants } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { EASE, INK, Kicker, META, PrintedPhoto, Rule, SERIF, Scribble, Wipe, stamp } from "@/components/blog/gazette/print";
 import type { ScoreLine } from "@/lib/gazette";
@@ -164,6 +164,9 @@ export function Gazette({
   const phone = useMedia("(max-width: 767px)");
   const finePointer = useMedia("(hover: hover) and (pointer: fine)");
   const [dateLine, setDateLine] = useState(today);
+  // Newsreader (270 KB) is asked for only once the section is within a screen or two.
+  const section = useRef<HTMLElement>(null);
+  const near = useInView(section, { once: true, margin: "1200px 0px" });
   const tiltX = useSpring(0, { stiffness: 120, damping: 20 });
   const tiltY = useSpring(0, { stiffness: 120, damping: 20 });
 
@@ -204,13 +207,14 @@ export function Gazette({
   const title = "The NSU SC Gazette";
 
   return (
-    // content-visibility: the browser skips this section's layout (and so the 270 KB Newsreader
-    // download) until it nears the screen; it looks the same once there. The size is a guess for
+    // content-visibility: the browser skips this section's layout until it nears the screen; it
+    // looks the same once there. The size is a guess for
     // the scrollbar; "auto" keeps the real one after the first render.
     <section
+      ref={section}
       aria-labelledby="gazette-heading"
       lang="en"
-      className={`overflow-hidden bg-table py-20 [contain-intrinsic-size:auto_1500px] [content-visibility:auto] md:py-24 ${newsFont.variable}`}
+      className={`overflow-hidden bg-table py-20 [contain-intrinsic-size:auto_1500px] [content-visibility:auto] md:py-24 ${near ? newsFont.variable : ""}`}
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8" style={{ perspective: 1200 }} onPointerMove={onMove} onPointerLeave={onLeave}>
         <motion.div

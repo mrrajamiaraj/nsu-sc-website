@@ -236,6 +236,8 @@ export function ChampionshipBanners({
   const play = useInView(row, { once: true, amount: 0.2 });
 
   const [open, setOpen] = useState<number | null>(null);
+  // While the phone sheet is up (or sliding away) the section must not contain it: see .lazy-section.
+  const [sheetUp, setSheetUp] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const spotX = useSpring(0, { stiffness: 60, damping: 18 });
   const sheetDrag = useDragControls();
@@ -281,7 +283,7 @@ export function ChampionshipBanners({
       ref={section}
       aria-labelledby="fame-heading"
       onPointerMove={onMove}
-      className="relative overflow-hidden bg-shade pb-20 pt-16 sm:pb-24 sm:pt-20"
+      className={cn("relative overflow-hidden bg-shade pb-20 pt-16 sm:pb-24 sm:pt-20", !sheetUp && "lazy-section [--h:600px]")}
     >
       {/* Overhead spotlight cone; follows the cursor across the arena. */}
       <motion.span
@@ -339,6 +341,7 @@ export function ChampionshipBanners({
               onOpen={(target) => {
                 if (onSelect) return onSelect(honour.id);
                 opener.current = target;
+                setSheetUp(true);
                 setOpen((currentOpen) => (currentOpen === i ? null : i));
               }}
               onHover={(on) => setHovered(on ? i : null)}
@@ -375,7 +378,7 @@ export function ChampionshipBanners({
       )}
 
       {phone && (
-        <AnimatePresence>
+        <AnimatePresence onExitComplete={() => setSheetUp(false)}>
           {current && (
             <>
               <motion.div

@@ -44,10 +44,10 @@ export default async function EventsPage() {
   return (
     <HomeMotionConfig>
       <div className="relative -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]">
-        {/* A 2% film grain over the whole page, for a printed-poster feel. */}
+        {/* A 2% film grain over the whole page, for a printed-poster feel (not on phones: too slow to draw). */}
         {/* Drawn as SVG noise, not a CSS background: a full-screen background image counts as
             the page's largest paint, and the old blend mode repainted the screen on every frame. */}
-        <svg aria-hidden className="pointer-events-none fixed inset-0 z-[1] h-full w-full opacity-[0.035] [will-change:transform]">
+        <svg aria-hidden className="pointer-events-none fixed inset-0 z-[1] hidden h-full w-full opacity-[0.035] [will-change:transform] md:block">
           <filter id="events-grain">
             <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
           </filter>

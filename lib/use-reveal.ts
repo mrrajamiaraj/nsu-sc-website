@@ -13,10 +13,16 @@ export function useReveal<T extends HTMLElement>(waitClass = "reveal-wait", inCl
   useEffect(() => {
     const el = ref.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
-    el.classList.add(waitClass);
+    // The observer's first report says where the element is, without forcing a layout for each one.
+    let waiting = false;
     const io = new IntersectionObserver(
       ([entry]) => {
+        if (!waiting) {
+          if (entry.boundingClientRect.top < window.innerHeight * 0.9) return io.disconnect();
+          waiting = true;
+          el.classList.add(waitClass);
+          return;
+        }
         if (!entry.isIntersecting) return;
         el.classList.add(inClass);
         io.disconnect();

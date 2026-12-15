@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLive } from "@/lib/use-live";
+import { useMedia } from "@/components/contact/interaction/hooks";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
@@ -20,9 +21,11 @@ export function latestResults(events: HubEvent[]) {
     .slice(0, 5);
 }
 
-// A three-row split-flap scoreboard that flips to the next result every 4 seconds.
+// A three-row split-flap scoreboard that flips to the next result every 4 seconds. On phones
+// (and with reduced motion) it stays on the latest result.
 function Scoreboard({ results }: { results: HubEvent[] }) {
-  const reduce = Boolean(useReducedMotion());
+  const phone = useMedia("(max-width: 767px)");
+  const still = Boolean(useReducedMotion()) || phone;
   const [i, setI] = useState(0);
   const [play, setPlay] = useState(false);
   // Flips only once the page is idle, while the board is on screen.
@@ -30,11 +33,11 @@ function Scoreboard({ results }: { results: HubEvent[] }) {
   useEffect(() => {
     if (!live) return;
     setPlay(true);
-    if (reduce || results.length < 2) return;
+    if (still || results.length < 2) return;
     const t = window.setInterval(() => setI((n) => (n + 1) % results.length), CYCLE);
     return () => window.clearInterval(t);
-  }, [live, reduce, results.length]);
-  const e = results[i];
+  }, [live, still, results.length]);
+  const e = results[phone ? 0 : i];
   if (!e) return null;
   const rows = [e.code, sportLabel(e.sport) ?? "Tournament", e.champions[0].names];
   return (
@@ -48,7 +51,7 @@ function Scoreboard({ results }: { results: HubEvent[] }) {
       </span>
       <span ref={box} aria-hidden className="mt-3 block space-y-1.5">
         {rows.map((text, r) => (
-          <FlapText key={r} text={fit(text, r === 2 ? 18 : 12)} play={play} still={reduce} replay={i} delay={r * 120} accent={r === 0} className={cn(r === 0 ? "text-[22px]" : "text-[15px]")} />
+          <FlapText key={r} text={fit(text, r === 2 ? 18 : 12)} play={play} still={still} replay={i} delay={r * 120} accent={r === 0} className={cn(r === 0 ? "text-[22px]" : "text-[15px]")} />
         ))}
       </span>
       <span className="mt-3 block text-[12px] font-semibold text-accent opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Results &amp; photos →</span>
@@ -84,9 +87,11 @@ export function EventsHeader({ events }: { events: HubEvent[] }) {
   );
 }
 
-/** A TV-style results ticker: "RESULTS" then every recent champion, each linking to its event. */
+/** A TV-style results ticker: "RESULTS" then every recent champion, each linking to its event.
+ *  It slides by itself from md up, only while on screen; on phones it stays still and swipes. */
 export function ResultsTicker({ events }: { events: HubEvent[] }) {
   const reduce = Boolean(useReducedMotion());
+  const [box, live] = useLive<HTMLDivElement>();
   const items = events
     .filter((e) => e.champions.length > 0)
     .sort((a, b) => (b.start ?? "").localeCompare(a.start ?? ""))
@@ -94,7 +99,7 @@ export function ResultsTicker({ events }: { events: HubEvent[] }) {
   if (items.length === 0) return null;
   const line = (copy: boolean) =>
     items.map((e) => (
-      <li key={`${e.id}-${copy}`} aria-hidden={copy || undefined} className="flex shrink-0 items-center">
+      <li key={`${e.id}-${copy}`} aria-hidden={copy || undefined} className={cn("shrink-0 items-center", copy ? "hidden md:flex" : "flex")}>
         <Link href={eventHref(e)} tabIndex={copy ? -1 : 0} className="tap-44 whitespace-nowrap px-5 text-[14px] text-ink/85 hover:text-accent">
           <span className="font-display text-[15px] font-extrabold uppercase text-ink">{e.code}</span>
           {sportLabel(e.sport) && <span className="text-ink/60"> {sportLabel(e.sport)}</span>}: {e.champions[0].names}
@@ -105,8 +110,8 @@ export function ResultsTicker({ events }: { events: HubEvent[] }) {
   return (
     <section data-theme="dark" aria-label="Recent results" className="flex h-11 items-stretch border-y border-hi/10 bg-well">
       <span className="relative z-[1] flex shrink-0 items-center bg-[#3fcfca] px-4 text-[12px] font-extrabold uppercase tracking-[0.18em] text-[#002e2c] [clip-path:polygon(0_0,100%_0,calc(100%-10px)_100%,0_100%)] sm:pr-6">Results</span>
-      <div className={cn("group min-w-0 flex-1", reduce ? "no-scrollbar overflow-x-auto" : "overflow-hidden")}>
-        <ul className={cn("flex h-full w-max items-center", !reduce && "events-ticker group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]")} style={reduce ? undefined : { animationDuration: `${items.length * 6}s` }}>
+      <div ref={box} className={cn("group no-scrollbar min-w-0 flex-1 overflow-x-auto overscroll-x-contain", !reduce && "md:overflow-x-hidden")}>
+        <ul data-paused={!live} className={cn("flex h-full w-max items-center", !reduce && "events-ticker group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]")} style={reduce ? undefined : { animationDuration: `${items.length * 6}s` }}>
           {line(false)}
           {!reduce && line(true)}
         </ul>

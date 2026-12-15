@@ -6,6 +6,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { MONTHS, WEEKDAYS, daysInMonth, dhakaParts, handAngles, progress, type DhakaParts } from "@/lib/club-clock-time";
 import type { ClockEvent } from "@/lib/club-clock";
 import { useReducedMotion } from "@/lib/motion";
+import { useMedia } from "@/components/contact/interaction/hooks";
 import { cn } from "@/lib/utils";
 import s from "./clock.module.css";
 
@@ -64,6 +65,8 @@ export const ClockFace = memo(function ClockFace({
   onSecond: (ms: number) => void;
 }) {
   const reduce = useReducedMotion();
+  // Phones: the hands tick once a second instead of gliding, so the phone isn't redrawing all the time.
+  const ticks = useMedia("(max-width: 767px)") || Boolean(reduce);
   const boxRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const hourRef = useRef<HTMLDivElement>(null);
@@ -101,10 +104,10 @@ export const ClockFace = memo(function ClockFace({
       // Reduced motion: the minute hand moves in whole minutes.
       set(hourRef.current, a.hour * k);
       set(minuteRef.current, (reduce ? p.minute * 6 : a.minute) * k);
-      set(secondRef.current, (reduce ? p.second * 6 : a.second) * k);
+      set(secondRef.current, (ticks ? p.second * 6 : a.second) * k);
       return p;
     },
-    [reduce],
+    [reduce, ticks],
   );
 
   useEffect(() => {
@@ -132,9 +135,11 @@ export const ClockFace = memo(function ClockFace({
     };
     const loop = () => {
       frame();
-      raf = requestAnimationFrame(loop);
+      // Every frame only while gliding, or until the intro sweep has landed.
+      if (ticks && !handsHeld.current && !sweep.current) timer = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+      else raf = requestAnimationFrame(loop);
     };
-    // Reduced motion: wake once per second, on the second.
+    // Phones and reduced motion: wake once per second, on the second.
     const tick = () => {
       frame();
       timer = window.setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
@@ -142,7 +147,7 @@ export const ClockFace = memo(function ClockFace({
     const start = () => {
       stop();
       if (!visible || document.hidden) return;
-      if (reduce && !sweep.current) tick();
+      if (ticks && !handsHeld.current && !sweep.current) tick();
       else loop();
     };
     function stop() {
@@ -163,7 +168,7 @@ export const ClockFace = memo(function ClockFace({
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [draw, onSecond, reduce]);
+  }, [draw, onSecond, ticks]);
 
   // ---- Intro, once per session: rings spin onto today, then the hands sweep from 12:00.
   useIsoLayoutEffect(() => {

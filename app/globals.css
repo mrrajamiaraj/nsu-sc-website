@@ -344,23 +344,6 @@ html[data-lite] *::after {
   }
 }
 
-/* Idle bob for the sport-icon silhouettes in the ScrollSportsBackground layer. */
-@keyframes icon-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-16px) rotate(6deg);
-  }
-}
-
-.sports-icon-float {
-  animation-name: icon-float;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-}
-
 /* Homepage (matchday trial): static film grain over photography, for texture and speed.
    Purely decorative and never animated. */
 .grain::after {
@@ -602,6 +585,34 @@ html[data-lite] *::after {
 .contact-page [role="listbox"]:focus-visible {
   outline-offset: 0;
 }
+/* Phones: small endless loops stay still (About's scroll ball, the Contact map's radar ring, the
+   homepage banners). Any one of them makes a phone redraw the page all the time. */
+@media (max-width: 767px) {
+  .about-scroll-ball,
+  .map-radar,
+  .banner-sway {
+    animation: none !important;
+  }
+}
+/* Phones: a section far from the screen isn't laid out or painted until it's nearly there, so a
+   long page opens and scrolls faster. It stays in the HTML (search engines, find in page). --h is its
+   content height (without padding) until it has been drawn: jumps to a section further down land in
+   the wrong place if it's far off. Never put
+   this around a position: fixed element that isn't portalled out: it would stick to the section. */
+@media (max-width: 767px) {
+  .lazy-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto var(--h, 800px);
+  }
+  /* The same for one card in a long grid, only where its shadow can still spill outside the box. */
+  @supports (overflow-clip-margin: 1px) {
+    .lazy-card {
+      content-visibility: auto;
+      contain-intrinsic-size: auto var(--h, 208px);
+      overflow-clip-margin: 48px;
+    }
+  }
+}
 /* Campus map pin: radar ring, faster while the pin is hovered or open. */
 .map-radar {
   animation: map-radar 2s ease-out infinite;
@@ -619,12 +630,16 @@ html[data-lite] *::after {
     opacity: 0;
   }
 }
-/* Partner logos drift sideways; hovering pauses them. */
-.partner-marquee {
-  animation: partner-marquee 40s linear infinite;
-}
-.partner-marquee:hover {
-  animation-play-state: paused;
+/* Partner logos drift sideways while on screen (data-paused); hovering pauses them. On phones the
+   row stays still and is swiped instead. */
+@media (min-width: 768px) {
+  .partner-marquee {
+    animation: partner-marquee 40s linear infinite;
+  }
+  .partner-marquee:hover,
+  .partner-marquee[data-paused="true"] {
+    animation-play-state: paused;
+  }
 }
 @keyframes partner-marquee {
   to {
@@ -1343,9 +1358,15 @@ html[data-lite] *::after {
 }
 
 /* ---- Events: fixtures & results ---- */
-/* Results ticker: the row is doubled, so sliding it half its width loops seamlessly. */
-.events-ticker {
-  animation: events-ticker 60s linear infinite;
+/* Results ticker: the row is doubled, so sliding it half its width loops seamlessly. It only
+   runs while on screen (data-paused), and on phones it stays still and is swiped instead. */
+@media (min-width: 768px) {
+  .events-ticker {
+    animation: events-ticker 60s linear infinite;
+  }
+  .events-ticker[data-paused="true"] {
+    animation-play-state: paused;
+  }
 }
 @keyframes events-ticker {
   to {
@@ -1463,10 +1484,12 @@ html[data-lite] *::after {
 .orbit-ring .orbit-upright {
   animation: orbit-spin 40s linear 1.5s infinite reverse;
 }
+/* Phones: the ring and its icons stay still (turning them kept the processor busy). */
 @media (max-width: 767px) {
   .orbit-ring,
-  .orbit-ring .orbit-upright {
-    animation-duration: 60s;
+  .orbit-ring .orbit-upright,
+  .orbit-ring [class*="orbit-icon-"] {
+    animation: none !important;
   }
 }
 @keyframes orbit-spin {
@@ -1504,20 +1527,9 @@ html[data-lite] *::after {
     scale: 0.8;
   }
 }
-/* The crest's glow breathes. */
-.orbit-breathe {
-  animation: orbit-breathe 3s ease-in-out infinite;
-}
-@keyframes orbit-breathe {
-  0%,
-  100% {
-    scale: 1;
-    box-shadow: 0 0 0 1px rgb(63 207 202 / 0.35), 0 0 32px 4px rgb(63 207 202 / 0.2);
-  }
-  50% {
-    scale: 1.04;
-    box-shadow: 0 0 0 1px rgb(63 207 202 / 0.5), 0 0 44px 8px rgb(63 207 202 / 0.35);
-  }
+/* The crest's glow: still, because animating a shadow repaints it on every frame. */
+.orbit-glow {
+  box-shadow: 0 0 0 1px rgb(63 207 202 / 0.42), 0 0 38px 6px rgb(63 207 202 / 0.27);
 }
 /* A comet trail behind each badge, along the lane. */
 .orbit-trail {
@@ -1586,27 +1598,12 @@ html[data-lite] *::after {
 .orbit-spin-once {
   animation: orbit-spin 0.5s ease-out;
 }
-/* The big outlined "NSU SC" behind the hero drifts 20px each way. */
-.orbit-drift {
-  animation: orbit-drift 12s ease-in-out infinite;
-}
-@keyframes orbit-drift {
-  0%,
-  100% {
-    translate: -20px 0;
-  }
-  50% {
-    translate: 20px 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .orbit-ring,
   .orbit-ring .orbit-upright,
   .orbit-draw,
   .orbit-launch,
   .orbit-crest-in,
-  .orbit-breathe,
-  .orbit-drift,
   .orbit-spin-once,
   [class*="orbit-icon-"] {
     animation: none !important;
@@ -1795,19 +1792,8 @@ body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
 [data-theme="light"] .orbit-trail {
   background: conic-gradient(from calc(var(--a) - 62deg), transparent 0deg, rgb(0 133 128 / 0.22) 58deg, transparent 60deg);
 }
-[data-theme="light"] .orbit-breathe {
-  animation-name: orbit-breathe-light;
-}
-@keyframes orbit-breathe-light {
-  0%,
-  100% {
-    scale: 1;
-    box-shadow: 0 0 0 1px rgb(0 133 128 / 0.3), 0 0 28px 2px rgb(0 133 128 / 0.12);
-  }
-  50% {
-    scale: 1.04;
-    box-shadow: 0 0 0 1px rgb(0 133 128 / 0.45), 0 0 36px 6px rgb(0 133 128 / 0.18);
-  }
+[data-theme="light"] .orbit-glow {
+  box-shadow: 0 0 0 1px rgb(0 133 128 / 0.37), 0 0 32px 4px rgb(0 133 128 / 0.15);
 }
 /* Panels on stone: a soft shadow instead of a dark edge. */
 [data-theme="light"] .shadow-panel {

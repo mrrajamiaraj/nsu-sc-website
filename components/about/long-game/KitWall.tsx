@@ -178,11 +178,8 @@ function Board({ logos, direction, label, onActive }: { logos: PartnerLogo[]; di
     let boost = 0;
     let lastScroll = window.scrollY;
     let last = performance.now();
-    let visible = true;
     let raf = 0;
 
-    const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
-    io.observe(el);
     const onScroll = () => {
       const dy = window.scrollY - lastScroll;
       lastScroll = window.scrollY;
@@ -196,16 +193,21 @@ function Board({ logos, direction, label, onActive }: { logos: PartnerLogo[]; di
       const target = hold.current ? 0 : 1;
       factor += (target - factor) * (1 - Math.exp(-dt / 0.13)); // ~400ms to settle
       boost *= Math.exp(-dt / 0.35);
-      if (visible) {
-        const half = el.scrollWidth / 2;
-        offset += sign * (speed * factor + (hold.current ? 0 : boost)) * dt;
-        if (offset <= -half) offset += half;
-        if (offset > 0) offset -= half;
-        el.style.transform = `translate3d(${offset}px, 0, 0)`;
-      }
+      const half = el.scrollWidth / 2;
+      offset += sign * (speed * factor + (hold.current ? 0 : boost)) * dt;
+      if (offset <= -half) offset += half;
+      if (offset > 0) offset -= half;
+      el.style.transform = `translate3d(${offset}px, 0, 0)`;
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    // Only while on screen: even an idle frame loop makes the browser redraw the page.
+    const io = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (!entry.isIntersecting) return;
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    });
+    io.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       io.disconnect();

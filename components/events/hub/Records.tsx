@@ -41,7 +41,7 @@ export function Records({ rec }: { rec: Rec }) {
   const top = Math.max(1, ...rec.leaders.map((l) => l[1]));
 
   return (
-    <section ref={ref} aria-labelledby="records-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
+    <section ref={ref} aria-labelledby="records-heading" className="lazy-section [--h:588px] mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
       <h2 id="records-heading" className="text-[40px] !font-extrabold leading-none text-ink">
         Records &amp; numbers
       </h2>
@@ -99,7 +99,7 @@ export function Records({ rec }: { rec: Rec }) {
 // Host or sponsor an event.
 export function HostCta({ partners }: { partners: { name: string; logo: string }[] }) {
   return (
-    <section aria-labelledby="host-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
+    <section aria-labelledby="host-heading" className="lazy-section [--h:477px] mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
       <div className="grid gap-8 border-t border-hi/15 pt-12 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-6">
           <h2 id="host-heading" className="text-[40px] !font-extrabold leading-[0.95] text-ink md:text-[56px]">
@@ -150,7 +150,7 @@ export function PlayCta({ sports, club }: { sports: { key: string; label: string
   const label = sports.find((s) => s.key === sport)?.label ?? "";
   const primary = "group inline-flex min-h-[56px] items-stretch drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)] transition-transform hover:-translate-y-0.5";
   return (
-    <section aria-labelledby="play-heading" className="mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
+    <section aria-labelledby="play-heading" className="lazy-section [--h:538px] mx-auto mt-24 max-w-[1280px] px-4 sm:px-6 lg:mt-32 lg:px-8">
       <div className="border-t border-hi/15 pt-12 lg:grid lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <h2 id="play-heading" className="text-[44px] !font-extrabold leading-[0.92] text-ink md:text-[72px]">

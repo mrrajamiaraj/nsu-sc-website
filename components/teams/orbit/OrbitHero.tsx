@@ -87,11 +87,15 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOffscreen(!e.isIntersecting));
+    let seen = true;
+    const update = () => setOffscreen(!seen || document.hidden);
+    const io = new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      update();
+    });
     io.observe(el);
-    const vis = () => setOffscreen(document.hidden);
-    document.addEventListener("visibilitychange", vis);
-    return () => (io.disconnect(), document.removeEventListener("visibilitychange", vis));
+    document.addEventListener("visibilitychange", update);
+    return () => (io.disconnect(), document.removeEventListener("visibilitychange", update));
   }, []);
 
   // A tapped-open tooltip closes on a tap anywhere else.
@@ -204,14 +208,14 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
         })}
       </div>
 
-      {/* The crest: breathes; hover turns it; click goes to the squads. */}
+      {/* The crest: hover turns it; click goes to the squads. */}
       <button
         type="button"
         onClick={() => document.getElementById("squad-select")?.scrollIntoView({ behavior: "smooth", block: "start" })}
         aria-label="NSU Games & Sports Club: go to the squads"
         className="orbit-crest-in group absolute left-1/2 top-1/2 z-[3] h-[calc(var(--r)*0.68)] w-[calc(var(--r)*0.68)] -translate-x-1/2 -translate-y-1/2 rounded-full"
       >
-        <span className="orbit-breathe absolute inset-0 rounded-full bg-surface" />
+        <span className="orbit-glow absolute inset-0 rounded-full bg-surface" />
         <span className="absolute inset-[16%] block transition-transform duration-300 group-hover:rotate-[8deg]">
           {crest ? <Image src={crest} alt="" fill sizes="140px" className="object-contain" priority /> : <span className={cn(ANTON, "flex h-full items-center justify-center text-[28px] text-accent")}>NSU</span>}
         </span>
@@ -258,7 +262,7 @@ export function OrbitHero({ groups, crest, athletes, squads, titles }: { groups:
       {/* The big outlined club name behind everything. */}
       <span aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 overflow-hidden text-center">
         <span className="block transition-transform duration-500 ease-out" style={{ transform: "translateX(var(--depth, 0px))" }}>
-          <span className={cn(ANTON, "orbit-drift inline-block whitespace-nowrap text-[180px] leading-none text-transparent [-webkit-text-stroke:1px_rgba(245,241,232,0.05)] md:text-[400px]")}>NSU SC</span>
+          <span className={cn(ANTON, "inline-block whitespace-nowrap text-[180px] leading-none text-transparent [-webkit-text-stroke:1px_rgba(245,241,232,0.05)] md:text-[400px]")}>NSU SC</span>
         </span>
       </span>
 

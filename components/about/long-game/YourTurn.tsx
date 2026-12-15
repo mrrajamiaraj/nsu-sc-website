@@ -32,7 +32,7 @@ export function YourTurn({
         </h2>
         <p className="mt-6 inline-flex items-center gap-2.5 text-[15px] font-medium text-ink/85">
           <span aria-hidden className="relative flex h-2.5 w-2.5">
-            {club.open && <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 motion-safe:animate-ping" />}
+            {club.open && <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 md:motion-safe:animate-ping" />}
             <span className={club.open ? "relative inline-flex h-2.5 w-2.5 rounded-full bg-[#3fcfca]" : "relative inline-flex h-2.5 w-2.5 rounded-full bg-ink/40"} />
           </span>
           {club.open ? "Sign-ups open" : club.status}

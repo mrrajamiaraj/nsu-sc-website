@@ -284,7 +284,7 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
       ref={section}
       id="matchday"
       aria-labelledby="board-heading"
-      className="grain grain-faint relative scroll-mt-24 overflow-hidden bg-[#0d2b2a] py-20 text-ink"
+      className="lazy-section [--h:1592px] grain grain-faint relative scroll-mt-24 overflow-hidden bg-[#0d2b2a] py-20 text-ink"
     >
       <div className="relative mx-auto max-w-[1280px] px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">

@@ -10,7 +10,7 @@ export function JoinBand({ club, photo }: { club: ClubRegistration; photo: strin
     <section
       id="register"
       aria-labelledby="join-heading"
-      className="grain relative scroll-mt-24 overflow-hidden py-28 [clip-path:polygon(0_56px,100%_0,100%_100%,0_100%)] sm:py-36"
+      className="lazy-section [--h:288px] grain relative scroll-mt-24 overflow-hidden py-28 [clip-path:polygon(0_56px,100%_0,100%_100%,0_100%)] sm:py-36"
     >
       <Image src={photo} alt="" fill sizes="100vw" className="object-cover object-[50%_30%]" />
       <div aria-hidden className="absolute inset-0 bg-page/80" />

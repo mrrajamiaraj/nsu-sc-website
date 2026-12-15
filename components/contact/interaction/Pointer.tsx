@@ -44,16 +44,21 @@ export function CustomCursor({ ring: ringMode = "all" }: { ring?: "all" | "photo
     const target = { x: -100, y: -100 };
     const lag = { x: -100, y: -100 };
     let raf = 0;
+    // Runs only until the ring has caught up with the pointer: a loop that never ends makes the
+    // browser redraw the page all the time.
     const loop = () => {
       lag.x += (target.x - lag.x) * 0.18;
       lag.y += (target.y - lag.y) * 0.18;
+      const there = Math.abs(target.x - lag.x) < 0.1 && Math.abs(target.y - lag.y) < 0.1;
+      if (there) Object.assign(lag, target);
       if (ring.current) ring.current.style.transform = `translate3d(${lag.x}px, ${lag.y}px, 0)`;
-      raf = requestAnimationFrame(loop);
+      raf = there ? 0 : requestAnimationFrame(loop);
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       target.x = e.clientX;
       target.y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(loop);
       if (dot.current) dot.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       const next = modeFor(e.target);
       setVisible(next !== "native");

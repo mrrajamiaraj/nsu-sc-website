@@ -233,6 +233,12 @@
     transform: rotate(1deg);
   }
 }
+/* Phones: the jerseys hang still. */
+@media (max-width: 767px) {
+  .sway {
+    animation: none;
+  }
+}
 .room[data-off] .sway,
 .slot:hover .sway,
 .slot:focus-within .sway,

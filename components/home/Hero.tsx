@@ -49,7 +49,7 @@ export function Hero({ eyebrow, tagline, photo, club }: HeroProps) {
 
         <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-page/70 px-3.5 py-1.5 text-sm font-medium text-hi ring-1 ring-hi/15 backdrop-blur-sm">
           <span aria-hidden className="relative flex h-2.5 w-2.5">
-            {club.open && <span className="absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-70 motion-safe:animate-ping" />}
+            {club.open && <span className="absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-70 md:motion-safe:animate-ping" />}
             <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${club.open ? "bg-[#4ade80]" : "bg-ink/6"}`} />
           </span>
           {club.open ? "Sign-ups open" : club.status}

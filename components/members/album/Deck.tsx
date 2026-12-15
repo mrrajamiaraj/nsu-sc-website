@@ -35,12 +35,13 @@ function shuffled(people: PanelPerson[]) {
  * The hero deck: a front card over a fan of up to five, shuffling every 2.8s. The front card tucks
  * away to the left and the next one rises; every eighth shuffle the fan riffles. Hover
  * pauses it, the arrows step through by hand (and pause it for 6s), a click on the front
- * card opens that member. Reduced motion: a still card that changes only on the arrows.
+ * card opens that member. Phones and reduced motion: the card changes only on the arrows.
  */
 export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onOpen: (person: PanelPerson) => void; className?: string }) {
   const reduce = Boolean(useReducedMotion());
   // Phones: a tighter fan, so no card reaches past the cover's edge.
   const fanX = useMedia("(min-width: 640px)") ? 5 : 1.5;
+  const phone = useMedia("(max-width: 767px)");
   // The server and the first paint use album order (president first); the shuffle happens
   // after mount so hydration matches.
   const initial = useMemo(() => {
@@ -69,9 +70,9 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
     setPos((p) => (p + d + order.length) % order.length);
   };
 
-  // The shuffle loop.
+  // The shuffle loop (not on phones, where it kept the processor busy).
   useEffect(() => {
-    if (!live || reduce || hover || order.length < 2) return;
+    if (!live || reduce || phone || hover || order.length < 2) return;
     const t = window.setInterval(() => {
       if (document.hidden || Date.now() < pausedUntil.current) return;
       cycles.current += 1;
@@ -83,7 +84,7 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
     }, CYCLE);
     return () => window.clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- step only reads state setters
-  }, [live, reduce, hover, order.length]);
+  }, [live, reduce, phone, hover, order.length]);
 
   if (order.length === 0) return null;
   const front = order[pos];
