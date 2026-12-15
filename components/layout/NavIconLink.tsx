@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { m as motion, type TargetAndTransition } from "framer-motion";
+import { m as motion, type HTMLMotionProps, type TargetAndTransition } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,66 +28,18 @@ const GESTURES: Record<string, TargetAndTransition> = {
 
 const spring = { type: "spring" as const, stiffness: 400, damping: 22 };
 
-export function NavIconLink({
-  href,
-  label,
-  icon: Icon,
-  active = false,
-  external = false,
-  underline,
-  onHover,
-  tipAlign = "center",
-  className,
-}: {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-  active?: boolean;
-  /** Opens in a new tab (e.g. the club sign-up form). */
-  external?: boolean;
-  /** Show the sliding underline here (defaults to the current page). */
-  underline?: boolean;
-  onHover?: () => void;
-  /** "end" right-aligns the tooltip, for the last icon in the bar (keeps it inside the window). */
-  tipAlign?: "center" | "end";
-  className?: string;
-}) {
-  const reduceMotion = useReducedMotion();
-  const router = useRouter();
-  const gesture = GESTURES[external ? "join" : href] ?? {};
-  // Nine links in view on every page: prefetching them all on load is nine page payloads at
-  // once on a phone. Each page is fetched when the visitor points at or touches its link.
-  const warm = () => {
-    if (!external) router.prefetch(href);
-  };
+/** The round 40px hit area every icon in the bar shares, link or button. */
+const iconShell = (active: boolean) =>
+  cn(
+    "group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
+    active ? "text-accent" : "text-ink/75 hover:text-hi",
+  );
 
+// What's inside it: the glow, the icon with its gesture, and the name in a tooltip.
+function IconFace({ icon: Icon, label, active = false, gesture, tipAlign = "center" }: { icon: LucideIcon; label: string; active?: boolean; gesture: TargetAndTransition; tipAlign?: "center" | "end" }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <MotionLink
-      href={href}
-      aria-label={label}
-      aria-current={active ? "page" : undefined}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      prefetch={false}
-      initial="rest"
-      animate="rest"
-      whileHover="hover"
-      whileFocus="hover"
-      whileTap="tap"
-      onPointerEnter={() => {
-        warm();
-        onHover?.();
-      }}
-      onTouchStart={warm}
-      onFocus={() => {
-        warm();
-        onHover?.();
-      }}
-      className={cn(
-        "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60",
-        active ? "text-accent" : "text-ink/75 hover:text-hi",
-        className,
-      )}
-    >
+    <>
       {/* Soft glow behind the icon: always on for the current page, fades in on hover. */}
       <motion.span
         aria-hidden
@@ -124,6 +76,75 @@ export function NavIconLink({
       >
         {label}
       </span>
+    </>
+  );
+}
+
+/** An icon in the bar that does something instead of leading somewhere (the theme switch). */
+export function NavIconButton({ label, icon, gesture = {}, ...button }: { label: string; icon: LucideIcon; gesture?: TargetAndTransition } & Omit<HTMLMotionProps<"button">, "children" | "className">) {
+  return (
+    <motion.button type="button" initial="rest" animate="rest" whileHover="hover" whileFocus="hover" whileTap="tap" className={iconShell(false)} {...button}>
+      <IconFace icon={icon} label={label} gesture={gesture} />
+    </motion.button>
+  );
+}
+
+export function NavIconLink({
+  href,
+  label,
+  icon: Icon,
+  active = false,
+  external = false,
+  underline,
+  onHover,
+  tipAlign = "center",
+  className,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  active?: boolean;
+  /** Opens in a new tab (e.g. the club sign-up form). */
+  external?: boolean;
+  /** Show the sliding underline here (defaults to the current page). */
+  underline?: boolean;
+  onHover?: () => void;
+  /** "end" right-aligns the tooltip, for the last icon in the bar (keeps it inside the window). */
+  tipAlign?: "center" | "end";
+  className?: string;
+}) {
+  const router = useRouter();
+  const gesture = GESTURES[external ? "join" : href] ?? {};
+  // Nine links in view on every page: prefetching them all on load is nine page payloads at
+  // once on a phone. Each page is fetched when the visitor points at or touches its link.
+  const warm = () => {
+    if (!external) router.prefetch(href);
+  };
+
+  return (
+    <MotionLink
+      href={href}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      prefetch={false}
+      initial="rest"
+      animate="rest"
+      whileHover="hover"
+      whileFocus="hover"
+      whileTap="tap"
+      onPointerEnter={() => {
+        warm();
+        onHover?.();
+      }}
+      onTouchStart={warm}
+      onFocus={() => {
+        warm();
+        onHover?.();
+      }}
+      className={cn(iconShell(active), className)}
+    >
+      <IconFace icon={Icon} label={label} active={active} gesture={gesture} tipAlign={tipAlign} />
 
       {(underline ?? active) && (
         <motion.span

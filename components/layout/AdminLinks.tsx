@@ -20,7 +20,7 @@ const target = (admin: boolean) =>
 export function AdminNavIcon() {
   const { href, label, icon } = target(useAdminSession());
   return (
-    <NavIconLink href={href} label={label} icon={icon} tipAlign="end" className="text-ink/60 hover:text-ink" />
+    <NavIconLink href={href} label={label} icon={icon} tipAlign="end" />
   );
 }
 

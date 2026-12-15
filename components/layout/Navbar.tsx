@@ -22,7 +22,7 @@ import {
 import { ClubMark } from "@/components/layout/ClubMark";
 import { NavIconLink } from "@/components/layout/NavIconLink";
 import { AdminMenuItem, AdminNavIcon } from "@/components/layout/AdminLinks";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { ThemeNavIcon, ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 // Every page, shown as an animated icon in the desktop bar and as a labelled row in the mobile menu.
@@ -181,20 +181,13 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
             />
           ))}
           <span aria-hidden className="mx-1 h-6 w-px bg-hi/15" />
-          <ThemeToggle size="md" className="mx-1" />
+          <ThemeNavIcon />
 
-          {/* Join the club: the same icon design as the others (white, outlined,
-              glows on hover and click). While sign-ups are closed it leads to how to join instead. */}
+          {/* Join the club: the same icon design as the others. While sign-ups are closed it leads to how to join instead. */}
           {joinUrl ? (
-            <NavIconLink
-              href={joinUrl}
-              label="Join the club"
-              icon={UserPlus}
-              external
-              className="ml-1 text-hi ring-1 ring-inset ring-hi/15"
-            />
+            <NavIconLink href={joinUrl} label="Join the club" icon={UserPlus} external />
           ) : (
-            <NavIconLink href="/#register" label="How to join" icon={UserPlus} className="ml-1 text-hi ring-1 ring-inset ring-hi/15" />
+            <NavIconLink href="/#register" label="How to join" icon={UserPlus} />
           )}
           <AdminNavIcon />
         </nav>

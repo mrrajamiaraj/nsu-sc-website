@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon as MoonIcon, Sun as SunIcon } from "lucide-react";
+import { NavIconButton } from "@/components/layout/NavIconLink";
 import { applyTheme, readTheme, type Theme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -19,30 +21,50 @@ const SIZES = {
   lg: "h-16 w-[120px]", // a showcase size
 };
 
-/**
- * Dark / light theme switch, built like a socket: in the dark theme the pill is pressed into
- * the surface with a glowing moon "LED"; in the light theme it pops up, glossy, with a
- * graphite moon. Pure CSS (.theme-socket in app/globals.css) and one inline SVG.
- */
-export function ThemeToggle({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
+// The current theme, and the press that swaps it (the reveal starts from the pressed control).
+function useTheme() {
   // The server renders dark (the default); the real theme is read once mounted.
   const [theme, setTheme] = useState<Theme>("dark");
-  const [pulse, setPulse] = useState(0);
   useEffect(() => {
     setTheme(readTheme());
     const onTheme = (e: Event) => setTheme((e as CustomEvent<Theme>).detail);
     window.addEventListener("nsusc:theme", onTheme);
     return () => window.removeEventListener("nsusc:theme", onTheme);
   }, []);
-
   const light = theme === "light";
   const toggle = (el: HTMLElement) => {
     const box = el.getBoundingClientRect();
     const next: Theme = light ? "dark" : "light";
     setTheme(next);
-    setPulse((p) => p + 1);
     applyTheme(next, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
+  return { light, toggle };
+}
+
+/** The theme switch in the desktop header: one more icon in the row, a moon or a sun. */
+export function ThemeNavIcon() {
+  const { light, toggle } = useTheme();
+  return (
+    <NavIconButton
+      role="switch"
+      aria-checked={light}
+      aria-label={light ? "Switch to dark theme" : "Switch to light theme"}
+      label={light ? "Light mode" : "Dark mode"}
+      icon={light ? SunIcon : MoonIcon}
+      gesture={{ rotate: [0, -18, 10, 0], transition: { duration: 0.5 } }}
+      onClick={(e) => toggle(e.currentTarget)}
+    />
+  );
+}
+
+/**
+ * Dark / light theme switch, built like a socket: in the dark theme the pill is pressed into
+ * the surface with a glowing moon "LED"; in the light theme it pops up, glossy, with a
+ * graphite moon. Pure CSS (.theme-socket in app/globals.css) and one inline SVG.
+ */
+export function ThemeToggle({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
+  const { light, toggle } = useTheme();
+  const [pulse, setPulse] = useState(0);
 
   return (
     <button
@@ -51,7 +73,10 @@ export function ThemeToggle({ size = "md", className }: { size?: keyof typeof SI
       aria-checked={light}
       aria-label={light ? "Switch to dark theme" : "Switch to light theme"}
       data-state={light ? "light" : "dark"}
-      onClick={(e) => toggle(e.currentTarget)}
+      onClick={(e) => {
+        setPulse((p) => p + 1);
+        toggle(e.currentTarget);
+      }}
       className={cn("theme-socket group relative inline-flex shrink-0 items-center justify-center rounded-full", SIZES[size], className)}
     >
       <span aria-hidden className="theme-socket-floor" />
