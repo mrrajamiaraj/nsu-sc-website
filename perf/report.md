@@ -1,9 +1,67 @@
 # Performance report
 
+## Speed pass, 2026-12-15 (public pages)
+
+Not deployed when this was written: rerun the live table below after the push.
+
+### Before and after, same machine
+
+Production build, phone screen (412 px), CPU slowed 4x, 200 KB/s. LCP = when the main heading or
+photo is on screen. "Photos" is the whole page scrolled to the end. One run per page, so FCP and
+LCP vary by about 100 ms between runs; only larger changes mean anything.
+
+| Page | LCP ms | Script KB | Font KB | Photos KB |
+|---|---|---|---|---|
+| / | 976 → 1108 | 244 → 246 | 84 → 73 | 474 → 388 |
+| /events | 1036 → 1052 | 261 → 242 | 70 → 59 | 378 → 400 |
+| /teams | 940 → 980 | 267 → 250 | 82 → 71 | 99 → 99 |
+| /about | 1472 → 1276 | 271 → 249 | 96 → 85 | 1137 → 850 |
+| /members | 2056 → 2036 | 232 → 210 | 70 → 59 | 1672 → 1389 |
+| /alumni | 1048 → 980 | 255 → 233 | 70 → 59 | 1136 → 653 |
+| /achievements | not measured | not measured | not measured | 836 → 491 |
+| /blog | 5672 → 1080 | 234 → 212 | 307 → 264 | 155 → 118 |
+| /blog/mridul… | 5400 → 1120 | 234 → 212 | 434 → 354 | not measured |
+
+/events: time the page was frozen while loading (long tasks over 50 ms) 254 → about 65 ms.
+CLS stays at 0.005 or less on all of these.
+
+### Live before (https://nsusc.org, 2026-12-15, mobile)
+
+| Page | Score | FCP ms | LCP ms | TBT ms |
+|---|---|---|---|---|
+| / | 87 | 1586 | 3644 | 84 |
+| /events | 75 | 1575 | 4169 | 384 |
+| /teams | 85 | 1475 | 4250 | 7 |
+| /about | 79 | 2512 | 4547 | 14 |
+| /members | 82 | 2224 | 4199 | 30 |
+| /alumni | 82 | 2001 | 4390 | 92 |
+| /blog | 74 | 1526 | 6197 | 34 |
+
+### What changed
+
+- **Blog headline:** the paper sheet was invisible in the HTML until the animation code loaded.
+  It is now visible from the first paint and lands with a CSS animation (`.gz-land`) that follows
+  the same spring. The only difference is that it no longer fades in over the first 0.2 s.
+- **Events wall:** each year's row measured itself on load, which made the browser lay out all ten
+  at once. A row is now measured just before it scrolls into view.
+- **Homepage code on every page:** Next 14 merges chunk lists for the `app` route group, so plain
+  server-side `next/link` / `next/image` in the footer and the 404 page (embedded in every page)
+  pulled in the homepage's chunks. Both are client components now. **Keep it that way:** no
+  server-rendered links, images or lucide icons in the (site) layout, `Footer` or `not-found`.
+  Links use `components/ui/WarmLink`, which fetches a page when it's pointed at, not on load.
+- **Fonts:** Inter and Newsreader trimmed to weights 400 to 800 (`app/fonts/README.md`).
+- **Photo sizes:** album and alumni cards ask for the width their crop is really drawn at
+  (`cropSizes` in `lib/portrait.ts`); the Gazette, trophy ledger, club reel and About photos no
+  longer ask for the full screen width.
+- **Crest:** 160 px and 640 px WebP copies replace the 60 KB PNG, and a file in `/public` has one
+  address at every width, so it no longer downloads twice.
+
+Screenshots before and after (home, About, blog, a story, members) differ by 0.05% of pixels or less.
+
 ## Speed pass, 2026-12-01 (admin auth, dashboard, fonts)
 
 Commits 01ae632, 4cb8727, 27f9aad, 00c9f3b, cc5c369. Migration 0037 is applied in production.
-**Not deployed yet:** the "live after" and admin columns are filled in once it is pushed.
+Live since December 2026; "live after" was measured on 2026-12-15. The admin pages are still untimed.
 
 ### How it was measured
 
@@ -23,10 +81,10 @@ Commits 01ae632, 4cb8727, 27f9aad, 00c9f3b, cc5c369. Migration 0037 is applied i
 
 | Route | Score local | FCP ms local | LCP ms local | Font KB local | Live before: score / FCP / LCP ms | Live after |
 |---|---|---|---|---|---|---|
-| / | 65 → 76 | 4064 → 1962 | 10668 → 6045 | 490 → 366* | 67 / 3391 / 7019 | after deploy |
-| /events | 66 → 82 | 2711 → 2110 | 7315 → 4223 | 198 → 75 | 72 / 2339 / 5776 | after deploy |
-| /teams | 71 → 76 | 2711 → 1960 | 8249 → 6516 | 212 → 88 | 76 / 2123 / 5606 | after deploy |
-| /members | 68 → 67 | 2560 → 1960 | 10531 → 7825 | 198 → 75 | 70 / 1583 / 5333 | after deploy |
+| / | 65 → 76 | 4064 → 1962 | 10668 → 6045 | 490 → 366* | 67 / 3391 / 7019 | 87 / 1586 / 3644 |
+| /events | 66 → 82 | 2711 → 2110 | 7315 → 4223 | 198 → 75 | 72 / 2339 / 5776 | 75 / 1575 / 4169 |
+| /teams | 71 → 76 | 2711 → 1960 | 8249 → 6516 | 212 → 88 | 76 / 2123 / 5606 | 85 / 1475 / 4250 |
+| /members | 68 → 67 | 2560 → 1960 | 10531 → 7825 | 198 → 75 | 70 / 1583 / 5333 | 82 / 2224 / 4199 |
 
 \* Lighthouse lays out the whole page for its full-page screenshot, so it still loads the
 homepage Gazette's Newsreader (270 KB). Real visitors now load it only when they scroll to the
@@ -110,17 +168,10 @@ roughly 100–250 ms off every admin page.
 
 ### Still to do
 
-- **Owner:**
-  - **Push** these commits.
-  - **A media domain on Cloudflare's cache**, e.g. `media.nsusc.org` on the R2 bucket, then set
-    `NEXT_PUBLIC_MEDIA_URL` on Vercel. Every image currently comes from `pub-….r2.dev`, which
-    is rate-limited and not cached at the edge. This is the biggest remaining mobile LCP item.
 - **After deploy:**
-  - rerun the live column;
   - time the four admin pages in a signed-in tab.
 - **Code, optional:**
   - AVIF copies (the stored sizes are WebP, with no optimizer);
-  - /members total blocking time;
   - Newsreader's optical-size axis (a smaller file, but a slight change in letter shapes, so
     it's left alone).
 

@@ -74,6 +74,9 @@ export function Sheet({ children, className, rotate = -0.3, onView = false, id, 
   const tiltY = useSpring(0, { stiffness: 120, damping: 20 });
   const resting = phone ? 0 : rotate;
   const tilt = fine && !phone && !reduce;
+  // The usual arrival is a CSS animation (.gz-land) on a sheet that is already visible in the
+  // HTML. Left to framer, the headline stayed hidden until its code had loaded (5s on a phone).
+  const landing = enter === "rise" && !onView;
 
   const turn = useCallback(
     (href: string) => {
@@ -118,13 +121,13 @@ export function Sheet({ children, className, rotate = -0.3, onView = false, id, 
 
   return (
     <TurnCtx.Provider value={turn}>
-      <div ref={ref} id={id} className="mx-auto max-w-[1320px] px-2 sm:px-6" style={{ perspective: 1600 }} onPointerMove={onMove} onPointerLeave={() => (tiltX.set(0), tiltY.set(0))}>
+      <div ref={ref} id={id} className={cn("mx-auto max-w-[1320px] px-2 sm:px-6", landing && "gz-land")} style={{ perspective: 1600 }} onPointerMove={onMove} onPointerLeave={() => (tiltX.set(0), tiltY.set(0))}>
         <motion.div style={{ rotateX: tiltX, rotateY: tiltY }}>
           <motion.div
-            initial="hidden"
+            initial={landing ? false : "hidden"}
             animate={leaving ? "leaving" : !onView || seen ? "shown" : "hidden"}
             variants={variants}
-            className={cn("gz-paper px-5 py-6 md:px-10 md:py-10 xl:px-14 xl:py-12", INK, className)}
+            className={cn("gz-paper px-5 py-6 md:px-10 md:py-10 xl:px-14 xl:py-12", INK, landing && !leaving && "max-lg:!transform-none", className)}
             {...aria}
             suppressHydrationWarning
           >

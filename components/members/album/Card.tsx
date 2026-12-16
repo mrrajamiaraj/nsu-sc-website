@@ -8,11 +8,16 @@ import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { SportIcon } from "@/components/home/SportIcon";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 import type { PanelPerson } from "@/lib/members-sheet";
-import { portraitStyle } from "@/lib/portrait";
+import { cropSizes, portraitStyle, type CardWidth } from "@/lib/portrait";
+import { cutoutStyle } from "@/lib/team-sheet";
 import { useReveal } from "@/lib/use-reveal";
 import { cn } from "@/lib/utils";
 
 export const DISPLAY = "font-display";
+
+// An album card as laid out by PanelAlbum and the alumni panels: two to a row on phones (82px
+// of page edges and gap), at most 240px wide above that.
+export const ALBUM_CARD: CardWidth = { phone: "(100vw - 82px) / 2", wide: 240 };
 
 /** What a card's front needs; the Alumni page draws past panels on the same card. */
 export type CardPerson = Pick<PanelPerson, "name" | "tier" | "page" | "role" | "captain" | "squads" | "photo" | "frame" | "head" | "focus">;
@@ -43,13 +48,20 @@ export function EmptySlot({ name, label = "No photo yet", className }: { name?: 
   );
 }
 
+/** How many card widths wide the photo is drawn under its crop. */
+function cropOf(person: CardPerson, style: ReturnType<typeof portraitStyle>): number {
+  if (person.focus) return Math.max(1, (person.head?.ratio ?? person.frame?.ratio ?? 1.6) / 0.75) * person.focus.zoom;
+  return parseFloat(String(style ? style.box.width : cutoutStyle(person.frame, 0.75, 1.08, 1.25, "top").width)) / 100;
+}
+
 /**
  * The portrait, cropped by the album's one rule (lib/portrait.ts): head top 12% down, neck
  * at 47%, head centred, or the admin's hand-set focus. Falls back to the plain cut-out frame.
  */
-function Portrait({ person, sizes, priority }: { person: CardPerson; sizes: string; priority?: boolean }) {
+function Portrait({ person, sizes: drawn, priority }: { person: CardPerson; sizes: string | CardWidth; priority?: boolean }) {
   const style = portraitStyle(person.head, person.focus);
   if (!person.photo) return null;
+  const sizes = typeof drawn === "string" ? drawn : cropSizes(drawn, cropOf(person, style));
   if (!style) return <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes={sizes} priority={priority} />;
   return (
     <span className="absolute block" style={style.box}>
@@ -60,7 +72,7 @@ function Portrait({ person, sizes, priority }: { person: CardPerson; sizes: stri
 
 /**
  * The front of a card. `lifted` pops the portrait out over the top border (hover). `sizes`
- * is how wide the photo box is drawn, so the image loads at the right size. The name plate
+ * is the card's drawn width (ALBUM_CARD), or a plain next/image sizes string. The name plate
  * has a fixed height (two lines at most) and the role tab sits on it, so every card in a row
  * is identical however long the title.
  */
@@ -75,7 +87,7 @@ export function CardFront({
 }: {
   person: CardPerson;
   lifted?: boolean;
-  sizes: string;
+  sizes: string | CardWidth;
   priority?: boolean;
   /** The opened card: larger type. */
   big?: boolean;
@@ -215,7 +227,7 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
           style={rich && !reduce ? { rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" } : undefined}
           className="group/card absolute inset-0 block rounded-[14px] text-left"
         ><span className="sr-only">{`Open ${person.name}'s card`} </span>
-          <CardFront person={person} lifted={hover && rich && !reduce} sizes="(min-width: 768px) 420px, 90vw" />
+          <CardFront person={person} lifted={hover && rich && !reduce} sizes={ALBUM_CARD} />
         </motion.button>
       )}
     </div>

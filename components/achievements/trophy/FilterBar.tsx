@@ -14,7 +14,7 @@ export type TypeFilter = EntryType | "all";
 export type YearFilter = number | "undated" | null;
 
 const MONO = "font-mono";
-const CREST = "/images/branding/nsu-sc-logo.png";
+const CREST = "/images/branding/nsu-sc-crest-160.webp";
 // Each award token's icon and its little hover motion (app/globals.css).
 const TOKEN: Record<EntryType, { icon: LucideIcon; motion: string }> = {
   title: { icon: Trophy, motion: "cab-tilt" },

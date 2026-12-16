@@ -1,3 +1,8 @@
+"use client";
+
+// A client component on purpose: as a server component its links and logo image made Next load
+// the homepage's code on every page (chunk lists are merged across the (site) route group).
+
 import { banglaFont } from "@/lib/fonts";
 import Link from "@/components/ui/WarmLink";
 import { ClubMark } from "@/components/layout/ClubMark";
@@ -31,7 +36,7 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
   return (
     <footer className="mt-24 border-t border-hi/10 px-4 py-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <Link href="/" className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-hi">
+        <Link href="/" prefetch={false} className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-hi">
           <ClubMark logoUrl={logoUrl} />
           NSU Games &amp; Sports Club
         </Link>
@@ -74,7 +79,7 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
 
       <div className="mx-auto mt-6 flex max-w-6xl flex-col gap-1 text-xs text-ink/50 sm:flex-row sm:justify-between">
         <div>
-          <p>© {new Date().getFullYear()} NSU Games &amp; Sports Club, North South University</p>
+          <p suppressHydrationWarning>© {new Date().getFullYear()} NSU Games &amp; Sports Club, North South University</p>
           <p className="mt-0.5">
             Built and maintained by the NSU SC panel ·{" "}
             <span lang="bn" className={`${banglaFont.variable} [font-family:var(--font-bangla),sans-serif]`}>

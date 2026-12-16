@@ -245,7 +245,7 @@ function VerticalReel({ frames, onOpen, still }: { frames: ReelFrame[]; onOpen: 
                   NSU SC · {f.year} · {pad(i)}
                 </span>
                 <button type="button" onClick={() => onOpen(i)} aria-label={`${f.year}: ${f.title}. Open the projection`} className="relative block aspect-[4/3] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                  <FrameShot frame={f} index={i} lit={lit} sizes="100vw" priority={i === 0} />
+                  <FrameShot frame={f} index={i} lit={lit} sizes="(min-width: 640px) 530px, calc(92vw - 60px)" priority={i === 0} />
                 </button>
               </div>
               <div className="mt-4">

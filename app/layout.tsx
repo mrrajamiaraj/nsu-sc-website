@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Barlow_Condensed, Inter } from "next/font/google";
+import { Barlow_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import { LazyMotionProvider } from "@/components/motion/LazyMotionProvider";
 import { SITE_URL } from "@/lib/constants";
 import { LITE_SCRIPT } from "@/lib/lite";
@@ -8,7 +9,8 @@ import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeGuard } from "@/components/layout/ThemeGuard";
 import "./globals.css";
 
-// Two families on every page: Inter for text (variable, one file) and Barlow Condensed for
+// Two families on every page: Inter for text (variable, one file, trimmed
+// to the weights the site uses: app/fonts/README.md) and Barlow Condensed for
 // headings and numbers, in the three weights the site uses. The Gazette serif and Bengali
 // load only where they're used (lib/fonts.ts); mono labels use the system monospace.
 const display = Barlow_Condensed({
@@ -17,8 +19,9 @@ const display = Barlow_Condensed({
   variable: "--font-display",
   display: "swap",
 });
-const homeBody = Inter({
-  subsets: ["latin"],
+const homeBody = localFont({
+  src: "./fonts/inter-latin.woff2",
+  weight: "400 800",
   variable: "--font-home",
   display: "swap",
 });

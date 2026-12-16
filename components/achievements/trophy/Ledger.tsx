@@ -88,7 +88,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
                   src={entry.photos[0]}
                   alt=""
                   fill
-                  sizes="(min-width: 768px) 160px, 100vw"
+                  sizes="(min-width: 768px) 160px, calc(100vw - 64px)"
                   placeholder="blur"
                   blurDataURL={BLUR}
                   className="object-cover"

@@ -7,6 +7,8 @@ import { newsFont } from "@/lib/fonts";
 const masthead = UnifrakturCook({ weight: "700", subsets: ["latin"], variable: "--font-masthead", display: "swap" });
 const headline = Playfair_Display({ weight: ["400", "700", "900"], style: ["normal", "italic"], subsets: ["latin"], variable: "--font-head", display: "swap" });
 // Datelines and labels only: not preloaded, so it never competes with the headline face.
-const typewriter = JetBrains_Mono({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-type", display: "swap", preload: false });
+// Until it arrives a system face with the same letter width stands in (GazetteMono, globals.css),
+// so no line rewraps.
+const typewriter = JetBrains_Mono({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-type", display: "swap", preload: false, adjustFontFallback: false, fallback: ["GazetteMono", "monospace"] });
 
 export const gazetteFonts = `${masthead.variable} ${headline.variable} ${typewriter.variable} ${newsFont.variable}`;

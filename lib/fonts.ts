@@ -1,4 +1,3 @@
-import { Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 
 // Fonts that only some pages need. Loaded by the components that use them (next/font adds the
@@ -6,10 +5,13 @@ import localFont from "next/font/local";
 
 // Newspaper serif: the homepage Gazette section and the blog. Not preloaded: on the homepage
 // the Gazette is far below the fold, and preloading it there held up the first paint.
-export const newsFont = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
+// Trimmed to the weights in use (app/fonts/README.md): a quarter smaller than Google's files.
+export const newsFont = localFont({
+  src: [
+    { path: "../app/fonts/newsreader-latin.woff2", weight: "400 800", style: "normal" },
+    { path: "../app/fonts/newsreader-latin-italic.woff2", weight: "400 800", style: "italic" },
+  ],
+  adjustFontFallback: "Times New Roman",
   variable: "--font-news",
   display: "swap",
   preload: false,

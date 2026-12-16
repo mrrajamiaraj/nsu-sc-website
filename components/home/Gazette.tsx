@@ -71,7 +71,7 @@ function LeadStory({ story }: { story: GazetteStory }) {
 
       <figure className="order-first md:order-none md:mt-6">
         <Link href={href(story)} tabIndex={-1} aria-hidden className="block">
-          <PrintedPhoto src={story.coverImage} sizes="(min-width: 1024px) 760px, 100vw" className="aspect-[16/10]" />
+          <PrintedPhoto src={story.coverImage} sizes="(min-width: 1024px) 760px, (min-width: 768px) 100vw, calc(100vw - 72px)" className="aspect-[16/10]" />
         </Link>
         <figcaption className={cn(SERIF, "mt-2 text-[13px] italic text-[#0b2524]/70")}>Photo: NSU Games &amp; Sports Club</figcaption>
       </figure>

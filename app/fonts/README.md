@@ -26,3 +26,28 @@ bn = static("bengali.woff2", "bn.ttf", BENGALI_TEXT + "\u200c\u200d\u25cc")
 la = static("latin.woff2", "latin.ttf", "".join(chr(c) for c in range(0x20, 0x7f)) + "\u00a0")
 m = Merger().merge([bn, la]); m.flavor = "woff2"; m.save("noto-sans-bengali-subset.woff2")
 ```
+
+# inter-latin.woff2, newsreader-latin.woff2, newsreader-latin-italic.woff2
+
+Inter and Newsreader (both SIL Open Font License 1.1, from Google Fonts), the Latin files
+next/font used to download, cut down to weights 400 to 800: nothing on the site is lighter or
+heavier in these two faces. Every glyph and OpenType feature is kept, and so is Newsreader's
+optical size axis, so the letters look the same.
+
+| File | Google's | Here |
+| --- | --- | --- |
+| inter-latin | 48 KB | 37 KB |
+| newsreader-latin | 132 KB | 99 KB |
+| newsreader-latin-italic | 147 KB | 109 KB |
+
+They cover Western European Latin only. A letter outside it (ā, ş, đ) shows in the fallback font.
+To rebuild, or to allow another weight, take the Latin files from `.next/static/media` after a
+build with `Inter` / `Newsreader` from `next/font/google` and run:
+
+```python
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+
+f = instancer.instantiateVariableFont(TTFont("inter.woff2"), {"wght": (400, 800)})
+f.flavor = "woff2"; f.save("inter-latin.woff2")
+```

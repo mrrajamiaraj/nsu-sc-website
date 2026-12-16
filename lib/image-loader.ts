@@ -27,8 +27,10 @@ export function mediaUrl(src: string): string {
 export default function imageLoader({ src, width }: { src: string; width: number; quality?: number }): string {
   const match = src.match(R2_UPLOAD);
   if (!match || !(R2_HOST.test(src) || (MEDIA && src.startsWith(MEDIA)))) {
-    // Static files in /public and anything else: served as they are.
-    return src.startsWith("/") ? `${src}${src.includes("?") ? "&" : "?"}w=${width}` : src;
+    // Static files in /public and anything else: served as they are. The same address at every
+    // width, so a file shown at two sizes downloads once (?full only quiets next/image's
+    // "loader ignores width" warning).
+    return src.startsWith("/") && !src.includes("?") ? `${src}?full` : src;
   }
   if (!VARIANTS) return mediaUrl(src);
   const base = mediaUrl(src).replace(/\.webp$/i, "");
