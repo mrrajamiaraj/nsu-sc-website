@@ -2,7 +2,7 @@
 
 ## Speed pass, 2026-12-15 (public pages)
 
-Not deployed when this was written: rerun the live table below after the push.
+Live since 2026-12-16 (3828bf7), together with 62f4a38 (`WarmLink`, lighter homepage on phones).
 
 ### Before and after, same machine
 
@@ -25,17 +25,24 @@ LCP vary by about 100 ms between runs; only larger changes mean anything.
 /events: time the page was frozen while loading (long tasks over 50 ms) 254 → about 65 ms.
 CLS stays at 0.005 or less on all of these.
 
-### Live before (https://nsusc.org, 2026-12-15, mobile)
+### Live before and after (https://nsusc.org, mobile, 2026-12-15 → 2026-12-16)
 
-| Page | Score | FCP ms | LCP ms | TBT ms |
-|---|---|---|---|---|
-| / | 87 | 1586 | 3644 | 84 |
-| /events | 75 | 1575 | 4169 | 384 |
-| /teams | 85 | 1475 | 4250 | 7 |
-| /about | 79 | 2512 | 4547 | 14 |
-| /members | 82 | 2224 | 4199 | 30 |
-| /alumni | 82 | 2001 | 4390 | 92 |
-| /blog | 74 | 1526 | 6197 | 34 |
+FCP, LCP and TBT are Lighthouse's simulated slow phone; "Seen LCP" is what the browser recorded
+before that simulation. One run each; /about, /members and /teams were run twice, same result.
+
+| Page | Score | FCP ms | LCP ms | Seen LCP ms | TBT ms | Total KB |
+|---|---|---|---|---|---|---|
+| / | 87 → 80 | 1586 → 1628 | 3644 → 3948 | 2139 → 1295 | 84 → 309 | 662 → 605 |
+| /events | 75 → 87 | 1575 → 1244 | 4169 → 3944 | 1347 → 1458 | 384 → 109 | 593 → 559 |
+| /teams | 85 → 83 | 1475 → 1252 | 4250 → 4627 | 1395 → 1181 | 7 → 57 | 693 → 649 |
+| /about | 79 → 76 | 2512 → 1543 | 4547 → 5968 | 1475 → 1438 | 14 → 69 | 1074 → 860 |
+| /members | 82 → 82 | 2224 → 1239 | 4199 → 4764 | 2123 → 1264 | 30 → 69 | 716 → 629 |
+| /alumni | 82 → 80 | 2001 → 1311 | 4390 → 4611 | 1783 → 857 | 92 → 202 | 1349 → 993 |
+| /blog | 74 → 83 | 1526 → 1567 | 6197 → 4492 | 3667 → 952 | 34 → 47 | 917 → 812 |
+
+Open: the simulated LCP rose on /about (twice), /members and /teams although those pages got
+lighter and first paint came sooner. Cause not found. With the connection and CPU really slowed
+(200 KB/s, 4x), live /about shows its main text at 2.9 s and /blog its headline at 2.5 s.
 
 ### What changed
 
