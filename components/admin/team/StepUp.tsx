@@ -13,11 +13,12 @@ import { cn } from "@/lib/utils";
  * action answers { stepUp: true }, `ask(retry)` opens this dialog; a good code refreshes the
  * session and `retry` runs the action again.
  */
-export function useStepUp(): { ask: (retry: () => void) => void; dialog: ReactNode } {
+export function useStepUp(why = "Changes to other admins need a fresh code."): { ask: (retry: () => void) => void; dialog: ReactNode } {
   const [retry, setRetry] = useState<null | (() => void)>(null);
   const dialog = (
     <StepUpDialog
       open={retry !== null}
+      why={why}
       onClose={() => setRetry(null)}
       onConfirmed={() => {
         const again = retry;
@@ -29,7 +30,7 @@ export function useStepUp(): { ask: (retry: () => void) => void; dialog: ReactNo
   return { ask: (fn) => setRetry(() => fn), dialog };
 }
 
-function StepUpDialog({ open, onClose, onConfirmed }: { open: boolean; onClose: () => void; onConfirmed: () => void }) {
+function StepUpDialog({ open, why, onClose, onConfirmed }: { open: boolean; why: string; onClose: () => void; onConfirmed: () => void }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -56,7 +57,7 @@ function StepUpDialog({ open, onClose, onConfirmed }: { open: boolean; onClose: 
       >
         <p className="flex gap-2 text-[14px] leading-relaxed text-ink/75">
           <ShieldCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-          Changes to other admins need a fresh code. Enter the 6-digit code from your authenticator app.
+          {why} Enter the 6-digit code from your authenticator app.
         </p>
         <label htmlFor="stepup-code" className="sr-only">
           Authenticator code

@@ -4,6 +4,7 @@ import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
 import { LazyMotionProvider } from "@/components/motion/LazyMotionProvider";
 import { SITE_URL } from "@/lib/constants";
+import { LAUNCH_IN_SCRIPT } from "@/lib/launch/handoff";
 import { LITE_SCRIPT } from "@/lib/lite";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { ThemeGuard } from "@/components/layout/ThemeGuard";
@@ -68,6 +69,8 @@ export default function RootLayout({
         {/* Data Saver or a low-memory phone: keep motion still (html[data-lite], lib/motion.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
+        {/* Arriving from the launch countdown: the page opens out of its closing colour. */}
+        <script dangerouslySetInnerHTML={{ __html: LAUNCH_IN_SCRIPT }} />
       </head>
       {/* The old Geist variables still used in some class names now point at Inter and the
           system monospace, so those labels keep their look without loading Geist. */}

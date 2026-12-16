@@ -5,6 +5,7 @@ import { can, type Access, type Section } from "./permissions.ts";
 
 export type NavIcon =
   | "control"
+  | "launch"
   | "events"
   | "series"
   | "teams"
@@ -40,7 +41,13 @@ export interface NavGroup {
 }
 
 export const NAV_GROUPS: NavGroup[] = [
-  { label: "Control room", items: [{ href: "/admin/dashboard", label: "Control Room", icon: "control", exact: true, keywords: "dashboard home overview" }] },
+  {
+    label: "Control room",
+    items: [
+      { href: "/admin/dashboard", label: "Control Room", icon: "control", exact: true, keywords: "dashboard home overview" },
+      { href: "/admin/dashboard/launch", label: "Launch Control", icon: "launch", keywords: "go live countdown agm launch night reset rehearsal stage", superOnly: true },
+    ],
+  },
   {
     label: "Matchday",
     items: [
