@@ -63,7 +63,7 @@ test("dates are Dhaka dates", () => {
 });
 
 test("the preview pass can't be forged, reused late, or used without a secret", async () => {
-  const secret = "0123456789abcdef0123456789abcdef";
+  const secret = "x".repeat(32);
   const pass = await makePreview(secret, T);
   assert.equal(await checkPreview(pass, secret, T + 1), true);
   assert.equal(await checkPreview(pass, secret, T + PREVIEW_MS + 1), false);
