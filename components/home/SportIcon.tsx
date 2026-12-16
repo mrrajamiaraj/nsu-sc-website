@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { ChessKnight, Trophy, Volleyball, type LucideProps } from "lucide-react";
 
 // Outline sport marks for squad cards that have no photo yet. Lucide has no football,

@@ -24,7 +24,8 @@ async function publicContacts(memberId: string) {
 // route handler.) The Cache-Control below still spares the database.
 export const fetchCache = "force-no-store";
 
-export async function GET(_request: Request, { params }: { params: { slug: string } }) {
+export async function GET(_request: Request, props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const panel = await getActivePanel();
   const members = panel ? await getPanelMembers(panel.id) : [];
   const person = panelSheet(members, {}).find((p) => p.slug === params.slug);

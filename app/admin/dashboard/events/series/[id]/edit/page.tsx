@@ -5,7 +5,8 @@ import { getAllEvents, getSeriesById } from "@/lib/data/events";
 import { updateSeries } from "../../actions";
 import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
-export default async function EditSeriesPage({ params }: { params: { id: string } }) {
+export default async function EditSeriesPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const [series, events] = await Promise.all([getSeriesById(params.id), getAllEvents()]);
   if (!series) notFound();
   const seasons = events.filter((e) => e.seriesId === series.id).length;

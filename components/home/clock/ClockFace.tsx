@@ -437,9 +437,9 @@ function Hands({
   secondRef,
 }: {
   renderedAt: number;
-  hourRef: React.RefObject<HTMLDivElement>;
-  minuteRef: React.RefObject<HTMLDivElement>;
-  secondRef: React.RefObject<HTMLDivElement>;
+  hourRef: React.RefObject<HTMLDivElement | null>;
+  minuteRef: React.RefObject<HTMLDivElement | null>;
+  secondRef: React.RefObject<HTMLDivElement | null>;
 }) {
   // Computed once: React never touches these transforms again, the loop owns them.
   const [first] = useState(() => handAngles(dhakaParts(renderedAt)));

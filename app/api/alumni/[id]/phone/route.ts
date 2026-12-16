@@ -10,7 +10,8 @@ export const fetchCache = "force-no-store";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   if (!UUID.test(params.id)) return NextResponse.json({ error: "Unknown alumnus" }, { status: 404 });
   const { data, error } = await publicClient().rpc("alumnus_phone", { p_alumnus_id: params.id });
   // A failed read isn't cached, so the number shows again as soon as the database answers.

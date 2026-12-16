@@ -19,7 +19,7 @@ export function UndoToast() {
   const [left, setLeft] = useState(SECONDS);
   const [status, setStatus] = useState<"idle" | "working" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
-  const timer = useRef<number>();
+  const timer = useRef<number>(undefined);
 
   useEffect(() => {
     const onDelete = (e: Event) => {

@@ -68,7 +68,7 @@ function Figure({ person, sizes }: { person: SheetPerson; sizes: string }) {
 }
 
 // "Goalkeeper · #1 · View profile" above the hovered (or tapped) player, kept inside the stage.
-function InfoCard({ person, stage, onOpen }: { person: SheetPerson; stage: RefObject<HTMLDivElement>; onOpen: () => void }) {
+function InfoCard({ person, stage, onOpen }: { person: SheetPerson; stage: RefObject<HTMLDivElement | null>; onOpen: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [dx, setDx] = useState(0);
   useLayoutEffect(() => {

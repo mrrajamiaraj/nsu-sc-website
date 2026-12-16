@@ -9,7 +9,8 @@ const NOTICES: Record<string, string> = {
 };
 
 // Signed-in visitors never get here: middleware sends them straight to /admin.
-export default async function AdminLoginPage({ searchParams }: { searchParams: { next?: string; reason?: string } }) {
+export default async function AdminLoginPage(props: { searchParams: Promise<{ next?: string; reason?: string }> }) {
+  const searchParams = await props.searchParams;
   const logoUrl = await getSiteContent("site_logo");
   return (
     <FloodlightLogin

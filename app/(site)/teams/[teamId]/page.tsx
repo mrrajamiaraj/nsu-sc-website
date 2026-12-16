@@ -46,7 +46,8 @@ function names(team: Team) {
   return { sport, gender, side, title: `NSU ${sport}${gender ? ` · ${side}'s squad` : ""}` };
 }
 
-export async function generateMetadata({ params }: { params: { teamId: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ teamId: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const team = await findTeam(params.teamId);
   if (!team) return { title: "Team" };
   const { title, sport, side } = names(team);
@@ -60,7 +61,8 @@ export async function generateMetadata({ params }: { params: { teamId: string } 
 
 // "Team announcement": the squad lined up like a reveal graphic, then the officials, then a
 // role-grouped team sheet with profiles, honours and the way to trials. One template for every sport.
-export default async function TeamDetailPage({ params }: { params: { teamId: string } }) {
+export default async function TeamDetailPage(props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params;
   const team = await findTeam(params.teamId);
   if (!team) notFound();
   if (params.teamId !== teamSlug(team)) permanentRedirect(`/teams/${teamSlug(team)}`);

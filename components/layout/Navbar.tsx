@@ -46,7 +46,7 @@ function isActive(pathname: string, href: string) {
 }
 
 // Closes a popover on Escape or a click outside it.
-function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement>) {
+function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
   // While the phone menu is open the page behind doesn't scroll (iOS included: the menu
   // scrolls inside itself), and focus moves to its first link.
   useEffect(() => {

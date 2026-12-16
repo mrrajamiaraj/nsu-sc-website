@@ -10,7 +10,8 @@ import { hubEvents } from "@/lib/events-hub";
 import { addEventPhotos, removeEventPhoto, saveEventCaptions, updateEvent } from "../../actions";
 import { RevisionHistory } from "@/components/admin/control/RevisionHistory";
 
-export default async function EditEventPage({ params }: { params: { id: string } }) {
+export default async function EditEventPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const { id } = params;
   const supabase = await createClient();
   const [{ data: row }, series, all] = await Promise.all([

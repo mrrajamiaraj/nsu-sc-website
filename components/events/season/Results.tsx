@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import { useRef, useState } from "react";
 import { useInView } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";

@@ -112,7 +112,7 @@ function Filters({
   set: (patch: Partial<ArchiveState>) => void;
   years: { year: number; count: number }[];
   onYear: (y: number) => void;
-  searchRef: React.RefObject<HTMLInputElement>;
+  searchRef: React.RefObject<HTMLInputElement | null>;
 }) {
   const [emptyYear, setEmptyYear] = useState<number | null>(null);
   const sports = SPORTS.filter((s) => events.some((e) => e.sport === s.key));
