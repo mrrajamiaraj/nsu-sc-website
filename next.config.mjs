@@ -13,14 +13,14 @@ const mediaHost = mediaUrl ? new URL(mediaUrl).hostname : undefined;
 
 // Content Security Policy (security/REPORT.md, S-07). Pages are static and cached, so there
 // is no per-request nonce: scripts are limited to this site ('unsafe-inline' covers Next's
-// inline bootstrap, the theme script and JSON-LD). The rules that can't break anything are
-// enforced; the full policy runs in Report-Only first (violations show in the browser
-// console) and can be switched to enforcing once a few days pass without reports.
+// inline bootstrap, the theme script and JSON-LD). Public pages enforce the full policy. The
+// admin and the Launch Night screen enforce only the rules that can't break anything and report
+// the rest; switch them over once /api/csp-report (Vercel's logs) stays quiet.
 const dev = process.env.NODE_ENV !== "production";
 const imageHosts = [r2Host, mediaHost, "media.nsusc.org", supabaseHost].filter(Boolean).map((h) => `https://${h}`);
 const unique = (xs) => [...new Set(xs)].join(" ");
 const cspEnforced = ["frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'"].join("; ");
-const cspReportOnly = [
+const cspFull = [
   "default-src 'self'",
   // Vercel Speed Insights: same-origin (/_vercel) in production, va.vercel-scripts.com in dev.
   `script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com https://challenges.cloudflare.com${dev ? " 'unsafe-eval'" : ""}`,
@@ -28,7 +28,8 @@ const cspReportOnly = [
   `img-src 'self' data: blob: ${unique(imageHosts)}`,
   `media-src 'self' blob: ${unique(imageHosts)}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://va.vercel-scripts.com https://challenges.cloudflare.com ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}${dev ? " ws:" : ""}`,
+  // The photo hosts: the lightbox's Download fetches the picture.
+  `connect-src 'self' https://va.vercel-scripts.com https://challenges.cloudflare.com ${unique(imageHosts)} ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}${dev ? " ws:" : ""}`,
   "frame-src 'self' https://www.openstreetmap.org https://challenges.cloudflare.com", // the login's Turnstile check
   "worker-src 'self' blob:",
   "manifest-src 'self'",
@@ -36,6 +37,7 @@ const cspReportOnly = [
   "base-uri 'self'",
   "object-src 'none'",
   "form-action 'self'",
+  "report-uri /api/csp-report",
 ].join("; ");
 
 const securityHeaders = [
@@ -46,8 +48,10 @@ const securityHeaders = [
   // "preload" only takes effect if the domain is submitted to hstspreload.org (REPORT.md).
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+];
+const reportOnly = [
   { key: "Content-Security-Policy", value: cspEnforced },
-  { key: "Content-Security-Policy-Report-Only", value: cspReportOnly },
+  { key: "Content-Security-Policy-Report-Only", value: cspFull },
 ];
 
 /** @type {import('next').NextConfig} */
@@ -76,13 +80,15 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/((?!admin(?:/|$)|launch(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: cspFull }] },
+      { source: "/admin/:path*", headers: reportOnly },
       // Launch Control shows the countdown in a frame: this one page may be framed, by this site only.
       {
         source: "/launch",
         headers: [
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Content-Security-Policy", value: cspEnforced.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
-          { key: "Content-Security-Policy-Report-Only", value: cspReportOnly.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+          { key: "Content-Security-Policy-Report-Only", value: cspFull.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
         ],
       },
     ];
