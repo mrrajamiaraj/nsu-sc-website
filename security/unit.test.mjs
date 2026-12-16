@@ -22,6 +22,20 @@ test("?next= only accepts same-site paths (no open redirect)", () => {
 const bytes = (...xs) => Uint8Array.from(xs);
 const text = (s) => new TextEncoder().encode(s);
 
+test("the password-reset link only continues on this site", () => {
+  const go = (next) => new URL(safeNext(next) ?? "/admin/dashboard", "https://nsusc.org").href;
+  assert.equal(go("/admin/reset-password"), "https://nsusc.org/admin/reset-password");
+  for (const bad of ["@evil.example", ".evil.example", "//evil.example", "/\\evil.example", null]) assert.equal(go(bad), "https://nsusc.org/admin/dashboard", String(bad));
+});
+
+test("stories only show pictures from the site's own storage", async () => {
+  const { sanitizeHtml } = await import("../lib/sanitize.ts");
+  for (const bad of ["http://media.nsusc.org/a.webp", "https://other.example/a.png", "//other.example/a.png", "/\\other.example/a.png", "https://media.nsusc.org.evil.example/a.png", "data:image/png;base64,AAAA", ""])
+    assert.doesNotMatch(sanitizeHtml(`<p>x</p><img src="${bad}">`), /<img/, bad);
+  assert.match(sanitizeHtml('<img src="https://media.nsusc.org/blog/a.webp" alt="x">'), /<img src="https:\/\/media\.nsusc\.org/);
+  assert.match(sanitizeHtml('<img src="/crest.png">'), /<img/);
+});
+
 test("uploads are typed by content, not by name", () => {
   assert.equal(sniffImage(bytes(0xff, 0xd8, 0xff, 0xe0)), "jpeg");
   assert.equal(sniffImage(bytes(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)), "png");

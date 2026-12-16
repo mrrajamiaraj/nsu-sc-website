@@ -19,7 +19,8 @@ function allowed(src: string): boolean {
   if (!base) return false;
   try {
     const u = new URL(src);
-    return u.protocol === "https:" && u.hostname === new URL(base).hostname;
+    // Exactly the address the site itself uses: no query, fragment or login, so one photo has one form.
+    return u.protocol === "https:" && u.hostname === new URL(base).hostname && !u.search && !u.hash && !u.username && !u.port;
   } catch {
     return false;
   }
@@ -99,7 +100,9 @@ const faceCached = (src: string, size: number) => unstable_cache(() => face(src,
 export async function GET(request: NextRequest) {
   const src = request.nextUrl.searchParams.get("src") ?? "";
   const size = Number(request.nextUrl.searchParams.get("s") ?? 176);
-  if (!allowed(src) || !SIZES.has(size)) return NextResponse.json({ error: "Not allowed" }, { status: 400 });
+  // Extra parameters would make a new, uncached address for the same thumbnail.
+  const extra = Array.from(request.nextUrl.searchParams.keys()).some((k) => k !== "src" && k !== "s");
+  if (extra || !allowed(src) || !SIZES.has(size)) return NextResponse.json({ error: "Not allowed" }, { status: 400 });
 
   try {
     const out = Buffer.from(await faceCached(src, size), "base64");
