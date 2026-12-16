@@ -117,9 +117,11 @@ export function RequestCard({ r }: { r: RequestCardData }) {
         <StatusChip status="warning">Waiting</StatusChip>
       </div>
       <div className="space-y-3 border-t border-dashed border-hi/10 px-5 py-4">
-        <div className="flex flex-wrap gap-1.5">
-          <SectionChips sections={sections} />
-        </div>
+        {sections.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            <SectionChips sections={sections} />
+          </div>
+        )}
         {r.reason && <p className="text-[14px] leading-relaxed text-ink/80">&ldquo;{r.reason}&rdquo;</p>}
         {r.infoRequest && (
           <p className="text-[13px] text-ink/65">

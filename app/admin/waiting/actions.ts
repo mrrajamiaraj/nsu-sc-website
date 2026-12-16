@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/admin/session";
-import { isSection } from "@/lib/admin/permissions";
 import { notifyNewRequest } from "@/lib/admin/notify";
 
 export type WaitingState = { error?: string };
@@ -33,20 +32,17 @@ export async function askAgain(_prev: WaitingState | undefined, formData: FormDa
     .maybeSingle();
   if (!last) return { error: "Use the request form instead." };
   if (last.status === "pending") return { error: "Your request is already waiting." };
-  const sections = formData.getAll("sections").map(String).filter(isSection);
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 300);
-  if (!sections.length) return { error: "Tick at least one section." };
   const { error } = await supabase.from("admin_requests").insert({
     user_id: user.id,
     email: last.email,
     full_name: last.full_name,
     member_id: last.member_id,
     designation: last.designation,
-    sections_requested: sections,
     reason,
   });
   if (error) return { error: "Couldn't send it. Try again later." };
-  await notifyNewRequest({ fullName: last.full_name as string, email: last.email as string, designation: (last.designation as string | null) ?? null, sections, reason });
+  await notifyNewRequest({ fullName: last.full_name as string, email: last.email as string, designation: (last.designation as string | null) ?? null, reason });
   revalidatePath("/admin/waiting");
   return {};
 }

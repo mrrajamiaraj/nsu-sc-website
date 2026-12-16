@@ -5,7 +5,6 @@ import { useState, useTransition } from "react";
 import { useFormState, useFormStatus } from "react-dom";
 import { Loader2, MessageCircleQuestion } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SECTIONS, SECTION_LABEL, isSection } from "@/lib/admin/permissions";
 import { floodButton, floodError, floodLabel, floodNotice, focusRing } from "./Scenery";
 
 export interface WaitingRequest {
@@ -14,7 +13,6 @@ export interface WaitingRequest {
   email: string;
   designation: string | null;
   photo: string | null;
-  sections: string[];
   reason: string;
   status: "pending" | "approved" | "rejected" | "withdrawn";
   decisionNote: string | null;
@@ -70,7 +68,7 @@ export function WaitingRoom({
 
   return (
     <div className="mt-6 space-y-5">
-      {/* The pass: a lanyard slot, photo, name, and the sections asked for. */}
+      {/* The pass: a lanyard slot, photo, name and reason. */}
       <article aria-label="Your request" className="relative overflow-hidden rounded-[12px] border border-white/10 bg-[#0b1a18]">
         <div aria-hidden className="mx-auto mt-3 h-2 w-14 rounded-full bg-black/60 ring-1 ring-white/10" />
         <div className="flex items-start gap-4 p-5 pt-4">
@@ -90,16 +88,6 @@ export function WaitingRoom({
           <span className={cn("shrink-0 rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider", status.tone)}>{status.label}</span>
         </div>
         <dl className="space-y-3 border-t border-dashed border-white/10 px-5 py-4 text-[14px]">
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4f1ea]/45">Sections asked for</dt>
-            <dd className="mt-1.5 flex flex-wrap gap-1.5">
-              {request.sections.filter(isSection).map((s) => (
-                <span key={s} className="rounded-md border border-[#3fcfca]/30 bg-[#3fcfca]/[0.07] px-2 py-0.5 text-[12px] text-[#bff3f1]">
-                  {SECTION_LABEL[s]}
-                </span>
-              ))}
-            </dd>
-          </div>
           {request.reason && (
             <div>
               <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4f1ea]/45">Reason</dt>
@@ -171,16 +159,8 @@ export function WaitingRoom({
       {closed && (
         <form action={againAction} className="space-y-3 rounded-[10px] border border-white/10 p-4">
           <p className={floodLabel}>Ask again</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SECTIONS.map((s) => (
-              <label key={s} className="flex items-center gap-2 text-[14px] text-[#f4f1ea]/85">
-                <input type="checkbox" name="sections" value={s} defaultChecked={request.sections.includes(s)} className="h-4 w-4 accent-[#3fcfca]" />
-                {SECTION_LABEL[s]}
-              </label>
-            ))}
-          </div>
-          <label htmlFor="again-reason" className="sr-only">
-            Reason
+          <label htmlFor="again-reason" className="block text-[14px] text-[#f4f1ea]/85">
+            Why do you need it?
           </label>
           <textarea id="again-reason" name="reason" rows={2} maxLength={300} defaultValue={request.reason} className="block w-full rounded-[10px] border border-white/10 bg-[#0b1a18] px-4 py-3 text-[16px] text-[#f4f1ea] focus:border-[#3fcfca] focus:outline-none" />
           {again.error && (

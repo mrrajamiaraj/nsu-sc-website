@@ -19,7 +19,7 @@ export default async function WaitingPage() {
   const [{ data: rows }, logoUrl] = await Promise.all([
     supabase
       .from("admin_requests")
-      .select("id, full_name, email, designation, sections_requested, reason, status, decision_note, decided_at, info_request, info_requested_at, created_at, member:members(name, photo, designation)")
+      .select("id, full_name, email, designation, reason, status, decision_note, decided_at, info_request, info_requested_at, created_at, member:members(name, photo, designation)")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(1),
@@ -35,7 +35,6 @@ export default async function WaitingPage() {
     email: row.email as string,
     designation: (row.designation as string | null) ?? member?.designation ?? null,
     photo: member?.photo ?? null,
-    sections: (row.sections_requested as string[]) ?? [],
     reason: (row.reason as string) ?? "",
     status: row.status as WaitingRequest["status"],
     decisionNote: (row.decision_note as string | null) ?? null,

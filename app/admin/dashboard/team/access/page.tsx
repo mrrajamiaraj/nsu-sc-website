@@ -12,7 +12,10 @@ export const dynamic = "force-dynamic";
 
 const dayOf = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" }) : "");
 
-/** A starting point for an applicant: their requested sections, view and edit only. */
+/**
+ * Applicants no longer pick sections, so the grid starts empty. Older requests that did name
+ * some start with those, view and edit only.
+ */
 function fromRequest(sections: string[]): Permissions {
   return normalise(Object.fromEntries(sections.filter(isSection).map((s) => [s, s === "audit_log" ? ["view"] : ["view", "edit"]])));
 }
@@ -29,7 +32,7 @@ export default async function AccessPage({ searchParams }: { searchParams: { req
     const initial: MatrixInitial = { role: "admin", permissions: fromRequest(r.sections), squadIds: [], seriesIds: [], expiresOn: scopes.termEnd ?? "" };
     return (
       <div className="mx-auto max-w-6xl space-y-6">
-        <PageHeader eyebrow="Admin team · approve" title="Approve" outline={r.fullName.split(/\s+/)[0] ?? "request"} subline="Choose exactly what they can do. They start with what they asked for (view and edit); adjust it or pick a preset." />
+        <PageHeader eyebrow="Admin team · approve" title="Approve" outline={r.fullName.split(/\s+/)[0] ?? "request"} subline="Choose the sections they get and what they can do in each. Pick a preset or tick them yourself." />
         <AccessMatrix
           action={approveRequest.bind(null, r.id)}
           initial={initial}
@@ -44,7 +47,7 @@ export default async function AccessPage({ searchParams }: { searchParams: { req
               <p className="text-[16px] font-semibold text-hi">{r.fullName}</p>
               <p className="font-mono text-[12px] text-ink/60">{r.email}</p>
               <p className="mt-1 text-[14px] text-ink/75">{r.member ? `On the panel${r.member.designation ? ` · ${r.member.designation}` : ""}` : (r.designation ?? "Role not given")}</p>
-              <p className="mt-2 text-[14px] text-ink/75">Asked for: {r.sections.filter(isSection).map((s) => SECTION_LABEL[s]).join(", ") || "nothing specific"}</p>
+              {r.sections.some(isSection) && <p className="mt-2 text-[14px] text-ink/75">Asked for: {r.sections.filter(isSection).map((s) => SECTION_LABEL[s]).join(", ")}</p>}
               {r.reason && <p className="mt-2 text-[14px] italic text-ink/70">&ldquo;{r.reason}&rdquo;</p>}
             </Card>
           }
