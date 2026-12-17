@@ -27,12 +27,14 @@ jobs:
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       BASE_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      - name: Install dependencies (npm ci)
+        run: |
+          npm ci || { echo "::error::Lockfile out of sync: run npm install and commit package-lock.json"; exit 1; }
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Checks (no screenshots)
         run: npx playwright test --grep-invert @visual
@@ -42,7 +44,7 @@ jobs:
       - name: Write new baselines
         if: ${{ inputs.update_snapshots }}
         run: npx playwright test --grep @visual --update-snapshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -50,7 +52,7 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ inputs.update_snapshots }}
         with:
           name: screenshot-baselines

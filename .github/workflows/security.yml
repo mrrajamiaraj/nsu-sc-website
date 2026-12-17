@@ -15,12 +15,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Install dependencies (npm ci)
+        run: |
+          npm ci || { echo "::error::Lockfile out of sync: run npm install and commit package-lock.json"; exit 1; }
       - name: Typecheck
         run: npx tsc --noEmit -p .
       - name: Lint
@@ -40,10 +42,10 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -55,32 +57,33 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
-    # The build reads the live (public) data, so it needs the Supabase URL and anon key as repo
-    # secrets (Settings > Secrets and variables > Actions). Without them the job says so and stops.
+    # The build reads the live (public) data, so it needs the Supabase URL, the anon key and the
+    # R2 public URL as repo secrets. Without them the job fails at once and says which are missing.
     steps:
-      - name: Repo secrets missing
-        if: env.NEXT_PUBLIC_SUPABASE_URL == '' || env.NEXT_PUBLIC_SUPABASE_ANON_KEY == ''
+      - name: Check the repo secrets
         run: |
-          echo "::notice::Skipped the page scan. Add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and R2_PUBLIC_URL as repository secrets to enable it."
-      - uses: actions/checkout@v4
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
-      - uses: actions/setup-node@v4
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
+          missing=""
+          [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] && missing="$missing NEXT_PUBLIC_SUPABASE_URL"
+          [ -z "$NEXT_PUBLIC_SUPABASE_ANON_KEY" ] && missing="$missing NEXT_PUBLIC_SUPABASE_ANON_KEY"
+          [ -z "$R2_PUBLIC_URL" ] && missing="$missing R2_PUBLIC_URL"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing. Add them in GitHub, Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
+      - name: Install dependencies (npm ci)
+        run: |
+          npm ci || { echo "::error::Lockfile out of sync: run npm install and commit package-lock.json"; exit 1; }
       - run: npm run build
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
       - name: Start the built site
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
         run: |
           npx next start -p 3000 &
           npx wait-on -t 60000 http://localhost:3000/robots.txt
       - name: No personal emails or phone numbers in public pages (S-01/S-02)
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
         run: node security/pii-scan.mjs http://localhost:3000
       - name: Crawl for broken pages and images
-        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.NEXT_PUBLIC_SUPABASE_ANON_KEY != ''
         run: node security/crawl.mjs http://localhost:3000 400

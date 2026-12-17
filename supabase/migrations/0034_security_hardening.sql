@@ -25,11 +25,11 @@ create table if not exists public.admins (
 alter table public.admins enable row level security; -- no policies: not readable through the API
 revoke all on table public.admins from anon, authenticated;
 
--- The club's current admin account (the only account in Authentication > Users on 2026-12-01).
--- Add another admin later, after inviting them in Authentication > Users:
---   insert into public.admins (user_id) select id from auth.users where email = 'name@example.com';
+-- The first admin: the account whose email is in the app.first_admin_email setting, if set
+-- (no fixed ids in migrations). Without the setting nothing is inserted; add admins by hand as
+-- described in docs/ADMIN-SETUP.md. Production already has its admin row.
 insert into public.admins (user_id)
-select id from auth.users where id = '2ae58e27-97fc-48e4-ac0c-6a06ebf5471b'
+select id from auth.users where email = current_setting('app.first_admin_email', true)
 on conflict do nothing;
 
 create or replace function public.is_admin()

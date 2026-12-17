@@ -1,0 +1,3 @@
+# Gitleaks scans the full history (fetch-depth: 0). This finding is the admin's auth user id
+# (an identifier, not a secret) in the first version of 0034; the migration no longer contains it.
+1765cfc7b5f5bee84525f414c66196833c40a44e:supabase/migrations/0034_security_hardening.sql:generic-api-key:32
