@@ -1,0 +1,706 @@
+/* The events archive's filter strip, styled like a stadium scoreboard ticker. Row 1: sport chips,
+   type row and tools (search, sort, view). Row 2: the year ruler and the result line.
+   Phones (<768px): one row (Filters button, search, view) with the ruler under it.
+   Tablets (768-1279px): row 1 wraps, sport and tools on top, the type row underneath.
+   Desktops (1280px+): row 1 is one 52px line.
+   Once it sticks under the site header it condenses to row 1 at 42px and hands the height it
+   lost back as bottom margin, so the posters below never jump. */
+
+.rail {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --a: 50px; /* row 1 */
+  --give: 8px; /* height given back when condensed: 50 - 42 */
+  position: sticky;
+  top: calc(84px + var(--safe-t, 0px));
+  z-index: 30;
+  border: 1px solid rgb(var(--c-ink) / 0.1);
+  border-radius: 14px;
+  background: rgb(var(--c-surface) / 0.8);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    margin-bottom 220ms var(--ease),
+    box-shadow 220ms var(--ease);
+}
+.rail[data-row2] {
+  --give: 45px; /* 8 + the ruler's 37 */
+}
+.rail[data-stuck] {
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.rail[data-condensed] {
+  --a: 42px;
+  margin-bottom: var(--give);
+}
+
+.mono {
+  font-family: var(--font-type), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* ---- Row 1 */
+
+.row1 {
+  display: grid;
+  grid-template-areas: "filters tools";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--a);
+  align-items: center;
+  column-gap: 8px;
+  padding: 0 6px;
+  transition: grid-template-rows 220ms var(--ease);
+}
+.filters {
+  grid-area: filters;
+  display: flex;
+}
+.sport {
+  grid-area: sport;
+  display: none;
+  align-items: center;
+  min-width: 0;
+}
+.type {
+  grid-area: type;
+  display: none;
+  align-items: center;
+  min-width: 0;
+}
+.tools {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.sort {
+  display: none;
+}
+
+/* A group too wide for its space scrolls sideways under a fade. Only then: a scrolling box would
+   clip the tooltips. */
+.scroller {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.scroller[data-clip] {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+.scroller[data-clip]::-webkit-scrollbar {
+  display: none;
+}
+
+.cap {
+  flex: none;
+  margin-right: 10px;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--c-ink) / 0.45);
+}
+
+/* Sport chips: a 34px icon; the picked one fills teal and opens out to show its name. */
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  height: 36px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: rgb(var(--c-ink) / 0.65);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    padding 220ms var(--ease);
+}
+.chip:hover {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-ink) / 0.07);
+}
+.chip[aria-checked="true"] {
+  padding-right: 12px;
+  background: #3fcfca;
+  color: #002e2c;
+}
+.chipIcon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.chipName {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition:
+    grid-template-columns 220ms var(--ease),
+    margin-left 220ms var(--ease);
+}
+.chipName > span {
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+.chip[aria-checked="true"] .chipName {
+  grid-template-columns: 1fr;
+  margin-left: 6px;
+}
+
+/* Type: a segmented text row with dots between. */
+.typeRow {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  height: 36px;
+}
+.typeBtn {
+  position: relative;
+  height: 34px;
+  padding: 0 10px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--c-ink) / 0.6);
+  transition: color 160ms ease;
+}
+.typeBtn:hover,
+.typeBtn[aria-checked="true"] {
+  color: rgb(var(--c-ink));
+}
+.underline {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: #3fcfca;
+}
+.dot {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(var(--c-ink) / 0.3);
+}
+
+/* Tools */
+.iconBtn {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: rgb(var(--c-ink) / 0.7);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.iconBtn:hover,
+.iconBtn[aria-expanded="true"] {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-ink) / 0.07);
+}
+.sortBtn {
+  flex-direction: column;
+  gap: 3px;
+}
+.sortCap {
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+/* Search: an icon that opens into a 260px field. */
+.search {
+  position: relative;
+  flex: 0 0 40px;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition:
+    flex-grow 220ms ease-out,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.search[data-open] {
+  flex-grow: 1;
+  border-color: rgb(var(--c-ink) / 0.15);
+  background: rgb(var(--c-deep) / 0.6);
+}
+.search[data-open]:focus-within {
+  border-color: rgb(var(--c-accent));
+}
+.search > .iconBtn {
+  position: absolute;
+  inset: -1px;
+  width: auto;
+  height: auto;
+}
+.searchIcon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: 0 -50%;
+  pointer-events: none;
+  color: rgb(var(--c-ink) / 0.5);
+}
+.searchInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 34px 0 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 16px; /* 16px or iPhones zoom in on focus */
+  color: rgb(var(--c-ink));
+  outline: none;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    visibility 0s linear 220ms;
+}
+.searchInput::placeholder {
+  color: rgb(var(--c-ink) / 0.4);
+}
+.searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+.search[data-open] .searchInput {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 160ms ease 60ms,
+    visibility 0s;
+}
+.searchClear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  translate: 0 -50%;
+  border-radius: 999px;
+  color: rgb(var(--c-ink) / 0.6);
+}
+.searchClear:hover {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-ink) / 0.1);
+}
+
+/* Sort menu */
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 10;
+  min-width: 168px;
+  padding: 4px;
+  border: 1px solid rgb(var(--c-ink) / 0.1);
+  border-radius: 12px;
+  background: rgb(var(--c-surface-2));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+}
+.menuItem {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(var(--c-ink) / 0.8);
+  text-align: left;
+}
+.menuItem:hover,
+.menuItem:focus-visible {
+  color: rgb(var(--c-ink));
+  background: rgb(var(--c-ink) / 0.07);
+  outline: none;
+}
+.menuItem[aria-checked="true"] {
+  color: rgb(var(--c-ink));
+}
+
+/* View: icon-only grid/list in a pill, with the sliding teal thumb. */
+.view {
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgb(var(--c-deep) / 0.6);
+}
+.viewBtn {
+  position: relative;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgb(var(--c-ink) / 0.65);
+  transition: color 160ms ease;
+}
+.viewBtn:hover {
+  color: rgb(var(--c-ink));
+}
+.viewBtn[aria-checked="true"] {
+  color: #002e2c;
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #3fcfca;
+}
+
+/* Phones: the Filters button opens the sheet. */
+.filtersBtn {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid rgb(var(--c-ink) / 0.15);
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgb(var(--c-ink));
+}
+.filtersBtn[data-compact] {
+  padding: 0 12px;
+}
+.filtersBtn[data-compact] .filtersText {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.count {
+  color: rgb(var(--c-accent));
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tooltips: mono 11px, after 150ms of hover or keyboard focus. */
+.tipHost {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.tip {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  z-index: 10;
+  padding: 5px 8px;
+  translate: -50% 0;
+  border: 1px solid rgb(var(--c-ink) / 0.1);
+  border-radius: 6px;
+  background: rgb(var(--c-deep));
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgb(var(--c-ink));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+@media (hover: hover) {
+  .tipHost:hover > .tip {
+    opacity: 1;
+    transition-delay: 150ms;
+  }
+}
+.tipHost:has(:focus-visible) > .tip {
+  opacity: 1;
+  transition-delay: 150ms;
+}
+
+/* ---- Row 2: year ruler and result line */
+
+.row2 {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms var(--ease);
+}
+.rail[data-condensed] .row2 {
+  grid-template-rows: 0fr;
+}
+.row2[data-noruler] {
+  display: none;
+}
+.row2Inner {
+  min-height: 0;
+  overflow: clip;
+}
+.row2Body {
+  display: flex;
+  height: 37px;
+  align-items: stretch;
+  gap: 16px;
+  border-top: 1px solid rgb(var(--c-ink) / 0.1);
+}
+.result {
+  display: none;
+}
+
+.ruler {
+  --bar: 11px;
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 14px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent);
+}
+.ruler::-webkit-scrollbar {
+  display: none;
+}
+.year {
+  position: relative;
+  display: flex;
+  flex: 0 0 44px;
+  flex-direction: column;
+  align-items: center;
+  scroll-snap-align: start;
+  border-radius: 6px;
+}
+.year:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: -2px;
+}
+.mark {
+  width: 0;
+  height: 0;
+  margin-top: 1px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 6px solid rgb(var(--c-accent));
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.year[aria-current] .mark {
+  opacity: 1;
+}
+.barBox {
+  display: flex;
+  align-self: stretch;
+  height: calc(3px + var(--bar) + 1px);
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid rgb(var(--c-ink) / 0.15);
+}
+.bar {
+  width: 4px;
+  height: calc(3px + var(--r, 0) * var(--bar));
+  border-radius: 2px;
+  background: rgb(var(--c-ink) / 0.35);
+  transform-origin: bottom;
+  transition:
+    transform 120ms var(--ease),
+    background-color 160ms ease;
+}
+.tick {
+  width: 1px;
+  height: 4px;
+  background: rgb(var(--c-ink) / 0.15);
+}
+.yearText {
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c-ink) / 0.55);
+  transition: color 160ms ease;
+}
+.year[data-empty] .yearText {
+  color: rgb(var(--c-ink) / 0.3);
+}
+button.year:hover .bar,
+.year[aria-current] .bar {
+  background: rgb(var(--c-accent));
+}
+button.year:hover .yearText {
+  color: rgb(var(--c-ink) / 0.85);
+}
+.year[aria-current] .yearText {
+  color: rgb(var(--c-ink));
+}
+button.year:active .bar {
+  transform: scaleY(0.85);
+}
+
+/* ---- Tablets and up */
+
+@media (min-width: 768px) {
+  .rail,
+  .rail[data-row2] {
+    --a: 52px;
+    --give: 51px; /* 52 - 42, plus row 2's 41 */
+  }
+  .rail[data-condensed] {
+    --a: 42px;
+  }
+  .row1 {
+    grid-template-areas:
+      "sport tools"
+      "type type";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: var(--a) 40px;
+    column-gap: 0;
+    padding: 0 12px;
+  }
+  .filters {
+    display: none;
+  }
+  .sport {
+    display: flex;
+  }
+  .type {
+    display: flex;
+    align-self: stretch;
+    margin: 0 -12px;
+    padding: 0 12px;
+    border-top: 1px solid rgb(var(--c-ink) / 0.1);
+  }
+  .type .typeRow {
+    margin-left: -10px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  /* Vertical hairline between groups: before the tools here, before the type row on desktops. */
+  .tools::before {
+    content: "";
+    flex: none;
+    width: 1px;
+    height: 24px;
+    margin: 0 10px 0 14px;
+    background: rgb(var(--c-ink) / 0.1);
+  }
+  .sort {
+    position: relative;
+    display: block;
+  }
+  .iconBtn {
+    width: 34px;
+    height: 34px;
+  }
+  .search {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    transition:
+      width 220ms ease-out,
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+  .search[data-open] {
+    width: 260px;
+  }
+  .searchInput {
+    font-size: 13px;
+  }
+  .viewBtn {
+    width: 30px;
+    height: 30px;
+  }
+  .row2[data-noruler] {
+    display: grid;
+  }
+  .row2Body {
+    height: 41px;
+    padding: 0 12px;
+  }
+  .result {
+    display: block;
+    flex: 0 1 auto;
+    max-width: 45%;
+    margin-left: auto;
+    align-self: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1;
+    color: rgb(var(--c-ink) / 0.55);
+  }
+  .ruler {
+    --bar: 15px;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    padding: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ---- Desktops: row 1 on one line */
+
+@media (min-width: 1280px) {
+  .row1 {
+    grid-template-areas: "sport type tools";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: var(--a);
+  }
+  .type {
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+  }
+  .type::before {
+    content: "";
+    flex: none;
+    width: 1px;
+    height: 24px;
+    margin: 0 4px 0 14px;
+    background: rgb(var(--c-ink) / 0.1);
+  }
+  .type .typeRow {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail * {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
