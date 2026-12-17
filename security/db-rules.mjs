@@ -209,9 +209,14 @@ r = await as("authenticated", ADMIN, heroSave);
 ok(!r.error, "admin: can save the homepage hero photo" + (r.error ? ` (${r.error})` : ""));
 ok(Boolean((await as("authenticated", OTHER, heroSave)).error), "non-admin: can't save the homepage hero photo");
 r = await as("authenticated", ADMIN, "insert into storage.objects (bucket_id, name) values ('media', 'x.png')");
-ok(!r.error, "admin: can upload to media");
+ok(Boolean(r.error), "admin: the unused storage bucket takes no files");
 r = await as("authenticated", ADMIN, `insert into audit_log (admin_id, action) values ('${ADMIN}', 'X')`);
-ok(!r.error, "admin: writes audit entries in own name");
+ok(Boolean(r.error), "admin: can't write the audit log directly");
+r = await as("authenticated", ADMIN, "select public.log_admin_action('UPDATE_TEAM', 'teams', 'x', '{}')");
+ok(!r.error && (await one("select admin_id from audit_log where action = 'UPDATE_TEAM' and target_id = 'x'"))?.admin_id === ADMIN, "admin: audit entries are stamped with their own name" + (r.error ? ` (${r.error})` : ""));
+for (const a of ["LOGIN", "ADMIN_ADDED", "LAUNCH_GO", "X"]) ok(Boolean((await as("authenticated", ADMIN, `select public.log_admin_action('${a}')`)).error), `admin: can't fake ${a}`);
+ok(Boolean((await as("authenticated", OTHER, "select public.log_admin_action('UPDATE_TEAM')")).error), "non-admin: can't log actions");
+ok(Boolean((await as("anon", null, "select public.log_admin_action('UPDATE_TEAM')")).error), "anon: can't log actions");
 r = await as("authenticated", ADMIN, `insert into audit_log (admin_id, action) values ('${OTHER}', 'X')`);
 ok(Boolean(r.error), "admin: can't write audit entries as someone else");
 r = await as("authenticated", ADMIN, "select count(*)::int c from members where name = 'Old Member'");
@@ -281,7 +286,10 @@ ok((await cnt(EVENTS, "select count(*)::int c from contact_details")) === 1, "ev
 ok((await upd(EVENTS, "update contact_details set email = email")) === 0, "events manager: can't change contacts");
 ok((await cnt(EVENTS, "select count(*)::int c from audit_log")) === 0, "events manager: no audit log");
 ok((await cnt(EVENTS, "select count(*)::int c from revisions where table_name = 'contact_details'")) === 0, "events manager: contact history hidden");
-ok(!(await err(EVENTS, "insert into storage.objects (bucket_id, name) values ('media', 'e.png')")), "events manager: can upload media");
+ok(await err(EVENTS, "insert into storage.objects (bucket_id, name) values ('media', 'e.png')"), "events manager: the unused storage bucket takes no files");
+ok((await cnt(WRITER, "select count(*)::int c from members where name = 'Old Member'")) === 0, "writer: past panels' members hidden");
+ok((await cnt(VIEWER, "select count(*)::int c from members where name = 'Old Member'")) === 1, "members viewer: sees past panels");
+ok((await cnt(SQUAD, "select count(*)::int c from members where name = 'Old Member'")) === 1, "squad manager: sees past panels (officials)");
 ok((await err(EVENTS, "select private.has_role(array['x'])")), "old role helper is gone");
 
 // Squad Manager (Football Men = T1)
@@ -489,12 +497,39 @@ r = await one(`select before from revisions where table_name = 'players' and row
 ok(r && r.before.name === victim.name, "a delete keeps the whole row (the Bench)");
 r = await as("authenticated", ADMIN, `insert into players select * from jsonb_populate_record(null::players, '${JSON.stringify(r.before).replace(/'/g, "''")}'::jsonb)`);
 ok(!r.error && Number((await one(`select count(*) c from players where id = '${victim.id}'`)).c) === 1, "restoring from the Bench puts the row back" + (r.error ? ` (${r.error})` : ""));
+await as("authenticated", ADMIN, "update blog_posts set excerpt = 'z' where title = 'W'");
+ok((await cnt(WRITER, "select count(*)::int c from revisions where table_name = 'blog_posts'")) > 0, "writer: reads the Gazette's history");
+ok((await cnt(WRITER, "select count(*)::int c from revisions where table_name <> 'blog_posts'")) === 0, "writer: no other history");
+ok((await cnt(ADMIN, "select count(distinct table_name)::int c from revisions")) === Number((await one("select count(distinct table_name) n from revisions")).n), "super admin: reads all history");
+// Every table with a history trigger belongs to a section (or its admins couldn't see the Bench).
+await as("authenticated", ADMIN, "select 1");
+const historyTables = (await db.query("select distinct event_object_table t from information_schema.triggers where trigger_name like '%_revisions'")).rows.map((x) => x.t);
+const readable = (await as("authenticated", ADMIN, "select private.readable_history() t")).rows[0].t;
+ok(historyTables.length > 0 && historyTables.every((t) => readable.includes(t)), "every table with history is in readable_history()");
 r = await as("authenticated", OTHER, "select count(*)::int c from revisions");
 ok(r.rows && r.rows[0].c === 0, "non-admin: history is empty to them");
 r = await as("anon", null, "select count(*) from revisions");
 ok(Boolean(r.error), "anon: history refused");
 r = await as("authenticated", ADMIN, "insert into revisions (table_name, row_key, action) values ('x', 'y', 'INSERT')");
 ok(Boolean(r.error), "nobody writes history by hand");
+
+// Retention and limits (0042) -------------------------------------------------------------
+ok((await one("select to_regclass('public.event_notify_signups') t")).t === null, "the open sign-up table is gone");
+await db.exec(`insert into revisions (table_name, row_key, action, created_at) values ('teams', 'old', 'UPDATE', now() - interval '91 days'), ('teams', 'recent', 'UPDATE', now() - interval '89 days');
+  insert into admin_request_attempts (ip_hash, created_at) values (repeat('a', 64), now() - interval '8 days'), (repeat('b', 64), now());`);
+const auditBefore = Number((await one("select count(*) n from audit_log")).n);
+await db.exec("select private.purge_old_data()");
+ok((await one("select string_agg(row_key, ',') k from revisions where row_key in ('old', 'recent')")).k === "recent", "history older than 90 days is deleted, newer is kept");
+ok((await one("select string_agg(left(ip_hash, 1), ',') k from admin_request_attempts where ip_hash in (repeat('a', 64), repeat('b', 64))")).k === "b", "request attempts older than 7 days are deleted");
+ok(Number((await one("select count(*) n from audit_log")).n) === auditBefore, "the audit log is kept");
+ok(await err(ADMIN, "select private.purge_old_data()"), "admins can't run the clean-up by hand");
+const hit = async (k) => (await as("service_role", null, `select public.take_rate_limit('${k}', 3, 60) a`)).rows[0].a;
+const KEY = "c".repeat(64);
+ok([await hit(KEY), await hit(KEY), await hit(KEY), await hit(KEY)].join() === "true,true,true,false", "rate limit: the 4th of 3 is refused");
+ok(await hit("d".repeat(64)), "rate limit: another visitor isn't affected");
+await db.exec("update rate_limits set window_start = now() - interval '2 minutes'");
+ok(await hit(KEY), "rate limit: starts again after the window");
+ok(Boolean((await as("anon", null, `select public.take_rate_limit('${KEY}', 3, 60)`)).error), "anon: can't call the rate limit");
 
 // No rule lets every signed-in account write (rules that include anon are deliberate public
 // inserts, like the "Notify me" sign-ups).

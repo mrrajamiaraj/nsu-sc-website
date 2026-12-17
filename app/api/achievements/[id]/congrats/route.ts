@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { TAGS } from "@/lib/data/cache";
+import { withinLimit } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/trophy";
 
@@ -12,6 +13,8 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
 
   const cookie = `congrats_${id.slice(0, 8)}`;
   if (request.cookies.get(cookie)) return NextResponse.json({ error: "Already sent", already: true }, { status: 409 });
+
+  if (!(await withinLimit(request, "congrats-achievement", 60, 600))) return NextResponse.json({ error: "Too many at once. Try again in a few minutes." }, { status: 429 });
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("send_congrats", { p_achievement: id });
