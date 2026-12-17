@@ -1,0 +1,188 @@
+/* Team pages (/teams/<squad>): the squad photo, the formation board and the dugout.
+   Dark in both themes: these sections carry data-theme="dark". */
+
+/* ---- The page: nothing sits under the floating admin bar (and the sound toggle stacked
+   on it). Only while an admin is signed in, when the bar is on the page. ---- */
+body:has([data-site-admin-toolbar]) .page {
+  padding-bottom: calc(1rem + 50px + 24px + 2.5rem + var(--safe-b, 0px));
+}
+
+/* ---- A. The squad photo ---- */
+
+.stage {
+  background:
+    radial-gradient(55% 75% at 50% 0%, rgb(245 241 232 / 0.11), transparent 70%),
+    radial-gradient(90% 45% at 50% 100%, rgb(63 207 202 / 0.09), transparent 70%),
+    linear-gradient(180deg, #0b1a18 0%, #0f2724 62%, #0b2524 100%);
+}
+
+/* --pw: one standing player's width. Phones: fixed, and the photo scrolls. Wider screens: as
+   large as the widest row allows (--span: the photo's width in players), up to --pw-max. */
+.sizing {
+  container-type: inline-size;
+  --pw: 116px;
+}
+@media (min-width: 768px) {
+  .sizing {
+    --pw: min(var(--pw-max), calc((100cqw - 48px) / var(--span)));
+  }
+}
+.stageBox {
+  width: max(100%, calc(var(--pw) * var(--span) + 48px));
+  height: calc(var(--pw) * var(--tall) + 24px + 72px);
+}
+
+/* Phones: the photo scrolls sideways, fading out at both edges. */
+.scroller {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+@media (min-width: 768px) {
+  .scroller {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Each player rises out of the floor, from the centre outward. The clip stops at the floor
+   line and reaches well past the figure on the other sides (raised arms, wide poses). */
+.floorClip {
+  clip-path: inset(-70% -70% 0 -70%);
+}
+.rise {
+  animation: squad-rise 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(120ms + var(--i, 0) * 40ms);
+}
+@keyframes squad-rise {
+  from {
+    transform: translateY(104%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* A player's hit area is a span inside their button: still the hand pointer, also where the
+   site's custom cursor hands back the normal one (data-cursor="native" sets cursor: auto). */
+.hit,
+:global(.custom-cursor) [data-cursor="native"] .hit {
+  cursor: pointer !important;
+}
+
+/* The cut-out fades into the floor over its last 12%. */
+.fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 91.4%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 91.4%, transparent 100%);
+}
+
+.floorShadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent);
+}
+
+/* ---- B. The formation board: chalk lines on #0f2724 ---- */
+
+.board {
+  background-color: #0f2724;
+}
+
+/* --card-w: a kit card's width. Phones: 140px (two to a row, narrower on the smallest phones).
+   Desktop: five to a row between the label gutters, 168px at most, so a line never scrolls. */
+.lanes {
+  container-type: inline-size;
+  --gap: 12px;
+  --gutter: 0px;
+  --card-w: min(140px, calc((100cqw - var(--gap)) / 2));
+}
+@media (min-width: 1024px) {
+  .lanes {
+    --gap: 16px;
+    --gutter: 76px;
+    --card-w: clamp(128px, calc((100cqw - 2 * var(--gutter) - 4 * var(--gap)) / 5), 168px);
+  }
+}
+
+/* The slim position index that sticks under the site header. */
+.index {
+  position: sticky;
+  top: calc(84px + var(--safe-t, 0px));
+  z-index: 20;
+}
+
+/* A line the index just jumped to glows for a second. */
+.rule {
+  transition:
+    background-color 300ms ease,
+    box-shadow 300ms ease;
+}
+.glow .rule {
+  background-color: rgb(63 207 202 / 0.9);
+  box-shadow: 0 0 14px 2px rgb(63 207 202 / 0.55);
+}
+.glow .label {
+  color: #6fe0dc;
+}
+
+/* Cards are dealt from the centre of their line outward, the first time the line scrolls in
+   (only lines that start below the fold; see lib/use-reveal.ts). */
+.laneWait .deal {
+  opacity: 0;
+  transform: translate(var(--from, 0), 22px) rotate(var(--turn, 0deg));
+}
+.laneWait.laneIn .deal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 320ms ease-out,
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--d, 0) * 50ms);
+}
+
+/* ---- The kit card ---- */
+
+.number {
+  color: transparent;
+  -webkit-text-stroke: 1.2px #3fcfca;
+  transition: color 200ms ease;
+}
+.card:hover .number,
+.card:focus-visible .number {
+  color: rgb(63 207 202 / 0.25);
+}
+/* No photo: the number carries the card, filled at 15%. */
+.numberFilled {
+  color: rgb(63 207 202 / 0.15);
+}
+
+/* Captain: a slow light passes across the number every 6s. */
+.sheen {
+  color: transparent;
+  -webkit-text-stroke: 1.6px #d9fffd;
+  -webkit-mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
+  mask-image: linear-gradient(105deg, transparent 38%, #000 50%, transparent 62%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  animation: kit-sheen 6s linear infinite;
+}
+@keyframes kit-sheen {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .sheen {
+    animation: none;
+  }
+  .sheen {
+    display: none;
+  }
+  .rule {
+    transition: none;
+  }
+}

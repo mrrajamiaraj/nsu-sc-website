@@ -274,23 +274,69 @@ export function lineupOrder(players: SheetPerson[]): SheetPerson[] {
 }
 
 /**
- * Position a cut-out inside a box so the person is centred and fills `fill` of the box height
- * (capped so very wide poses don't overflow by more than `maxWidth`). Bottom-aligned by
- * default; `align: "top"` puts the top of the head `topPad` below the top edge instead, for
- * head-and-shoulders crops in small round portraits. Returns the image's box as percentages.
+ * The squad photo's rows, each left to right. Up to 9 players stand in one row. From 10, two
+ * rows like a real team photo: the front row is half the squad (rounded up) with the captain
+ * in its centre; the back row is the rest, earlier on the team sheet (keepers and defenders
+ * stand at the back). Players without a photo end up at the ends of their row.
  */
-export function cutoutStyle(frame: CutoutFrame | null, boxRatio: number, fill = 0.92, maxWidth = 1.25, align: "bottom" | "top" = "bottom", topPad = 0.1) {
-  const f = frame ?? { ratio: 1.6, x: 0.25, y: 0.1, w: 0.5, h: 0.9 };
+export function squadPhotoRows(players: SheetPerson[]): { back: SheetPerson[]; front: SheetPerson[] } {
+  if (players.length <= 9) return { back: [], front: lineupOrder(players) };
+  const captain = players.find((p) => p.captain === "C");
+  const rest = players.filter((p) => p !== captain).sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)));
+  const backCount = Math.floor(players.length / 2);
+  return { back: lineupOrder(rest.slice(0, backCount)), front: lineupOrder([...(captain ? [captain] : []), ...rest.slice(backCount)]) };
+}
+
+/** "Md. Faiyaz Tahsin" -> first "Md. Faiyaz", last "Tahsin" (the name printed on the shirt). */
+export function splitName(name: string): { first: string; last: string } {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return { first: "", last: words[0] ?? "" };
+  return { first: words.slice(0, -1).join(" "), last: words[words.length - 1] };
+}
+
+/** "#21 Shahjalal Sizan, Striker, captain": one line that says who a player is. */
+export function playerLabel(p: Pick<SheetPerson, "name" | "number" | "role" | "captain">): string {
+  return [`${p.number ? `#${p.number} ` : ""}${p.name}`, p.role, p.captain === "C" ? "captain" : p.captain === "VC" ? "vice-captain" : null].filter(Boolean).join(", ");
+}
+
+const DEFAULT_FRAME: CutoutFrame = { ratio: 1.6, x: 0.25, y: 0.1, w: 0.5, h: 0.9 };
+
+/** The image's box for `cutoutStyle`, as fractions of the parent box. */
+function cutoutBox(frame: CutoutFrame | null, boxRatio: number, fill: number, maxWidth: number, align: "bottom" | "top", topPad: number) {
+  const f = frame ?? DEFAULT_FRAME;
   // Image height as a fraction of box height.
   let height = fill / f.h;
   const personWidth = f.w * height * f.ratio; // in box heights
   if (align === "bottom" && personWidth > maxWidth * boxRatio) height *= (maxWidth * boxRatio) / personWidth;
   const width = (height * f.ratio) / boxRatio; // in box widths
   const top = align === "top" ? topPad - f.y * height : 1 - (f.y + f.h) * height;
+  return { f, height, width, top, left: 0.5 - (f.x + f.w / 2) * width };
+}
+
+/**
+ * Position a cut-out inside a box so the person is centred and fills `fill` of the box height
+ * (capped so very wide poses don't overflow by more than `maxWidth`). Bottom-aligned by
+ * default; `align: "top"` puts the top of the head `topPad` below the top edge instead, for
+ * head-and-shoulders crops in small round portraits. Returns the image's box as percentages.
+ */
+export function cutoutStyle(frame: CutoutFrame | null, boxRatio: number, fill = 0.92, maxWidth = 1.25, align: "bottom" | "top" = "bottom", topPad = 0.1) {
+  const b = cutoutBox(frame, boxRatio, fill, maxWidth, align, topPad);
   return {
-    height: `${height * 100}%`,
-    width: `${width * 100}%`,
-    top: `${top * 100}%`,
-    left: `${(0.5 - (f.x + f.w / 2) * width) * 100}%`,
+    height: `${b.height * 100}%`,
+    width: `${b.width * 100}%`,
+    top: `${b.top * 100}%`,
+    left: `${b.left * 100}%`,
   };
+}
+
+/**
+ * Where a bottom-aligned cut-out's left shoulder (the viewer's right) sits in its box, as
+ * fractions: for the captain's armband. Estimated from the person's frame, so it follows wide
+ * and narrow poses alike.
+ */
+export function shoulderPoint(frame: CutoutFrame | null, boxRatio: number, fill = 0.92, maxWidth = 1.25) {
+  const b = cutoutBox(frame, boxRatio, fill, maxWidth, "bottom", 0);
+  const left = b.left + b.f.x * b.width;
+  const top = b.top + b.f.y * b.height;
+  return { x: Math.min(0.9, left + b.f.w * b.width * 0.78), y: Math.max(0.08, top + b.f.h * b.height * 0.26) };
 }

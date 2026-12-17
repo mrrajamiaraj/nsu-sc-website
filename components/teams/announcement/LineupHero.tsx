@@ -1,85 +1,54 @@
 "use client";
 
-import Image from "next/image";
 import Link from "@/components/ui/WarmLink";
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
-import { m as motion, useMotionValue, useSpring } from "framer-motion";
+import { useState } from "react";
+import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Camera } from "lucide-react";
 import { Lightbox } from "@/components/achievements/report/Lightbox";
-import { useRichPointer } from "@/components/contact/interaction/hooks";
 import { SportIcon } from "@/components/home/SportIcon";
+import { SquadPhoto } from "@/components/teams/announcement/SquadPhoto";
 import { CourtLines } from "@/components/teams/squad-select/CourtLines";
-import { BLUR, EASE } from "@/components/teams/squad-select/shared";
-import type { SquadHonour } from "@/lib/squads";
-import { SquadBoard, type SquadBoardData } from "@/components/teams/announcement/SquadBoard";
+import { EASE } from "@/components/teams/squad-select/shared";
+import type { SheetPerson } from "@/lib/team-sheet";
 
 export type HeroInfo = {
   sportSlug: string;
-  sport: string; // "Cricket"
+  sport: string; // "Football"
   side: string; // "Men"
-  secondLine: string; // "Men's squad"
+  /** The title's outlined second line: "Football Men 2025–26". */
+  teamLine: string;
   backHref: string;
-  players: number;
-  captain: string | null;
-  /** The Team Manager(s), by name. */
-  manager: string | null;
-  lastResult: SquadHonour | null;
+  /** Every player, in team-sheet order (officials are never in the photo). */
+  players: SheetPerson[];
+  captain: SheetPerson | null;
+  /** The club's own group photo, when there is one: opens full size. */
   teamPhoto: string | null;
-  board: SquadBoardData;
 };
 
-/** The group photo: 16:10, a slight tilt toward the cursor, opens full size. */
-function TeamPhoto({ src, alt, onOpen }: { src: string; alt: string; onOpen: () => void }) {
-  const rich = useRichPointer();
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 180, damping: 20 });
-  const sry = useSpring(ry, { stiffness: 180, damping: 20 });
-  const tilt = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (!rich || e.pointerType !== "mouse") return;
-    const box = e.currentTarget.getBoundingClientRect();
-    ry.set(((e.clientX - box.left) / box.width - 0.5) * 6);
-    rx.set(-((e.clientY - box.top) / box.height - 0.5) * 6);
-  };
-  return (
-    <div className="[perspective:1200px]">
-      <motion.button
-        type="button"
-        data-cursor="view"
-        onClick={onOpen}
-        onPointerMove={tilt}
-        onPointerLeave={() => (rx.set(0), ry.set(0))}
-        style={rich ? { rotateX: srx, rotateY: sry } : undefined}
-        aria-label={`${alt}: open full size`}
-        className="relative block aspect-[16/10] w-full overflow-hidden rounded-[14px] bg-raised shadow-[0_24px_48px_-24px_rgba(0,0,0,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        {/* Faces sit in the upper middle of a group photo: crop from just above centre. */}
-        <Image src={src} alt="" fill sizes="(min-width: 1024px) 620px, 100vw" priority placeholder="blur" blurDataURL={BLUR} className="object-cover" style={{ objectPosition: "50% 35%" }} />
-      </motion.button>
-    </div>
-  );
-}
+const MONO = "font-mono text-[12px] font-semibold uppercase tracking-[0.16em]";
 
 /**
- * The squad's hero: label, title, stats, and the team photo (or the sport's field lines when
- * there isn't one). Players appear only in their position groups below.
+ * The squad's hero: "The squad" over the team's name and season, one line of facts, then the
+ * squad photo: every player together, like the official team photograph.
  */
 export function LineupHero({ info }: { info: HeroInfo }) {
   const reduce = Boolean(useReducedMotion());
   const [open, setOpen] = useState(false);
   const alt = `NSU ${info.sport.toLowerCase()} ${info.side.toLowerCase()} squad photo`;
+  const count = info.players.length;
+  const captain = info.captain;
 
   return (
     <section aria-labelledby="squad-title" className="relative bg-well">
-      <div className="relative mx-auto max-w-[1280px] px-4 pb-10 pt-8 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
+      <div className="relative mx-auto max-w-[1280px] px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
         <Link href={info.backHref} className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-ink/70 hover:text-ink">
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform hover:-translate-x-0.5" />
           All squads
         </Link>
 
-        <div className="mt-4 grid gap-8 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-6">
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <div>
             <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.2em] text-accent">
               <SportIcon sport={info.sport} aria-hidden strokeWidth={1.75} className="h-4 w-4" />
               {info.sport} · {info.side}
@@ -89,27 +58,44 @@ export function LineupHero({ info }: { info: HeroInfo }) {
               initial={reduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: EASE }}
-              className="mt-3 text-[52px] !font-extrabold leading-[0.88] text-ink md:text-[76px] lg:text-[88px]"
+              className="mt-3 text-[48px] !font-extrabold leading-[0.88] text-ink md:text-[64px] lg:text-[76px]"
             >
-              NSU {info.sport}
+              The squad
               {/* Second line in outline: the site's two-tone title. */}
-              <span className="block text-transparent [-webkit-text-stroke:2px_rgb(var(--c-accent))]">{info.secondLine}</span>
+              <span className="block text-transparent [-webkit-text-stroke:2px_rgb(var(--c-accent))]">{info.teamLine}</span>
             </motion.h1>
-            <div className="mt-6">
-              <SquadBoard data={info.board} onGroup={(key) => document.getElementById(key)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })} />
-            </div>
           </div>
 
-          <div className="lg:col-span-6">
-            {info.teamPhoto ? (
-              <TeamPhoto src={info.teamPhoto} alt={alt} onOpen={() => setOpen(true)} />
-            ) : (
-              // No group photo yet: the sport's field, drawn in faint lines.
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-hi/10">
-                <CourtLines sport={info.sportSlug} strength={0.1} className="absolute inset-0" />
-              </div>
+          <div className="flex flex-col items-start gap-2 lg:items-end lg:pb-2">
+            <p className={`${MONO} text-ink/75`}>
+              {count} player{count === 1 ? "" : "s"}
+              {count > 0 && (
+                <>
+                  {" · "}
+                  {captain ? `Captain ${captain.number ? `#${captain.number} ` : ""}${captain.name}` : "Captain announced after trials"}
+                </>
+              )}
+            </p>
+            {info.teamPhoto && (
+              <button type="button" onClick={() => setOpen(true)} className={`${MONO} inline-flex min-h-[36px] items-center gap-1.5 text-accent hover:text-accent-strong`}>
+                <Camera aria-hidden className="h-3.5 w-3.5" />
+                Team photo
+              </button>
             )}
           </div>
+        </div>
+
+        <div className="mt-8">
+          {count > 0 ? (
+            <SquadPhoto players={info.players} />
+          ) : (
+            // No players on record yet: the sport's field, drawn in faint lines.
+            <div className="relative aspect-[16/7] w-full overflow-hidden rounded-[20px] border border-hi/10">
+              <CourtLines sport={info.sportSlug} strength={0.1} className="absolute inset-0">
+                <p className={`${MONO} text-ink/70`}>Squad announced after trials</p>
+              </CourtLines>
+            </div>
+          )}
         </div>
       </div>
 

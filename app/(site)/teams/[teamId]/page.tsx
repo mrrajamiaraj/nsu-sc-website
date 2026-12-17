@@ -21,6 +21,7 @@ import { detailPageMetadata } from "@/lib/seo";
 import { GENDER_LABEL, slugify, squadHonours, teamSlug, teamSport } from "@/lib/squads";
 import { buildTeamSheet } from "@/lib/team-sheet";
 import type { Team } from "@/lib/types";
+import squad from "@/components/teams/announcement/squad.module.css";
 
 // Static: every squad is built ahead, refreshed hourly and on admin saves. Old links by team id
 // are rendered on demand and redirect.
@@ -46,6 +47,9 @@ function names(team: Team) {
   return { sport, gender, side, title: `NSU ${sport}${gender ? ` · ${side}'s squad` : ""}` };
 }
 
+// The club's season is the active panel's: "Panel 2025-26" -> "2025–26".
+const seasonOf = (panelName: string | undefined) => panelName?.match(/(\d{4})\s*[-–/]\s*(\d{2,4})/)?.slice(1, 3).join("–") ?? null;
+
 export async function generateMetadata({ params }: { params: { teamId: string } }): Promise<Metadata> {
   const team = await findTeam(params.teamId);
   if (!team) return { title: "Team" };
@@ -58,8 +62,9 @@ export async function generateMetadata({ params }: { params: { teamId: string } 
   });
 }
 
-// "Team announcement": the squad lined up like a reveal graphic, then the officials, then a
-// role-grouped team sheet with profiles, honours and the way to trials. One template for every sport.
+// "Team announcement": the whole squad in one team photo, then a formation board of kit cards
+// by position, then the officials in the dugout, honours and the way to trials. One template
+// for every sport.
 export default async function TeamDetailPage({ params }: { params: { teamId: string } }) {
   const team = await findTeam(params.teamId);
   if (!team) notFound();
@@ -80,8 +85,6 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
   const honours = squadHonours(team, achievements);
   const club = clubRegistration(registration);
 
-  const managers = sheet.staff.filter((s) => /manager/i.test(s.role ?? ""));
-
   // Officials who are on this year's panel open their members album card (same slug, so the
   // card fetches its contact rows as it does on /members). Matched by id, else by name.
   const cards: Record<string, PanelPerson> = {};
@@ -100,30 +103,22 @@ export default async function TeamDetailPage({ params }: { params: { teamId: str
       }
     }
   }
+  const season = seasonOf(panel?.name);
   const info: HeroInfo = {
     sportSlug: slugify(sport),
     sport,
     side,
-    secondLine: gender ? `${side}'s squad` : "Squad",
+    teamLine: [sport, gender ? side : null, season].filter(Boolean).join(" "),
     backHref: `/teams?sport=${slugify(sport)}${gender ? `&g=${gender}` : ""}`,
-    players: sheet.players.length,
-    captain: sheet.captain?.name ?? null,
-    manager: managers.length ? managers.map((s) => s.name).join(", ") : null,
-    lastResult: honours[0] ?? null,
+    players: sheet.players,
+    captain: sheet.captain,
     teamPhoto: team.bannerImage,
-    board: {
-      label: `${sport} · ${side}`,
-      players: sheet.players.length,
-      groups: sheet.groups.map((g) => ({ key: g.key, label: g.label, count: g.people.length })),
-      captain: sheet.captain ? { name: sheet.captain.name, photo: sheet.captain.photo, slug: sheet.captain.slug } : null,
-      manager: managers[0] ? { name: managers[0].name, photo: managers[0].photo, slug: managers[0].slug, card: cards[managers[0].id] ?? null } : null,
-      lastResult: honours[0] ?? null,
-    },
   };
 
   return (
     <HomeMotionConfig>
-      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
+      {/* squad.page: clears the floating admin bar while an admin is signed in. */}
+      <div className={`${anton.variable} ${squad.page} -mt-28 overflow-x-clip bg-page pb-4 pt-28 [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage>
           <RosterFromUrl people={[...sheet.players, ...sheet.staff]}>
             <LineupHero info={info} />

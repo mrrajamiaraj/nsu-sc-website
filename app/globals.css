@@ -1928,77 +1928,7 @@ body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
   color: rgb(var(--c-accent) / 0.8);
 }
 
-/* ---- Team pages: the tactics strip ---- */
-.tactics-h {
-  height: 76px;
-  transition: height 200ms ease;
-}
-@media (min-width: 768px) {
-  .tactics-h {
-    height: 88px;
-  }
-}
-.tactics-strip[data-compact] .tactics-h {
-  height: 52px;
-}
-@media (min-width: 768px) {
-  .tactics-strip[data-compact] .tactics-h {
-    height: 56px;
-  }
-}
-.tactics-strip[data-compact] .tactics-dots {
-  display: none;
-}
-.tactics-pitch {
-  background: rgb(15 39 36); /* #0f2724 */
-}
-[data-theme="light"] .tactics-pitch {
-  background: rgb(233 228 216); /* #e9e4d8 */
-}
-/* A card the strip's dot just jumped to. */
-.player-flash {
-  animation: player-flash 1.6s ease-out;
-}
-@keyframes player-flash {
-  0%,
-  40% {
-    box-shadow: 0 0 0 3px rgb(var(--c-accent));
-  }
-  100% {
-    box-shadow: 0 0 0 3px transparent;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tactics-h {
-    transition: none;
-  }
-  .player-flash {
-    animation: none;
-    outline: 3px solid rgb(var(--c-accent));
-  }
-}
-
-/* ---- Team pages: the squad board (a small stadium scoreboard, dark in both themes) ---- */
-.squad-board::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.4px);
-  background-size: 4px 4px;
-}
-.squad-board-pulse {
-  animation: squad-board-pulse 1.1s ease-out 0.3s 1;
-}
-@keyframes squad-board-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(63 207 202 / 0.7);
-  }
-  100% {
-    box-shadow: 0 0 0 8px rgb(63 207 202 / 0);
-  }
-}
+/* Team pages (squad photo, formation board, dugout): components/teams/announcement/squad.module.css */
 
 /* ---- About: the club reel (old film through a projector) ---- */
 .reel-sepia {
