@@ -59,13 +59,35 @@ Settings → Secrets and variables → Actions → New repository secret:
 
 | Secret | Value |
 | --- | --- |
-| `SUPABASE_DB_URL` | Supabase → Connect → **Session pooler** connection string, with the database password filled in |
+| `SUPABASE_DB_URL` | Session pooler connection string for the read-only role `nsusc_backup` (below): `postgresql://nsusc_backup.<project-ref>:<password>@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres` |
 | `BACKUP_PASSPHRASE` | the passphrase from step 3 |
 | `BACKUP_R2_ACCOUNT_ID` | the Cloudflare account ID |
 | `BACKUP_R2_ACCESS_KEY_ID` | the writer token's Access Key ID |
 | `BACKUP_R2_SECRET_ACCESS_KEY` | the writer token's Secret Access Key |
 
 Until all five are set, the workflow skips with a warning instead of failing.
+
+**The backup login.** The workflow doesn't use the `postgres` password. It logs in as
+`nsusc_backup`, a role that can only read: member of `pg_read_all_data`, `BYPASSRLS` (so the
+dump sees every row), `default_transaction_read_only = on`, at most 3 connections. A leaked
+`SUPABASE_DB_URL` can read the data but not change or delete it. To change its password
+(e.g. if the secret leaks), make a new random one and run, in the SQL editor:
+
+```sql
+alter role nsusc_backup password '<new password>';
+```
+
+then update the `SUPABASE_DB_URL` secret. To recreate the role from scratch:
+
+```sql
+create role nsusc_backup login bypassrls connection limit 3 password '<password>';
+grant pg_read_all_data to nsusc_backup;
+alter role nsusc_backup set default_transaction_read_only = on;
+alter role nsusc_backup set statement_timeout = '10min';
+```
+
+Because this role can't `SET ROLE postgres`, the workflow runs the Supabase CLI's dump script
+(from `supabase db dump --dry-run`) without its `--role "postgres"` flag.
 
 ### 5. Vercel environment variables
 
