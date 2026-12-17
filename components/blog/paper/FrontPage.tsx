@@ -259,7 +259,7 @@ function Lead({ post }: { post: GazettePost }) {
       {post.cover && (
         <figure className="mt-5">
           <TurnLink href={postHref(post)} tabIndex={-1} aria-hidden className="block">
-            <PrintedPhoto src={post.cover} sizes="(min-width: 1280px) 820px, 100vw" className="aspect-[16/9]" />
+            <PrintedPhoto src={post.cover} sizes="(min-width: 1280px) 820px, (min-width: 768px) 100vw, calc(100vw - 56px)" className="aspect-[16/9]" />
           </TurnLink>
           <Caption post={post} />
         </figure>

@@ -11,6 +11,7 @@ import {
   MonitorPlay,
   Newspaper,
   Phone,
+  Rocket,
   ScrollText,
   ShieldCheck,
   Shirt,
@@ -23,6 +24,7 @@ import type { NavIcon } from "@/lib/admin/nav";
 
 export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   control: MonitorPlay,
+  launch: Rocket,
   events: CalendarDays,
   series: Layers,
   teams: Shirt,

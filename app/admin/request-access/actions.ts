@@ -9,12 +9,11 @@ import { clientIp } from "@/lib/admin/lockout";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { emailConfigured } from "@/lib/email";
 import { notifyNewRequest, sendConfirmLink } from "@/lib/admin/notify";
-import { SECTIONS } from "@/lib/admin/permissions";
 import { SITE_URL } from "@/lib/constants";
 
 export type RequestState = {
   error?: string;
-  fieldErrors?: Partial<Record<"fullName" | "email" | "password" | "sections" | "reason", string>>;
+  fieldErrors?: Partial<Record<"fullName" | "email" | "password" | "reason", string>>;
   /** Sent: the page shows "check your inbox". */
   done?: { email: string; mailed: boolean };
 };
@@ -33,7 +32,6 @@ const schema = z.object({
   password: z.string().min(12, "Use at least 12 characters.").max(72, "Keep it under 72 characters."),
   memberId: z.union([z.literal(""), z.string().uuid()]),
   designation: z.string().trim().max(80),
-  sections: z.array(z.enum(SECTIONS)).min(1, "Tick at least one section you need."),
   reason: z.string().trim().max(300, "Keep the reason under 300 characters."),
 });
 
@@ -49,7 +47,6 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
     password: formData.get("password") ?? "",
     memberId: formData.get("memberId") ?? "",
     designation: formData.get("designation") ?? "",
-    sections: formData.getAll("sections").map(String),
     reason: formData.get("reason") ?? "",
   });
   if (!parsed.success) {
@@ -114,7 +111,6 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
     full_name: d.fullName,
     member_id: memberId,
     designation,
-    sections_requested: d.sections,
     reason: d.reason,
   });
   if (insertError) {
@@ -136,6 +132,6 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
     if (resendError) console.error("[request-access] confirmation email failed:", resendError.message);
   }
 
-  await notifyNewRequest({ fullName: d.fullName, email: d.email, designation, sections: d.sections, reason: d.reason });
+  await notifyNewRequest({ fullName: d.fullName, email: d.email, designation, reason: d.reason });
   return { done: { email: d.email, mailed } };
 }

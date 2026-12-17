@@ -6,6 +6,8 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { activeItem, navFor } from "@/lib/admin/nav";
 import type { Access } from "@/lib/admin/permissions";
 import { NAV_ICONS } from "@/components/admin/control/icons";
+import { LaunchLight } from "@/components/admin/launch/LaunchLight";
+import type { LaunchState } from "@/lib/launch/state";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,6 +21,7 @@ export function DugoutRail({
   onToggleCollapsed,
   access,
   pendingRequests = 0,
+  launch = null,
 }: {
   open: boolean;
   collapsed: boolean;
@@ -26,6 +29,8 @@ export function DugoutRail({
   access: Access | null;
   /** Access requests waiting for the Super Admin: a badge on "Admin team". */
   pendingRequests?: number;
+  /** The launch, for the light on "Launch Control" (Super Admin only). */
+  launch?: { state: LaunchState; serverNow: number } | null;
 }) {
   const pathname = usePathname();
   const active = activeItem(pathname);
@@ -75,6 +80,7 @@ export function DugoutRail({
                       {on && <span aria-hidden className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r bg-accent shadow-[0_0_10px_2px_rgba(63,207,202,0.55)]" />}
                       <Icon aria-hidden className={cn("h-4 w-4 shrink-0", on && "text-accent")} />
                       <span className={cn("truncate", collapsed && "md:sr-only")}>{item.label}</span>
+                      {item.icon === "launch" && launch && <LaunchLight initial={launch.state} serverNow={launch.serverNow} collapsed={collapsed} />}
                       {item.href === "/admin/dashboard/team" && pendingRequests > 0 && (
                         <span
                           className={cn(

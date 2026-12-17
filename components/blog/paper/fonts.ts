@@ -7,8 +7,8 @@ import { monoFont } from "@/lib/mono-font";
 // (--font-news, lib/fonts.ts: it loads only with the Gazette, here and on the homepage).
 const masthead = UnifrakturCook({ weight: "700", subsets: ["latin"], variable: "--font-masthead", display: "swap" });
 const headline = Playfair_Display({ weight: ["400", "700", "900"], style: ["normal", "italic"], subsets: ["latin"], variable: "--font-head", display: "swap" });
-// Datelines and labels only (shared with the events archive): not preloaded, so it never
-// competes with the headline face.
+// Datelines and labels only (lib/mono-font.ts, shared with the events archive): not preloaded,
+// so it never competes with the headline face.
 const typewriter = monoFont;
 
 export const gazetteFonts = `${masthead.variable} ${headline.variable} ${typewriter.variable} ${newsFont.variable}`;

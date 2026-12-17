@@ -5,7 +5,7 @@ import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Trophy } from "lucide-react";
 import { askForUpdate } from "@/components/alumni/relay/shared";
-import { CardFront, type CardPerson } from "@/components/members/album/Card";
+import { ALBUM_CARD, CardFront, type CardPerson } from "@/components/members/album/Card";
 import type { RelayPanel, RelayPerson } from "@/lib/alumni-relay";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ function cardPerson(p: RelayPerson): CardPerson {
 
 /** The card's face. Fills a 3:4 box; the admin's live card shows it on its own. */
 export function AlumniCardFace({ person, priority = false }: { person: RelayPerson; priority?: boolean }) {
-  return <CardFront person={cardPerson(person)} sizes="(min-width: 768px) 420px, 90vw" priority={priority} ribbon="Alumni" />;
+  return <CardFront person={cardPerson(person)} sizes={ALBUM_CARD} priority={priority} ribbon="Alumni" />;
 }
 
 // The Members page's card sizes: five executives in a row (max 240px), four sub-executives

@@ -37,6 +37,7 @@ const SECTION: Record<string, { label: string; href: (id: string) => string | nu
   panels: { label: "Panels", href: () => "/admin/dashboard/members/panels" },
   site_content: { label: "Site", href: () => "/admin/dashboard/home" },
   registration_settings: { label: "Registration", href: () => "/admin/dashboard/registration" },
+  site_launch: { label: "Launch", href: () => "/admin/dashboard/launch" },
   admins: { label: "Admin team", href: () => "/admin/dashboard/team?tab=admins" },
   admin_requests: { label: "Admin team", href: () => "/admin/dashboard/team?tab=requests" },
   admin_invites: { label: "Admin team", href: () => "/admin/dashboard/team?tab=invites" },
@@ -66,6 +67,12 @@ const VERB: Array<[RegExp, string, CommentaryLine["tone"]]> = [
   [/^ADMIN_INVITE_REVOKED$/, "revoked an admin invitation", "delete"],
   [/^ADMIN_INVITE_ACCEPTED$/, "accepted an admin invitation", "create"],
   [/^ADMIN_INVITE_RESENT$/, "resent an admin invitation", "other"],
+  // Launch Control (supabase/migrations/0041).
+  [/^LAUNCH_GO$/, "pressed GO LIVE", "create"],
+  [/^LAUNCH_ABORT$/, "stopped the launch", "delete"],
+  [/^LAUNCH_RESET$/, "put the launch countdown up", "update"],
+  [/^LAUNCH_SETTINGS$/, "changed the launch settings", "update"],
+  [/^LAUNCH_REHEARSE$/, "ran a launch rehearsal", "other"],
   [/^(CREATE|ADD)/, "added", "create"],
   [/^(DELETE|REMOVE)/, "removed", "delete"],
   [/^REORDER/, "reordered", "update"],
@@ -93,7 +100,7 @@ export function commentary(row: AuditRow, titles: Record<string, string> = {}, n
   const named = typeof row.metadata?.name === "string" && row.metadata.name ? row.metadata.name : undefined;
   const title = (row.target_id ? titles[row.target_id] : undefined) ?? named;
   // Admin-team lines name the person (or are whole sentences already) and need no "(section)".
-  const team = row.target_table?.startsWith("admin") ?? false;
+  const team = row.target_table?.startsWith("admin") || row.target_table === "site_launch";
   const what = tone === "login" ? "" : row.target_table === "admins" ? ` ${title ?? "someone"}` : team ? "" : title ? ` ${title}` : section ? ` a record` : "";
   const where = tone !== "login" && section && !team ? ` (${section.label})` : "";
   const deleted = tone === "delete";

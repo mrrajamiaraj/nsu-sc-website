@@ -41,7 +41,7 @@ export function ProfilePhoto({
       )}
       <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-hi/15 p-1.5 backdrop-blur-md">
         <Image
-          src="/images/branding/nsu-sc-logo.png"
+          src="/images/branding/nsu-sc-crest-160.webp"
           alt="NSU SC"
           width={64}
           height={64}

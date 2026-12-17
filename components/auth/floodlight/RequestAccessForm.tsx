@@ -6,7 +6,6 @@ import { useFormState, useFormStatus } from "react-dom";
 import { Eye, EyeOff, Loader2, Lock, Mail, MailCheck, User } from "lucide-react";
 import { Turnstile } from "@/components/auth/Turnstile";
 import { cn } from "@/lib/utils";
-import { SECTIONS, SECTION_HELP, SECTION_LABEL } from "@/lib/admin/permissions";
 import type { RequestState } from "@/app/admin/request-access/actions";
 import { field, floodButton, floodError, floodLabel, floodNotice, focusRing } from "./Scenery";
 
@@ -26,7 +25,7 @@ const hint = "mt-1.5 text-[13px] text-[#f4f1ea]/55";
 const fieldError = "mt-1.5 text-[13px] text-[#ffb3a9]";
 const plain = "block w-full rounded-[10px] border border-white/10 bg-[#0b1a18] px-4 text-[16px] text-[#f4f1ea] placeholder:text-[#f4f1ea]/40 focus:border-[#3fcfca] focus:outline-none focus:shadow-[0_0_0_3px_rgba(63,207,202,0.18)]";
 
-/** The request form: who you are, which sections you need and why. */
+/** The request form: who you are and why. The Super Admin picks the sections when approving. */
 export function RequestAccessForm({ action, members }: { action: (prev: RequestState | undefined, formData: FormData) => Promise<RequestState>; members: Member[] }) {
   const [state, formAction] = useFormState(action, {});
   const [show, setShow] = useState(false);
@@ -132,22 +131,6 @@ export function RequestAccessForm({ action, members }: { action: (prev: RequestS
           </label>
           <input id="designation" name="designation" maxLength={80} defaultValue={picked?.designation ?? ""} key={`d-${picked?.id ?? "free"}`} placeholder="For example: Event Coordinator" className={cn(plain, "h-12")} />
         </div>
-
-        <fieldset aria-describedby={errors.sections ? "sections-error" : undefined}>
-          <legend className={floodLabel}>Sections you need</legend>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {SECTIONS.map((s) => (
-              <label key={s} className="flex cursor-pointer gap-3 rounded-[10px] border border-white/10 bg-[#0b1a18]/70 px-3 py-2.5 text-[14px] text-[#f4f1ea] has-[:checked]:border-[#3fcfca]/60 has-[:checked]:bg-[#3fcfca]/[0.08] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#3fcfca]">
-                <input type="checkbox" name="sections" value={s} className="mt-0.5 h-4 w-4 shrink-0 accent-[#3fcfca] focus:outline-none" />
-                <span>
-                  <span className="block font-semibold">{SECTION_LABEL[s]}</span>
-                  <span className="block text-[12px] leading-snug text-[#f4f1ea]/55">{SECTION_HELP[s]}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-          {err("sections")}
-        </fieldset>
 
         <div>
           <label htmlFor="reason" className={floodLabel}>

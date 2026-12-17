@@ -7,7 +7,7 @@ import type { Achievement, Event, Member, MemberTier, Sponsor, Team } from "@/li
 // Plain data for the About page ("The long game"), built on the server from the club's
 // own records. Nothing here is invented; the few unknowns are flagged as placeholders.
 
-export const CREST = "/images/branding/nsu-sc-logo.png";
+export const CREST = "/images/branding/nsu-sc-crest-640.webp";
 
 // ---- Hero tiles: one photo per sport and squad
 

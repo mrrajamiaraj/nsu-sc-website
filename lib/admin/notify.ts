@@ -1,7 +1,6 @@
 import { serviceClient } from "@/lib/supabase/admin";
 import { sendMail } from "@/lib/email";
 import { SITE_URL } from "@/lib/constants";
-import { SECTION_LABEL, isSection } from "@/lib/admin/permissions";
 
 /**
  * The emails around admin access. All go through lib/email.ts (Resend); each returns whether it
@@ -18,9 +17,7 @@ export async function superAdminEmails(): Promise<string[]> {
   return users.map((u) => u.data.user?.email).filter((e): e is string => Boolean(e));
 }
 
-const sectionList = (sections: string[]) => sections.filter(isSection).map((s) => SECTION_LABEL[s]).join(", ") || "none chosen";
-
-export async function notifyNewRequest(r: { fullName: string; email: string; designation: string | null; sections: string[]; reason: string }) {
+export async function notifyNewRequest(r: { fullName: string; email: string; designation: string | null; reason: string }) {
   const to = await superAdminEmails();
   if (!to.length) return false;
   return sendMail({
@@ -30,10 +27,9 @@ export async function notifyNewRequest(r: { fullName: string; email: string; des
     text: `${r.fullName} (${r.email}) asked for admin access.
 
 Role in the club: ${r.designation || "not given"}
-Sections: ${sectionList(r.sections)}
 Reason: ${r.reason || "not given"}
 
-Approve or reject it in Admin > Admin team > Requests:
+Approve it (you choose their sections) or reject it in Admin > Admin team > Requests:
 ${SITE_URL}/admin/dashboard/team`,
   });
 }

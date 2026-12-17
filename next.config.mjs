@@ -29,7 +29,7 @@ const cspReportOnly = [
   `media-src 'self' blob: ${unique(imageHosts)}`,
   "font-src 'self' data:",
   `connect-src 'self' https://va.vercel-scripts.com https://challenges.cloudflare.com ${supabaseHost ? `https://${supabaseHost} wss://${supabaseHost}` : ""}${dev ? " ws:" : ""}`,
-  "frame-src https://www.openstreetmap.org https://challenges.cloudflare.com", // the login's Turnstile check
+  "frame-src 'self' https://www.openstreetmap.org https://challenges.cloudflare.com", // the login's Turnstile check
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-ancestors 'none'",
@@ -74,7 +74,18 @@ const nextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Launch Control shows the countdown in a frame: this one page may be framed, by this site only.
+      {
+        source: "/launch",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: cspEnforced.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+          { key: "Content-Security-Policy-Report-Only", value: cspReportOnly.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+        ],
+      },
+    ];
   },
 };
 

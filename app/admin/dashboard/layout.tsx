@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { ShieldOff } from "lucide-react";
 import { getAdminSession } from "@/lib/admin/session";
 import { logoutAction } from "@/lib/auth-actions";
+import { launchNow } from "@/lib/launch/server";
 import { AdminShell } from "@/components/admin/AdminShell";
 import type { ReactNode } from "react";
 
@@ -53,14 +54,20 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   }
 
   // Requests waiting for a decision: a badge on the rail (Super Admins only see requests).
+  // And the launch, for the light on Launch Control.
   let pendingRequests = 0;
+  let launch: Awaited<ReturnType<typeof launchNow>> = null;
   if (access?.superAdmin) {
-    const { count } = await supabase.from("admin_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
+    const [{ count }, now] = await Promise.all([
+      supabase.from("admin_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      launchNow(),
+    ]);
     pendingRequests = count ?? 0;
+    launch = now;
   }
 
   return (
-    <AdminShell email={user.email} access={access} pendingRequests={pendingRequests}>
+    <AdminShell email={user.email} access={access} pendingRequests={pendingRequests} launch={launch}>
       {children}
     </AdminShell>
   );

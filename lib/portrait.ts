@@ -16,6 +16,20 @@ export const FOCUS_DEFAULT: PortraitFocus = { x: 50, y: 20, zoom: 1 };
 const HEAD_TOP = 0.12;
 const NECK = 0.47;
 
+/** How wide a card is drawn: a CSS length on phones, pixels from 768px up. */
+export interface CardWidth {
+  phone: string;
+  wide: number;
+}
+
+/**
+ * next/image `sizes` for a portrait that is `crop` times as wide as its card, so each photo
+ * loads at the size it is really drawn (a tight crop needs a wider file than a loose one).
+ */
+export function cropSizes(card: CardWidth, crop: number): string {
+  return `(min-width: 768px) ${Math.ceil(card.wide * crop)}px, calc(${card.phone} * ${(Math.ceil(crop * 100) / 100).toFixed(2)})`;
+}
+
 export function portraitStyle(head: HeadFrame | null, focus: PortraitFocus | null, boxRatio = 0.75, floor = 0.8): { box: CSSProperties; img: CSSProperties } | null {
   if (focus) {
     // Hand-set: cover the card, aim at the focal point, zoom around it.

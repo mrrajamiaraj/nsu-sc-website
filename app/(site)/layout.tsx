@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageTransition } from "@/components/motion/PageTransition";
 import { SportsBackground } from "@/components/motion/SportsBackground";
+import { LaunchBits } from "@/components/launch/LaunchBits";
 import { getSiteContent } from "@/lib/data/site-content";
 import { getRegistrationSettings } from "@/lib/data/registration";
 import { clubRegistration } from "@/lib/registration";
@@ -21,6 +22,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main className="relative pt-28">
         <PageTransition>{children}</PageTransition>
       </main>
+      <LaunchBits />
       <Footer logoUrl={logoUrl} email={contactEmail ?? DEFAULT_CONTACT_EMAIL} />
     </div>
   );

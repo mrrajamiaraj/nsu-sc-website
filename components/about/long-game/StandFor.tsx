@@ -105,7 +105,7 @@ export function StandFor({ photos }: { photos: (string | null)[] }) {
               {/* Phones (and no fine pointer): the photo sits inline. */}
               {!rich && photos[i] && (
                 <span className="relative mt-4 block aspect-[16/10] overflow-hidden rounded-md">
-                  <Image src={photos[i]!} alt="" fill sizes="90vw" className="object-cover" />
+                  <Image src={photos[i]!} alt="" fill sizes="(min-width: 768px) 40vw, calc(100vw - 48px)" className="object-cover" />
                 </span>
               )}
             </div>

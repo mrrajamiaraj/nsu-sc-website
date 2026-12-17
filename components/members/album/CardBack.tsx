@@ -101,7 +101,7 @@ export function CardBack({ person, play }: { person: PanelPerson; play: boolean 
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden rounded-[14px] border-2 border-[#0f6f68]/50 bg-[#f4f1ea] text-[#0b1a18]">
-      <span aria-hidden className="album-crest pointer-events-none absolute -right-10 bottom-[-30px] h-64 w-64 text-[#0b1a18] opacity-[0.05]" />
+      <span aria-hidden className="album-crest album-crest-large pointer-events-none absolute -right-10 bottom-[-30px] h-64 w-64 text-[#0b1a18] opacity-[0.05]" />
       <motion.div
         className="relative flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-5 sm:px-6"
         initial="hidden"

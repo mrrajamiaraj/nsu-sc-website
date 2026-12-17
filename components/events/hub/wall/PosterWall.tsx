@@ -264,7 +264,22 @@ export function PosterWall({ id, label, events, q }: { id: string; label: string
     if (!el) return;
     setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
   };
-  useEffect(update, [events.length]);
+  // Measured only when the row is about to be seen: reading its width forces the browser to lay
+  // the row out, and doing that for every year at once froze phones as the page loaded.
+  useEffect(() => {
+    const wall = wallRef.current;
+    if (!wall) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        update();
+        io.disconnect();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    io.observe(wall);
+    return () => io.disconnect();
+  }, [events.length]);
   const by = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.8, behavior: "smooth" });
 
   // Mouse drag to scroll; a drag never opens a poster.

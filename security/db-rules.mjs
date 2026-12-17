@@ -403,6 +403,82 @@ ok(Boolean(r.error), "anon: requests refused");
 r = await as("authenticated", ADMIN, "select count(*)::int c from admin_request_attempts");
 ok(Boolean(r.error) || r.rows[0].c === 0, "nobody signed in reads the rate-limit table");
 
+// Launch Night (0041) -------------------------------------------------------------------------
+{
+  const sa = async (sql, sub = ADMIN, aal = "aal2") => {
+    await db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({ email: "admin@example.com", aal })}', false)`);
+    const res = await as("authenticated", sub, sql);
+    await db.exec("select set_config('request.jwt.claims', '', false)");
+    return res;
+  };
+  const set = (sql) => db.exec(`update site_launch set ${sql} where id = 1`);
+  const row = () => one("select *, private.launch_mode(site_launch, clock_timestamp()) as now_mode from site_launch where id = 1");
+  const events = async (a) => Number((await one(`select count(*) n from site_launch_events where action = '${a}'`)).n);
+
+  ok((await row()).now_mode === "live", "launch: the site starts live (running the migration hides nothing)");
+  r = await as("anon", null, "select public.launch_state() as s");
+  ok(r.rows?.[0]?.s?.mode === "live" && r.rows[0].s.server_now && !("updated_by" in r.rows[0].s), "launch: visitors read the state and the clock, not who changed it");
+  ok(Boolean((await as("anon", null, "select updated_by from site_launch")).error), "launch: visitors can't read updated_by");
+  ok(!(await as("anon", null, "select mode, launch_at from site_launch")).error, "launch: visitors can read the row (realtime needs it)");
+  for (const who of [["anon", null], ["authenticated", OTHER], ["authenticated", ADMIN]]) {
+    const w = await as(who[0], who[1], "update site_launch set mode = 'hold' where id = 1");
+    ok(Boolean(w.error), `launch: no direct write for ${who[0]}${who[1] === ADMIN ? " (Super Admin)" : ""}`);
+  }
+  for (const f of ["launch_go()", "launch_abort()", "launch_reset(null)", "launch_rehearse()", "launch_screens()"]) {
+    ok(Boolean((await as("anon", null, `select public.${f}`)).error), `launch: anon can't call ${f}`);
+    ok(Boolean((await sa(`select public.${f}`, EVENTS)).error), `launch: an ordinary admin can't call ${f}`);
+  }
+  ok(Boolean((await sa("select public.launch_go()", ADMIN, "aal1")).error), "launch: a Super Admin without the authenticator step can't go live");
+  ok(Boolean((await as("anon", null, `select public.launch_ping('${OTHER}', 'public', true)`)).error), "launch: browsers can't check in directly");
+
+  await as("service_role", null, `select public.launch_ping('${OTHER}', 'public', true)`);
+  await as("service_role", null, `select public.launch_ping('${ADMIN}', 'stage', true)`);
+  r = await sa("select public.launch_screens() as s");
+  ok(r.rows?.[0]?.s?.public === 1 && r.rows[0].s.stage_linked === 1, "launch: open screens are counted");
+
+  r = await sa("select public.launch_reset(now() + interval '5 minutes') as s");
+  ok(!r.error && (await row()).now_mode === "hold", "launch: reset puts the countdown up");
+  await set("target_at = now() - interval '1 second'");
+  ok((await row()).now_mode === "standby", "launch: at zero it stands by, never blank, never live by itself");
+  r = await sa("select public.launch_go() as s");
+  const first = r.rows?.[0]?.s;
+  ok(first?.mode === "launching" && Math.abs(Date.parse(first.launch_at) - Date.parse(first.launch_started_at) - 10000) < 5, "launch: GO sets launch_at 10 seconds on, by the database clock");
+  ok(Number((await one("select screens from site_launch_events where action = 'go' order by id desc limit 1")).screens) === 2, "launch: the history keeps how many screens were open");
+  r = await sa("select public.launch_go() as s");
+  ok(r.rows?.[0]?.s?.launch_at === first.launch_at && (await events("go")) === 1 && Number((await row()).launch_count) === 1, "launch: pressing GO twice changes nothing");
+  ok(Boolean((await sa("select public.launch_reset(null)")).error), "launch: no reset while launching");
+  r = await sa("select public.launch_abort() as s");
+  ok(!r.error && (await row()).now_mode === "standby", "launch: abort returns to standby when the target has passed");
+  ok(Boolean((await sa("select public.launch_abort()")).error), "launch: nothing to abort twice");
+  await sa("select public.launch_go()");
+  await set("launch_at = now() - interval '1 second'");
+  ok((await row()).now_mode === "live", "launch: past launch_at the site is live with nobody flipping a switch");
+  await sa("select public.launch_reset(now() + interval '1 hour')");
+  await sa("select public.launch_go()");
+  ok((await row()).now_mode === "launching" && Number((await row()).launch_count) === 3, "launch: reset and go again, as often as needed");
+  await sa("select public.launch_abort()");
+
+  const settings = (target, auto) => sa(`select public.launch_update_settings(${target}, 8, 'Going live', 'At the AGM', 'Saturday', ${auto}, true)`);
+  ok(Boolean((await settings("now() + interval '10 seconds'", true)).error), "launch: auto-launch refuses a target that's already here");
+  ok(!(await settings("now() + interval '2 hours'", true)).error, "launch: settings save");
+  await set("target_at = now() + interval '5 seconds'");
+  ok((await row()).now_mode === "launching", "launch: auto-launch starts by itself before the target");
+  await sa("select public.launch_abort()");
+  ok((await row()).now_mode === "hold" && (await row()).auto_launch === false, "launch: aborting an auto-launch switches auto-launch off");
+  await set("auto_launch = true, target_at = now() - interval '1 day', mode = 'live'");
+  await sa("select public.launch_reset(null)");
+  ok((await row()).now_mode === "standby", "launch: reset to a past target can't launch by itself");
+  // A site that launched by itself is stored as a countdown: saving settings must not hide it again.
+  await set("auto_launch = true, target_at = now() - interval '1 minute', mode = 'hold', launch_at = null");
+  await settings("now() + interval '2 days'", false);
+  ok((await row()).now_mode === "live" && (await row()).launch_at !== null, "launch: changing settings never takes a live site away");
+  await sa("select public.launch_reset(now() - interval '1 minute')");
+  await sa("select public.launch_rehearse()");
+  ok((await row()).now_mode === "standby" && (await row()).rehearsal_at !== null, "launch: a rehearsal never changes the state");
+  ok(Number((await one("select count(*) n from audit_log where action like 'LAUNCH_%'")).n) === Number((await one("select count(*) n from site_launch_events")).n), "launch: every change is in the audit log");
+  ok((await as("authenticated", EVENTS, "select * from site_launch_events")).rows?.length === 0, "launch: the history is for the Super Admin");
+}
+
 // Change history (0036) -------------------------------------------------------------------
 await as("authenticated", ADMIN, `update teams set description = 'History test' where id = '${T2}'`);
 r = await one(`select action, admin_id, before->>'description' b, after->>'description' a from revisions where table_name = 'teams' and row_key = '${T2}' order by id desc limit 1`);
