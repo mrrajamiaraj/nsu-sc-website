@@ -2,6 +2,7 @@
 
 import Link from "@/components/ui/WarmLink";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { AnimatePresence, m as motion, useDragControls } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMedia } from "@/components/contact/interaction/hooks";
@@ -17,6 +18,8 @@ type Sort = "newest" | "oldest" | "az";
 type View = "grid" | "list";
 export type ArchiveState = { sport: SportKey | ""; type: TypeKey | ""; q: string; sort: Sort; view: View };
 type YearCount = { year: number; count: number };
+// A ref to the search field (this shape fits both React 18's and React 19's ref types).
+type InputRef = { current: HTMLInputElement | null };
 
 function Highlight({ text, q }: { text: string; q: string }) {
   if (!q) return <>{text}</>;
@@ -184,19 +187,25 @@ function TypeRow({ types, value, onPick }: { types: typeof TYPES; value: TypeKey
   );
 }
 
+// Opens the search field and puts the cursor in it. The field is hidden until it opens, so it
+// is shown first (flushSync) and then focused.
+function openSearch(setOpen: (open: boolean) => void, input: InputRef) {
+  flushSync(() => setOpen(true));
+  input.current?.focus();
+}
+
 // Search: an icon that opens into a field. "/" or Ctrl/⌘ K opens it too (see Archive). Esc, or
 // leaving it empty, closes it; a search in force keeps it open with its clear button.
-function SearchBox({ inputRef, value, onChange, open, setOpen }: { inputRef: React.RefObject<HTMLInputElement>; value: string; onChange: (q: string) => void; open: boolean; setOpen: (open: boolean) => void }) {
+function SearchBox({ inputRef, value, onChange, open, setOpen }: { inputRef: InputRef; value: string; onChange: (q: string) => void; open: boolean; setOpen: (open: boolean) => void }) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
 
-  // Focus moves into the field once it is shown, and back to the icon after Esc.
+  // After Esc, focus goes back to the icon.
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-    else if (refocus.current) button.current?.focus();
+    if (!open && refocus.current) button.current?.focus();
     refocus.current = false;
-  }, [open, inputRef]);
+  }, [open]);
   // Cleared from elsewhere (e.g. "Clear filters") while not being typed in: fold away.
   useEffect(() => {
     if (!value && document.activeElement !== inputRef.current) setOpen(false);
@@ -207,7 +216,7 @@ function SearchBox({ inputRef, value, onChange, open, setOpen }: { inputRef: Rea
       {open ? (
         <Search aria-hidden className={rail.searchIcon} />
       ) : (
-        <button ref={button} type="button" aria-label="Search events" aria-expanded={false} aria-controls={id} onClick={() => setOpen(true)} className={cn("tap-44", rail.iconBtn)}>
+        <button ref={button} type="button" aria-label="Search events" aria-expanded={false} aria-controls={id} onClick={() => openSearch(setOpen, inputRef)} className={cn(rail.iconBtn, rail.hit)}>
           <Search aria-hidden className="h-4 w-4" />
         </button>
       )}
@@ -238,7 +247,7 @@ function SearchBox({ inputRef, value, onChange, open, setOpen }: { inputRef: Rea
             onChange("");
             inputRef.current?.focus();
           }}
-          className={cn("tap-44", rail.searchClear)}
+          className={cn(rail.searchClear, rail.hit)}
         >
           <X aria-hidden className="h-3.5 w-3.5" />
         </button>
@@ -285,8 +294,7 @@ function SortMenu({ value, onPick }: { value: Sort; onPick: (s: Sort) => void })
 
   return (
     <div className={rail.sort}>
-      <span className={rail.tipHost}>
-        <button
+      <button
           ref={button}
           type="button"
           aria-haspopup="menu"
@@ -302,10 +310,11 @@ function SortMenu({ value, onPick }: { value: Sort; onPick: (s: Sort) => void })
           className={cn("tap-44", rail.iconBtn, rail.sortBtn)}
         >
           <ArrowUpDown aria-hidden strokeWidth={1.75} className="h-3.5 w-3.5" />
-          <span aria-hidden className={cn(rail.sortCap, rail.mono)}>
-            {current.short}
-          </span>
         </button>
+      {/* The caption sits over the button's lower half but outside it, so the button's name
+          ("Sort: Newest") doesn't have to contain "NEW". Clicks pass through to the button. */}
+      <span aria-hidden className={cn(rail.sortCap, rail.mono)}>
+        {current.short}
       </span>
       {open && (
         <div ref={menu} id={id} role="menu" aria-label="Sort" onKeyDown={onMenuKey} className={rail.menu}>
@@ -382,37 +391,32 @@ function YearRuler({ years, current, onYear, startAtEnd }: { years: YearCount[];
 
   return (
     <div ref={strip} role="group" aria-label="Jump to a year" className={cn(rail.ruler, rail.mono)} style={{ "--n": years.length } as CSSProperties}>
+      {/* Each year: the drawing (marker, bar, label), with the button laid over the whole
+          column. The label stays outside the button, so "13" needn't be part of its name. */}
       {years.map((y, i) => {
-        const label = yearText(y.year, i, years.length);
-        return y.count > 0 ? (
-          <button
-            key={y.year}
-            type="button"
-            data-year={y.year}
-            onClick={() => onYear(y.year)}
-            aria-label={`${y.year}, ${y.count} event${y.count === 1 ? "" : "s"}`}
-            aria-current={current === y.year ? "true" : undefined}
-            className={cn("tap-44", rail.year)}
-          >
+        const on = current === y.year;
+        return (
+          <div key={y.year} data-year={y.year} data-empty={y.count ? undefined : ""} data-current={on || undefined} className={rail.year}>
             <span aria-hidden className={rail.mark} />
             <span aria-hidden className={rail.barBox}>
-              <span className={rail.bar} style={{ "--r": y.count / max } as CSSProperties} />
+              {y.count > 0 ? <span className={rail.bar} style={{ "--r": y.count / max } as CSSProperties} /> : <span className={rail.tick} />}
             </span>
             <span aria-hidden className={rail.yearText}>
-              {label}
+              {yearText(y.year, i, years.length)}
             </span>
-          </button>
-        ) : (
-          // No wall for an empty year: it stays on the ruler as a tick, with its note.
-          <span key={y.year} role="img" data-year={y.year} data-empty="" aria-label={`${y.year}: no tournaments on record`} title="No tournaments on record" className={rail.year}>
-            <span aria-hidden className={rail.mark} />
-            <span aria-hidden className={rail.barBox}>
-              <span className={rail.tick} />
-            </span>
-            <span aria-hidden className={rail.yearText}>
-              {label}
-            </span>
-          </span>
+            {y.count > 0 ? (
+              <button
+                type="button"
+                onClick={() => onYear(y.year)}
+                aria-label={`${y.year}, ${y.count} event${y.count === 1 ? "" : "s"}`}
+                aria-current={on ? "true" : undefined}
+                className={cn(rail.yearHit, rail.hit)}
+              />
+            ) : (
+              // No wall for an empty year: it stays on the ruler as a tick, with its note.
+              <span role="img" aria-label={`${y.year}: no tournaments on record`} title="No tournaments on record" className={rail.yearHit} />
+            )}
+          </div>
         );
       })}
     </div>
@@ -445,8 +449,9 @@ function FilterSheet({
   }, []);
   const cap = cn(rail.cap, rail.mono, "mb-3 mt-6 block first:mt-2");
 
-  return (
-    <motion.div className="fixed inset-0 z-[160] md:hidden" initial={{ opacity: 1 }} exit={{ opacity: 1 }}>
+  // On <body>, so it covers everything fixed on the page (the sound button included).
+  return createPortal(
+    <motion.div className={cn("fixed inset-0 z-[160] md:hidden", monoFont.variable)} initial={{ opacity: 1 }} exit={{ opacity: 1 }}>
       <motion.button type="button" aria-label="Close filters" onClick={onClose} className="absolute inset-0 h-full w-full bg-well/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
       <motion.div
         ref={dialog}
@@ -545,7 +550,8 @@ function FilterSheet({
           </button>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 
@@ -594,8 +600,7 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
       if (!slash && !cmdK) return;
       e.preventDefault();
       setSheet(false);
-      setSearchOpen(true);
-      search.current?.focus();
+      openSearch(setSearchOpen, search);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -670,7 +675,10 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
     const inBand = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) (e.isIntersecting ? inBand.add(e.target) : inBand.delete(e.target));
+        for (const e of entries) {
+          if (e.isIntersecting) inBand.add(e.target);
+          else inBand.delete(e.target);
+        }
         const wall = walls.find((el) => inBand.has(el));
         if (wall) setCurrent(Number(wall.id.slice(5)));
       },
@@ -704,7 +712,6 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
         className={rail.rail}
         data-stuck={stuck || undefined}
         data-condensed={condensed || undefined}
-        data-row2={showRuler || undefined}
         onPointerEnter={(e) => {
           if (e.pointerType !== "mouse") return;
           window.clearTimeout(hoverTimer.current);
@@ -725,7 +732,7 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
               aria-label={active ? `Filters, ${active} active` : "Filters"}
               onClick={() => setSheet(true)}
               data-compact={searchOpen || undefined}
-              className={rail.filtersBtn}
+              className={cn("tap-44", rail.filtersBtn)}
             >
               <SlidersHorizontal aria-hidden className="h-4 w-4" />
               <span className={rail.filtersText}>Filters</span>
@@ -750,7 +757,7 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
         <div
           className={rail.row2}
           data-noruler={!showRuler || undefined}
-          onFocus={() => setPeekFocus(true)}
+          onFocus={(e) => e.target.matches(":focus-visible") && setPeekFocus(true)}
           onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setPeekFocus(false)}
         >
           <div className={rail.row2Inner}>
@@ -763,6 +770,7 @@ export function Archive({ events, initial }: { events: HubEvent[]; initial: Arch
           </div>
         </div>
       </div>
+      <div aria-hidden className={rail.give} data-on={condensed || undefined} data-row2={showRuler || undefined} />
       {/* Phones: the result line sits under the strip. */}
       <p aria-live="polite" className={cn(rail.mono, "mt-3 text-[11px] text-ink/55 md:hidden")}>
         {result}
