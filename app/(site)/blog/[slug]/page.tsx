@@ -34,7 +34,8 @@ async function load(param: string) {
   return { posts, post };
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const { post } = await load(params.slug);
   if (!post) return { title: "Story", robots: { index: false } };
   const images = post.cover ? [{ url: post.cover, alt: post.coverCaption ?? post.title }] : undefined;
@@ -69,7 +70,8 @@ async function panelPeople() {
 
 // One story of the Gazette, printed as an inside page. Old links by id go on to the readable
 // address, or to the Gazette when that story is gone; a post with no body isn't published.
-export default async function StoryPage({ params }: { params: { slug: string } }) {
+export default async function StoryPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const { posts, post } = await load(params.slug);
   if (!post) {
     if (UUID.test(params.slug)) permanentRedirect("/blog");

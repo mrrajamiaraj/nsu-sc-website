@@ -9,8 +9,11 @@ import { SeasonView, loadHub, seasonMetadata, seasonProps } from "./season-view"
 export const revalidate = 300;
 
 export async function generateStaticParams() {
-  const { series } = await loadHub();
-  return series.map((s) => ({ slug: s.slug }));
+  const { series, events } = await loadHub();
+  // The old addresses too: Next 15 sends the Location header twice when it renders a redirect
+  // on demand, and once when the redirect was built ahead.
+  const slugs = new Set([...series.map((s) => s.slug), ...events.flatMap((e) => [e.id, e.slug, e.legacySlug])].filter((s): s is string => Boolean(s)));
+  return Array.from(slugs, (slug) => ({ slug }));
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,13 +26,15 @@ async function resolve(param: string) {
   return { ...hub, seriesHit: series, old };
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const { seriesHit } = await resolve(params.slug);
   if (!seriesHit) return { title: "Event" };
   return seasonMetadata(defaultSeason(seriesHit));
 }
 
-export default async function SeriesPage({ params }: { params: { slug: string } }) {
+export default async function SeriesPage(props0: { params: Promise<{ slug: string }> }) {
+  const params = await props0.params;
   const { events, seriesHit, old } = await resolve(params.slug);
   if (old) permanentRedirect(old.href);
   if (!seriesHit) notFound();

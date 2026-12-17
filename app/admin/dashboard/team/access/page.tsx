@@ -21,7 +21,10 @@ function fromRequest(sections: string[]): Permissions {
 }
 
 // The access matrix: approve a request (?request=), change an admin (?admin=), or invite (?invite=1).
-export default async function AccessPage({ searchParams }: { searchParams: { request?: string; admin?: string; invite?: string } }) {
+export default async function AccessPage(
+  props: { searchParams: Promise<{ request?: string; admin?: string; invite?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await getAdminSession();
   const scopes = await scopeOptions(supabase);
   const label = "mb-1.5 block text-[13px] font-semibold text-ink/75";

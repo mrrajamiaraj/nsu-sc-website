@@ -15,7 +15,8 @@ export async function generateStaticParams() {
   return (await getReports()).entries.map((e) => ({ slug: e.slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const report = await findReport(params.slug);
   if (!report) return { title: "Achievement" };
   const { entry } = report;
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 
 // "Match report" for one achievement, at /achievements/<slug>. Old /achievements/<uuid>
 // links redirect here. The trophy room opens the same report as an overlay.
-export default async function AchievementPage({ params }: { params: { slug: string } }) {
+export default async function AchievementPage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const report = await findReport(params.slug);
   if (!report) notFound();
   if (params.slug !== report.entry.slug) permanentRedirect(report.href);

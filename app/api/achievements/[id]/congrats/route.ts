@@ -7,7 +7,8 @@ import { isUuid } from "@/lib/trophy";
 
 // "Send congrats" on a match report: adds one to the achievement's count, once per visitor
 // (a cookie here, plus localStorage in the page).
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const id = params.id;
   if (!isUuid(id)) return NextResponse.json({ error: "Unknown achievement" }, { status: 404 });
 

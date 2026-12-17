@@ -57,6 +57,8 @@ const reportOnly = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // This folder is the project, whatever lockfiles sit in the folders above it.
+  outputFileTracingRoot: import.meta.dirname,
   images: {
     // No optimizer (it burned through Vercel's free Image Optimization quota). Every upload is
     // stored at several widths instead and lib/image-loader.ts picks the right one, so <Image>

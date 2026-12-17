@@ -20,12 +20,14 @@ async function resolve(slug: string, season: string) {
   return { ...hub, series, e, byNumber };
 }
 
-export async function generateMetadata({ params }: { params: { slug: string; season: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ slug: string; season: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const { e } = await resolve(params.slug, params.season);
   return e ? seasonMetadata(e) : { title: "Event" };
 }
 
-export default async function SeasonRoute({ params }: { params: { slug: string; season: string } }) {
+export default async function SeasonRoute(props0: { params: Promise<{ slug: string; season: string }> }) {
+  const params = await props0.params;
   const { events, series, e, byNumber } = await resolve(params.slug, params.season);
   if (byNumber) permanentRedirect(byNumber.href);
   if (!series || !e) notFound();

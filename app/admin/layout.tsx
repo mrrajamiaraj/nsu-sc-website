@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { KeepFormValues } from "@/components/admin/KeepFormValues";
 
 // Nothing under /admin is for search engines (robots.txt disallows it too).
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      <KeepFormValues />
+      {children}
+    </>
+  );
 }

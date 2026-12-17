@@ -1,5 +1,6 @@
 "use client";
 
+import { clearForm } from "@/components/admin/KeepFormValues";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormState } from "react-dom";
@@ -69,7 +70,7 @@ export function OfficialsEditor({
 
   useEffect(() => {
     if (!state.success) return;
-    form.current?.reset();
+    clearForm(form.current);
     setPicked(null);
     setQuery("");
     setOutsider(false);

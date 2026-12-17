@@ -25,7 +25,8 @@ const NOTICE: Record<string, string> = {
 };
 
 // Admin › Team (Super Admin only; see layout.tsx): requests, the admins as staff passes, invites.
-export default async function TeamPage({ searchParams }: { searchParams: { tab?: string; notice?: string } }) {
+export default async function TeamPage(props: { searchParams: Promise<{ tab?: string; notice?: string }> }) {
+  const searchParams = await props.searchParams;
   const { supabase, user } = await getAdminSession();
   const [requests, admins, invites, accounts, scopes] = await Promise.all([pendingRequests(supabase), adminRows(supabase), openInvites(supabase), authAccounts(), scopeOptions(supabase)]);
   const tab: Tab = (TABS.find((t) => t.key === searchParams.tab)?.key ?? (requests.length ? "requests" : "admins")) as Tab;

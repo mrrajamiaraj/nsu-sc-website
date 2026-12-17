@@ -113,7 +113,7 @@ function Row({ entry, index, onOpen }: { entry: TrophyEntry; index: number; onOp
 }
 
 // Huge outlined year that fills solid, left to right, as its section scrolls through.
-function YearMarker({ year, count, target }: { year: number; count: number; target: React.RefObject<HTMLElement> }) {
+function YearMarker({ year, count, target }: { year: number; count: number; target: React.RefObject<HTMLElement | null> }) {
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target, offset: ["start 0.8", "end 0.35"] });
   const clip = useTransform(scrollYProgress, (p) => `inset(0 ${100 - Math.min(1, Math.max(0, p)) * 100}% 0 0)`);

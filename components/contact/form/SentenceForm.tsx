@@ -145,7 +145,7 @@ function LineInput({
   invalid: boolean;
   shake: number;
   describedBy?: string;
-  inputRef?: RefObject<HTMLInputElement>;
+  inputRef?: RefObject<HTMLInputElement | null>;
   type?: string;
   autoComplete?: string;
   onChange: (value: string) => void;

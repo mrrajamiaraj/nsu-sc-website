@@ -50,7 +50,8 @@ function names(team: Team) {
 // The club's season is the active panel's: "Panel 2025-26" -> "2025–26".
 const seasonOf = (panelName: string | undefined) => panelName?.match(/(\d{4})\s*[-–/]\s*(\d{2,4})/)?.slice(1, 3).join("–") ?? null;
 
-export async function generateMetadata({ params }: { params: { teamId: string } }): Promise<Metadata> {
+export async function generateMetadata(props: { params: Promise<{ teamId: string }> }): Promise<Metadata> {
+  const params = await props.params;
   const team = await findTeam(params.teamId);
   if (!team) return { title: "Team" };
   const { title, sport, side } = names(team);
@@ -65,7 +66,8 @@ export async function generateMetadata({ params }: { params: { teamId: string } 
 // "Team announcement": the whole squad in one team photo, then a formation board of kit cards
 // by position, then the officials in the dugout, honours and the way to trials. One template
 // for every sport.
-export default async function TeamDetailPage({ params }: { params: { teamId: string } }) {
+export default async function TeamDetailPage(props: { params: Promise<{ teamId: string }> }) {
+  const params = await props.params;
   const team = await findTeam(params.teamId);
   if (!team) notFound();
   if (params.teamId !== teamSlug(team)) permanentRedirect(`/teams/${teamSlug(team)}`);

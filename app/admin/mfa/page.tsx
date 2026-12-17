@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 // The second sign-in step for admins: a 6-digit code from an authenticator app (Google
 // Authenticator, Microsoft Authenticator, 1Password, ...). The first time, the admin scans a QR
 // code to set it up. Admin pages and actions need this step (aal2): lib/admin/guard.ts.
-export default async function MfaPage({ searchParams }: { searchParams: { next?: string } }) {
+export default async function MfaPage(props: { searchParams: Promise<{ next?: string }> }) {
+  const searchParams = await props.searchParams;
   const supabase = await createClient();
   const gate = await adminGate(supabase);
   const next = safeNext(searchParams.next) ?? "/admin/dashboard";

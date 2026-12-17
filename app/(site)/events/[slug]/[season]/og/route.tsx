@@ -22,7 +22,11 @@ async function anton(text: string): Promise<ArrayBuffer | null> {
   }
 }
 
-export async function GET(_req: Request, { params }: { params: { slug: string; season: string } }) {
+export async function GET(
+  _req: Request,
+  props: { params: Promise<{ slug: string; season: string }> }
+) {
+  const params = await props.params;
   const { series } = await loadHub();
   const s = series.find((x) => x.slug === params.slug);
   const e = s?.seasons.find((x) => x.seasonSlug === params.season) ?? s?.seasons[s.seasons.length - 1];

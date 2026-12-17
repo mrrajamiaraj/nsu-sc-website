@@ -8,7 +8,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // "Send congrats" on a Gazette story: adds one to its count, once per visitor (a cookie here,
 // plus localStorage in the page).
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const id = params.id;
   if (!UUID.test(id)) return NextResponse.json({ error: "Unknown story" }, { status: 404 });
 

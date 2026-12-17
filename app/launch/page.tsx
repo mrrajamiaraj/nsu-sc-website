@@ -21,7 +21,10 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#071715" };
 
-export default async function LaunchPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+export default async function LaunchPage(
+  props: { searchParams: Promise<Record<string, string | string[] | undefined>> }
+) {
+  const searchParams = await props.searchParams;
   const [now, logoUrl] = await Promise.all([launchNow(), getSiteContent("site_logo").catch(() => null)]);
   const state = now?.state ?? LAUNCH_DEFAULTS;
   const on = (name: string) => searchParams[name] === "1";

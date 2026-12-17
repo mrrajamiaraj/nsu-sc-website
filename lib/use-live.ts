@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
  * that wait for this stay off the main thread while the page is loading, and stop when nobody
  * can see them.
  */
-export function useLive<T extends HTMLElement>(): [React.RefObject<T>, boolean] {
+export function useLive<T extends HTMLElement>(): [React.RefObject<T | null>, boolean] {
   const ref = useRef<T>(null);
   const [idle, setIdle] = useState(false);
   const [seen, setSeen] = useState(false);

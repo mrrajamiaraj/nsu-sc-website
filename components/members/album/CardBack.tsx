@@ -1,5 +1,6 @@
 "use client";
 
+import type { JSX } from "react";
 import Link from "@/components/ui/WarmLink";
 import { useEffect, useState } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
