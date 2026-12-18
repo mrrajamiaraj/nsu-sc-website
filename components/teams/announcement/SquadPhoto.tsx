@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { ANTON } from "@/components/achievements/report/shared";
 import { useRoster } from "@/components/teams/announcement/RosterContext";
@@ -385,46 +385,6 @@ export function SquadPhoto({ players, heads }: { players: SheetPerson[]; heads: 
           </div>
         </div>
       </div>
-
-      {/* The caption names the rows shown at this width (the others are display: none). */}
-      {all.map((v) => (
-        <div key={v.tag} className={styles[`only-${v.tag}`]}>
-          <Caption counts={v.layout.counts} spots={v.layout.spots} onOpen={(p, el) => open(p.slug, "hero", el)} />
-        </div>
-      ))}
     </div>
-  );
-}
-
-const ROW_NAMES: Record<number, string[]> = { 1: ["Left to right"], 2: ["Front row (l–r)", "Back row (l–r)"], 3: ["Front row (l–r)", "Middle row (l–r)", "Back row (l–r)"] };
-
-/** Like a newspaper's team-photo caption: "Back row (l–r): #10 …, … Front row (l–r): … (c) …". */
-function Caption({ counts, spots, onOpen }: { counts: number[]; spots: { person: SheetPerson; row: number }[]; onOpen: (p: SheetPerson, el: HTMLElement) => void }) {
-  const names = (row: number) =>
-    spots
-      .filter((s) => s.row === row)
-      .map(({ person: p }, i) => (
-        <Fragment key={p.id}>
-          {i > 0 && ", "}
-          {/* Out of the tab order: the photo above is the keyboard way in, and holds the same people. */}
-          <button type="button" tabIndex={-1} onClick={(e) => onOpen(p, e.currentTarget)} className="text-left text-ink/80 underline-offset-[3px] hover:text-accent hover:underline">
-            {p.number ? `#${p.number} ` : ""}
-            {p.name}
-          </button>
-          {p.captain === "C" ? " (c)" : p.captain === "VC" ? " (vc)" : ""}
-        </Fragment>
-      ));
-  const labels = ROW_NAMES[counts.length] ?? ROW_NAMES[3];
-  // Read back to front, as a team photo's caption does.
-  const rows = counts.map((_, r) => r).reverse();
-  return (
-    <p className="mt-4 font-mono text-[12px] leading-[1.75] text-ink/60">
-      {rows.map((r, i) => (
-        <Fragment key={r}>
-          {i > 0 && " "}
-          <span className="text-ink/80">{labels[r]}:</span> {names(r)}.
-        </Fragment>
-      ))}
-    </p>
   );
 }

@@ -67,11 +67,14 @@ export function CustomCursor({ ring: ringMode = "all" }: { ring?: "all" | "photo
     };
     const onLeave = () => setVisible(false);
     window.addEventListener("pointermove", onMove, { passive: true });
+    // Scrolling moves the page under a still pointer without a pointermove, only a pointerover.
+    window.addEventListener("pointerover", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     raf = requestAnimationFrame(loop);
     return () => {
       document.documentElement.classList.remove("custom-cursor");
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerover", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       cancelAnimationFrame(raf);
     };

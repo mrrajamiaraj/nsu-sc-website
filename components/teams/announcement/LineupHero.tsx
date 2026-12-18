@@ -43,7 +43,9 @@ export function LineupHero({ info }: { info: HeroInfo }) {
   const captain = info.captain;
 
   return (
-    <section aria-labelledby="squad-title" className="relative bg-well">
+    // With a squad photo, the whole section keeps the normal pointer: from the space beside the
+    // photo, the custom cursor's ring would reach over the players at its edge.
+    <section aria-labelledby="squad-title" data-cursor={count > 0 ? "native" : undefined} className="relative bg-well">
       <div className="relative mx-auto max-w-[1280px] px-4 pb-12 pt-8 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
         <Link href={info.backHref} className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-ink/70 hover:text-ink">
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform hover:-translate-x-0.5" />
