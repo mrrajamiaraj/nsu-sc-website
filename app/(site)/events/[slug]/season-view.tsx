@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { anton } from "@/components/achievements/report/fonts";
+import { monoFont } from "@/lib/mono-font";
 import { ContactStage } from "@/components/contact/interaction/ContactStage";
 import { HomeMotionConfig } from "@/components/home/HomeMotion";
 import { SeasonPage, type SeasonProps } from "@/components/events/season/SeasonPage";
@@ -11,13 +12,13 @@ import { cleanDescription, organiser, prizeTable, resultRows, rollOfHonour, seas
 // Shared by /events/<series> (its default season) and /events/<series>/<season>.
 export { loadHub } from "./hub";
 
-export function seasonProps(events: HubEvent[], series: Series, e: HubEvent): SeasonProps {
+export function seasonProps(events: HubEvent[], series: Series, e: HubEvent, seriesNote?: string): SeasonProps {
   const rows = resultRows(e);
   const stats = [
     e.teams && { v: e.teams, l: "Teams" },
     e.athletes && { v: e.athletes, l: "Players" },
     e.matches && { v: e.matches, l: "Matches" },
-    rows.length > 1 && { v: rows.length, l: "Categories" },
+    e.details.spectators && { v: e.details.spectators, l: "Spectators" },
   ].filter(Boolean) as { v: number; l: string }[];
   // Chronological neighbours across every event (events are newest first).
   const dated = events.filter((x) => x.start);
@@ -25,7 +26,7 @@ export function seasonProps(events: HubEvent[], series: Series, e: HubEvent): Se
   return {
     e,
     series: { slug: series.slug, name: series.name, line: seriesLine(series), seasons: series.seasons },
-    about: seriesAbout(series),
+    seriesText: seriesNote?.trim() || seriesAbout(series).join(" "),
     description: cleanDescription(e.description),
     organiser: organiser(e),
     rows,
@@ -77,7 +78,7 @@ export function SeasonView({ props }: { props: SeasonProps }) {
   return (
     <HomeMotionConfig>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(props.e)).replace(/</g, "\\u003c") }} />
-      <div className={`${anton.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 text-ink [font-family:var(--font-home),system-ui,sans-serif]`}>
+      <div className={`${anton.variable} ${monoFont.variable} -mt-28 overflow-x-clip bg-page pb-4 pt-28 text-ink [font-family:var(--font-home),system-ui,sans-serif]`}>
         <ContactStage>
           <SeasonPage {...props} />
         </ContactStage>

@@ -66,7 +66,7 @@ export function resultsSentence(e: HubEvent): string | null {
 
 export type PrizeLine = { label: string; amount: string };
 
-const taka = (v: string) => (/^\d[\d,]*(\.\d+)?$/.test(v.trim()) ? `৳${Number(v.replace(/,/g, "")).toLocaleString("en-IN")}` : v.trim());
+export const taka = (v: string) => (/^\d[\d,]*(\.\d+)?$/.test(v.trim()) ? `৳${Number(v.replace(/,/g, "")).toLocaleString("en-IN")}` : v.trim());
 
 /** Per-place prizes as recorded, and a total (the stored pool, or the places added up). */
 export function prizeTable(e: HubEvent): { total: string | null; lines: PrizeLine[] } | null {

@@ -2,6 +2,8 @@
 import { httpsUrl } from "@/lib/safe-url";
 import type {
   Achievement,
+  EventDetails,
+  EventFaq,
   AlumniClassYear,
   AlumniProfile,
   BlogPost,
@@ -54,6 +56,42 @@ export function mapEventRow(row: Record<string, unknown>): Event {
     secondRunnerUp: (row.second_runner_up as string | null) ?? null,
     manOfTournament: (row.man_of_tournament as string | null) ?? null,
     prizePool: (row.prize_pool as string | null) ?? null,
+    details: mapEventDetails(row),
+  };
+}
+
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
+const count = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+
+function mapEventDetails(row: Record<string, unknown>): EventDetails {
+  const photos: Record<string, string> = {};
+  if (row.champion_photos && typeof row.champion_photos === "object" && !Array.isArray(row.champion_photos)) {
+    for (const [key, value] of Object.entries(row.champion_photos as Record<string, unknown>)) {
+      const url = httpsUrl(value);
+      if (url) photos[key] = url;
+    }
+  }
+  const faqs: EventFaq[] = [];
+  if (Array.isArray(row.faqs)) {
+    for (const item of row.faqs as unknown[]) {
+      if (!item || typeof item !== "object") continue;
+      const f = item as Record<string, unknown>;
+      const q = text(f.q ?? f.question);
+      const a = text(f.a ?? f.answer);
+      if (q && a) faqs.push({ q, a });
+    }
+  }
+  return {
+    teamSize: text(row.team_size),
+    registrationFee: text(row.registration_fee),
+    slots: count(row.slots),
+    slotsTaken: count(row.slots_taken),
+    rulesUrl: httpsUrl(row.rules_url),
+    highlightsUrl: httpsUrl(row.highlights_url),
+    spectators: count(row.spectators),
+    finalScore: text(row.final_score),
+    championPhotos: photos,
+    faqs,
   };
 }
 

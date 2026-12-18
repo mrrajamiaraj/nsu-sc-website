@@ -8,25 +8,71 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Download, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
+import { monoFont } from "@/lib/mono-font";
 
-export { ANTON } from "@/components/achievements/report/shared";
-export const MONO = "[font-family:var(--font-geist-mono),ui-monospace,monospace]";
+import { ANTON } from "@/components/achievements/report/shared";
+export { ANTON };
+/** JetBrains Mono (lib/mono-font.ts, set on the season page wrapper) for labels. */
+export const MONO = "[font-family:var(--font-type),GazetteMono,ui-monospace,monospace]";
 export const LABEL = cn(MONO, "text-[11px] font-bold uppercase tracking-[0.18em] text-ink/55");
-export const BTN = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-[14px] font-semibold transition active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-deep disabled:cursor-not-allowed disabled:opacity-40";
-export const BTN_GHOST = cn(BTN, "border border-hi/20 text-ink hover:-translate-y-0.5 hover:border-hi/45 hover:bg-hi/[0.05]");
-export const BTN_PRIMARY = cn(BTN, "bg-[#3fcfca] text-[#002e2c] hover:-translate-y-0.5 hover:bg-[#6fe0dc]");
+export const BTN = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] px-5 text-[14px] font-semibold transition active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-deep disabled:cursor-not-allowed disabled:opacity-40";
+export const BTN_GHOST = cn(BTN, "border border-hi/20 text-ink hover:border-hi/45 hover:bg-hi/[0.05]");
+export const BTN_PRIMARY = cn(BTN, "bg-[#3fcfca] text-[#002e2c] hover:bg-[#6fe0dc]");
+/** Hairline: 1px chalk at 10%. */
+export const RULE = "border-hi/10";
+/** The page's content measure. */
+export const WRAP = "mx-auto w-full max-w-[1180px] px-4 sm:px-6 lg:px-8";
 
-/** A page section with an anchor for the section nav. */
-export function Section({ id, title, children, className, aside }: { id: string; title: string; children: ReactNode; className?: string; aside?: ReactNode }) {
+/** Medal colours: only ever for 1st, 2nd and 3rd. */
+export const MEDAL = { 1: "#F5C451", 2: "#E2E8F0", 3: "#E0A36A" } as const;
+
+/**
+ * The pending stamp: "TBA" (or another word) inked on at an angle. One component everywhere a
+ * value isn't on record yet. Amber for the demo-photo mark.
+ */
+export function Stamp({ children = "TBA", tone = "accent", className }: { children?: ReactNode; tone?: "accent" | "amber"; className?: string }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} data-section={id} className={cn("scroll-mt-40 pt-16 md:pt-20", className)}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id={`${id}-heading`} className="text-[34px] !font-extrabold leading-none text-ink md:text-[44px]">
-          {title}
+    <span
+      className={cn(
+        MONO,
+        "inline-block -rotate-3 select-none whitespace-nowrap rounded-[3px] border border-dashed px-2 py-0.5 text-[11px] font-bold uppercase leading-[1.4] tracking-[0.22em]",
+        tone === "amber" ? "border-[#F5C451]/70 text-[#F5C451]/90" : "border-accent/70 text-accent/70",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** "D · PRIZE PURSE ——— P. 04", then a two-line Anton title: solid, then accent outline. */
+export function SectionHead({ id, letter, kicker, title, page, aside }: { id: string; letter: string; kicker: string; title: [string, string]; page: number; aside?: ReactNode }) {
+  return (
+    <div>
+      <p className={cn(MONO, "flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-accent")}>
+        <span className="shrink-0">
+          {letter} · {kicker}
+        </span>
+        <span aria-hidden className="h-px flex-1 bg-accent/30" />
+        <span className="shrink-0">P. {String(page).padStart(2, "0")}</span>
+      </p>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <h2 id={`${id}-heading`} className={cn(ANTON, "text-[36px] !leading-[0.95] text-ink md:text-[44px]")}>
+          <span className="block">{title[0]}</span>
+          <span className="block text-transparent [-webkit-text-stroke:1px_rgb(var(--c-accent))]">{title[1]}</span>
         </h2>
         {aside}
       </div>
-      <div className="mt-6">{children}</div>
+    </div>
+  );
+}
+
+/** A lettered page section: 120px apart on desktop, 80px on phones; 32px from head to content. */
+export function Section({ id, letter, kicker, title, page, children, className, aside }: { id: string; letter: string; kicker: string; title: [string, string]; page: number; children: ReactNode; className?: string; aside?: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-heading`} data-section={id} className={cn("scroll-mt-40 pt-20 md:pt-[120px]", className)}>
+      <SectionHead id={id} letter={letter} kicker={kicker} title={title} page={page} aside={aside} />
+      <div className="mt-8">{children}</div>
     </section>
   );
 }
@@ -108,7 +154,7 @@ export function Lightbox({ photos, index, captions, name, onIndex, onClose }: { 
     if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
   };
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`${name}: photos`} onKeyDown={onKey} className="contact-page fixed inset-0 z-[170] flex flex-col bg-[#050f0e]/95 text-ink [font-family:var(--font-home),system-ui,sans-serif]">
+    <div role="dialog" aria-modal="true" aria-label={`${name}: photos`} onKeyDown={onKey} className={`${monoFont.variable} contact-page fixed inset-0 z-[170] flex flex-col bg-[#050f0e]/95 text-ink [font-family:var(--font-home),system-ui,sans-serif]`}>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <p className={cn(MONO, "text-[13px] tabular-nums text-ink/75")}>
           {index + 1} / {photos.length}

@@ -39,6 +39,27 @@ export interface Event {
   secondRunnerUp: string | null;
   manOfTournament: string | null;
   prizePool: string | null;
+  /** Programme details (columns from docs/proposals/events-schema.sql). */
+  details?: EventDetails;
+}
+
+export interface EventFaq {
+  q: string;
+  a: string;
+}
+
+export interface EventDetails {
+  teamSize: string | null;
+  registrationFee: string | null;
+  slots: number | null;
+  slotsTaken: number | null;
+  rulesUrl: string | null;
+  highlightsUrl: string | null;
+  spectators: number | null;
+  finalScore: string | null;
+  /** Result category -> photo URL of the champions. */
+  championPhotos: Record<string, string>;
+  faqs: EventFaq[];
 }
 
 export interface Team {

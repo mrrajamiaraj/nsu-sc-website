@@ -21,7 +21,7 @@ const LIGHT: Record<HubEvent["status"], string> = { finished: "Completed", live:
 export function StatusLight({ e, className }: { e: HubEvent; className?: string }) {
   const archive = e.archiveOnly;
   return (
-    <span className={cn(MONO, "inline-flex items-center gap-2 rounded-full border border-hi/15 bg-deep/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]", archive ? "text-ink/65" : e.status === "finished" ? "text-ink" : "text-accent", className)}>
+    <span className={cn(MONO, "inline-flex items-center gap-2 rounded-[4px] border border-hi/15 bg-deep px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]", archive ? "text-ink/65" : e.status === "finished" ? "text-ink" : "text-accent", className)}>
       <span aria-hidden className="relative flex h-2 w-2">
         {e.status === "live" && <span className="absolute inline-flex h-full w-full rounded-full bg-[#3fcfca] opacity-70 motion-safe:animate-ping" />}
         <span className={cn("relative inline-flex h-2 w-2 rounded-full", e.status === "finished" ? "bg-ink/80" : "bg-[#3fcfca] shadow-[0_0_8px_#3fcfca]")} />
@@ -32,7 +32,7 @@ export function StatusLight({ e, className }: { e: HubEvent; className?: string 
 }
 
 // An .ics file for the season's dates (all-day), for upcoming seasons.
-function calendarFile(e: HubEvent): string | null {
+export function calendarFile(e: HubEvent): string | null {
   if (!e.start || e.yearOnly) return null;
   const d = (iso: string, plus = 0) => {
     const t = new Date(`${iso}T00:00:00Z`);
@@ -101,21 +101,23 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
     rx.set(-((ev.clientY - r.top) / r.height - 0.5) * 14);
   };
   const range = dateRange(e);
+  // The printed facts row: season, year, dates, sport, venue (whatever is on record).
   const facts = [
-    range && { k: "Dates", v: range },
+    e.season && { k: "Season", v: String(e.season) },
+    e.year && { k: "Year", v: String(e.year) },
+    range && !e.yearOnly && { k: "Dates", v: range },
+    sportLabel(e.sport) && { k: "Sport", v: sportLabel(e.sport)! },
     e.venue && { k: "Venue", v: e.venue },
-    categories > 1 && { k: "Categories", v: String(categories) },
-    organiser && { k: "Organised by", v: organiser },
   ].filter(Boolean) as { k: string; v: string }[];
+  const line = [typeLabel(e.type), categories > 1 ? `${categories} categories` : null, organiser ? `Organised by ${organiser}` : null].filter(Boolean).join(" · ");
   const ics = e.status === "upcoming" || e.status === "registration-open" ? calendarFile(e) : null;
 
   return (
-    <header data-theme="dark" className="relative isolate overflow-hidden">
+    <header id="cover" data-theme="dark" className="relative isolate scroll-mt-40 overflow-hidden border-b border-hi/10">
       {e.poster && <Image src={e.poster} alt="" fill priority sizes="100vw" placeholder="blur" blurDataURL={BLUR} className="-z-20 scale-110 object-cover blur-2xl" />}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b1a18_0%,rgba(11,26,24,0.92)_45%,rgba(11,26,24,0.7)_100%)]" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-page to-transparent" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[#0b1a18]/[0.88]" />
 
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,330px)] md:items-center lg:px-8 lg:pb-14 lg:pt-12">
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,330px)] md:items-center lg:px-8 lg:pb-14 lg:pt-12">
         {/* Phones: the poster first. */}
         {e.poster && (
           <div className="md:order-2" style={{ perspective: 1000 }}>
@@ -151,7 +153,7 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
 
           <p className={cn(MONO, "mt-6 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-ink/75")}>
             <SportIcon aria-hidden sport={sportIcon(e.sport)} strokeWidth={1.75} className="h-4 w-4" />
-            {[sportLabel(e.sport), typeLabel(e.type)].filter(Boolean).join(" · ")}
+            {line}
           </p>
           <p aria-hidden className={cn(ANTON, "events-stencil mt-3 text-[72px] leading-[0.86] text-ink md:text-[110px] lg:text-[140px]")}>
             {e.code}
@@ -160,11 +162,11 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
           <StatusLight e={e} className="mt-5" />
 
           {facts.length > 0 && (
-            <dl className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-hi/10 bg-hi/10 sm:flex sm:flex-wrap sm:gap-0 sm:rounded-none sm:border-0 sm:bg-transparent">
+            <dl className="mt-7 grid grid-cols-2 border-y border-hi/15 sm:flex sm:flex-wrap">
               {facts.map((f, i) => (
-                <div key={f.k} className={cn("bg-deep/80 px-4 py-3 sm:bg-transparent sm:py-1", i === 0 ? "sm:pl-0" : "sm:border-l sm:border-hi/15")}>
-                  <dt className={cn(MONO, "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/55")}>{f.k}</dt>
-                  <dd className="mt-1 text-[15px] font-medium text-ink">{f.v}</dd>
+                <div key={f.k} className={cn("min-w-0 py-3 pr-4 sm:py-3", i % 2 === 1 && "border-l border-hi/15 pl-4 sm:pl-4", i > 0 && "sm:border-l sm:border-hi/15 sm:pl-5 sm:pr-5", i === 0 && "sm:pr-5", i >= 2 && "border-t border-hi/15 sm:border-t-0", f.k === "Venue" && facts.length % 2 === 1 && "col-span-2 border-l-0 pl-0 sm:col-span-1")}>
+                  <dt className={cn(MONO, "text-[10px] font-bold uppercase tracking-[0.18em] text-ink/60")}>{f.k}</dt>
+                  <dd className="mt-1 text-[15px] font-semibold text-ink">{f.v}</dd>
                 </div>
               ))}
             </dl>

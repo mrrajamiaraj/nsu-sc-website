@@ -32,7 +32,7 @@ export function Ghost({ label, className }: { label: string; className?: string 
   const { on, editHref } = useAdmin();
   if (!on) return null;
   return (
-    <Link href={editHref} className={cn("mt-10 flex min-h-[88px] items-center justify-center gap-2 rounded-xl border-2 border-dashed border-accent/35 text-[15px] font-semibold text-accent/80 transition hover:border-accent hover:bg-accent/[0.05] hover:text-accent", className)}>
+    <Link href={editHref} className={cn("mt-10 flex min-h-[88px] items-center justify-center gap-2 rounded-[6px] border-2 border-dashed border-accent/35 text-[15px] font-semibold text-accent/80 transition hover:border-accent hover:bg-accent/[0.05] hover:text-accent", className)}>
       <Plus aria-hidden className="h-4 w-4" />
       {label}
     </Link>

@@ -1,7 +1,7 @@
 import { slugify } from "@/lib/squads";
 import { eventResults, resultLines, todayInDhaka } from "@/lib/events";
 import { assignSeries, type SeriesRef } from "@/lib/events-series";
-import type { Event } from "@/lib/types";
+import type { Event, EventDetails } from "@/lib/types";
 
 // "Matchday Central": every event the club has run, classified and with a status worked out
 // from its dates (never the stored flag alone). Sport, type and the short code aren't stored
@@ -133,6 +133,10 @@ export interface HubEvent {
   prize: { first: string | null; second: string | null; third: string | null; pool: string | null };
   registration: { opens: string | null; closes: string | null; url: string | null };
   description: string;
+  /** Programme details (fee, slots, links, FAQs); empty for archive-only seasons. */
+  details: EventDetails;
+  /** The event_series row this season belongs to, when set in the admin. */
+  seriesId: string | null;
   /** Data problems worth fixing in the admin (shown nowhere on the site). */
   dataNotes: string[];
   // The tournament hub (lib/events-series.ts)
@@ -142,6 +146,19 @@ export interface HubEvent {
   seasonSlug: string; // "2026", "season-2"
   href: string; // "/events/ncc/2026"
 }
+
+export const NO_DETAILS: EventDetails = {
+  teamSize: null,
+  registrationFee: null,
+  slots: null,
+  slotsTaken: null,
+  rulesUrl: null,
+  highlightsUrl: null,
+  spectators: null,
+  finalScore: null,
+  championPhotos: {},
+  faqs: [],
+};
 
 // Past seasons with no record in the database yet. They still get a page (the short
 // "archive record"), a place in the archive and a ticket in the stadium calendar.
@@ -249,6 +266,8 @@ export function hubEvents(events: Event[], today: string = todayInDhaka()): HubE
       prize: { first: event.prizeFirst, second: event.prizeSecond, third: event.prizeThird, pool: event.prizePool },
       registration: { opens: event.registrationOpens, closes: event.registrationDeadline, url: event.registrationUrl },
       description: event.description,
+      details: event.details ?? NO_DETAILS,
+      seriesId: event.seriesId,
       dataNotes: notes,
       season: event.seasonNumber,
       archiveOnly: false,
@@ -287,6 +306,8 @@ export function hubEvents(events: Event[], today: string = todayInDhaka()): HubE
       prize: { first: null, second: null, third: null, pool: null },
       registration: { opens: null, closes: null, url: null },
       description: "",
+      details: NO_DETAILS,
+      seriesId: null,
       dataNotes: [],
       season: a.season,
       archiveOnly: true,

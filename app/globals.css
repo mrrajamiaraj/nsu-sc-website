@@ -405,6 +405,52 @@ html[data-launch-in]::after {
   height: 1px;
   background: rgba(4, 22, 21, 0.8);
 }
+/* Season page (components/events/season): Anton digits on flat tiles, and "– –" tiles that
+   haven't flipped yet. */
+.flap-anton .flap-tile {
+  width: 0.74em;
+  height: 1.22em;
+  border-radius: 4px;
+  background: rgb(var(--c-surface-2));
+  color: rgb(var(--c-ink));
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  box-shadow: none;
+  border: 1px solid rgb(var(--c-hi) / 0.1);
+}
+.flap-anton .flap-tile::after {
+  background: rgb(var(--c-page) / 0.85);
+}
+.flap-pending .flap-tile {
+  color: rgb(var(--c-ink) / 0.35);
+  border-style: dashed;
+  border-color: rgb(var(--c-accent) / 0.45);
+  background: transparent;
+}
+/* Programme notes drop cap: drawn in as an outline, then filled. */
+.season-dropcap {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  color: rgb(var(--c-accent));
+  -webkit-text-stroke: 1.5px rgb(var(--c-accent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .season-dropcap {
+    transition:
+      clip-path 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 450ms ease 650ms;
+  }
+  .season-dropcap[data-drawn="false"] {
+    color: transparent;
+    clip-path: inset(100% 0 0 0);
+  }
+}
+html[data-lite="1"] .season-dropcap {
+  transition: none;
+  color: rgb(var(--c-accent));
+  clip-path: none;
+}
 .flap-accent .flap-tile {
   color: #3fcfca;
 }

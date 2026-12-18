@@ -35,8 +35,8 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
 
 export default async function SeriesPage(props0: { params: Promise<{ slug: string }> }) {
   const params = await props0.params;
-  const { events, seriesHit, old } = await resolve(params.slug);
+  const { events, seriesHit, old, seriesNotes } = await resolve(params.slug);
   if (old) permanentRedirect(old.href);
   if (!seriesHit) notFound();
-  return <SeasonView props={seasonProps(events, seriesHit, defaultSeason(seriesHit))} />;
+  return <SeasonView props={seasonProps(events, seriesHit, defaultSeason(seriesHit), seriesNotes[seriesHit.slug])} />;
 }
