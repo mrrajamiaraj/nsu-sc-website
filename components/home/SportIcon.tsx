@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { ChessKnight, Trophy, Volleyball, type LucideProps } from "lucide-react";
 
 // Outline sport marks for squad cards that have no photo yet. Lucide has no football,
-// cricket, badminton, table tennis, basketball or handball icons, so those are drawn here in the
+// cricket, badminton, table tennis, basketball, handball or carrom icons, so those are drawn here in the
 // same style (24px grid, round caps, stroke only) and take the same props.
 type IconProps = Omit<LucideProps, "ref">;
 
@@ -74,6 +74,20 @@ const Handball = (props: IconProps) => (
   </Outline>
 );
 
+// A carrom board from above: four corner pockets, the centre circle with a coin, the striker.
+const Carrom = (props: IconProps) => (
+  <Outline {...props}>
+    <rect x="3" y="3" width="18" height="18" rx="2.5" />
+    <circle cx="5.5" cy="5.5" r="1.6" />
+    <circle cx="18.5" cy="5.5" r="1.6" />
+    <circle cx="5.5" cy="18.5" r="1.6" />
+    <circle cx="18.5" cy="18.5" r="1.6" />
+    <circle cx="12" cy="12" r="3.2" />
+    <circle cx="12" cy="12" r="1.1" />
+    <circle cx="12" cy="17.2" r="1.6" />
+  </Outline>
+);
+
 const ICONS: [RegExp, (props: IconProps) => JSX.Element][] = [
   [/table\s*tennis|ping\s*pong/i, TableTennis],
   [/football|soccer|futsal/i, Football],
@@ -83,6 +97,7 @@ const ICONS: [RegExp, (props: IconProps) => JSX.Element][] = [
   [/handball/i, Handball],
   [/volleyball/i, (props) => <Volleyball {...props} />],
   [/chess/i, (props) => <ChessKnight {...props} />],
+  [/carrom/i, Carrom],
 ];
 
 export function SportIcon({ sport, ...props }: IconProps & { sport: string }) {

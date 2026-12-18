@@ -2,16 +2,20 @@ import { countAthletes } from "@/lib/roster";
 import { entryPath, sportKey, trophyEntries } from "@/lib/trophy";
 import type { Achievement, Player, Team, TeamOfficial } from "@/lib/types";
 
-// "Squad select": the Teams page organised by sport, each with a Men / Women squad.
-// Teams are stored one per side ("Football Male", "Football Female"); everything here
-// is built on the server from the teams, players, team staff and achievements on record.
+// "Squad select": the Teams page organised by sport, each with a Men / Women squad, or one
+// open (mixed) squad. Teams are stored one per side ("Football Male", "Football Female");
+// a team named without a side ("Chess") is the sport's open squad. Everything here is built
+// on the server from the teams, players, team staff and achievements on record.
 
-export type Gender = "men" | "women";
-export const GENDERS: Gender[] = ["men", "women"];
-export const GENDER_LABEL: Record<Gender, string> = { men: "Men", women: "Women" };
+export type Gender = "men" | "women" | "open";
+export const GENDERS: Gender[] = ["men", "women", "open"];
+export const GENDER_LABEL: Record<Gender, string> = { men: "Men", women: "Women", open: "Open" };
 
-// The order of the team sheet. Sports not listed here follow, alphabetically.
-const SPORT_ORDER = ["football", "cricket", "volleyball", "table-tennis", "badminton"];
+/** The sides a sport's switch offers: its open squad (and any side squads), else Men / Women. */
+export const sidesOf = (group: Pick<SportGroup, "squads">): Gender[] => (group.squads.open ? GENDERS.filter((g) => group.squads[g]) : ["men", "women"]);
+
+// The order of the team sheet (and the orbit on /teams). Sports not listed here follow, alphabetically.
+const SPORT_ORDER = ["football", "cricket", "volleyball", "basketball", "handball", "badminton", "table-tennis", "chess", "carrom"];
 
 // Players a squad needs before it stops showing "Looking for players". Only sports listed
 // here can show the thin-squad state. Table tennis: a team event is 3 singles players plus reserves.
@@ -63,18 +67,19 @@ export const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-export function teamSport(team: Pick<Team, "name">): { sport: string; gender: Gender | null } {
+/** "Football Male" -> Football, men; "Chess" (no side) -> Chess, open. */
+export function teamSport(team: Pick<Team, "name">): { sport: string; gender: Gender } {
   const side = team.name.match(SIDE)?.[1]?.toLowerCase();
   return {
     sport: team.name.replace(SIDE, "").trim(),
-    gender: side === "male" ? "men" : side === "female" ? "women" : null,
+    gender: side === "male" ? "men" : side === "female" ? "women" : "open",
   };
 }
 
-/** Public URL slug for a team: "Football Male" -> "football-men". */
+/** Public URL slug for a team: "Football Male" -> "football-men"; an open squad is just the sport: "chess". */
 export function teamSlug(team: Pick<Team, "name">): string {
   const { sport, gender } = teamSport(team);
-  return gender ? `${slugify(sport)}-${gender}` : slugify(sport);
+  return gender === "open" ? slugify(sport) : `${slugify(sport)}-${gender}`;
 }
 
 
@@ -110,7 +115,8 @@ export interface SquadHonour {
 }
 
 // This squad's titles and podiums, newest first: linked to the team, or filed under its
-// sport. Records filed under a sport without a side ("Cricket") are historic men's squads.
+// sport. Records filed under a sport without a side ("Cricket") are historic men's squads,
+// unless the sport has an open squad, which takes every record of its sport.
 // The sport a result was won in: the competition's name says it when it differs from the squad's
 // own ("BSL Inter-University Futsal Tournament" for the football squad); else the record's sport.
 const NAMED_SPORTS = ["Futsal", "Table Tennis", "Football", "Cricket", "Volleyball", "Basketball", "Handball", "Badminton", "Chess", "Carrom"];
@@ -127,8 +133,9 @@ export function squadHonours(team: Team, achievements: Achievement[]): SquadHono
       if (entry.type !== "title" && entry.type !== "podium") return false;
       if (byId.get(entry.id)?.teamId === team.id) return true;
       if (sportKey(entry.sport) !== sport.toLowerCase()) return false;
+      if (gender === "open") return true;
       const side = /\(female\)/i.test(entry.sport) ? "women" : "men";
-      return side === (gender ?? "men");
+      return side === gender;
     })
     .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))
     .map((entry) => ({ id: entry.id, type: entry.type as "title" | "podium", sport: honourSport(entry.title, entry.sport), title: entry.title, year: entry.year, href: entryPath(entry) }));
@@ -149,7 +156,7 @@ export function buildSquads(
     const athletes = players.filter((p) => !STAFF.test(p.position));
     const count = countAthletes(players);
     const target = ROSTER_TARGET[sportSlug];
-    const side = gender ?? "men";
+    const side = gender;
 
     const squad: Squad = {
       slug: teamSlug(team),
@@ -184,13 +191,17 @@ export function buildSquads(
     .map((group, i) => ({ ...group, number: String(i + 1).padStart(2, "0") }));
 }
 
-/** The selection a URL asks for (?sport=football&g=men), falling back to the first squad. */
+/** The selection a URL asks for (?sport=football&g=men), falling back to the sport's first
+ * squad (so an old ?sport=chess&g=men opens the open chess squad), then the first sport. */
 export function resolveSelection(groups: SportGroup[], sport?: string, g?: string): { sport: string; gender: Gender } {
   const group = groups.find((x) => x.slug === sport) ?? groups[0];
   if (!group) return { sport: "", gender: "men" };
-  const wanted = g === "women" || g === "men" ? g : "men";
-  const gender = group.squads[wanted] ? wanted : (GENDERS.find((x) => group.squads[x]) ?? "men");
-  return { sport: group.slug, gender };
+  return { sport: group.slug, gender: firstSide(group, GENDERS.find((x) => x === g)) };
+}
+
+/** The side to show for a sport: the one asked for when it has a squad, else its first squad. */
+export function firstSide(group: Pick<SportGroup, "squads">, wanted?: Gender): Gender {
+  return wanted && group.squads[wanted] ? wanted : (GENDERS.find((x) => group.squads[x]) ?? "men");
 }
 
 export function titleCount(achievements: Achievement[]): number {

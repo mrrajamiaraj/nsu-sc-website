@@ -18,7 +18,7 @@ export async function getDeckPlayers(): Promise<DeckPlayer[]> {
   const out: DeckPlayer[] = [];
   for (const team of teams) {
     const { sport, gender } = teamSport(team);
-    const side: Gender = gender ?? "men";
+    const side: Gender = gender;
     const sheet = buildTeamSheet(slugify(sport), byTeam.get(team.id) ?? [], staff.get(team.id) ?? [], frames);
     const squad = { slug: teamSlug(team), sport, sportSlug: slugify(sport), gender: side, label: `${sport} · ${GENDER_LABEL[side]}` };
     for (const p of sheet.players) {

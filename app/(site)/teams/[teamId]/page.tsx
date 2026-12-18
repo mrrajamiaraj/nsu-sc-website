@@ -43,8 +43,8 @@ async function findTeam(param: string) {
 
 function names(team: Team) {
   const { sport, gender } = teamSport(team);
-  const side = gender ? GENDER_LABEL[gender] : "Squad";
-  return { sport, gender, side, title: `NSU ${sport}${gender ? ` · ${side}'s squad` : ""}` };
+  const side = GENDER_LABEL[gender];
+  return { sport, gender, side, title: `NSU ${sport} · ${gender === "open" ? "Open squad" : `${side}'s squad`}` };
 }
 
 // The club's season is the active panel's: "Panel 2025-26" -> "2025–26".
@@ -54,10 +54,10 @@ export async function generateMetadata(props: { params: Promise<{ teamId: string
   const params = await props.params;
   const team = await findTeam(params.teamId);
   if (!team) return { title: "Team" };
-  const { title, sport, side } = names(team);
+  const { title, sport, side, gender } = names(team);
   return detailPageMetadata({
     title,
-    description: `The NSU ${sport.toLowerCase()} ${side.toLowerCase()}'s squad: officials, players by role, captain and honours.`,
+    description: `The NSU ${sport.toLowerCase()} ${gender === "open" ? "open" : `${side.toLowerCase()}'s`} squad: officials, players by role, captain and honours.`,
     path: `/teams/${teamSlug(team)}`,
     image: team.bannerImage,
   });
@@ -115,8 +115,9 @@ export default async function TeamDetailPage(props: { params: Promise<{ teamId: 
     sportSlug: slugify(sport),
     sport,
     side,
-    teamLine: [sport, gender ? side : null, season].filter(Boolean).join(" "),
-    backHref: `/teams?sport=${slugify(sport)}${gender ? `&g=${gender}` : ""}`,
+    // An open squad's line is just the sport and season ("Chess 2025–26"); the label above says "Open".
+    teamLine: [sport, gender === "open" ? null : side, season].filter(Boolean).join(" "),
+    backHref: `/teams?sport=${slugify(sport)}&g=${gender}`,
     players: sheet.players,
     captain: sheet.captain,
     teamPhoto: team.bannerImage,

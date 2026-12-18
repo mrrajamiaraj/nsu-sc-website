@@ -9,21 +9,23 @@ import { ANTON } from "@/components/achievements/report/shared";
 import { FlapText } from "@/components/home/matchday/SplitFlap";
 import { SportIcon } from "@/components/home/SportIcon";
 import { selectSquad } from "@/components/teams/squad-select/shared";
-import { GENDERS, GENDER_LABEL, type SportGroup } from "@/lib/squads";
+import { firstSide, GENDERS, GENDER_LABEL, type SportGroup } from "@/lib/squads";
 import { cn } from "@/lib/utils";
 
-// ---- The seven sports on the orbit, clockwise from the top. Each matches a squad group by
-// slug; a sport without squads yet invites interest instead.
+// ---- The nine sports on the orbit, clockwise from the top: outdoor sports first, then indoor.
+// Each matches a squad group by slug; a sport without squads yet invites interest instead.
 const ORBIT_SPORTS = [
   { slug: "football", name: "Football" },
   { slug: "cricket", name: "Cricket" },
   { slug: "volleyball", name: "Volleyball" },
   { slug: "basketball", name: "Basketball" },
-  { slug: "table-tennis", name: "Table Tennis" },
   { slug: "handball", name: "Handball" },
   { slug: "badminton", name: "Badminton" },
+  { slug: "table-tennis", name: "Table Tennis" },
+  { slug: "chess", name: "Chess" },
+  { slug: "carrom", name: "Carrom" },
 ];
-const STEP = 360 / ORBIT_SPORTS.length; // about 51.4 degrees
+const STEP = 360 / ORBIT_SPORTS.length; // 40 degrees
 
 // A point on the lane (radius --r), as offsets from the orbit's centre.
 const unit = (deg: number) => ({ x: Math.sin((deg * Math.PI) / 180), y: -Math.cos((deg * Math.PI) / 180) });
@@ -122,7 +124,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
     }
     setSpin(slug);
     window.setTimeout(() => setSpin(null), 520);
-    const gender = GENDERS.find((x) => g.squads[x]) ?? "men";
+    const gender = firstSide(g);
     selectSquad({ sport: g.slug, gender, scroll: true, from: "orbit" });
     document.getElementById("squad-select")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   };
@@ -131,7 +133,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
   return (
     <div ref={root} className="orbit mx-auto" data-paused={paused} onPointerDown={(e) => (lastPointer.current = e.pointerType)}>
       {/* The lane: two hairlines with dashed markings between, on the badge circle. */}
-      <svg aria-hidden viewBox="0 0 400 400" className="absolute left-[38px] top-[38px] h-[calc(100%-76px)] w-[calc(100%-76px)] overflow-visible">
+      <svg aria-hidden viewBox="0 0 400 400" className="absolute left-[calc(var(--b)/2)] top-[calc(var(--b)/2)] h-[calc(100%-var(--b))] w-[calc(100%-var(--b))] overflow-visible">
         <circle cx="200" cy="200" r="204" fill="none" stroke="#f5f1e8" strokeOpacity="0.1" pathLength={1} className="orbit-draw" />
         <circle cx="200" cy="200" r="196" fill="none" stroke="#f5f1e8" strokeOpacity="0.1" pathLength={1} className="orbit-draw" />
         <circle cx="200" cy="200" r="200" fill="none" stroke="#f5f1e8" strokeOpacity="0.07" strokeDasharray="3 9" />
@@ -150,7 +152,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
           return (
             <div
               key={s.slug}
-              className={cn("orbit-launch absolute h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2", on ? "z-[5]" : "z-[2]")}
+              className={cn("orbit-launch orbit-badge absolute -translate-x-1/2 -translate-y-1/2", on ? "z-[5]" : "z-[2]")}
               style={{ ...at(i * STEP), "--from-x": `calc(var(--r) * ${(-p.x).toFixed(4)})`, "--from-y": `calc(var(--r) * ${(-p.y).toFixed(4)})`, animationDelay: `${600 + i * 90}ms` } as CSSProperties}
             >
               {/* Upright wrapper: the badge, its label and its tooltip turn back together. */}
@@ -175,9 +177,9 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
                   )}
                 >
                   <span aria-hidden className={`orbit-icon-${s.slug} block`}>
-                    <SportIcon sport={s.name} strokeWidth={1.6} className="h-[18px] w-[18px]" />
+                    <SportIcon sport={s.name} strokeWidth={1.6} className="orbit-badge-icon" />
                   </span>
-                  <span aria-hidden className="block max-w-[70px] text-center text-[11px] font-medium uppercase leading-none tracking-[-0.03em] text-ink/85 [font-family:var(--font-home),system-ui,sans-serif]">
+                  <span aria-hidden className="orbit-badge-label block text-center font-medium uppercase leading-none tracking-[-0.03em] text-ink/85 [font-family:var(--font-home),system-ui,sans-serif]">
                     {s.name}
                   </span>
                 </button>

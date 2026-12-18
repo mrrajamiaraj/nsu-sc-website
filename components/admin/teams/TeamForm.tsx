@@ -9,12 +9,10 @@ import { Textarea } from "@/components/admin/Textarea";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { Card } from "@/components/admin/ui/Backstage";
 import { EditorGrid, SaveBar } from "@/components/admin/ui/Editor";
-import { teamSlug, teamSport } from "@/lib/squads";
+import { GENDER_LABEL, teamSlug, teamSport } from "@/lib/squads";
 import type { Team } from "@/lib/types";
 
 type FormAction = (prevState: { error?: string } | undefined, formData: FormData) => Promise<{ error?: string }>;
-
-const SIDE = { men: "Men", women: "Women" } as const;
 
 // What the public site reads from a team: the name, split into sport and side, its address,
 // and the banner. Nothing else on this form is shown publicly.
@@ -33,17 +31,17 @@ export function SquadPlate({ name, banner, players }: { name: string; banner: st
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent" />
         <p className="absolute bottom-3 left-4 right-4 font-display text-[28px] font-extrabold uppercase leading-[0.9] text-white">
           {sport}
-          {gender && <span className="block text-[#3fcfca]">{SIDE[gender]}</span>}
+          <span className="block text-[#3fcfca]">{GENDER_LABEL[gender]}</span>
         </p>
       </div>
       <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink/55">
         /teams/{slug}
         {players !== undefined && ` · ${players} player${players === 1 ? "" : "s"}`}
       </p>
-      {!gender && name.trim() && (
+      {gender === "open" && name.trim() && (
         <p className="mt-3 flex gap-2 text-[12.5px] leading-snug text-[#FBBF24] [[data-theme=light]_&]:text-[#B45309]">
           <AlertTriangle aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          No side in the name, so this squad has no Men or Women tab. End the name with Male or Female if it has one.
+          No side in the name, so this is an open (mixed) squad with no Men or Women tab. End the name with Male or Female if it has one.
         </p>
       )}
     </div>

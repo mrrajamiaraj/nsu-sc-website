@@ -12,7 +12,7 @@ import { CourtLines } from "@/components/teams/squad-select/CourtLines";
 import { useRoster } from "@/components/teams/announcement/RosterContext";
 import { usePlayers } from "@/components/teams/deck/TeamsPlayers";
 import { BLUR, EASE, trialsHref } from "@/components/teams/squad-select/shared";
-import { GENDERS, GENDER_LABEL, type Gender, type SportGroup, type Squad, type SquadFace } from "@/lib/squads";
+import { GENDER_LABEL, sidesOf, type Gender, type SportGroup, type Squad, type SquadFace } from "@/lib/squads";
 import { cn } from "@/lib/utils";
 
 export type ClubSignup = { open: boolean; formUrl: string | null };
@@ -32,11 +32,12 @@ const initials = (name: string) =>
     .join("")
     .toUpperCase();
 
-// ---- Men / Women: a radiogroup with a sliding teal pill under the active option.
+// ---- Men / Women (or one "Open" tab for a mixed squad): a radiogroup with a sliding teal pill under the active option.
 
 function GenderSwitch({ group, gender, onChange, idBase }: { group: SportGroup; gender: Gender; onChange: (g: Gender) => void; idBase: string }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const available = GENDERS.filter((g) => group.squads[g]);
+  const sides = sidesOf(group);
+  const available = sides.filter((g) => group.squads[g]);
   const onKey = (e: KeyboardEvent) => {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
@@ -47,7 +48,7 @@ function GenderSwitch({ group, gender, onChange, idBase }: { group: SportGroup; 
   };
   return (
     <div role="radiogroup" aria-label={`${group.name} squad`} onKeyDown={onKey} className="relative inline-flex rounded-full border border-hi/15 bg-well p-1">
-      {GENDERS.map((g) => {
+      {sides.map((g) => {
         const squad = group.squads[g];
         const active = g === gender;
         return (
@@ -470,6 +471,7 @@ export function Stage({
     if (!start) return;
     const dx = e.clientX - start.x;
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(e.clientY - start.y)) return;
+    if (squad.gender === "open") return;
     const next: Gender = dx < 0 ? "women" : "men";
     if (next !== squad.gender && group.squads[next]) onGender(next);
   };

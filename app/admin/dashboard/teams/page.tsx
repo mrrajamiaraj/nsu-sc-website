@@ -7,7 +7,7 @@ import { ConfirmDeleteButton } from "@/components/admin/ConfirmDeleteButton";
 import { AdminButton, EmptyState, MetaLine, PageHeader, StatStrip, StatusChip, editFrame, shortId } from "@/components/admin/ui/Backstage";
 import { IfCan } from "@/components/admin/access/IfCan";
 import { parsePosition } from "@/lib/team-sheet";
-import { teamSlug, teamSport } from "@/lib/squads";
+import { GENDER_LABEL, teamSlug, teamSport } from "@/lib/squads";
 import { cn } from "@/lib/utils";
 import { deleteTeam } from "./actions";
 
@@ -102,7 +102,7 @@ export default async function AdminTeamsPage() {
                         <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 to-transparent" />
                         <span className="absolute bottom-3 left-4 font-display text-[24px] font-extrabold uppercase leading-[0.9] text-white">
                           {sport}
-                          {gender && <span className="block text-[#3fcfca]">{gender === "men" ? "Men" : "Women"}</span>}
+                          <span className="block text-[#3fcfca]">{GENDER_LABEL[gender]}</span>
                         </span>
                       </Link>
                       <div className="p-4">

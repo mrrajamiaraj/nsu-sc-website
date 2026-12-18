@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { Stage, type ClubSignup } from "@/components/teams/squad-select/Stage";
 import { EASE, SELECT_EVENT, selectSquad, type SelectDetail } from "@/components/teams/squad-select/shared";
 import { SportIcon } from "@/components/home/SportIcon";
-import type { Gender, SportGroup } from "@/lib/squads";
+import { firstSide, GENDERS, type Gender, type SportGroup } from "@/lib/squads";
 import { cn } from "@/lib/utils";
 
 // "Squad select": the team sheet of sports on the left, the chosen squad on the stage.
@@ -37,9 +37,9 @@ export function SquadSelect({
       const group = groups.find((g) => g.slug === nextSport);
       if (!group) return;
       const wanted = nextGender ?? gender;
-      const g: Gender = group.squads[wanted] ? wanted : group.squads.men ? "men" : "women";
+      const g: Gender = firstSide(group, wanted);
       if (nextSport === sport && g === gender) return;
-      setDir(nextSport !== sport ? Math.sign(index(nextSport) - index(sport)) || 1 : g === "women" ? 1 : -1);
+      setDir(nextSport !== sport ? Math.sign(index(nextSport) - index(sport)) || 1 : GENDERS.indexOf(g) > GENDERS.indexOf(gender) ? 1 : -1);
       setSport(nextSport);
       setGender(g);
       setChanges((c) => c + 1);
@@ -192,7 +192,7 @@ export function SquadSelect({
                     <div className="pb-6 pt-1">
                       <Stage
                         group={group}
-                        gender={group.slug === sport ? gender : "men"}
+                        gender={group.slug === sport ? gender : firstSide(group)}
                         onGender={(g) => choose(group.slug, g)}
                         dir={dir}
                         animateIn={changes > 0}

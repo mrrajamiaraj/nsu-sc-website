@@ -1543,21 +1543,44 @@ html[data-launch-in]::after {
 }
 
 /* ==== Teams: the club orbit (hero) ==== */
-/* The orbit is CSS only: one ring of 76px sport badges turns clockwise (40s) and each badge
-   turns back the other way so it stays upright. Everything is in the server HTML at its
-   resting place; pausing is `data-paused` on .orbit. --r is the lane radius; the box is
+/* The orbit is CSS only: one ring of nine sport badges (--b across) turns clockwise (40s) and
+   each badge turns back the other way so it stays upright. Everything is in the server HTML at
+   its resting place; pausing is `data-paused` on .orbit. --r is the lane radius; the box is
    (radius + half a badge) x 2, overflow visible, so no badge is ever clipped. */
 .orbit {
-  /* Above the title, centred, below 1024px; beside it from 1024px. */
-  --r: calc(min(88vw, 360px) / 2 - 38px);
+  /* Above the title, centred, below 1024px (smaller badges, so nine fit); beside it from 1024px. */
+  --b: 66px;
+  --r: calc(min(88vw, 360px) / 2 - var(--b) / 2);
   position: relative;
   overflow: visible;
-  width: calc(var(--r) * 2 + 76px);
-  height: calc(var(--r) * 2 + 76px);
+  width: calc(var(--r) * 2 + var(--b));
+  height: calc(var(--r) * 2 + var(--b));
 }
 @media (min-width: 1024px) {
   .orbit {
+    --b: 76px;
     --r: 205px;
+  }
+}
+.orbit-badge {
+  width: var(--b);
+  height: var(--b);
+}
+.orbit-badge-icon {
+  width: 16px;
+  height: 16px;
+}
+.orbit-badge-label {
+  max-width: calc(var(--b) - 4px);
+  font-size: 10px;
+}
+@media (min-width: 1024px) {
+  .orbit-badge-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .orbit-badge-label {
+    font-size: 11px;
   }
 }
 .orbit-anim {
@@ -1577,7 +1600,9 @@ html[data-launch-in]::after {
 @media (max-width: 767px) {
   .orbit-ring,
   .orbit-ring .orbit-upright,
-  .orbit-ring [class*="orbit-icon-"] {
+  .orbit-ring [class*="orbit-icon-"],
+  .orbit-icon-chess,
+  .orbit-icon-carrom {
     animation: none !important;
   }
 }
@@ -1645,6 +1670,13 @@ html[data-launch-in]::after {
 .orbit-icon-table-tennis {
   animation: orbit-tap 2s ease-in-out infinite;
 }
+/* The knight nods; the carrom board slowly turns. */
+.orbit-icon-chess {
+  animation: orbit-tip 3s ease-in-out infinite;
+}
+.orbit-icon-carrom {
+  animation: orbit-spin 10s linear infinite;
+}
 @keyframes orbit-roll {
   0%,
   100% {
@@ -1694,7 +1726,9 @@ html[data-launch-in]::after {
   .orbit-launch,
   .orbit-crest-in,
   .orbit-spin-once,
-  [class*="orbit-icon-"] {
+  [class*="orbit-icon-"],
+  .orbit-icon-chess,
+  .orbit-icon-carrom {
     animation: none !important;
   }
   .orbit-draw {
