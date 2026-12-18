@@ -1,7 +1,14 @@
 import Image from "next/image";
 import Link from "@/components/ui/WarmLink";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { heroFraming, type HeroPhoto } from "@/lib/home";
+import {
+  DEFAULT_HERO_ALT,
+  DEFAULT_HERO_PHOTO,
+  DEFAULT_HERO_SRCSET,
+  DEFAULT_HERO_SRCSET_PORTRAIT,
+  heroFraming,
+  type HeroPhoto,
+} from "@/lib/home";
 import type { ClubRegistration } from "@/lib/registration";
 
 interface HeroProps {
@@ -20,21 +27,48 @@ export const btnAccent =
 export const btnOutline =
   "inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border-2 border-hi/80 px-7 text-base font-semibold text-hi transition hover:border-hi hover:bg-hi/10 active:scale-[0.98] active:bg-hi/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hi focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
-// Full-viewport action photo with the club's name low and left, over two dark gradients
-// so the text never sits on a busy part of the frame. The bottom edge is cut on a diagonal.
+// The club collage, art-directed: the wide cut on landscape screens, the tall cut on portrait ones.
+// Both keep their dark, empty side where the hero text sits (left when wide, bottom when tall).
+// A plain <picture>: static files skip the image loader, so the sized copies are listed here.
+function Collage() {
+  return (
+    <picture>
+      <source media="(min-aspect-ratio: 1/1)" srcSet={DEFAULT_HERO_SRCSET} sizes="100vw" />
+      <source srcSet={DEFAULT_HERO_SRCSET_PORTRAIT} sizes="100vw" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- art direction needs <picture>; next/image has no media sources */}
+      <img
+        src={DEFAULT_HERO_PHOTO}
+        alt={DEFAULT_HERO_ALT}
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover object-[right_center] [@media(max-aspect-ratio:1/1)]:object-[center_top]"
+      />
+    </picture>
+  );
+}
+
+// Full-viewport hero with the club's name low and left. An admin photo gets two dark gradients so
+// the text never sits on a busy part of the frame; the collage brings its own dark side, so it only
+// needs a light fade. The bottom edge is cut on a diagonal.
 export function Hero({ eyebrow, tagline, photo, club }: HeroProps) {
   return (
     <section data-theme="dark" className="grain hero-screen relative -mt-28 flex flex-col justify-end overflow-hidden [clip-path:polygon(0_0,100%_0,100%_calc(100%-56px),0_100%)]">
-      <Image
-        src={photo.src}
-        alt={photo.custom ? "" : "A player strikes the ball mid-kick at the NSU Inter Batch Football Tournament"}
-        fill
-        priority
-        sizes="100vw"
-        {...heroFraming(photo)}
-      />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-page via-page/55 to-page/20" />
-      <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-page/85 via-page/30 to-transparent" />
+      {photo.custom ? (
+        <>
+          <Image src={photo.src} alt="" fill priority sizes="100vw" {...heroFraming(photo)} />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-page via-page/55 to-page/20" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-page/85 via-page/30 to-transparent" />
+        </>
+      ) : (
+        <>
+          <Collage />
+          {/* Wide screens: the text is wider than the collage's dark side, so the nearest panels fade back. */}
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-page/90 via-page/60 via-30% to-transparent to-60% [@media(max-aspect-ratio:1/1)]:hidden" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-page/85 via-transparent via-30% to-transparent [@media(max-aspect-ratio:1/1)]:hidden" />
+          {/* Tall screens: the text block climbs into the collage, so the lower panels fade back instead. */}
+          <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-t from-page via-page/80 via-45% to-transparent to-75% [@media(max-aspect-ratio:1/1)]:block" />
+        </>
+      )}
 
       {/* pt clears the floating navbar (it ends ~72px down) even when the text fills a short phone screen. */}
       <div className="relative mx-auto w-full max-w-6xl px-4 pb-24 pt-28 sm:pb-32 sm:pt-40">

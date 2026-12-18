@@ -2,11 +2,19 @@ import { countAthletes } from "@/lib/roster";
 import { teamSlug } from "@/lib/squads";
 import type { Achievement, Player, Team } from "@/lib/types";
 
-// Club archive photos used until the admin sets their own (site content keys
+// Club photos used until the admin sets their own (site content keys
 // "home_hero_image" and "home_join_image").
-// Hero: a mid-kick at the NSU Inter Batch Football Tournament 2026.
-export const DEFAULT_HERO_PHOTO =
-  "https://pub-daabb81a0a394b2da1bd163e412287b8.r2.dev/events/04a052d6-5881-401b-8e98-b067c32d583b.webp";
+// Hero: the club collage (badminton, cricket, football, futsal, basketball), one cut for wide
+// screens with the dark side on the left and one for tall screens with the dark side at the
+// bottom, so the hero text always sits on the empty part. Static files get no optimizer
+// (lib/image-loader.ts), so each cut is stored at three widths and the hero lists them itself.
+const HERO_DIR = "/images/home/hero-collage";
+export const DEFAULT_HERO_SRCSET = [960, 1280, 1920].map((w) => `${HERO_DIR}-${w}.webp ${w}w`).join(", ");
+export const DEFAULT_HERO_SRCSET_PORTRAIT = [540, 720, 1080].map((w) => `${HERO_DIR}-portrait-${w}.webp ${w}w`).join(", ");
+/** The wide cut at 1280px: the fallback, and what the admin's small live card shows. */
+export const DEFAULT_HERO_PHOTO = `${HERO_DIR}-1280.webp`;
+export const DEFAULT_HERO_ALT =
+  "A collage of NSU SC players in action: badminton, cricket, football, futsal and basketball";
 
 // The admin's hero photo (site content "home_hero_image"): the URL in `images`, and in `content`
 // the side that stays in view where the screen is narrower than the photo.
@@ -17,7 +25,7 @@ export const isHeroFocus = (value: unknown): value is HeroFocus => typeof value 
 export interface HeroPhoto {
   src: string;
   focus: HeroFocus;
-  /** False for the club's archive photo, which has its own framing and description. */
+  /** False for the club's own collage, which has its own framing and description. */
   custom: boolean;
 }
 
@@ -30,8 +38,8 @@ export function heroPhoto(images: string[] | null | undefined, focus: string | n
 export function heroFraming(photo: HeroPhoto): { className: string; style?: { objectPosition: string } } {
   return photo.custom
     ? { className: "object-cover", style: { objectPosition: `${HERO_FOCUS[photo.focus]} center` } }
-    : // Slightly zoomed toward the action so the photo's own corner watermarks fall outside the frame.
-      { className: "origin-[70%_75%] scale-[1.12] object-cover object-[68%_center] lg:object-[70%_center]" };
+    : // The collage keeps its photos whole: a wide screen loses some of the dark left side first.
+      { className: "object-cover object-[right_center]" };
 }
 
 // Join band: NSU SC players huddling in club kit at the Clemon Uni Campus Cricket tournament.
