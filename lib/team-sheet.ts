@@ -273,18 +273,87 @@ export function lineupOrder(players: SheetPerson[]): SheetPerson[] {
   return [...left.reverse(), ...(captain ? [captain] : []), ...right];
 }
 
+// ---- The squad photo's layout (components/teams/announcement/SquadPhoto.tsx)
+
+/** Which screen a photo layout is for: phones (<640px), tablets (640–1023px), wider screens. */
+export type PhotoVariant = "phone" | "mid" | "wide";
+
 /**
- * The squad photo's rows, each left to right. Up to 9 players stand in one row. From 10, two
- * rows like a real team photo: the front row is half the squad (rounded up) with the captain
- * in its centre; the back row is the rest, earlier on the team sheet (keepers and defenders
- * stand at the back). Players without a photo end up at the ends of their row.
+ * Players per row, front row first. Wider screens: 1–7 players in one row, 8–14 in two (the
+ * front row the larger half), 15+ in three with the front row largest. Tablets add a row
+ * sooner, so no row holds more than 5 there. Phones: two rows at most (the photo scrolls).
  */
-export function squadPhotoRows(players: SheetPerson[]): { back: SheetPerson[]; front: SheetPerson[] } {
-  if (players.length <= 9) return { back: [], front: lineupOrder(players) };
+export function photoRowCounts(n: number, variant: PhotoVariant): number[] {
+  if (n <= 0) return [];
+  const rows = variant === "mid" ? (n <= 5 ? 1 : n <= 10 ? 2 : 3) : n <= 7 ? 1 : n <= 14 || variant === "phone" ? 2 : 3;
+  if (rows === 1) return [n];
+  if (rows === 2) return [Math.ceil(n / 2), Math.floor(n / 2)];
+  const front = Math.floor(n / 3) + 1;
+  const middle = Math.ceil((n - front) / 2);
+  return [front, middle, n - front - middle];
+}
+
+export interface PhotoSpot {
+  person: SheetPerson;
+  /** 0 is the front row. */
+  row: number;
+  /** The player's centre, in slots from the middle of the photo. */
+  x: number;
+}
+
+export interface PhotoLayout {
+  /** Players per row, front first. */
+  counts: number[];
+  /** Front row left to right, then the middle row, then the back row. */
+  spots: PhotoSpot[];
+  /** The photo's width in slots, edge to edge. */
+  span: number;
+}
+
+/**
+ * Who stands where. Rows fill front first: the captain, then the players with photos, in
+ * team-sheet order; each row is arranged by `lineupOrder` (captain in the middle of the front
+ * row, the rest alternating outward). Every row is offset half a slot from the row in front
+ * of it, so each face shows in the gap between two heads, never behind one.
+ */
+export function squadPhotoLayout(players: SheetPerson[], variant: PhotoVariant): PhotoLayout {
+  const counts = photoRowCounts(players.length, variant);
   const captain = players.find((p) => p.captain === "C");
-  const rest = players.filter((p) => p !== captain).sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)));
-  const backCount = Math.floor(players.length / 2);
-  return { back: lineupOrder(rest.slice(0, backCount)), front: lineupOrder([...(captain ? [captain] : []), ...rest.slice(backCount)]) };
+  const queue = [...(captain ? [captain] : []), ...players.filter((p) => p !== captain).sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)))];
+
+  const rows: { people: SheetPerson[]; xs: number[] }[] = [];
+  let start = 0;
+  counts.forEach((count, r) => {
+    const people = lineupOrder(queue.slice(start, start + count));
+    start += count;
+    let xs = people.map((_, i) => i - (count - 1) / 2);
+    if (r === 0) {
+      // An even front row: centre it on the captain.
+      const c = people.findIndex((p) => p.captain === "C");
+      if (c >= 0) xs = xs.map((x) => x - xs[c]);
+    } else {
+      // Half a slot off the row in front. When the counts don't already do that, lean toward
+      // the side that keeps the whole photo centred.
+      const ahead = rows[r - 1].xs;
+      const frac = (v: number) => ((v % 1) + 1) % 1;
+      if (Math.abs(frac(xs[0]) - frac(ahead[0])) < 0.01) {
+        const lean = ahead[0] + ahead[ahead.length - 1] > 0 ? 0.5 : -0.5;
+        xs = xs.map((x) => x + lean);
+      }
+    }
+    rows.push({ people, xs });
+  });
+
+  // Centre the whole group in the photo.
+  const all = rows.flatMap((row) => row.xs);
+  const min = Math.min(...all);
+  const max = Math.max(...all);
+  const mid = (min + max) / 2;
+  return {
+    counts,
+    spots: rows.flatMap((row, r) => row.people.map((person, i) => ({ person, row: r, x: row.xs[i] - mid }))),
+    span: max - min + 1,
+  };
 }
 
 /** "Md. Faiyaz Tahsin" -> first "Md. Faiyaz", last "Tahsin" (the name printed on the shirt). */
@@ -327,16 +396,4 @@ export function cutoutStyle(frame: CutoutFrame | null, boxRatio: number, fill = 
     top: `${b.top * 100}%`,
     left: `${b.left * 100}%`,
   };
-}
-
-/**
- * Where a bottom-aligned cut-out's left shoulder (the viewer's right) sits in its box, as
- * fractions: for the captain's armband. Estimated from the person's frame, so it follows wide
- * and narrow poses alike.
- */
-export function shoulderPoint(frame: CutoutFrame | null, boxRatio: number, fill = 0.92, maxWidth = 1.25) {
-  const b = cutoutBox(frame, boxRatio, fill, maxWidth, "bottom", 0);
-  const left = b.left + b.f.x * b.width;
-  const top = b.top + b.f.y * b.height;
-  return { x: Math.min(0.9, left + b.f.w * b.width * 0.78), y: Math.max(0.08, top + b.f.h * b.height * 0.26) };
 }

@@ -82,7 +82,12 @@ export default async function TeamDetailPage(props: { params: Promise<{ teamId: 
     getPlayersGroupedByTeam(),
   ]);
   const { sport, gender, side } = names(team);
-  const frames = await getCutoutFrames([...roster.map((p) => p.photo), ...staff.map((o) => o.photo)].filter(Boolean) as string[]);
+  const playerPhotos = roster.map((p) => p.photo).filter(Boolean) as string[];
+  // Head frames size every face in the squad photo to one head height per row.
+  const [frames, playerHeads] = await Promise.all([
+    getCutoutFrames([...playerPhotos, ...(staff.map((o) => o.photo).filter(Boolean) as string[])]),
+    getHeadFrames(playerPhotos),
+  ]);
   const sheet = buildTeamSheet(slugify(sport), roster, staff, frames);
   const honours = squadHonours(team, achievements);
   const club = clubRegistration(registration);
@@ -115,6 +120,7 @@ export default async function TeamDetailPage(props: { params: Promise<{ teamId: 
     players: sheet.players,
     captain: sheet.captain,
     teamPhoto: team.bannerImage,
+    heads: playerHeads,
   };
 
   return (

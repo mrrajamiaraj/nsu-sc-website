@@ -10,6 +10,7 @@ import { SportIcon } from "@/components/home/SportIcon";
 import { SquadPhoto } from "@/components/teams/announcement/SquadPhoto";
 import { CourtLines } from "@/components/teams/squad-select/CourtLines";
 import { EASE } from "@/components/teams/squad-select/shared";
+import type { HeadFrame } from "@/lib/data/cutouts";
 import type { SheetPerson } from "@/lib/team-sheet";
 
 export type HeroInfo = {
@@ -24,6 +25,8 @@ export type HeroInfo = {
   captain: SheetPerson | null;
   /** The club's own group photo, when there is one: opens full size. */
   teamPhoto: string | null;
+  /** Where each player's head sits in their cut-out, by photo URL. */
+  heads: Record<string, HeadFrame>;
 };
 
 const MONO = "font-mono text-[12px] font-semibold uppercase tracking-[0.16em]";
@@ -87,7 +90,7 @@ export function LineupHero({ info }: { info: HeroInfo }) {
 
         <div className="mt-8">
           {count > 0 ? (
-            <SquadPhoto players={info.players} />
+            <SquadPhoto players={info.players} heads={info.heads} />
           ) : (
             // No players on record yet: the sport's field, drawn in faint lines.
             <div className="relative aspect-[16/7] w-full overflow-hidden rounded-[20px] border border-hi/10">

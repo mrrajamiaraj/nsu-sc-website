@@ -1,129 +1,151 @@
 "use client";
 
 import Image from "next/image";
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { ANTON } from "@/components/achievements/report/shared";
-import { Cutout, Silhouette } from "@/components/teams/announcement/Cutout";
 import { useRoster } from "@/components/teams/announcement/RosterContext";
-import { playerLabel, shoulderPoint, squadPhotoRows, type SheetPerson } from "@/lib/team-sheet";
+import type { HeadFrame } from "@/lib/data/cutouts";
+import { playerLabel, squadPhotoLayout, type PhotoVariant, type SheetPerson } from "@/lib/team-sheet";
 import { cn } from "@/lib/utils";
 import styles from "./squad.module.css";
 
-// Layout of the photo, in units of --pw (one standing player's width).
-const OVERLAP = 0.16; // neighbours overlap by 16% of their width
-const FRONT_SCALE = 1.08; // the front row, when there are two
-const CAPTAIN_SCALE = 1.12;
-const RAISE = 0.14; // the back row stands this much of a figure higher than the front row
-const RATIO = 3 / 4; // figure box, width / height
-const FILL = 0.95; // how much of its box a cut-out's height fills
-// px from the stage's bottom edge to the floor line (the name plate sits below it). The stage
-// is this, plus the tallest figure, plus 24px of headroom (.stageBox in squad.module.css).
-const FLOOR = 72;
-// Below this the photo scrolls sideways (matches .sizing in squad.module.css).
-const PHONE = "(max-width: 767px)";
-// Where a front-row player answers the pointer when there's a back row: their head and
-// shoulders, not the whole box, so the back-row faces showing between two heads are theirs.
-const FRONT_HIT = "polygon(31% 0, 69% 0, 69% 34%, 97% 34%, 97% 100%, 3% 100%, 3% 34%, 31% 34%)";
+// The photo's geometry. A slot (--S) is one player's share of the width; every size below is
+// in slots or in head heights (--H = 0.54 slots in squad.module.css: the front row's head, top of
+// the hair to the chin).
+// The crop: mid-chest, this many head heights below the chin; less when a cut-out in the squad
+// ends sooner, so every player is cut on the same line and none shows the image's bottom edge.
+const CHEST = 1.25;
+const CHEST_MIN = 0.7;
+const HEADROOM = 0.1; // above the top of the head, in head heights
+const BOX = 1.1; // a figure's width in slots: neighbours overlap by at most 10% of a slot
+const STEP: Record<number, number> = { 1: 0, 2: 0.34, 3: 0.46 }; // rise per row, in head heights
+const SCALE: Record<number, number[]> = { 1: [1], 2: [1, 0.86], 3: [1, 0.92, 0.86] }; // head size per row, front first
+// Behind the front row a player answers the pointer only on their head and shoulders, so the
+// faces showing between two heads belong to the row behind: 26%–74% across is the head, and the
+// shoulders start a quarter of a head height under the chin.
+const hitArea = (chest: number) => {
+  const y = `${n(((HEADROOM + 1.25) / (HEADROOM + 1 + chest)) * 100)}%`;
+  return `polygon(26% 0, 74% 0, 74% ${y}, 100% ${y}, 100% 100%, 0 100%, 0 ${y}, 26% ${y})`;
+};
+// A silhouette's "head frame": the head of the drawing in Silhouette below.
+const SILHOUETTE: HeadFrame = { ratio: 1, top: 0.16, chin: 0.5, cx: 0.5, measured: true };
+
+const VARIANTS: { key: PhotoVariant; tag: "p" | "m" | "w" }[] = [
+  { key: "phone", tag: "p" },
+  { key: "mid", tag: "m" },
+  { key: "wide", tag: "w" },
+];
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type Placed = {
-  p: SheetPerson;
-  row: "back" | "front";
-  /** Centre, from the stage's centre line. */
-  x: number;
-  w: number;
-  /** Feet above the floor line. */
-  base: number;
-  z: number;
-  /** Order of the rise-in: centre first, outward. */
-  rise: number;
-  priority: boolean;
-};
+type Spot = { x: number; t: number; k: number; z: number; d: number; hit: string };
+type Riser = { row: number; x: number; w: number; y: number };
 
-/** Centres of a row of figures that overlap their neighbours, the first at 0. */
-function centres(widths: number[]) {
-  const xs = [0];
-  for (let i = 1; i < widths.length; i++) xs.push(xs[i - 1] + ((widths[i - 1] + widths[i]) / 2) * (1 - OVERLAP));
-  return xs;
-}
-
-/**
- * Places every player. The front row is centred on the captain (or on its middle when there's
- * no captain). The back row stands in the gaps between the front row's players, so every face
- * shows between two heads; with as many players as the front row, the last one stands past its
- * right end.
- */
-function placePlayers(players: SheetPerson[]) {
-  const { back, front } = squadPhotoRows(players);
-  const two = back.length > 0;
-  const fw = front.map((p) => (two ? FRONT_SCALE : 1) * (p.captain === "C" ? CAPTAIN_SCALE : 1));
-  const raw = centres(fw);
-  const c = front.findIndex((p) => p.captain === "C");
-  const shift = c >= 0 ? raw[c] : (raw[0] + raw[raw.length - 1]) / 2;
-  const fx = raw.map((x) => x - shift);
-
-  const slots: number[] = [];
-  for (let i = 0; i < fx.length - 1; i++) slots.push((fx[i] + fx[i + 1]) / 2);
-  while (slots.length < back.length) {
-    const last = slots[slots.length - 1] ?? fx[fx.length - 1];
-    slots.push(last + FRONT_SCALE * (1 - OVERLAP));
+/** One screen size's arrangement, as numbers for CSS custom properties. */
+function arrange(players: SheetPerson[], variant: PhotoVariant, chest: number) {
+  const layout = squadPhotoLayout(players, variant);
+  const rows = layout.counts.length;
+  const step = STEP[rows] ?? STEP[3];
+  const scale = SCALE[rows] ?? SCALE[3];
+  const spots = new Map<string, Spot>();
+  for (const s of layout.spots) {
+    spots.set(s.person.id, {
+      x: s.x,
+      t: -s.row * step,
+      k: scale[s.row],
+      // Front row on top; within a row, the middle on top.
+      z: (3 - s.row) * 100 - Math.round(Math.abs(s.x) * 4),
+      d: rows > 1 ? s.row / (rows - 1) : 0,
+      hit: s.row < rows - 1 ? hitArea(chest) : "none",
+    });
   }
-  // Fewer back-row players than gaps can't happen (front = ceil(n / 2)), but stay centred if so.
-  const skip = Math.floor((slots.length - back.length) / 2);
-
-  const placed: Omit<Placed, "rise" | "priority">[] = [
-    ...back.map((p, i) => {
-      const x = slots[i + skip];
-      return { p, row: "back" as const, x, w: 1, base: RAISE / RATIO, z: 40 - Math.round(Math.abs(x) * 3) };
-    }),
-    ...front.map((p, i) => ({ p, row: "front" as const, x: fx[i], w: fw[i], base: 0, z: 90 - Math.round(Math.abs(fx[i]) * 3) })),
-  ];
-  // Rise-in order: nearest the centre first, the front row before the back row at each distance.
-  const order = [...placed].sort((a, b) => Math.abs(a.x) - Math.abs(b.x) || (a.row === "front" ? -1 : 1));
-  // Image priority: the three front-row players nearest the centre (the first thing on screen).
-  const lead = new Set(order.filter((s) => s.row === "front").slice(0, 3).map((s) => s.p.id));
-  const all: Placed[] = placed.map((s) => ({ ...s, rise: order.indexOf(s), priority: lead.has(s.p.id) }));
-
-  const span = 2 * Math.max(...all.map((s) => Math.abs(s.x) + s.w / 2)) + 0.08;
-  const tall = Math.max(...all.map((s) => s.base + s.w / RATIO));
-  return { back: all.filter((s) => s.row === "back"), front: all.filter((s) => s.row === "front"), span, tall, two };
+  const risers: Riser[] = layout.counts.map((count, r) => {
+    const xs = layout.spots.filter((s) => s.row === r).map((s) => s.x);
+    return { row: r, x: (Math.min(...xs) + Math.max(...xs)) / 2, w: count + 0.1, y: -r * step + scale[r] * (1 + chest) };
+  });
+  // From the top of the content to the front row's head, and the content's full height.
+  const top = (rows - 1) * step + HEADROOM;
+  return { layout, spots, risers, top, height: top + 1 + chest };
 }
 
-/** The person in their figure box: a cut-out standing on the floor, an arched photo, or a silhouette. */
-function Figure({ s }: { s: Placed }) {
-  const { p } = s;
-  // The drawn image is about 2.3 figure widths wide (cut-outs are landscape files).
-  const sizes = `(min-width: 768px) ${Math.ceil(s.w * 210 * 2.3)}px, ${Math.ceil(s.w * 116 * 2.3)}px`;
-  if (!p.photo) return <Silhouette className="h-[86%]" />;
-  if (!p.frame) {
-    // A regular photo (no transparent cut-out yet): an arch the height of a figure.
+const n = (v: number) => Number(v.toFixed(4));
+
+/** Where the person's head is in their image, so every head can be drawn the same size. */
+function headOf(p: SheetPerson, heads: Record<string, HeadFrame>): HeadFrame | null {
+  if (!p.photo) return SILHOUETTE;
+  if (!p.frame) return null; // a regular photo: drawn as an arch
+  const head = heads[p.photo];
+  if (head) return head;
+  // No head measured: the top third of the person in the cut-out.
+  const f = p.frame;
+  return { ratio: f.ratio, top: f.y, chin: f.y + f.h * 0.3, cx: f.x + f.w / 2, measured: false };
+}
+
+/** Where to crop: as low as mid-chest, but above the bottom edge of every cut-out in the squad. */
+function cropLine(players: SheetPerson[], heads: Record<string, HeadFrame>) {
+  let chest = CHEST;
+  for (const p of players) {
+    const head = p.photo && p.frame ? headOf(p, heads) : null;
+    if (!head) continue;
+    // The image's bottom edge, in head heights below the chin (less a little for the fade).
+    chest = Math.min(chest, (1 - head.top) / Math.max(0.08, head.chin - head.top) - 1 - 0.04);
+  }
+  return Math.max(CHEST_MIN, chest);
+}
+
+/** The person, drawn so their head is one head height tall with its top at the box's headroom line. */
+function Figure({ p, head, priority }: { p: SheetPerson; head: HeadFrame | null; priority: boolean }) {
+  if (!head) {
+    // A regular photo (no transparent cut-out yet): an arch around head and shoulders.
     return (
-      <span className="absolute inset-x-[10%] bottom-0 top-[8%] block overflow-hidden rounded-t-full border border-white/10 bg-[#13312d]">
-        <Image src={p.photo} alt="" fill sizes={sizes} priority={s.priority} loading={s.priority ? undefined : "lazy"} className="select-none object-cover" style={{ objectPosition: "50% 20%" }} draggable={false} />
+      <span
+        className="absolute bottom-0 block overflow-hidden rounded-t-full border border-white/10 bg-[#13312d]"
+        style={{ left: "calc(50% - var(--H) * var(--k) * 0.85)", width: "calc(var(--H) * var(--k) * 1.7)", top: `calc(var(--H) * var(--k) * ${HEADROOM / 2})` }}
+      >
+        {p.photo && <Image src={p.photo} alt="" fill sizes="180px" priority={priority} loading={priority ? undefined : "lazy"} className="select-none object-cover" style={{ objectPosition: "50% 20%" }} draggable={false} />}
       </span>
     );
   }
-  // The mask box reaches 40% past the figure on the top and sides (a raised arm) and fades at the floor.
-  return (
-    <span className={cn("absolute -left-[40%] -right-[40%] -top-[40%] bottom-0 block", styles.fade)}>
-      <span className="absolute left-[22.22%] top-[28.57%] block h-[71.43%] w-[55.56%]">
-        <Cutout person={p} boxRatio={RATIO} fill={FILL} sizes={sizes} priority={s.priority} />
+  const a = 1 / Math.max(0.08, head.chin - head.top); // image heights per head height
+  const style = {
+    height: `calc(var(--H) * var(--k) * ${n(a)})`,
+    width: `calc(var(--H) * var(--k) * ${n(a * head.ratio)})`,
+    top: `calc(var(--H) * var(--k) * ${n(HEADROOM - head.top * a)})`,
+    left: `calc(50% - var(--H) * var(--k) * ${n(a * head.ratio * head.cx)})`,
+  } as CSSProperties;
+  if (!p.photo) {
+    return (
+      <span className="absolute block" style={style}>
+        <Silhouette />
       </span>
+    );
+  }
+  // Drawn at most about 100px of head: the image is a·ratio head heights wide.
+  return (
+    <span className="absolute block" style={style}>
+      <Image src={p.photo} alt="" fill sizes={`${Math.ceil(100 * a * head.ratio)}px`} priority={priority} loading={priority ? undefined : "lazy"} draggable={false} className="select-none object-contain" />
     </span>
   );
 }
 
-/** "C" / "VC" worn like an armband on the player's left shoulder. */
+function Silhouette() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 h-full w-full">
+      <circle cx="50" cy="33" r="17" fill="#1b4540" />
+      <path d="M12 100 C12 72 28 56 50 56 C72 56 88 72 88 100 Z" fill="#1b4540" />
+    </svg>
+  );
+}
+
+/** "C" / "VC" worn like an armband on the player's left shoulder (the viewer's right). */
 function Armband({ p }: { p: SheetPerson }) {
   if (!p.captain) return null;
-  const at = !p.photo ? { x: 0.74, y: 0.62 } : !p.frame ? { x: 0.8, y: 0.4 } : shoulderPoint(p.frame, RATIO, FILL);
   return (
     <span
       aria-hidden
       className="absolute z-10 -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] rounded-[3px] border border-[#3fcfca] bg-[#0b1a18]/85 px-[5px] py-px font-mono text-[10px] font-bold leading-[14px] tracking-[0.06em] text-[#3fcfca] shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
-      style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%` }}
+      style={{ left: "calc(50% + var(--H) * var(--k) * 0.78)", top: `calc(var(--H) * var(--k) * ${HEADROOM + 1.6})` }}
     >
       {p.captain}
     </span>
@@ -131,22 +153,33 @@ function Armband({ p }: { p: SheetPerson }) {
 }
 
 /**
- * "The squad photo": every player of the squad together, like the official team photograph,
- * on a dark stadium stage. Up to 9 in one row; from 10, a back row standing in the gaps and a
- * slightly larger front row 14% lower, the captain (12% larger, with an armband) in its centre.
- * Hover (or focus) lifts a player, dims the rest and shows one name plate under the photo, at
- * their feet. Phones: the photo scrolls sideways, opening on the captain, and the plate names
- * whoever is in the middle. A newspaper-style caption lists everyone, row by row.
+ * "The squad photo": every player together, like the official team photograph, on a dark
+ * stadium stage. One row up to 7 players, two from 8 (6 + 7 for 13), three from 15, the front
+ * row largest with the captain in its centre. Every row stands half a slot off the row in front,
+ * so each face shows between two heads; heads are one size per row (front 100%, middle 92%,
+ * back 86%), on one eye line, cropped at mid-chest. Rows further back are a little darker and
+ * softer, each on its own riser.
  *
- * The figures are one list per row, with one tab stop for the whole photo: arrow keys move
- * between players (↑/↓ change rows), Enter opens a profile.
+ * Hover (or focus) lifts a player 6px, dims the rest and shows one name plate under the front
+ * row. Tab goes front row left to right, then the rows behind. When the slots would be under
+ * 120px (phones, narrow tablets) the photo scrolls sideways, opening on the captain.
  */
-export function SquadPhoto({ players }: { players: SheetPerson[] }) {
+export function SquadPhoto({ players, heads }: { players: SheetPerson[]; heads: Record<string, HeadFrame> }) {
   const { open } = useRoster();
   const reduce = Boolean(useReducedMotion());
-  const { back, front, span, tall, two } = useMemo(() => placePlayers(players), [players]);
-  const flat = useMemo(() => [...back, ...front], [back, front]);
-  const captainAt = Math.max(0, flat.findIndex((s) => s.p.captain === "C"));
+  const chest = useMemo(() => cropLine(players, heads), [players, heads]);
+  const all = useMemo(() => VARIANTS.map((v) => ({ ...v, ...arrange(players, v.key, chest) })), [players, chest]);
+  const wide = all[2];
+  // Tab and reading order: the wide layout's, front row left to right, then the rows behind.
+  const order = wide.layout.spots;
+  const captain = order.find((s) => s.person.captain === "C")?.person ?? null;
+  // The rise-in, from the centre outward, front row first at each distance; the three front-row
+  // players nearest the centre load first.
+  const rise = useMemo(() => {
+    const sorted = [...order].sort((a, b) => Math.abs(a.x) - Math.abs(b.x) || a.row - b.row);
+    return new Map(sorted.map((s, i) => [s.person.id, i]));
+  }, [order]);
+  const lead = useMemo(() => new Set(order.filter((s) => s.row === 0).sort((a, b) => Math.abs(a.x) - Math.abs(b.x)).slice(0, 3).map((s) => s.person.id)), [order]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -154,49 +187,66 @@ export function SquadPhoto({ players }: { players: SheetPerson[] }) {
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const leaveTimer = useRef<number | undefined>(undefined);
 
-  // `active`: hovered or focused (dims the rest). `centred`: phones, the player in the middle of the scroll.
+  // `active`: hovered or focused (dims the rest). `centred`: when the photo scrolls, the front-row player in the middle.
   const [active, setActive] = useState<string | null>(null);
   const [centred, setCentred] = useState<string | null>(null);
-  const [tab, setTab] = useState(captainAt);
+  const [scrolls, setScrolls] = useState(false);
   const [plateX, setPlateX] = useState<number | null>(null);
-  const plateFor = active ?? centred;
-  const plated = flat.find((s) => s.p.id === plateFor) ?? null;
+  const plateFor = active ?? (scrolls ? centred : null);
+  const plated = players.find((p) => p.id === plateFor) ?? null;
 
   const activate = (id: string) => {
     window.clearTimeout(leaveTimer.current);
     setActive(id);
   };
-  // A short grace period, so moving from one overlapping figure to the next doesn't blink.
+  // A short grace period, so moving from one figure to the next doesn't blink.
   const deactivate = (id: string) => {
     window.clearTimeout(leaveTimer.current);
     leaveTimer.current = window.setTimeout(() => setActive((a) => (a === id ? null : a)), 70);
   };
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
 
-  // Phones: open with the captain in the middle (the captain stands at the photo's centre).
-  // (Wider screens never scroll; there scrollWidth only counts the cut-outs' raised arms.)
+  // Does the photo scroll at this width? If it does, open with the captain in the middle.
   useIsoLayoutEffect(() => {
     const el = scroller.current;
-    if (el && window.matchMedia(PHONE).matches) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-  }, [span]);
+    if (!el) return;
+    let was = false;
+    const check = () => {
+      const now = el.scrollWidth > el.clientWidth + 1;
+      setScrolls(now);
+      if (now && !was) {
+        const target = (captain && buttons.current.get(captain.id)) || null;
+        if (target) {
+          const b = target.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          el.scrollLeft += b.left + b.width / 2 - (box.left + box.width / 2);
+        } else el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      }
+      was = now;
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [captain]);
 
-  // Phones: the plate names the front-row player nearest the middle while the photo scrolls.
+  // While the photo scrolls, the plate names the front-row player nearest the middle.
   useEffect(() => {
     const el = scroller.current;
-    if (!el) return;
-    const phone = window.matchMedia(PHONE);
+    if (!el || !scrolls) return setCentred(null);
     let raf = 0;
     const measure = () => {
       raf = 0;
-      if (!phone.matches) return setCentred(null);
       const box = el.getBoundingClientRect();
       const mid = box.left + box.width / 2;
       let best: { id: string; d: number } | null = null;
-      for (const s of front) {
-        const b = buttons.current.get(s.p.id)?.getBoundingClientRect();
-        if (!b) continue;
+      for (const s of order) {
+        const b = buttons.current.get(s.person.id)?.getBoundingClientRect();
+        // Front row only: the li's z-index says which row it's in at this width.
+        const li = buttons.current.get(s.person.id)?.parentElement;
+        if (!b || !li || Number(getComputedStyle(li).zIndex) < 250) continue;
         const d = Math.abs(b.left + b.width / 2 - mid);
-        if (!best || d < best.d) best = { id: s.p.id, d };
+        if (!best || d < best.d) best = { id: s.person.id, d };
       }
       setCentred(best?.id ?? null);
     };
@@ -205,18 +255,16 @@ export function SquadPhoto({ players }: { players: SheetPerson[] }) {
     };
     measure();
     el.addEventListener("scroll", onScroll, { passive: true });
-    phone.addEventListener("change", onScroll);
     return () => {
       cancelAnimationFrame(raf);
       el.removeEventListener("scroll", onScroll);
-      phone.removeEventListener("change", onScroll);
     };
-  }, [front]);
+  }, [order, scrolls]);
 
-  // The plate stands under the player's feet, kept inside the stage.
+  // The plate sits under the front row, below the named player, kept inside the stage.
   useIsoLayoutEffect(() => {
     if (!plated) return;
-    const btn = buttons.current.get(plated.p.id);
+    const btn = buttons.current.get(plated.id);
     const box = stage.current?.getBoundingClientRect();
     if (!btn || !box) return;
     const b = btn.getBoundingClientRect();
@@ -225,135 +273,112 @@ export function SquadPhoto({ players }: { players: SheetPerson[] }) {
     setPlateX(Math.max(half + 8, Math.min(box.width - half - 8, x)));
   }, [plated]);
 
-  const move = (to: number) => {
-    const next = flat[Math.max(0, Math.min(flat.length - 1, to))];
-    if (!next) return;
-    setTab(flat.indexOf(next));
-    buttons.current.get(next.p.id)?.focus();
-  };
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const i = flat.findIndex((s) => buttons.current.get(s.p.id) === document.activeElement);
-    if (i < 0) return;
-    const here = flat[i];
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") move(i + (e.key === "ArrowRight" ? 1 : -1));
-    else if (e.key === "Home") move(0);
-    else if (e.key === "End") move(flat.length - 1);
-    else if ((e.key === "ArrowUp" || e.key === "ArrowDown") && two) {
-      // The nearest player in the other row.
-      const other = here.row === "front" ? back : front;
-      if ((e.key === "ArrowUp") !== (here.row === "front")) return;
-      const near = other.reduce((a, b) => (Math.abs(b.x - here.x) < Math.abs(a.x - here.x) ? b : a));
-      move(flat.indexOf(near));
-    } else return;
-    e.preventDefault();
-  };
-
-  const figure = (s: Placed) => {
-    const i = flat.indexOf(s);
-    const on = active === s.p.id;
-    const dim = active !== null && !on;
-    return (
-      <li
-        key={s.p.id}
-        data-player={s.p.slug}
-        // pointer-events-none: only each button's hit area takes the pointer (see FRONT_HIT).
-        className={cn("pointer-events-none absolute transition-[opacity,transform] duration-200 ease-out", s.row === "front" && "snap-center")}
-        style={{
-          left: `calc(50% + var(--pw) * ${(s.x - s.w / 2).toFixed(4)})`,
-          bottom: `calc(${FLOOR}px + var(--pw) * ${s.base.toFixed(4)})`,
-          width: `calc(var(--pw) * ${s.w.toFixed(4)})`,
-          zIndex: on ? 120 : s.z,
-          opacity: dim ? 0.55 : 1,
-          transform: on && !reduce ? "translateY(-6px)" : undefined,
-        }}
-      >
-        {/* Soft shadow on the floor under the feet (the front row's is on the stage floor). */}
-        {s.row === "front" && <span aria-hidden className={cn("pointer-events-none absolute bottom-0 left-1/2 h-[16%] w-[92%] -translate-x-1/2 translate-y-1/2", styles.floorShadow)} />}
-        <button
-          ref={(el) => {
-            if (el) buttons.current.set(s.p.id, el);
-            else buttons.current.delete(s.p.id);
-          }}
-          type="button"
-          tabIndex={i === tab ? 0 : -1}
-          aria-label={playerLabel(s.p)}
-          onPointerEnter={(e) => e.pointerType === "mouse" && activate(s.p.id)}
-          onPointerLeave={(e) => e.pointerType === "mouse" && deactivate(s.p.id)}
-          onFocus={() => {
-            setTab(i);
-            activate(s.p.id);
-          }}
-          onBlur={() => deactivate(s.p.id)}
-          onClick={(e) => open(s.p.slug, "hero", e.currentTarget)}
-          // The pointer goes through the box; only the hit area below takes it (keyboard focus is unaffected).
-          className="pointer-events-none relative block aspect-[3/4] w-full"
-        >
-          <span aria-hidden className={cn("pointer-events-auto absolute inset-0 block", styles.hit)} style={s.row === "front" && two ? { clipPath: FRONT_HIT } : undefined} />
-          <span aria-hidden className={cn("absolute inset-0 block", styles.floorClip)}>
-            {/* The rise-in is CSS, so it plays from the server HTML; reduced motion turns it off there too. */}
-            <span className={cn("absolute inset-0 block", styles.rise)} style={{ "--i": s.rise } as CSSProperties}>
-              <Figure s={s} />
-              <Armband p={s.p} />
-            </span>
-          </span>
-        </button>
-      </li>
-    );
+  // Per screen size: the stage's numbers, and every player's place, as custom properties.
+  const stageVars: Record<string, string> = { "--chest": String(n(chest)) };
+  for (const v of all) {
+    stageVars[`--span-${v.tag}`] = String(n(v.layout.span + BOX - 1));
+    stageVars[`--top-${v.tag}`] = String(n(v.top));
+    stageVars[`--ch-${v.tag}`] = String(n(v.height));
+  }
+  const spotVars = (id: string) => {
+    const out: Record<string, string | number> = {};
+    for (const v of all) {
+      const s = v.spots.get(id);
+      if (!s) continue;
+      out[`--x-${v.tag}`] = n(s.x);
+      out[`--t-${v.tag}`] = n(s.t);
+      out[`--k-${v.tag}`] = n(s.k);
+      out[`--z-${v.tag}`] = s.z;
+      out[`--d-${v.tag}`] = n(s.d);
+      out[`--hit-${v.tag}`] = s.hit;
+    }
+    return out;
   };
 
   return (
-    <div>
+    <div className="mx-auto max-w-[1180px]">
       <div
         role="group"
         aria-label={`Squad photo: ${players.length} player${players.length === 1 ? "" : "s"}`}
-        aria-describedby="squad-photo-keys"
-        onKeyDown={onKeyDown}
         data-theme="dark"
         // No custom cursor ring or "View" bubble over the faces: the normal pointer.
         data-cursor="native"
-        className={cn("relative overflow-hidden rounded-[20px] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]", styles.stage, styles.sizing)}
-        style={{ "--span": span.toFixed(3), "--tall": tall.toFixed(3), "--pw-max": two ? "200px" : "210px" } as CSSProperties}
+        className={cn("relative overflow-hidden rounded-[20px] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.8)]", styles.stage, styles.photo)}
+        style={stageVars as CSSProperties}
       >
-        <p id="squad-photo-keys" className="sr-only">
-          Arrow keys move between players{two ? ", up and down change rows" : ""}. Enter opens a profile.
-        </p>
-        <div ref={scroller} className={cn("no-scrollbar snap-x snap-mandatory overflow-x-auto overflow-y-hidden md:snap-none md:overflow-visible", styles.scroller)}>
+        <div ref={scroller} className={cn("no-scrollbar overflow-x-auto overflow-y-hidden", scrolls && cn("snap-x snap-mandatory", styles.edges))}>
           <div ref={stage} className={cn("relative", styles.stageBox)} onPointerLeave={() => setActive(null)}>
-            {/* The floor: a faint line where the front row stands, darker below it. */}
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-b from-black/0 to-black/25" style={{ height: FLOOR }} />
-            <span aria-hidden className="pointer-events-none absolute inset-x-[4%] h-px bg-[#f5f1e8]/10" style={{ bottom: FLOOR }} />
+            {/* Each row's riser: a faint chalk edge with a soft dark band under it. The front row's floor shadow. */}
+            {all.map((v) => (
+              <div key={v.tag} aria-hidden className={styles[`only-${v.tag}`]}>
+                {v.risers.map((r) => (
+                  <span key={r.row} className={styles.riser} style={{ "--rx": n(r.x - r.w / 2), "--rw": n(r.w), "--ry": n(r.y), zIndex: (3 - r.row) * 100 + 50 } as CSSProperties} />
+                ))}
+                {v.risers[0] && <span className={styles.floorShadow} style={{ "--rx": n(v.risers[0].x - v.risers[0].w / 2), "--rw": n(v.risers[0].w), "--ry": n(v.risers[0].y) } as CSSProperties} />}
+              </div>
+            ))}
 
-            {two ? (
-              <>
-                <ul aria-label="Back row, left to right" className="absolute inset-0">
-                  {back.map(figure)}
-                </ul>
-                <ul aria-label="Front row, left to right" className="absolute inset-0">
-                  {front.map(figure)}
-                </ul>
-              </>
-            ) : (
-              <ul aria-label="Left to right" className="absolute inset-0">
-                {front.map(figure)}
-              </ul>
-            )}
+            <ul aria-label="Front row first, left to right" className="absolute inset-0">
+              {order.map((s) => {
+                const p = s.person;
+                const on = active === p.id;
+                const dim = active !== null && !on;
+                return (
+                  <li
+                    key={p.id}
+                    data-player={p.slug}
+                    className={cn("pointer-events-none transition-transform duration-200 ease-out", styles.fig)}
+                    style={{ ...spotVars(p.id), ...(on ? { zIndex: 400 } : null), "--dim": dim ? 0.6 : 1, transform: on && !reduce ? "translateY(-6px)" : undefined } as CSSProperties}
+                  >
+                    <button
+                      ref={(el) => {
+                        if (el) buttons.current.set(p.id, el);
+                        else buttons.current.delete(p.id);
+                      }}
+                      type="button"
+                      aria-label={playerLabel(p)}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && activate(p.id)}
+                      onPointerLeave={(e) => e.pointerType === "mouse" && deactivate(p.id)}
+                      onFocus={() => activate(p.id)}
+                      onBlur={() => deactivate(p.id)}
+                      onClick={(e) => open(p.slug, "hero", e.currentTarget)}
+                      // The pointer goes through the box; only the hit area below takes it (keyboard focus is unaffected).
+                      // Snap points for the scrolling photo: every player (a zero-size li can't be one).
+                      className={cn("pointer-events-none absolute block snap-center rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3fcfca]", styles.box)}
+                    >
+                      <span aria-hidden className={cn("pointer-events-auto absolute inset-0 block", styles.hit)} />
+                      <span aria-hidden className={cn("absolute inset-0 block overflow-hidden", styles.clip)}>
+                        {/* The rise-in is CSS, so it plays from the server HTML; reduced motion turns it off there too. */}
+                        <span className={cn("absolute inset-0 block", styles.rise)} style={{ "--i": rise.get(p.id) ?? 0 } as CSSProperties}>
+                          <Figure p={p} head={headOf(p, heads)} priority={lead.has(p.id)} />
+                        </span>
+                      </span>
+                      <Armband p={p} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
 
-            {/* One name plate, under the feet of the player it names. */}
+            {/* One name plate, under the front row. */}
             <div
               ref={plateRef}
               aria-hidden
               className={cn(
-                "pointer-events-none absolute bottom-[14px] z-[130] flex w-max max-w-[min(92%,28rem)] -translate-x-1/2 flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5 rounded-[14px] border border-[#3fcfca]/35 bg-[#0b1a18]/95 px-4 py-2 text-center shadow-[0_10px_24px_-12px_rgba(0,0,0,0.9)] transition-opacity duration-150",
+                "pointer-events-none absolute z-[500] flex w-max max-w-[min(92%,30rem)] -translate-x-1/2 items-baseline justify-center gap-x-2 whitespace-nowrap rounded-[10px] border border-[#3fcfca]/35 bg-[#0b1a18]/95 px-3 py-1 text-center shadow-[0_10px_24px_-12px_rgba(0,0,0,0.9)] transition-opacity duration-150",
+                styles.plate,
                 plated && plateX !== null ? "opacity-100" : "opacity-0",
               )}
               style={{ left: plateX ?? "50%" }}
             >
               {plated && (
                 <>
-                  {plated.p.number && <span className="font-mono text-[12px] font-bold text-[#3fcfca]">#{plated.p.number}</span>}
-                  <span className={cn(ANTON, "text-[15px] leading-none text-[#f5f1e8]")}>{plated.p.name}</span>
-                  {plated.p.role && <span className="text-[12px] text-[#f5f1e8]/70">· {plated.p.role}</span>}
-                  {plated.p.captain && <span className="font-mono text-[10px] font-bold text-[#3fcfca]">({plated.p.captain === "C" ? "c" : "vc"})</span>}
+                  <span className={cn(ANTON, "text-[15px] uppercase leading-[22px] tracking-[0.02em] text-[#f5f1e8]")}>
+                    {plated.number && <span className="text-[#3fcfca]">#{plated.number} </span>}
+                    {plated.name}
+                  </span>
+                  {plated.role && <span className="truncate text-[12px] text-[#f5f1e8]/70">· {plated.role}</span>}
+                  {plated.captain && <span className="font-mono text-[10px] font-bold text-[#3fcfca]">({plated.captain === "C" ? "c" : "vc"})</span>}
                 </>
               )}
             </div>
@@ -361,36 +386,45 @@ export function SquadPhoto({ players }: { players: SheetPerson[] }) {
         </div>
       </div>
 
-      <Caption back={back} front={front} two={two} onOpen={(p, el) => open(p.slug, "hero", el)} />
+      {/* The caption names the rows shown at this width (the others are display: none). */}
+      {all.map((v) => (
+        <div key={v.tag} className={styles[`only-${v.tag}`]}>
+          <Caption counts={v.layout.counts} spots={v.layout.spots} onOpen={(p, el) => open(p.slug, "hero", el)} />
+        </div>
+      ))}
     </div>
   );
 }
 
+const ROW_NAMES: Record<number, string[]> = { 1: ["Left to right"], 2: ["Front row (l–r)", "Back row (l–r)"], 3: ["Front row (l–r)", "Middle row (l–r)", "Back row (l–r)"] };
+
 /** Like a newspaper's team-photo caption: "Back row (l–r): #10 …, … Front row (l–r): … (c) …". */
-function Caption({ back, front, two, onOpen }: { back: Placed[]; front: Placed[]; two: boolean; onOpen: (p: SheetPerson, el: HTMLElement) => void }) {
-  const names = (row: Placed[]) =>
-    row.map(({ p }, i) => (
-      <Fragment key={p.id}>
-        {i > 0 && ", "}
-        {/* Out of the tab order: the photo above is the keyboard way in, and holds the same people. */}
-        <button type="button" tabIndex={-1} onClick={(e) => onOpen(p, e.currentTarget)} className="text-left text-ink/80 underline-offset-[3px] hover:text-accent hover:underline">
-          {p.number ? `#${p.number} ` : ""}
-          {p.name}
-        </button>
-        {p.captain === "C" ? " (c)" : p.captain === "VC" ? " (vc)" : ""}
-      </Fragment>
-    ));
+function Caption({ counts, spots, onOpen }: { counts: number[]; spots: { person: SheetPerson; row: number }[]; onOpen: (p: SheetPerson, el: HTMLElement) => void }) {
+  const names = (row: number) =>
+    spots
+      .filter((s) => s.row === row)
+      .map(({ person: p }, i) => (
+        <Fragment key={p.id}>
+          {i > 0 && ", "}
+          {/* Out of the tab order: the photo above is the keyboard way in, and holds the same people. */}
+          <button type="button" tabIndex={-1} onClick={(e) => onOpen(p, e.currentTarget)} className="text-left text-ink/80 underline-offset-[3px] hover:text-accent hover:underline">
+            {p.number ? `#${p.number} ` : ""}
+            {p.name}
+          </button>
+          {p.captain === "C" ? " (c)" : p.captain === "VC" ? " (vc)" : ""}
+        </Fragment>
+      ));
+  const labels = ROW_NAMES[counts.length] ?? ROW_NAMES[3];
+  // Read back to front, as a team photo's caption does.
+  const rows = counts.map((_, r) => r).reverse();
   return (
     <p className="mt-4 font-mono text-[12px] leading-[1.75] text-ink/60">
-      {two ? (
-        <>
-          <span className="text-ink/80">Back row (l–r):</span> {names(back)}. <span className="text-ink/80">Front row (l–r):</span> {names(front)}.
-        </>
-      ) : (
-        <>
-          <span className="text-ink/80">Left to right:</span> {names(front)}.
-        </>
-      )}
+      {rows.map((r, i) => (
+        <Fragment key={r}>
+          {i > 0 && " "}
+          <span className="text-ink/80">{labels[r]}:</span> {names(r)}.
+        </Fragment>
+      ))}
     </p>
   );
 }

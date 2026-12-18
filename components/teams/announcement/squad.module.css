@@ -7,7 +7,7 @@ body:has([data-site-admin-toolbar]) .page {
   padding-bottom: calc(1rem + 50px + 24px + 2.5rem + var(--safe-b, 0px));
 }
 
-/* ---- A. The squad photo ---- */
+/* ---- A. The squad photo (SquadPhoto.tsx) ---- */
 
 .stage {
   background:
@@ -16,39 +16,151 @@ body:has([data-site-admin-toolbar]) .page {
     linear-gradient(180deg, #0b1a18 0%, #0f2724 62%, #0b2524 100%);
 }
 
-/* --pw: one standing player's width. Phones: fixed, and the photo scrolls. Wider screens: as
-   large as the widest row allows (--span: the photo's width in players), up to --pw-max. */
-.sizing {
+/* Three arrangements, one per screen size; the component writes each one's numbers as
+   custom properties (--span-w, --x-w, …) and these rules pick the one in use.
+   --S: one slot, the photo's width over its widest row, never under 120px (the photo then
+   scrolls) and never over 200px. --H: the front row's head height. */
+.photo {
   container-type: inline-size;
-  --pw: 116px;
+  --span: var(--span-w);
+  --top: var(--top-w);
+  --ch: var(--ch-w);
+  --pad-t: 48px;
+  --pad-x: 32px;
+  --pad-b: 40px;
+  --S: clamp(120px, calc((100cqw - 2 * var(--pad-x)) / var(--span)), 200px);
+  --H: calc(var(--S) * 0.54);
 }
-@media (min-width: 768px) {
-  .sizing {
-    --pw: min(var(--pw-max), calc((100cqw - 48px) / var(--span)));
+.fig {
+  --x: var(--x-w);
+  --t: var(--t-w);
+  --k: var(--k-w);
+  --z: var(--z-w);
+  --d: var(--d-w);
+  --hit: var(--hit-w);
+}
+.only-m,
+.only-p {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .photo {
+    --span: var(--span-m);
+    --top: var(--top-m);
+    --ch: var(--ch-m);
+    --pad-x: 24px;
+  }
+  .fig {
+    --x: var(--x-m);
+    --t: var(--t-m);
+    --k: var(--k-m);
+    --z: var(--z-m);
+    --d: var(--d-m);
+    --hit: var(--hit-m);
+  }
+  .only-w {
+    display: none;
+  }
+  .only-m {
+    display: block;
   }
 }
+@media (max-width: 639px) {
+  .photo {
+    --span: var(--span-p);
+    --top: var(--top-p);
+    --ch: var(--ch-p);
+    --pad-t: 32px;
+    --pad-x: 16px;
+  }
+  .fig {
+    --x: var(--x-p);
+    --t: var(--t-p);
+    --k: var(--k-p);
+    --z: var(--z-p);
+    --d: var(--d-p);
+    --hit: var(--hit-p);
+  }
+  .only-m {
+    display: none;
+  }
+  .only-p {
+    display: block;
+  }
+}
+
 .stageBox {
-  width: max(100%, calc(var(--pw) * var(--span) + 48px));
-  height: calc(var(--pw) * var(--tall) + 24px + 72px);
+  width: max(100%, calc(var(--S) * var(--span) + 2 * var(--pad-x)));
+  height: calc(var(--pad-t) + var(--H) * var(--ch) + var(--pad-b));
 }
 
-/* Phones: the photo scrolls sideways, fading out at both edges. */
-.scroller {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+/* A player: a point at the top-centre of their head. */
+.fig {
+  position: absolute;
+  left: calc(50% + var(--S) * var(--x));
+  top: calc(var(--pad-t) + var(--H) * (var(--top) + var(--t)));
+  width: 0;
+  height: 0;
+  z-index: var(--z);
 }
-@media (min-width: 768px) {
-  .scroller {
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
+/* Their box: 1.1 slots wide, from just above the head to the crop line (--chest head heights
+   under the chin). */
+.box {
+  left: calc(var(--S) * -0.55);
+  width: calc(var(--S) * 1.1);
+  top: calc(var(--H) * var(--k) * -0.1);
+  height: calc(var(--H) * var(--k) * (1.1 + var(--chest)));
+}
+.hit {
+  clip-path: var(--hit);
 }
 
-/* Each player rises out of the floor, from the centre outward. The clip stops at the floor
-   line and reaches well past the figure on the other sides (raised arms, wide poses). */
-.floorClip {
-  clip-path: inset(-70% -70% 0 -70%);
+/* Soft at the sides (where a neighbour overlaps) and fading into the riser at mid-chest.
+   Rows further back: a little darker and softer. */
+.clip {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  /* --dim: 0.6 while another player is hovered (brightness, so overlapping figures don't show through). */
+  filter: brightness(calc((1 - 0.12 * var(--d)) * var(--dim, 1))) blur(calc(0.5px * var(--d)));
+  transition: filter 200ms ease-out;
 }
+
+/* Each row's riser, at its mid-chest line: 1px of chalk at 10%, then an 18px dark band. */
+.riser,
+.floorShadow {
+  position: absolute;
+  pointer-events: none;
+  left: calc(50% + var(--S) * var(--rx));
+  width: calc(var(--S) * var(--rw));
+  top: calc(var(--pad-t) + var(--H) * (var(--top) + var(--ry)) - 1px);
+}
+.riser {
+  height: 19px;
+  border-top: 1px solid rgb(244 241 234 / 0.1);
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.32), transparent);
+}
+/* The front row only: a shadow on the floor in front of them. */
+.floorShadow {
+  z-index: 250;
+  height: 30px;
+  margin-top: -6px;
+  background: radial-gradient(50% 50% at 50% 30%, rgb(0 0 0 / 0.45), transparent);
+}
+
+/* The name plate, in the 40px under the front row's riser. */
+.plate {
+  top: calc(var(--pad-t) + var(--H) * var(--ch) + 6px);
+}
+
+/* A scrolling photo fades out at both edges. */
+.edges {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+}
+
+/* Each player rises into place, from the centre outward. */
 .rise {
   animation: squad-rise 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(120ms + var(--i, 0) * 40ms);
@@ -67,16 +179,6 @@ body:has([data-site-admin-toolbar]) .page {
 .hit,
 :global(.custom-cursor) [data-cursor="native"] .hit {
   cursor: pointer !important;
-}
-
-/* The cut-out fades into the floor over its last 12%. */
-.fade {
-  -webkit-mask-image: linear-gradient(to bottom, #000 91.4%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 91.4%, transparent 100%);
-}
-
-.floorShadow {
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent);
 }
 
 /* ---- B. The formation board: chalk lines on #0f2724 ---- */
