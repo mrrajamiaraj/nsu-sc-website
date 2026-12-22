@@ -196,6 +196,11 @@ export function eventSlug(event: Pick<Event, "name" | "date">): string {
   return year && !base.includes(year) ? `${base}-${year}` : base;
 }
 
+/** Events renamed after their address was shared: old address -> the one today's name gives. */
+export const RENAMED_EVENTS: Readonly<Record<string, string>> = {
+  "nsusc-shuttle-masters-2026": "nsu-shuttle-masters-2026",
+};
+
 /** The address an event had before the short-year fix ("…-championship-22-2022"), kept so old links still redirect. */
 export function legacyEventSlug(event: Pick<Event, "name" | "date">): string {
   const base = slugify(event.name.replace(/[’']/g, ""));
