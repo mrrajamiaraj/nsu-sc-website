@@ -122,7 +122,8 @@ for (const route of ROUTES) {
       await open(page, route);
       const results = await new AxeBuilder({ page }).disableRules(["color-contrast"]).analyze();
       const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+      // Name the elements, so a failure can be fixed without running the suite by hand.
+      expect(bad.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html.replace(/\s+/g, " ").slice(0, 220)}`))).toEqual([]);
     });
 
     test("keyboard: every Tab stop shows a focus ring", async ({ page, browserName }, info) => {
