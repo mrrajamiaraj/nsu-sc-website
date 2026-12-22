@@ -212,7 +212,9 @@ function YearRail({
     e.preventDefault();
     const i = at === null ? -1 : values.indexOf(at);
     const next = e.key === "Home" ? values[0] : e.key === "End" ? values[values.length - 1] : values[Math.max(0, Math.min(values.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))];
-    if (next !== undefined) onYear(next);
+    if (next === undefined) return;
+    onYear(next);
+    notchRefs.current[key(next)]?.focus();
   };
   const countOf = (v: number | "undated" | null) => {
     if (v === null) return 0;
@@ -226,27 +228,23 @@ function YearRail({
         type="button"
         aria-pressed={value === null}
         onClick={() => onYear(null)}
-        className={cn(MONO, "mt-[22px] shrink-0 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors", compact ? "mt-0 min-h-[28px]" : "min-h-[32px]", value === null ? "border-accent text-accent" : "border-hi/15 text-ink/70 hover:text-ink")}
+        className={cn(MONO, "mt-[22px] shrink-0 rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors", compact ? "mt-0 min-h-[28px] [@media(pointer:coarse)]:min-h-[44px]" : "min-h-[32px]", value === null ? "border-accent text-accent" : "border-hi/15 text-ink/70 hover:text-ink")}
       >
         All years
       </button>
       <div
         ref={rail}
-        role="slider"
-        tabIndex={0}
+        role="radiogroup"
         aria-label="Year"
-        aria-valuemin={0}
-        aria-valuemax={Math.max(0, values.length - 1)}
-        aria-valuenow={at === null ? 0 : values.indexOf(at)}
-        aria-valuetext={at === null ? "All years" : `${at === "undated" ? "Undated" : at}, ${countOf(at)} achievement${countOf(at) === 1 ? "" : "s"}`}
         onKeyDown={onKey}
-        className="no-scrollbar relative min-w-0 flex-1 snap-x overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="no-scrollbar relative min-w-0 flex-1 snap-x overflow-x-auto"
       >
-        <div className={cn("relative flex min-w-max md:min-w-0", compact ? "h-8" : "h-[76px]")}>
+        {/* Folded, the rail is 32px tall; touch screens get 44px, with the drawing kept in the middle. */}
+        <div className={cn("relative flex min-w-max md:min-w-0", compact ? "h-8 [--mid:0px] [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:[--mid:6px]" : "h-[76px]")}>
           {/* The shelf edge: a thin rail on a slightly thicker base, filled up to the chosen year. */}
-          <span aria-hidden className={cn("absolute inset-x-0 rounded-full bg-hi/15", compact ? "top-4 h-[3px]" : "top-[38px] h-[3px]")} />
+          <span aria-hidden className={cn("absolute inset-x-0 rounded-full bg-hi/15", compact ? "top-[calc(16px+var(--mid))] h-[3px]" : "top-[38px] h-[3px]")} />
           <span aria-hidden className={cn("absolute inset-x-0 rounded-b bg-hi/[0.06]", compact ? "hidden" : "top-[41px] h-[3px]")} />
-          {x !== null && <span aria-hidden className={cn("absolute left-0 rounded-full bg-[#3fcfca] transition-[width] duration-300", compact ? "top-4 h-[3px]" : "top-[38px] h-[3px]")} style={{ width: x }} />}
+          {x !== null && <span aria-hidden className={cn("absolute left-0 rounded-full bg-[#3fcfca] transition-[width] duration-300", compact ? "top-[calc(16px+var(--mid))] h-[3px]" : "top-[38px] h-[3px]")} style={{ width: x }} />}
 
           {slots.map((s, i) => {
             if (s.kind === "gap")
@@ -265,10 +263,13 @@ function YearRail({
                   notchRefs.current[key(v)] = el;
                 }}
                 type="button"
-                tabIndex={-1}
+                role="radio"
+                aria-checked={value === v}
+                // One Tab stop for the rail: the chosen year, else the year in view, else the first.
+                tabIndex={(at ?? values[0]) === v ? 0 : -1}
                 onClick={() => onYear(v)}
                 aria-label={`${label}: ${countOf(v)} achievement${countOf(v) === 1 ? "" : "s"}`}
-                className="relative flex min-w-[72px] flex-1 snap-center flex-col items-center"
+                className="relative flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent min-w-[72px] flex-1 snap-center flex-col items-center"
               >
                 {!compact && (
                   // One dot per achievement that year: teal for a title, off-white for the rest.
@@ -278,7 +279,7 @@ function YearRail({
                     {s.kind === "undated" && <span className="h-1.5 w-1.5 rounded-full bg-ink/30" />}
                   </span>
                 )}
-                <span aria-hidden className={cn("absolute w-px bg-hi/30", compact ? "top-[13px] h-[9px]" : "top-[34px] h-[11px]")} />
+                <span aria-hidden className={cn("absolute w-px bg-hi/30", compact ? "top-[calc(13px+var(--mid))] h-[9px]" : "top-[34px] h-[11px]")} />
                 {/* The active year moves above the rail, so the handle never covers it. */}
                 {!compact &&
                   (on ? (
@@ -302,7 +303,7 @@ function YearRail({
               initial={false}
               animate={{ left: x }}
               transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
-              className={cn("absolute -ml-[11px] flex h-[22px] w-[22px] cursor-grab touch-none items-center justify-center rounded-full border-2 border-accent bg-deep text-accent active:cursor-grabbing", compact ? "top-[5px]" : "top-[29px]", value === null && "opacity-70")}
+              className={cn("absolute -ml-[11px] flex h-[22px] w-[22px] cursor-grab touch-none items-center justify-center rounded-full border-2 border-accent bg-deep text-accent active:cursor-grabbing", compact ? "top-[calc(5px+var(--mid))]" : "top-[29px]", value === null && "opacity-70")}
             >
               <Trophy className="h-3 w-3" strokeWidth={2.25} />
             </motion.span>
