@@ -252,3 +252,28 @@ test("access requests stop when the daily limit can't be checked", async () => {
     assert.ok(asked.every((a) => a.endsWith("admin_request_attempts")), `${broken}: nothing else is touched`);
   }
 });
+
+test("waiting room: asking again stops after three requests in a day, and sends no email", async () => {
+  const { askAgain } = await import("../app/admin/waiting/actions.ts");
+  world.user = { id: "u1", email: "test.person@northsouth.edu" };
+  const run = async (count, error = null) => {
+    const saved = [];
+    world.mail.length = 0;
+    world.client = fakeDb((q) => {
+      if (q.op === "count") return { count, error };
+      if (q.op === "insert") return saved.push(q.row), { error: null };
+      return { data: { email: "test.person@northsouth.edu", full_name: "Test Person", member_id: null, designation: null, status: "withdrawn" }, error: null };
+    });
+    const { result } = await quietly(() => askAgain(undefined, new FormData()));
+    return { error: result.error, saved: saved.length, mailed: world.mail.length };
+  };
+  assert.deepEqual(await run(2), { error: undefined, saved: 1, mailed: 1 });
+  for (const full of [3, 10]) {
+    const r = await run(full);
+    assert.match(r.error, /asked a few times today/);
+    assert.deepEqual([r.saved, r.mailed], [0, 0]);
+  }
+  const broken = await run(null, { message: "timeout" });
+  assert.match(broken.error, /Try again later/);
+  assert.deepEqual([broken.saved, broken.mailed], [0, 0]);
+});
