@@ -17,5 +17,6 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
   // A failed read isn't cached, so the number shows again as soon as the database answers.
   if (error) return NextResponse.json({ error: "Phone unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   const phone = (data as string | null)?.trim() || null;
-  return NextResponse.json({ phone }, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  // Kept for minutes only, so a corrected or removed number is gone soon after.
+  return NextResponse.json({ phone }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300" } });
 }

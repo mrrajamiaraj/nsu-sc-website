@@ -54,7 +54,7 @@ export async function addOfficial(teamId: string, _prev: Result | undefined, for
 
   const { data, error } = await supabase.from("team_officials").insert(row).select("id").single();
   if (error) {
-    if (row.photo) await deleteImage(row.photo as string);
+    if (row.photo) await deleteImage(row.photo as string, "officials");
     return { error: error.code === "23505" ? "That member is already an official of this squad." : error.message };
   }
   await logAuditEvent(supabase, { action: "CREATE", targetTable: "team_officials", targetId: data.id as string });
@@ -88,11 +88,13 @@ export async function reorderOfficials(teamId: string, ids: string[]) {
 export async function removeOfficial(teamId: string, id: string) {
   await requireTeam(teamId, "delete");
   const supabase = await createClient();
-  const { data } = await supabase.from("team_officials").select("photo, member_id").eq("id", id).maybeSingle();
-  const { error } = await supabase.from("team_officials").delete().eq("id", id).eq("team_id", teamId);
+  // The deleted row itself, so only an official of this squad can take a photo with them.
+  const { data: gone, error } = await supabase.from("team_officials").delete().eq("id", id).eq("team_id", teamId).select("photo, member_id");
   if (error) throw new Error(error.message);
+  const data = gone?.[0];
+  if (!data) return;
   // An outsider's own photo goes with them; a member's photo belongs to the member.
-  if (data && !data.member_id && data.photo) await deleteImage(data.photo as string);
+  if (!data.member_id && data.photo) await deleteImage(data.photo as string, "officials");
   await logAuditEvent(supabase, { action: "DELETE", targetTable: "team_officials", targetId: id });
   revalidateOfficials(teamId);
 }

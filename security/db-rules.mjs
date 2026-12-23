@@ -65,15 +65,16 @@ const ok = (cond, label) => {
   console.log(`${cond ? "PASS" : "FAIL"}  ${label}`);
   if (!cond) failures++;
 };
-async function as(role, sub, sql) {
-  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${sub ?? ""}', false); select set_config('request.jwt.claim.role', '${role}', false); set role ${role};`);
+// Signed-in accounts have entered their authenticator code (aal2) unless a check says otherwise.
+async function as(role, sub, sql, claims = { aal: "aal2" }) {
+  await db.exec(`reset role; select set_config('request.jwt.claims', '${role === "authenticated" ? JSON.stringify(claims) : ""}', false); select set_config('request.jwt.claim.sub', '${sub ?? ""}', false); select set_config('request.jwt.claim.role', '${role}', false); set role ${role};`);
   try {
     const r = await db.query(sql);
     return { rows: r.rows, affected: r.affectedRows ?? 0 };
   } catch (e) {
     return { error: e.message };
   } finally {
-    await db.exec("reset role;");
+    await db.exec("reset role; select set_config('request.jwt.claims', '', false);");
   }
 }
 const one = async (sql) => (await db.query(sql)).rows[0];
@@ -133,6 +134,7 @@ for (const sql of [
   "select * from admin_security",
   "select * from admins",
   "select public.clap_blog_post(gen_random_uuid())",
+  "select public.send_congrats(gen_random_uuid())",
 ]) {
   r = await as("anon", null, sql);
   ok(Boolean(r.error), `anon refused: ${sql.slice(0, 60)}  (${r.error?.slice(0, 50)})`);
@@ -413,12 +415,7 @@ ok(Boolean(r.error) || r.rows[0].c === 0, "nobody signed in reads the rate-limit
 
 // Launch Night (0041) -------------------------------------------------------------------------
 {
-  const sa = async (sql, sub = ADMIN, aal = "aal2") => {
-    await db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({ email: "admin@example.com", aal })}', false)`);
-    const res = await as("authenticated", sub, sql);
-    await db.exec("select set_config('request.jwt.claims', '', false)");
-    return res;
-  };
+  const sa = (sql, sub = ADMIN, aal = "aal2") => as("authenticated", sub, sql, { email: "admin@example.com", aal });
   const set = (sql) => db.exec(`update site_launch set ${sql} where id = 1`);
   const row = () => one("select *, private.launch_mode(site_launch, clock_timestamp()) as now_mode from site_launch where id = 1");
   const events = async (a) => Number((await one(`select count(*) n from site_launch_events where action = '${a}'`)).n);
@@ -485,6 +482,39 @@ ok(Boolean(r.error) || r.rows[0].c === 0, "nobody signed in reads the rate-limit
   ok((await row()).now_mode === "standby" && (await row()).rehearsal_at !== null, "launch: a rehearsal never changes the state");
   ok(Number((await one("select count(*) n from audit_log where action like 'LAUNCH_%'")).n) === Number((await one("select count(*) n from site_launch_events")).n), "launch: every change is in the audit log");
   ok((await as("authenticated", EVENTS, "select * from site_launch_events")).rows?.length === 0, "launch: the history is for the Super Admin");
+}
+
+// The authenticator step (0043): the password alone (aal1) gives no admin rights ---------------
+{
+  const password = (sub, sql, claims = { aal: "aal1" }) => as("authenticated", sub, sql, claims);
+  const n = async (res) => (await res).rows?.[0]?.c;
+  ok((await n(password(ADMIN, "select public.is_admin()::int c"))) === 1, "password only: signing in can still tell an admin");
+  ok((await n(password(ADMIN, "select count(*)::int c from admins"))) === 1, "password only: a Super Admin sees their own row, not the team");
+  ok((await n(as("authenticated", ADMIN, "select count(*)::int c from admins"))) > 1, "...and the whole team after the code");
+  for (const t of ["admin_requests", "admin_invites", "audit_log", "revisions"]) {
+    ok((await n(password(ADMIN, `select count(*)::int c from ${t}`))) === 0, `password only: no ${t}`);
+    ok((await n(as("authenticated", ADMIN, `select count(*)::int c from ${t}`))) > 0, `...readable after the code: ${t}`);
+  }
+  ok((await n(password(ADMIN, "select count(*)::int c from contact_details"))) === 1, "password only: just the opted-in contact");
+  for (const t of ["events", "members", "teams", "players", "blog_posts", "site_content", "achievements", "registration_settings"]) {
+    const set = t === "site_content" ? "page_key = page_key" : "id = id";
+    ok((await password(ADMIN, `update ${t} set ${set}`)).affected === 0, `password only: can't change ${t}`);
+    ok((await as("authenticated", ADMIN, `update ${t} set ${set}`)).affected > 0, `...can after the code: ${t}`);
+  }
+  ok((await password(EVENTS, "update events set name = name")).affected === 0 && (await as("authenticated", EVENTS, "update events set name = name")).affected > 0, "events manager: the same, for their own section");
+  ok(Boolean((await password(ADMIN, `insert into admins (user_id, role) values ('${OTHER}', 'super_admin')`)).error), "password only: can't add an admin");
+  ok((await password(ADMIN, `update admins set role = 'super_admin' where user_id = '${EVENTS}'`)).affected === 0, "password only: can't promote an admin");
+  const ask = U("1");
+  await db.exec(`insert into admin_requests (id, user_id, email, full_name) values ('${ask}', '${OTHER}', 'other@northsouth.edu', 'Other Person')`);
+  const approve = `select public.approve_admin_request('${ask}', 'admin', ${perms({ events: ["view"] })}, '{}', '{}', null, null)`;
+  await password(ADMIN, approve);
+  ok((await one(`select status from admin_requests where id = '${ask}'`)).status === "pending", "password only: can't approve a request");
+  await db.exec(`delete from admin_requests where id = '${ask}'`);
+  ok((await password(ADMIN, "update events set name = name", {})).affected === 0, "a session that doesn't say how it signed in: no admin rights");
+  const cup = (await one("select id from achievements limit 1")).id;
+  ok(Boolean((await as("authenticated", ADMIN, `select public.send_congrats('${cup}')`)).error), "congrats: signed-in accounts can't call the counter");
+  r = await as("service_role", null, `select public.send_congrats('${cup}') c`);
+  ok(r.rows?.[0]?.c >= 1, "congrats: the site's server can" + (r.error ? ` (${r.error})` : ""));
 }
 
 // Change history (0036) -------------------------------------------------------------------

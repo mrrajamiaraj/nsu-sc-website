@@ -149,7 +149,10 @@ export async function removeAboutImage(url: string) {
     .select("images")
     .eq("page_key", "about_gallery")
     .maybeSingle();
-  const images = ((existing?.images as string[] | null) ?? []).filter((img) => img !== url);
+  const current = (existing?.images as string[] | null) ?? [];
+  // Only a photo of this gallery: the address comes from the browser.
+  if (!current.includes(url)) return;
+  const images = current.filter((img) => img !== url);
 
   const { error } = await supabase
     .from("site_content")
@@ -157,7 +160,7 @@ export async function removeAboutImage(url: string) {
     .eq("page_key", "about_gallery");
   if (error) throw new Error(error.message);
 
-  await deleteImage(url);
+  await deleteImage(url, "about");
   await logAuditEvent(supabase, {
     action: "REMOVE_ABOUT_IMAGE",
     targetTable: "site_content",

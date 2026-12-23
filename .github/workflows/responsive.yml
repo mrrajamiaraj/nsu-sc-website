@@ -16,6 +16,10 @@ on:
         type: boolean
         default: false
 
+# These jobs only read the code.
+permissions:
+  contents: read
+
 jobs:
   playwright:
     runs-on: ubuntu-latest

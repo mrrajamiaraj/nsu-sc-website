@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin, isStepUp, type StepUp } from "@/lib/admin/guard";
 import { readAccess } from "@/lib/admin/access-form";
 import { serviceClient } from "@/lib/supabase/admin";
+import { randomPassword } from "@/lib/admin/claim";
 import { notifyApproved, notifyInfoRequested, notifyRejected } from "@/lib/admin/notify";
 import { SITE_URL } from "@/lib/constants";
 
@@ -184,8 +185,11 @@ export async function inviteAdmin(_prev: TeamResult | undefined, formData: FormD
   const service = serviceClient();
   if (!service) return { error: "Inviting needs SUPABASE_SERVICE_ROLE_KEY on the server (Vercel settings)." };
 
+  const prepared = await dropOldPassword(service, email);
+  if (prepared) return { error: prepared };
+
   // One open invite per address: a new one replaces the old.
-  await r.supabase.from("admin_invites").update({ revoked_at: new Date().toISOString() }).ilike("email", email).is("accepted_at", null).is("revoked_at", null);
+  await r.supabase.from("admin_invites").update({ revoked_at: new Date().toISOString() }).eq("email", email).is("accepted_at", null).is("revoked_at", null);
   const { data: invite, error } = await r.supabase
     .from("admin_invites")
     .insert({ email, full_name: fullName, role: access.role, permissions: access.permissions, squad_ids: access.squadIds, series_ids: access.seriesIds, access_expires_at: access.expiresAt })
@@ -200,7 +204,7 @@ export async function inviteAdmin(_prev: TeamResult | undefined, formData: FormD
       return { error: sent.error.message };
     }
     // An existing account: give the access now.
-    const userId = await findUserId(service, email);
+    const userId = (await findUser(service, email))?.id;
     if (!userId) return { error: "That email has an account, but it couldn't be found. Try again." };
     const { error: upsertError } = await r.supabase.from("admins").upsert(
       { user_id: userId, role: access.role, permissions: access.permissions, squad_ids: access.squadIds, series_ids: access.seriesIds, expires_at: access.expiresAt, invited_by: r.userId, full_name: fullName, deactivated_at: null },
@@ -215,11 +219,24 @@ export async function inviteAdmin(_prev: TeamResult | undefined, formData: FormD
   return { done: "/admin/dashboard/team?tab=invites&notice=invited" };
 }
 
-async function findUserId(service: NonNullable<ReturnType<typeof serviceClient>>, email: string): Promise<string | null> {
+type Service = NonNullable<ReturnType<typeof serviceClient>>;
+
+/**
+ * An invited admin always chooses their own password: if the address already has an unconfirmed
+ * account, its password is replaced with a random one before the invitation goes out.
+ */
+async function dropOldPassword(service: Service, email: string): Promise<string | null> {
+  const user = await findUser(service, email);
+  if (!user || user.email_confirmed_at) return null;
+  const { error } = await service.auth.admin.updateUserById(user.id, { password: randomPassword() });
+  return error ? "That email has an unconfirmed account that couldn't be reset. Try again." : null;
+}
+
+async function findUser(service: Service, email: string) {
   for (let page = 1; page <= 10; page++) {
     const { data } = await service.auth.admin.listUsers({ page, perPage: 200 });
     const hit = data?.users.find((u) => u.email?.toLowerCase() === email);
-    if (hit) return hit.id;
+    if (hit) return hit;
     if (!data || data.users.length < 200) return null;
   }
   return null;
@@ -232,6 +249,8 @@ export async function resendInvite(inviteId: string): Promise<TeamResult> {
   if (!service) return { error: "Needs SUPABASE_SERVICE_ROLE_KEY on the server." };
   const { data: invite } = await r.supabase.from("admin_invites").select("email, full_name").eq("id", inviteId).is("accepted_at", null).is("revoked_at", null).maybeSingle();
   if (!invite) return { error: "That invitation is no longer open." };
+  const prepared = await dropOldPassword(service, (invite.email as string).toLowerCase());
+  if (prepared) return { error: prepared };
   const sent = await service.auth.admin.inviteUserByEmail(invite.email as string, { redirectTo: `${SITE_URL}/admin/welcome` });
   if (sent.error) return { error: sent.error.message };
   await r.supabase.from("admin_invites").update({ expires_at: new Date(Date.now() + 7 * 86400_000).toISOString() }).eq("id", inviteId);
@@ -248,7 +267,7 @@ export async function revokeInvite(inviteId: string): Promise<TeamResult> {
   // The invited account was never used: remove it, so the old link leads nowhere.
   const service = serviceClient();
   if (service) {
-    const userId = await findUserId(service, (data[0].email as string).toLowerCase());
+    const userId = (await findUser(service, (data[0].email as string).toLowerCase()))?.id;
     if (userId) {
       const { data: u } = await service.auth.admin.getUserById(userId);
       const { data: isAdmin } = await r.supabase.from("admins").select("user_id").eq("user_id", userId).maybeSingle();
