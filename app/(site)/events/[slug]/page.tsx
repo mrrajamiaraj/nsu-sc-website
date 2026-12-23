@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { RENAMED_EVENTS } from "@/lib/events-hub";
 import { defaultSeason } from "@/lib/events-series";
 import { SeasonView, loadHub, seasonMetadata, seasonProps } from "./season-view";
 
@@ -12,7 +13,7 @@ export async function generateStaticParams() {
   const { series, events } = await loadHub();
   // The old addresses too: Next 15 sends the Location header twice when it renders a redirect
   // on demand, and once when the redirect was built ahead.
-  const slugs = new Set([...series.map((s) => s.slug), ...events.flatMap((e) => [e.id, e.slug, e.legacySlug])].filter((s): s is string => Boolean(s)));
+  const slugs = new Set([...series.map((s) => s.slug), ...events.flatMap((e) => [e.id, e.slug, e.legacySlug]), ...Object.keys(RENAMED_EVENTS)].filter((s): s is string => Boolean(s)));
   return Array.from(slugs, (slug) => ({ slug }));
 }
 
@@ -20,7 +21,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function resolve(param: string) {
   const hub = await loadHub();
-  const key = param.toLowerCase();
+  const key = RENAMED_EVENTS[param.toLowerCase()] ?? param.toLowerCase();
   const series = hub.series.find((s) => s.slug === key) ?? null;
   const old = series ? null : (hub.events.find((e) => e.slug === key || (UUID.test(param) && e.id === param)) ?? hub.events.find((e) => e.legacySlug === key) ?? null);
   return { ...hub, seriesHit: series, old };
