@@ -1,7 +1,8 @@
 // Unit tests for the security helpers. Run: node --test security/
-// (Node 24 runs the .ts files directly; these helpers have no runtime imports.)
+// (Node 24 runs the .ts files directly; the server code at the end gets stand-ins for its imports.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
 import { safeNext } from "../lib/admin/access.ts";
 import { sniffImage, sniffVideo } from "../lib/file-signature.ts";
 import { stripPrivate, MEMBER_COLUMNS, PLAYER_COLUMNS, ALUMNI_COLUMNS } from "../lib/data/public-columns.ts";
@@ -135,4 +136,119 @@ test("admin-guard checker: accepted and refused first lines", async () => {
     assert.equal(isGuard(bad), false, bad);
   const src = '"use server";\nexport async function a() {\n  await requireAdmin();\n}\nexport async function b(x: string) {\n  const y = 1;\n}\n';
   assert.deepEqual(unguarded(src), ["b"]);
+});
+
+// ---- Server code with the database, email and session replaced by stand-ins --------------------
+
+const world = { service: null, client: null, user: null, mail: [] };
+globalThis.__world = world;
+const STAND_INS = {
+  "@/lib/supabase/admin": "export const serviceClient = () => globalThis.__world.service;",
+  "@/lib/supabase/server": "export const createClient = async () => globalThis.__world.client;",
+  "@/lib/admin/session": "export const getAdminSession = async () => ({ user: globalThis.__world.user });",
+  "@/lib/admin/notify": "export const notifyNewRequest = async (r) => void globalThis.__world.mail.push(r); export const sendConfirmLink = async () => true;",
+  "@/lib/email": "export const emailConfigured = () => false;",
+  "@/lib/turnstile": "export const verifyTurnstile = async () => 'ok';",
+  "next/cache": "export const unstable_cache = (fn) => fn; export const revalidateTag = () => {}; export const revalidatePath = () => {};",
+  "next/headers": "export const headers = async () => new Headers({ 'x-forwarded-for': '192.0.2.1' });",
+};
+registerHooks({
+  resolve(specifier, context, next) {
+    if (STAND_INS[specifier]) return { url: `data:text/javascript,${encodeURIComponent(STAND_INS[specifier])}`, shortCircuit: true };
+    if (specifier === "next/server") return next("next/server.js", context);
+    if (specifier.startsWith("@/")) return next(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
+    return next(specifier, context);
+  },
+});
+
+/** A database client that answers every query with answer({ table, op, row } or { rpc, args }). */
+const fakeDb = (answer) => ({
+  rpc: async (rpc, args) => answer({ rpc, args }),
+  from: (table) => {
+    const q = { table, op: "select" };
+    const chain = new Proxy({}, {
+      get: (_, method) => {
+        if (method === "then") return (yes, no) => Promise.resolve(answer(q)).then(yes, no);
+        return (...args) => {
+          if (method === "insert" || method === "update") Object.assign(q, { op: method, row: args[0] });
+          if (method === "select" && args[1]?.count) q.op = "count";
+          return chain;
+        };
+      },
+    });
+    return chain;
+  },
+});
+/** Runs fn with console.error collected instead of printed. */
+async function quietly(fn) {
+  const [real, lines] = [console.error, []];
+  console.error = (...a) => lines.push(a.join(" "));
+  try {
+    return { result: await fn(), lines };
+  } finally {
+    console.error = real;
+  }
+}
+const visitor = { headers: new Headers({ "x-forwarded-for": "192.0.2.1" }), cookies: { get: () => undefined } };
+
+test("visitor limits: refused when the count can't be kept", async () => {
+  const { withinLimit } = await import("../lib/rate-limit.ts");
+  const env = process.env.NODE_ENV;
+  const ask = () => withinLimit(visitor, "congrats", 60, 600);
+  try {
+    world.service = null;
+    process.env.NODE_ENV = "production";
+    assert.equal(await ask(), false, "no server key in production");
+    process.env.NODE_ENV = "development";
+    assert.equal(await ask(), true, "no server key on a developer's computer");
+    process.env.NODE_ENV = "production";
+    for (const [data, allowed] of [[true, true], [false, false], [null, false]]) {
+      world.service = fakeDb(() => ({ data, error: null }));
+      assert.equal(await ask(), allowed, String(data));
+    }
+    world.service = fakeDb(() => ({ data: null, error: { message: "function not found" } }));
+    const { result, lines } = await quietly(ask);
+    assert.equal(result, false, "the count failed");
+    assert.match(lines.join(), /congrats: function not found/);
+  } finally {
+    process.env.NODE_ENV = env;
+  }
+});
+
+test("congrats are counted by the server's own client, or not at all", async () => {
+  const { POST } = await import("../app/api/achievements/[id]/congrats/route.ts");
+  const props = { params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }) };
+  const env = process.env.NODE_ENV;
+  world.client = fakeDb(() => assert.fail("the visitor's client was used"));
+  try {
+    process.env.NODE_ENV = "development"; // the limit lets a call through here without a server key
+    world.service = null;
+    assert.equal((await POST(visitor, props)).status, 503);
+    const calls = [];
+    world.service = fakeDb((q) => (calls.push(q.rpc), { data: q.rpc === "send_congrats" ? 7 : true, error: null }));
+    const res = await POST(visitor, props);
+    assert.deepEqual([res.status, await res.json(), calls], [200, { count: 7 }, ["take_rate_limit", "send_congrats"]]);
+  } finally {
+    process.env.NODE_ENV = env;
+  }
+});
+
+test("access requests stop when the daily limit can't be checked", async () => {
+  const { requestAccess } = await import("../app/admin/request-access/actions.ts");
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ fullName: "Test Person", email: "test.person@northsouth.edu", password: "a long enough password" })) form.set(k, v);
+  const run = async (broken) => {
+    const asked = [];
+    world.service = fakeDb((q) => {
+      asked.push(`${q.op} ${q.table}`);
+      return q.op === broken ? { data: null, count: null, error: { message: "no such table" } } : { data: null, count: 0, error: null };
+    });
+    return { ...(await quietly(() => requestAccess(undefined, form))), asked };
+  };
+  for (const broken of ["count", "insert"]) {
+    const { result, lines, asked } = await run(broken);
+    assert.match(result.error, /^Requests are switched off right now/, broken);
+    assert.match(lines.join(), /no such table/);
+    assert.ok(asked.every((a) => a.endsWith("admin_request_attempts")), `${broken}: nothing else is touched`);
+  }
 });

@@ -20,6 +20,7 @@ export type RequestState = {
 
 const NSU = /^[a-z0-9._%+-]+@northsouth\.edu$/;
 const PER_IP_PER_DAY = 3;
+const SWITCHED_OFF = "Requests are switched off right now. Ask the Super Admin to invite you instead.";
 
 const schema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name.").max(80, "Keep your name under 80 characters."),
@@ -63,14 +64,23 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
   const human = await verifyTurnstile(formData.get("captchaToken"), ip);
   if (human === "failed") return { error: 'Please complete the "I\'m human" check and try again.' };
   const service = serviceClient();
-  if (human === "unavailable" || !service) return { error: "Requests are switched off right now. Ask the Super Admin to invite you instead." };
+  if (human === "unavailable" || !service) return { error: SWITCHED_OFF };
 
-  // Three requests per address per day (the address is stored only as a hash).
+  // Three requests per address per day (the address is stored only as a hash). If the count
+  // can't be read or kept, nothing is created: the limit has to hold.
   const ipHash = createHash("sha256").update(`nsusc-admin-request:${ip}`).digest("hex");
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-  const { count } = await service.from("admin_request_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-  if ((count ?? 0) >= PER_IP_PER_DAY) return { error: "Too many requests from this connection today. Try again tomorrow." };
-  await service.from("admin_request_attempts").insert({ ip_hash: ipHash });
+  const { count, error: countError } = await service.from("admin_request_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
+  if (countError || count === null) {
+    console.error("[request-access] attempts not counted:", countError?.message ?? "no count");
+    return { error: SWITCHED_OFF };
+  }
+  if (count >= PER_IP_PER_DAY) return { error: "Too many requests from this connection today. Try again tomorrow." };
+  const { error: attemptError } = await service.from("admin_request_attempts").insert({ ip_hash: ipHash });
+  if (attemptError) {
+    console.error("[request-access] attempt not recorded:", attemptError.message);
+    return { error: SWITCHED_OFF };
+  }
 
   // A member picked from the list must be on the live panel (the list only offers those).
   let memberId: string | null = null;

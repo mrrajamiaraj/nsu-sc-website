@@ -2,7 +2,7 @@ import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { TAGS } from "@/lib/data/cache";
 import { withinLimit } from "@/lib/rate-limit";
-import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/supabase/admin";
 import { isUuid } from "@/lib/trophy";
 
 // "Send congrats" on a match report: adds one to the achievement's count, once per visitor
@@ -17,7 +17,9 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
   if (!(await withinLimit(request, "congrats-achievement", 60, 600))) return NextResponse.json({ error: "Too many at once. Try again in a few minutes." }, { status: 429 });
 
-  const supabase = await createClient();
+  // send_congrats() is server-only (supabase/migrations/0043): visitors can't call it directly.
+  const supabase = serviceClient();
+  if (!supabase) return NextResponse.json({ error: "Congrats aren't available yet" }, { status: 503 });
   const { data, error } = await supabase.rpc("send_congrats", { p_achievement: id });
   if (error) return NextResponse.json({ error: "Congrats aren't available yet" }, { status: 503 });
   if (data === null) return NextResponse.json({ error: "Unknown achievement" }, { status: 404 });
