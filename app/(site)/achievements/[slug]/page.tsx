@@ -43,7 +43,7 @@ export default async function AchievementPage(props: { params: Promise<{ slug: s
     ...(entry.photos[0] ? { image: [entry.photos[0]] } : {}),
     ...(entry.year ? { datePublished: `${entry.year}` } : {}),
     about: { "@type": "SportsOrganization", name: "NSU Games & Sports Club", url: `${SITE_URL}/` },
-    publisher: { "@type": "SportsOrganization", name: "NSU Games & Sports Club", logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.png` } },
+    publisher: { "@type": "SportsOrganization", name: "NSU Games & Sports Club", logo: { "@type": "ImageObject", url: `${SITE_URL}/images/branding/icon-512.png` } },
     ...(entry.people.length ? { mentions: entry.people.map((name) => ({ "@type": "Person", name })) } : {}),
   };
 
