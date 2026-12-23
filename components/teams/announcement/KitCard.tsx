@@ -88,7 +88,6 @@ export function KitCard({ person, motif }: { person: SheetPerson; motif: string 
       <motion.button
         type="button"
         data-player={person.slug}
-        aria-label={playerLabel(person)}
         onClick={(e) => open(person.slug, "card", e.currentTarget)}
         onPointerMove={tilt}
         onPointerLeave={reset}
@@ -102,6 +101,7 @@ export function KitCard({ person, motif }: { person: SheetPerson; motif: string 
           styles.card,
         )}
       >
+        <span className="sr-only">{playerLabel(person)}</span>
         <span aria-hidden className="absolute inset-0 block overflow-hidden rounded-[14px] bg-[#13312d]">
           <Motif kind={motif} />
 

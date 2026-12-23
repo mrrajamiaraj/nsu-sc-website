@@ -29,10 +29,12 @@ const TAP_EXEMPT = [
   "input#u-", // the alumni update form, also a sentence
   "select#u-",
 ];
-// Controls that are slices of one continuous bar (the alumni relay track: each panel's width is
-// its term). A bigger hit area would overlap the next year; the arrows and the strip below are
-// the large-target way to pick a panel.
-const TAP_EXEMPT_SELECTOR = "[data-relay-leg]";
+// Controls whose place carries their meaning, so a bigger hit area would cover the next one:
+// - the alumni relay track (each panel's width is its term); the arrows and the strip below it
+//   are the large-target way to pick a panel
+// - the event dots on the homepage clock (one day or month apart, 24px each); "Full season
+//   calendar" under the clock lists the same events
+const TAP_EXEMPT_SELECTOR = "[data-relay-leg], [data-clock-pip]";
 
 async function open(page: Page, route: string) {
   await page.goto(route, { waitUntil: "load" });
@@ -122,7 +124,8 @@ for (const route of ROUTES) {
       await open(page, route);
       const results = await new AxeBuilder({ page }).disableRules(["color-contrast"]).analyze();
       const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(bad.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`)).toEqual([]);
+      // Name the elements, so a failure can be fixed without running the suite by hand.
+      expect(bad.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html.replace(/\s+/g, " ").slice(0, 220)}`))).toEqual([]);
     });
 
     test("keyboard: every Tab stop shows a focus ring", async ({ page, browserName }, info) => {

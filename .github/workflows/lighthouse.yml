@@ -8,6 +8,8 @@ on:
 
 jobs:
   lighthouse:
+    # GitHub hides repository secrets from Dependabot's pull requests, and this build needs them.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -19,7 +21,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - name: Install dependencies (npm ci)
         run: |

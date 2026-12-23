@@ -18,6 +18,8 @@ on:
 
 jobs:
   playwright:
+    # GitHub hides repository secrets from Dependabot's pull requests, and this build needs them.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -30,7 +32,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - name: Install dependencies (npm ci)
         run: |
@@ -38,8 +40,12 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Checks (no screenshots)
         run: npx playwright test --grep-invert @visual
+      # With no baselines there is nothing to compare, and every screenshot would fail.
+      - name: No screenshot baselines yet
+        if: ${{ !inputs.update_snapshots && hashFiles('qa/e2e/__screenshots__/**/*.png') == '' }}
+        run: echo "::notice::Screenshots were not compared. Run this workflow with update_snapshots ticked and commit the baselines it uploads."
       - name: Screenshots
-        if: ${{ !inputs.update_snapshots }}
+        if: ${{ !inputs.update_snapshots && hashFiles('qa/e2e/__screenshots__/**/*.png') != '' }}
         run: npx playwright test --grep @visual
       - name: Write new baselines
         if: ${{ inputs.update_snapshots }}
