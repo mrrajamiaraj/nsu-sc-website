@@ -65,8 +65,14 @@ const ok = (cond, label) => {
   console.log(`${cond ? "PASS" : "FAIL"}  ${label}`);
   if (!cond) failures++;
 };
-async function as(role, sub, sql) {
-  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${sub ?? ""}', false); select set_config('request.jwt.claim.role', '${role}', false); set role ${role};`);
+const setClaims = (claims) => db.query("select set_config('request.jwt.claims', $1, false)", [claims ? JSON.stringify(claims) : ""]);
+/** Runs one statement as a role, with the session claims Supabase would send. `aal` is "aal1"
+ *  after the password and "aal2" after the authenticator code. */
+async function as(role, sub, sql, { aal = "aal2" } = {}) {
+  await db.exec("reset role;");
+  const email = sub ? ((await db.query("select email from auth.users where id = $1", [sub])).rows[0]?.email ?? null) : null;
+  await setClaims({ sub, role, aal, email });
+  await db.exec(`select set_config('request.jwt.claim.sub', '${sub ?? ""}', false); select set_config('request.jwt.claim.role', '${role}', false); set role ${role};`);
   try {
     const r = await db.query(sql);
     return { rows: r.rows, affected: r.affectedRows ?? 0 };
@@ -74,6 +80,7 @@ async function as(role, sub, sql) {
     return { error: e.message };
   } finally {
     await db.exec("reset role;");
+    await setClaims(null);
   }
 }
 const one = async (sql) => (await db.query(sql)).rows[0];
@@ -357,16 +364,12 @@ ok(await err(APPLICANT, `select public.approve_admin_request('${REQ}', 'super_ad
 for (const t of ["events", "members", "teams", "blog_posts"]) ok((await upd(APPLICANT, `update ${t} set id = id`)) === 0, `applicant: can't change ${t}`);
 ok((await upd(APPLICANT, `update admin_requests set status = 'withdrawn'`)) === 1, "applicant: withdraws own request");
 ok(await err(APPLICANT, `update admin_requests set status = 'pending'`) || (await upd(APPLICANT, `update admin_requests set status = 'pending'`)) === 0, "applicant: can't reopen it");
-await db.exec(`select set_config('request.jwt.claims', '{"email":"applicant@northsouth.edu"}', false)`);
-const asApplicant = async (sql) => {
-  await db.exec(`select set_config('request.jwt.claim.sub', '${APPLICANT}', false); set role authenticated;`);
-  try { return await db.query(sql); } catch (e) { return { error: e.message }; } finally { await db.exec("reset role;"); }
-};
+// The waiting room never asks for an authenticator code, so this has to work at aal1.
+const asApplicant = (sql) => as("authenticated", APPLICANT, sql, { aal: "aal1" });
 r = await asApplicant(`insert into admin_requests (id, user_id, email, full_name, sections_requested) values ('${U("f")}', '${APPLICANT}', 'applicant@northsouth.edu', 'Applicant One', array['gazette'])`);
 ok(!r.error, "applicant: asks again with own email" + (r.error ? ` (${r.error})` : ""));
 r = await asApplicant(`insert into admin_requests (user_id, email, full_name) values ('${APPLICANT}', 'other@northsouth.edu', 'Spoof')`);
 ok(Boolean(r.error), "applicant: can't ask in someone else's name");
-await db.exec(`select set_config('request.jwt.claims', '', false)`);
 
 // Approving
 r = await as("authenticated", ADMIN, `select public.approve_admin_request('${U("f")}', 'admin', ${perms({ gazette: ["view", "edit"] })}, '{}', '{}', null, 'Welcome')`);
@@ -411,14 +414,45 @@ ok(Boolean(r.error), "anon: requests refused");
 r = await as("authenticated", ADMIN, "select count(*)::int c from admin_request_attempts");
 ok(Boolean(r.error) || r.rows[0].c === 0, "nobody signed in reads the rate-limit table");
 
+// The authenticator step (0043) --------------------------------------------------------------
+{
+  const half = (sql, who = ADMIN) => as("authenticated", who, sql, { aal: "aal1" });
+  for (const t of ["events", "teams", "members", "players", "alumni", "blog_posts", "site_content"]) {
+    const sql = `update ${t} set ${t === "site_content" ? "page_key = page_key" : "id = id"}`;
+    const [before, after] = [await half(sql), await as("authenticated", ADMIN, sql)];
+    ok(!before.error && before.affected === 0 && !after.error && after.affected > 0, `password only: a Super Admin can't update ${t} until the code is entered${before.error || after.error ? ` (${before.error ?? after.error})` : ""}`);
+  }
+  const publicContacts = Number((await one("select count(*) n from contact_details where show_publicly")).n);
+  const rows = async (res) => (await res).rows?.[0]?.c;
+  const contacts = "select count(*)::int c from contact_details";
+  ok((await rows(half(contacts))) === publicContacts && (await rows(as("authenticated", ADMIN, contacts))) > publicContacts, "password only: private contact_details are hidden");
+  for (const t of ["audit_log", "revisions"]) {
+    const sql = `select count(*)::int c from ${t}`;
+    ok((await rows(half(sql))) === 0 && (await rows(as("authenticated", ADMIN, sql))) > 0, `password only: ${t} is hidden`);
+  }
+  r = await half(`insert into admins (user_id, role) values ('${OTHER}', 'super_admin')`);
+  ok(/row-level security/.test(r.error ?? ""), "password only: can't add an admin");
+  r = await half("select user_id from admins");
+  ok(r.rows?.length === 1 && r.rows[0].user_id === ADMIN, "password only: still reads their own admins row, and no other");
+  r = await half("select public.is_admin() a");
+  ok(r.rows?.[0]?.a === true, "password only: is_admin() is still true (the login page needs it)");
+  // The same for an ordinary admin, whose access comes from has_permission().
+  r = await half("update events set name = name", EVENTS);
+  ok(!r.error && r.affected === 0 && (await upd(EVENTS, "update events set name = name")) > 0, "password only: an events manager can't edit events until the code is entered");
+
+  // Congrats: counted by the server only.
+  const cup = (await one("select id from achievements limit 1")).id;
+  for (const [role, sub] of [["anon", null], ["authenticated", OTHER], ["authenticated", ADMIN]]) {
+    r = await as(role, sub, `select public.send_congrats('${cup}')`);
+    ok(/permission denied/.test(r.error ?? ""), `${role}${sub === ADMIN ? " (Super Admin)" : ""}: can't call send_congrats()`);
+  }
+  r = await as("service_role", null, `select public.send_congrats('${cup}') c`);
+  ok(r.rows?.[0]?.c === 1, "the server counts a congrats" + (r.error ? ` (${r.error})` : ""));
+}
+
 // Launch Night (0041) -------------------------------------------------------------------------
 {
-  const sa = async (sql, sub = ADMIN, aal = "aal2") => {
-    await db.exec(`select set_config('request.jwt.claims', '${JSON.stringify({ email: "admin@example.com", aal })}', false)`);
-    const res = await as("authenticated", sub, sql);
-    await db.exec("select set_config('request.jwt.claims', '', false)");
-    return res;
-  };
+  const sa = (sql, sub = ADMIN, aal = "aal2") => as("authenticated", sub, sql, { aal });
   const set = (sql) => db.exec(`update site_launch set ${sql} where id = 1`);
   const row = () => one("select *, private.launch_mode(site_launch, clock_timestamp()) as now_mode from site_launch where id = 1");
   const events = async (a) => Number((await one(`select count(*) n from site_launch_events where action = '${a}'`)).n);
