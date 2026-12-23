@@ -21,7 +21,7 @@ async function publicContacts(memberId: string) {
 
 // Read the details fresh each time: Next would otherwise keep the first answer for good, so a
 // corrected or removed number would stay public. ("force-dynamic" alone doesn't stop that in a
-// route handler.) The Cache-Control below still spares the database.
+// route handler.) The Cache-Control below still spares the database, for minutes and not a day.
 export const fetchCache = "force-no-store";
 
 export async function GET(_request: Request, props: { params: Promise<{ slug: string }> }) {
@@ -32,5 +32,5 @@ export async function GET(_request: Request, props: { params: Promise<{ slug: st
   const member = person ? members.find((m) => m.id === person.id) : undefined;
   if (!member) return NextResponse.json({ error: "Unknown member" }, { status: 404 });
   const contacts = contactsOf({ ...member, ...(await publicContacts(member.id)) });
-  return NextResponse.json({ contacts }, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  return NextResponse.json({ contacts }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=300" } });
 }

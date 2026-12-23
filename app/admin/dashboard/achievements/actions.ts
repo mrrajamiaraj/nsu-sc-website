@@ -127,12 +127,15 @@ export async function removeAchievementGalleryImage(id: string, url: string) {
   await requireAdmin("achievements");
   const supabase = await createClient();
   const { data: existing } = await supabase.from("achievements").select("gallery").eq("id", id).maybeSingle();
-  const gallery = ((existing?.gallery as string[] | null) ?? []).filter((img) => img !== url);
+  const current = (existing?.gallery as string[] | null) ?? [];
+  // Only a photo of this achievement: the address comes from the browser.
+  if (!current.includes(url)) return;
+  const gallery = current.filter((img) => img !== url);
 
   const { error } = await supabase.from("achievements").update({ gallery }).eq("id", id);
   if (error) throw new Error(error.message);
 
-  await deleteImage(url);
+  await deleteImage(url, "achievements");
   await logAuditEvent(supabase, { action: "REMOVE_ACHIEVEMENT_IMAGE", targetTable: "achievements", targetId: id });
   revalidateAchievementPaths(id);
   revalidatePath(`/admin/dashboard/achievements/${id}/edit`);

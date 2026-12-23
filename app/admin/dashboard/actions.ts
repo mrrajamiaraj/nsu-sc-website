@@ -67,7 +67,7 @@ export async function updateHomeContent(
 
   if (videoError) return { error: videoError.message };
 
-  if (uploadedVideoUrl && previousVideoUrl) await deleteImage(previousVideoUrl);
+  if (uploadedVideoUrl && previousVideoUrl) await deleteImage(previousVideoUrl, "home");
 
   const { error: featuredError } = await supabase
     .from("site_content")
@@ -118,10 +118,10 @@ export async function updateHeroPhoto(_prevState: { error?: string } | undefined
     .from("site_content")
     .upsert({ page_key: HERO_KEY, content: focus, images: [url], updated_at: new Date().toISOString() }, { onConflict: "page_key" });
   if (error) {
-    if (url !== previous) await deleteImage(url);
+    if (url !== previous) await deleteImage(url, "home");
     return { error: error.message };
   }
-  if (previous && url !== previous) await deleteImage(previous);
+  if (previous && url !== previous) await deleteImage(previous, "home");
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: HERO_KEY });
   revalidateHome();
@@ -137,7 +137,7 @@ export async function removeHeroPhoto() {
   const { error } = await supabase.from("site_content").update({ content: "", images: [], updated_at: new Date().toISOString() }).eq("page_key", HERO_KEY);
   if (error) throw new Error(error.message);
 
-  await deleteImage(((existing?.images as string[] | null) ?? [])[0]);
+  await deleteImage(((existing?.images as string[] | null) ?? [])[0], "home");
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: HERO_KEY });
   revalidateHome();
 }
@@ -177,7 +177,7 @@ export async function updateSiteLogo(_prevState: { error?: string } | undefined,
 
   if (error) return { error: error.message };
 
-  if (existing?.content) await deleteImage(existing.content as string);
+  if (existing?.content) await deleteImage(existing.content as string, "branding");
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: "site_logo" });
   revalidateSitewide();
@@ -200,7 +200,7 @@ export async function removeSiteLogo() {
 
   if (error) throw new Error(error.message);
 
-  if (existing?.content) await deleteImage(existing.content as string);
+  if (existing?.content) await deleteImage(existing.content as string, "branding");
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: "site_logo" });
   revalidateSitewide();

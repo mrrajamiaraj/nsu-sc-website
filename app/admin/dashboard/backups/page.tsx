@@ -11,6 +11,9 @@ export const dynamic = "force-dynamic";
 export default async function BackupsPage() {
   const supabase = await createClient();
   const { access } = await getAdminSession();
+  // The layout says why; this is the check itself. The list is read with the server's own key, and
+  // in-app navigation renders a page without its layout.
+  if (!can(access, "backups", "view")) return null;
 
   const missing = missingBackupEnv();
   let backups: Backup[] = [];

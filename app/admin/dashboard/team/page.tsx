@@ -27,7 +27,10 @@ const NOTICE: Record<string, string> = {
 // Admin › Team (Super Admin only; see layout.tsx): requests, the admins as staff passes, invites.
 export default async function TeamPage(props: { searchParams: Promise<{ tab?: string; notice?: string }> }) {
   const searchParams = await props.searchParams;
-  const { supabase, user } = await getAdminSession();
+  const { supabase, user, access } = await getAdminSession();
+  // Checked here as well as in the layout: emails and sign-ins are read with the server's key, and
+  // in-app navigation renders a page without its layout.
+  if (!access?.superAdmin) return null;
   const [requests, admins, invites, accounts, scopes] = await Promise.all([pendingRequests(supabase), adminRows(supabase), openInvites(supabase), authAccounts(), scopeOptions(supabase)]);
   const tab: Tab = (TABS.find((t) => t.key === searchParams.tab)?.key ?? (requests.length ? "requests" : "admins")) as Tab;
   const names = Object.fromEntries([...scopes.squads, ...scopes.series].map((o) => [o.id, o.name]));
