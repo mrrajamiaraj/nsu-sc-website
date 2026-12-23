@@ -10,6 +10,7 @@ import { contactRow } from "../lib/contacts.ts";
 import { gateFor } from "../lib/admin/gate.ts";
 import { clientIp, lockoutKey } from "../lib/admin/lockout.ts";
 import { httpsUrl } from "../lib/safe-url.ts";
+import { sameOrigin } from "../lib/same-origin.ts";
 
 test("?next= only accepts same-site paths (no open redirect)", () => {
   assert.equal(safeNext("/admin/dashboard/teams"), "/admin/dashboard/teams");
@@ -276,4 +277,15 @@ test("waiting room: asking again stops after three requests in a day, and sends 
   const broken = await run(null, { message: "timeout" });
   assert.match(broken.error, /Try again later/);
   assert.deepEqual([broken.saved, broken.mailed], [0, 0]);
+});
+
+test("sign-in links are only accepted from this site's own pages", async () => {
+  const ask = (origin) => ({ headers: new Headers(origin === null ? {} : { origin }), nextUrl: new URL("https://nsusc.org/api/admin/confirm"), json: async () => ({}) });
+  assert.equal(sameOrigin(ask("https://nsusc.org")), true);
+  for (const bad of [null, "", "null", "not an address", "https://evil.example", "https://nsusc.org.evil.example", "https://nsusc.org:8443"]) assert.equal(sameOrigin(ask(bad)), false, String(bad));
+  for (const route of ["confirm", "welcome"]) {
+    const { POST } = await import(`../app/api/admin/${route}/route.ts`);
+    assert.equal((await POST(ask("null"))).status, 403, route);
+    assert.equal((await POST(ask("https://nsusc.org"))).status, 400, `${route}: past the check, then stopped by the empty body`);
+  }
 });

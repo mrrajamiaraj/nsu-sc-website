@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { sameOrigin } from "@/lib/same-origin";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +10,7 @@ export const dynamic = "force-dynamic";
  * session cookies. Same-origin requests only.
  */
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).host !== request.nextUrl.host) return NextResponse.json({ ok: false }, { status: 403 });
+  if (!sameOrigin(request)) return NextResponse.json({ ok: false }, { status: 403 });
 
   let body: { access_token?: unknown; refresh_token?: unknown };
   try {
