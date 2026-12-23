@@ -13,9 +13,9 @@ const mediaHost = mediaUrl ? new URL(mediaUrl).hostname : undefined;
 
 // Content Security Policy (security/REPORT.md, S-07). Pages are static and cached, so there
 // is no per-request nonce: scripts are limited to this site ('unsafe-inline' covers Next's
-// inline bootstrap, the theme script and JSON-LD). Public pages enforce the full policy. The
-// admin and the Launch Night screen enforce only the rules that can't break anything and report
-// the rest; switch them over once /api/csp-report (Vercel's logs) stays quiet.
+// inline bootstrap, the theme script and JSON-LD). Public pages and the admin enforce the full
+// policy. The Launch Night screen enforces only the rules that can't break anything and reports
+// the rest; switch it over once /api/csp-report (Vercel's logs) stays quiet.
 const dev = process.env.NODE_ENV !== "production";
 const imageHosts = [r2Host, mediaHost, "media.nsusc.org", supabaseHost].filter(Boolean).map((h) => `https://${h}`);
 const unique = (xs) => [...new Set(xs)].join(" ");
@@ -49,10 +49,6 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
-const reportOnly = [
-  { key: "Content-Security-Policy", value: cspEnforced },
-  { key: "Content-Security-Policy-Report-Only", value: cspFull },
-];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -82,8 +78,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      { source: "/((?!admin(?:/|$)|launch(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: cspFull }] },
-      { source: "/admin/:path*", headers: reportOnly },
+      { source: "/((?!launch(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: cspFull }] },
       // Launch Control shows the countdown in a frame: this one page may be framed, by this site only.
       {
         source: "/launch",
