@@ -280,7 +280,8 @@ export function KitRoom({ stats }: { stats: KitStat[] }) {
                 <div className={s.swing}>
                   <div className={s.sway}>
                     <div className={s.tilt}>
-                      <Link href={stat.href} aria-label={stat.label} onClick={tap(stat.key)} onBlur={() => setTurned(null)} className={s.hang}>
+                      <Link href={stat.href} onClick={tap(stat.key)} onBlur={() => setTurned(null)} className={s.hang}>
+                        <span className="sr-only">{stat.label}</span>
                         <span className={cn(s.flip, printing.includes(i) && s.printing, pressed.includes(i) && s.pressed)}>
                           <span className={s.face}>
                             <Back stat={stat} shown={shown[i]} />

@@ -283,6 +283,7 @@ export const ClockFace = memo(function ClockFace({
     href: e.href,
     "aria-label": `${e.code} · ${e.name} · ${e.range}`,
     "data-open": tip?.key === key ? "" : undefined,
+    "data-clock-pip": "",
     onPointerDown: (ev: PointerEvent) => {
       lastPointer.current = ev.pointerType;
     },

@@ -37,6 +37,9 @@ function FrameShot({ frame, index, lit, sizes, priority }: { frame: ReelFrame; i
       <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,transparent_55%,rgba(0,0,0,0.55)_100%)]" />
       {lit && <span key={`f-${index}`} aria-hidden className="reel-flicker pointer-events-none absolute inset-0 bg-black" />}
       <span className={cn(MONO, "absolute right-2.5 top-2 text-[11px] font-semibold tracking-[0.14em] transition-colors", lit ? "text-ink/70" : "text-ink/50", "group-hover/frame:text-accent")}>FRAME {pad(index)}</span>
+      <span className="sr-only">
+        , {frame.year}: {frame.title}. Open the projection
+      </span>
     </span>
   );
 }
@@ -68,7 +71,7 @@ function Ticks({ frames, active, progress, onJump, className }: { frames: ReelFr
         {frames.map((f, i) => (
           // The end ticks sit inside the bar rather than half outside it.
           <li key={f.id} className={cn("absolute", i === 0 ? "translate-x-0" : i === n - 1 ? "-translate-x-full" : "-translate-x-1/2")} style={{ left: `${n > 1 ? (i / (n - 1)) * 100 : 0}%` }}>
-            <button type="button" onClick={() => onJump(i)} aria-label={`Frame ${pad(i)}: ${f.year}, ${f.title}`} className={cn(MONO, "flex min-h-[28px] items-center px-1 text-[11px] font-semibold tracking-[0.08em] transition-colors", i === active ? "text-accent" : "text-ink/50 hover:text-ink")}>
+            <button type="button" onClick={() => onJump(i)} aria-label={`Frame ${pad(i)}: ${f.year}, ${f.title}`} className={cn(MONO, "tap-44 flex min-h-[28px] items-center px-1 text-[11px] font-semibold tracking-[0.08em] transition-colors", i === active ? "text-accent" : "text-ink/50 hover:text-ink")}>
               {f.year}
             </button>
           </li>
@@ -182,7 +185,7 @@ function PinnedReel({ frames, onOpen }: { frames: ReelFrame[]; onOpen: (i: numbe
                   <span aria-hidden className={cn(MONO, "absolute left-6 top-[20px] text-[8px] font-semibold tracking-[0.22em] text-ink/35")}>
                     NSU SC · {f.year} · {pad(i)}
                   </span>
-                  <button type="button" onClick={() => onOpen(i)} aria-label={`${f.year}: ${f.title}. Open the projection`} className="relative mt-[28px] block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" style={{ width: fw, height: box.fh }} data-cursor="view">
+                  <button type="button" onClick={() => onOpen(i)} className="relative mt-[28px] block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" style={{ width: fw, height: box.fh }} data-cursor="view">
                     <FrameShot frame={f} index={i} lit={lit} sizes="560px" priority={i === 0} />
                   </button>
                 </div>
@@ -244,7 +247,7 @@ function VerticalReel({ frames, onOpen, still }: { frames: ReelFrame[]; onOpen: 
                 <span aria-hidden className={cn(MONO, "mb-1.5 block text-[8px] font-semibold tracking-[0.22em] text-ink/35")}>
                   NSU SC · {f.year} · {pad(i)}
                 </span>
-                <button type="button" onClick={() => onOpen(i)} aria-label={`${f.year}: ${f.title}. Open the projection`} className="relative block aspect-[4/3] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <button type="button" onClick={() => onOpen(i)} className="relative block aspect-[4/3] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
                   <FrameShot frame={f} index={i} lit={lit} sizes="(min-width: 640px) 530px, calc(92vw - 60px)" priority={i === 0} />
                 </button>
               </div>
