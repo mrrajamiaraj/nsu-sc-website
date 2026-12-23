@@ -28,5 +28,6 @@ as $$
   returning count;
 $$;
 
-revoke all on function public.send_congrats(uuid) from public;
-grant execute on function public.send_congrats(uuid) to anon, authenticated;
+-- Called by the site's server only (app/api/achievements/[id]/congrats).
+revoke all on function public.send_congrats(uuid) from public, anon, authenticated;
+grant execute on function public.send_congrats(uuid) to service_role;

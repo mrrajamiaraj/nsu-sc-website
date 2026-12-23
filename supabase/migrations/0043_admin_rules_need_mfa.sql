@@ -4,7 +4,7 @@
 --      follow the site's own rule: a session past the authenticator step (aal2).
 --      public.is_admin() and an admin's own row stay readable before it: signing in needs them.
 --   2. public.send_congrats() is called by the site's server only, like clap_blog_post() since
---      0035.
+--      0035. Skipped where 0033 (the congrats counter) hasn't been run.
 --
 -- Needs 0042 (its rules for reading use the same functions). It stops if 0042 is missing.
 --
@@ -76,7 +76,13 @@ $$;
 -- 2. Counting congrats is the server's job
 -- ===========================================================================================
 
-revoke all on function public.send_congrats(uuid) from public, anon, authenticated;
-grant execute on function public.send_congrats(uuid) to service_role;
+do $$
+begin
+  if to_regprocedure('public.send_congrats(uuid)') is not null then
+    revoke all on function public.send_congrats(uuid) from public, anon, authenticated;
+    grant execute on function public.send_congrats(uuid) to service_role;
+  end if;
+end;
+$$;
 
 commit;
