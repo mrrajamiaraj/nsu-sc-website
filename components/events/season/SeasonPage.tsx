@@ -19,6 +19,7 @@ import { dateRange, sportIcon, sportLabel, typeLabel, type HubEvent } from "@/li
 import { seasonLabel, type RecordCheck } from "@/lib/events-series";
 import type { PrizeLine, ResultRow, RollRow } from "@/lib/season-view";
 import { cn } from "@/lib/utils";
+import { useCurrentInView } from "@/lib/use-current-in-view";
 
 export interface SeasonProps {
   e: HubEvent;
@@ -103,6 +104,8 @@ type NavItem = { id: string; letter: string; label: string; present: boolean; da
 
 function SectionNav({ items }: { items: NavItem[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
+  const row = useRef<HTMLDivElement>(null);
+  useCurrentInView(row, active);
   const reduce = Boolean(useReducedMotion());
   useEffect(() => {
     const els = items.filter((i) => i.present).map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
@@ -118,7 +121,7 @@ function SectionNav({ items }: { items: NavItem[] }) {
   }, [items]);
   return (
     <nav aria-label="On this page" className="sticky top-[76px] z-30 border-y border-hi/10 bg-page md:top-[84px]">
-      <div className={cn(WRAP, "no-scrollbar flex gap-5 overflow-x-auto md:gap-7")}>
+      <div ref={row} className={cn(WRAP, "no-scrollbar flex gap-5 overflow-x-auto md:gap-7")}>
         {items.map((i) => {
           const body = (
             <>

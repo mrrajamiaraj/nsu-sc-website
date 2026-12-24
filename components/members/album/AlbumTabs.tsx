@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { ALBUM_PAGES, type AlbumPage } from "@/lib/members-sheet";
+import { useCurrentInView } from "@/lib/use-current-in-view";
 import { cn } from "@/lib/utils";
 
 export const pageId = (key: AlbumPage) => `page-${key}`;
@@ -13,6 +14,8 @@ export const pageId = (key: AlbumPage) => `page-${key}`;
 export function AlbumTabs({ pages }: { pages: AlbumPage[] }) {
   const reduce = Boolean(useReducedMotion());
   const [active, setActive] = useState<AlbumPage>(pages[0] ?? "leadership");
+  const row = useRef<HTMLUListElement>(null);
+  useCurrentInView(row, active);
 
   useEffect(() => {
     const onScroll = () => {
@@ -30,7 +33,7 @@ export function AlbumTabs({ pages }: { pages: AlbumPage[] }) {
 
   return (
     <nav aria-label="Album pages" className="sticky top-[84px] z-30 -mx-4 bg-page px-4 pt-2 md:mx-0 md:px-0">
-      <ul className="no-scrollbar flex items-end gap-1.5 overflow-x-auto border-b-2 border-ink/15">
+      <ul ref={row} className="no-scrollbar flex items-end gap-1.5 overflow-x-auto border-b-2 border-ink/15">
         {ALBUM_PAGES.filter((p) => pages.includes(p.key)).map((p) => {
           const on = active === p.key;
           return (
