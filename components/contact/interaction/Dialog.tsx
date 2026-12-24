@@ -137,10 +137,10 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                // In the sheet the panel scrolls, so the button stays pinned to the panel's corner.
+                // In the sheet and the slide-over the panel scrolls, so the button is pinned to its corner.
                 className={cn(
-                  sheet && !peek ? "fixed" : "absolute",
-                  "right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 bg-page transition hover:-translate-y-0.5 hover:bg-hi/10",
+                  (sheet && !peek) || variant === "slideover" ? "fixed right-[calc(1rem+var(--safe-r))] top-[calc(1rem+var(--safe-t))]" : "absolute right-4 top-4",
+                  "z-20 flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 bg-page transition hover:-translate-y-0.5 hover:bg-hi/10",
                 )}
               >
                 <X aria-hidden className="h-5 w-5" />
