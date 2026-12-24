@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import { CardFront } from "@/components/members/album/Card";
 import { CardBack } from "@/components/members/album/CardBack";
+import { useMedia } from "@/components/contact/interaction/hooks";
 import { playFlip } from "@/components/contact/interaction/sound";
 import type { PanelPerson } from "@/lib/members-sheet";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,8 @@ const control =
  * The opened card. It lifts out of the album (shared layout with its slot), comes to the
  * centre, and flips to its back. ← / → (or a swipe) move through the same page, F flips,
  * Esc (or a swipe down) puts it back. With reduced motion it's a plain dialog of the back.
+ * On a phone held sideways the back is wide and low instead of a tiny upright card, so its
+ * name, details and contact buttons can be read; the front stays upright in the middle.
  */
 export function CardDialog({
   person,
@@ -36,6 +39,7 @@ export function CardDialog({
   onClose: () => void;
 }) {
   const reduce = Boolean(useReducedMotion());
+  const low = useMedia("(max-height: 560px) and (orientation: landscape)");
   const box = useRef<HTMLDivElement>(null);
   const [flipped, setFlipped] = useState(!fromAlbum || reduce);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -116,24 +120,28 @@ export function CardDialog({
   };
 
   if (!mounted) return null;
-  const width = "min(420px, 88vw, calc((var(--dvh) * 100 - 150px) * 0.75))";
+  // Lifted out of its slot in the album: the same shape there and here, so not when it is low.
+  const lift = fromAlbum && !reduce && !low;
+  const size: CSSProperties = low
+    ? { width: "min(600px, 100vw - 9rem)", height: "calc(var(--dvh) * 100 - 92px)" }
+    : { width: "min(420px, 88vw, calc((var(--dvh) * 100 - 150px) * 0.75))", aspectRatio: "3 / 4" };
 
   return createPortal(
-    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="album-card-title" className="contact-page fixed inset-0 z-[160] flex flex-col items-center justify-center gap-5 p-4">
+    <div ref={box} role="dialog" aria-modal="true" aria-labelledby="album-card-title" className="contact-page fixed inset-0 z-[160] flex flex-col items-center justify-center gap-5 p-4 [@media(max-height:560px)_and_(orientation:landscape)]:gap-2 [@media(max-height:560px)_and_(orientation:landscape)]:p-3">
       <motion.div aria-hidden className="absolute inset-0 bg-black/60 backdrop-blur-[6px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={onClose} />
       <button type="button" data-autofocus onClick={onClose} aria-label="Close the card" className={cn(control, "absolute right-4 top-4 z-10 w-11 px-0")}>
         <X aria-hidden className="h-5 w-5" />
       </button>
 
-      <div className="relative z-[1]" style={{ width, aspectRatio: "3 / 4" }}>
+      <div className="relative z-[1]" style={size}>
         <AnimatePresence initial={false} custom={dir} mode="popLayout">
           <motion.div
             key={person.slug}
-            layoutId={fromAlbum && !moved && !reduce ? `album-card-${person.slug}` : undefined}
+            layoutId={lift && !moved ? `album-card-${person.slug}` : undefined}
             custom={dir}
-            initial={moved ? { x: `${dir * 110}%`, opacity: 0, rotate: dir * 6 } : fromAlbum && !reduce ? false : { opacity: 0, scale: reduce ? 1 : 0.92 }}
+            initial={moved ? { x: `${dir * 110}%`, opacity: 0, rotate: dir * 6 } : lift ? false : { opacity: 0, scale: reduce ? 1 : 0.92 }}
             animate={{ x: 0, opacity: 1, rotate: 0, scale: 1 }}
-            exit={moved ? { x: `${-dir * 110}%`, opacity: 0, rotate: -dir * 6 } : fromAlbum && !reduce ? { opacity: 1 } : { opacity: 0, scale: reduce ? 1 : 0.92 }}
+            exit={moved ? { x: `${-dir * 110}%`, opacity: 0, rotate: -dir * 6 } : lift ? { opacity: 1 } : { opacity: 0, scale: reduce ? 1 : 0.92 }}
             transition={{ type: "spring", stiffness: 260, damping: 28 }}
             drag={!reduce}
             dragSnapToOrigin
@@ -147,7 +155,9 @@ export function CardDialog({
             ) : (
               <motion.div className="absolute inset-0 [transform-style:preserve-3d]" initial={false} animate={{ rotateY: flipped ? 180 : 0 }} transition={{ type: "spring", stiffness: 140, damping: 17 }}>
                 <div className="absolute inset-0" style={FACE} aria-hidden={flipped} onClick={flip}>
-                  <CardFront person={person} sizes="(min-width: 640px) 560px, 120vw" priority big />
+                  <div className={cn("relative h-full", low && "mx-auto aspect-[3/4]")}>
+                    <CardFront person={person} sizes="(min-width: 640px) 560px, 120vw" priority big={!low} />
+                  </div>
                 </div>
                 <div className="absolute inset-0" style={{ ...FACE, transform: "rotateY(180deg)" }} aria-hidden={!flipped}>
                   <CardBack person={person} play={flipped} />

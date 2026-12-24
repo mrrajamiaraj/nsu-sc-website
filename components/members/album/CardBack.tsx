@@ -32,7 +32,7 @@ const CONTACT: Record<PanelContact["key"], { label: string; icon: (p: { classNam
 };
 
 const action =
-  "inline-flex min-h-[32px] items-center gap-1 rounded-full border border-deep/20 px-2.5 text-[12px] font-semibold text-[#0b1a18] transition hover:border-[#0f6f68] hover:text-[#0f6f68] active:scale-[0.97]";
+  "inline-flex min-h-[32px] items-center gap-1 rounded-full border border-deep/20 px-2.5 [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] text-[12px] font-semibold text-[#0b1a18] transition hover:border-[#0f6f68] hover:text-[#0f6f68] active:scale-[0.97]";
 
 // "Copy" morphs into "Copied ✓".
 function CopyButton({ text, what }: { text: string; what: string }) {
