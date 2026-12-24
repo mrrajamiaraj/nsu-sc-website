@@ -180,13 +180,13 @@ function ShareLine({ title }: { title: string }) {
 function FactFile({ facts }: { facts: Fact[] }) {
   if (facts.length === 0) return null;
   return (
-    <aside aria-labelledby="fact-file" className="mt-10 border border-[#0b2524] p-4 md:p-5">
+    <aside aria-labelledby="fact-file" className="mt-10 border border-[#0b2524] p-[16px] md:p-5">
       <Label id="fact-file">Fact file</Label>
       <DoubleRule className="mt-2" />
-      <dl className="mt-2 grid grid-cols-[7.5rem_minmax(0,1fr)] font-[family-name:var(--font-type)] text-[12px] leading-snug">
+      <dl className="mt-2 grid grid-cols-[min(7.5rem,52%)_minmax(0,1fr)] [overflow-wrap:anywhere] font-[family-name:var(--font-type)] text-[12px] leading-snug">
         {facts.map((f, i) => (
           <div key={i} className="contents">
-            <dt className="border-b border-dotted border-[#0b2524]/40 py-2 pr-3 uppercase tracking-[0.08em] text-[#0b2524]/70">{f.label}</dt>
+            <dt className="border-b border-dotted border-[#0b2524]/40 py-2 pr-[12px] uppercase tracking-[0.08em] text-[#0b2524]/70">{f.label}</dt>
             <dd className="border-b border-dotted border-[#0b2524]/40 py-2 font-bold">
               {f.href ? (
                 <Link href={f.href} className={cn(SPOT, "tap-44 hover:underline")}>

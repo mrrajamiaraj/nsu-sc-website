@@ -168,13 +168,14 @@ export function SquadSelect({
                   aria-expanded={open}
                   aria-controls={`acc-panel-${group.slug}`}
                   onClick={() => toggleMobile(group.slug)}
-                  className={cn("flex w-full scroll-mt-20 items-center gap-3 py-4 text-left", open ? "text-accent" : "text-ink")}
+                  className={cn("flex w-full scroll-mt-20 items-center gap-[min(0.75rem,3.4vw)] py-4 text-left", open ? "text-accent" : "text-ink")}
                 >
-                  <span className="w-6 shrink-0 font-mono text-[12px] tabular-nums opacity-90">{group.number}</span>
-                  <SportIcon sport={group.name} aria-hidden className="h-5 w-5 shrink-0 opacity-70" />
+                  {/* Sizes stop growing with the text where they would push the sport's name out. */}
+                  <span className="w-[min(1.5rem,6.7vw)] shrink-0 font-mono text-[12px] tabular-nums opacity-90">{group.number}</span>
+                  <SportIcon sport={group.name} aria-hidden className="h-[min(1.25rem,5.6vw)] w-[min(1.25rem,5.6vw)] shrink-0 opacity-70" />
                   <span className="min-w-0 flex-1 truncate font-display text-[30px] font-extrabold uppercase leading-none">{group.name}</span>
                   <span className="text-[14px] tabular-nums text-ink/60">{group.total}</span>
-                  <ChevronDown aria-hidden className={cn("h-5 w-5 shrink-0 transition-transform duration-200", open && "rotate-180")} />
+                  <ChevronDown aria-hidden className={cn("h-[min(1.25rem,5.6vw)] w-[min(1.25rem,5.6vw)] shrink-0 transition-transform duration-200", open && "rotate-180")} />
                 </button>
               </h2>
               <AnimatePresence initial={false}>

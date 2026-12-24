@@ -293,7 +293,7 @@ export function ChampionshipBanners({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[13px] font-semibold text-accent/80">{eyebrow}</p>
-            <h2 id="fame-heading" className="mt-2 text-5xl !font-extrabold uppercase leading-none text-ink sm:text-[64px]">
+            <h2 id="fame-heading" className="mt-2 text-[min(3rem,19vw)] !font-extrabold uppercase leading-none text-ink sm:text-[64px]">
               {title}
             </h2>
           </div>

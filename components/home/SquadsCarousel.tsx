@@ -108,8 +108,8 @@ export function SquadsCarousel({ sports, squadCount }: { sports: SportCard[]; sq
                   </span>
                 )}
                 <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(11_37_36/0.95)_0%,transparent_50%)]" />
-                <span data-theme="dark" className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-5">
-                  <span className="font-display text-4xl font-extrabold uppercase leading-none text-hi">{card.sport}</span>
+                <span data-theme="dark" className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-[min(1.25rem,6vw)]">
+                  <span className="font-display text-[min(2.25rem,12vw)] font-extrabold uppercase leading-none text-hi">{card.sport}</span>
                   <span className="truncate text-sm text-ink/75">{squadLine(card)}</span>
                   <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-hi">
                     View team
