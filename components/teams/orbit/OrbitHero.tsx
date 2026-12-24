@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "@/components/ui/WarmLink";
+import { keepInside } from "@/lib/keep-inside";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { useReducedMotion } from "@/lib/motion";
 import { ArrowUpRight } from "lucide-react";
@@ -161,7 +162,8 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
                 className="orbit-upright relative h-full w-full"
                 onPointerEnter={(e) => e.pointerType === "mouse" && setActive(s.slug)}
                 onPointerLeave={(e) => e.pointerType === "mouse" && setActive(null)}
-                onFocus={() => setActive(s.slug)}
+                // Keyboard only: Chrome focuses a button before its tap, which would skip the card.
+                onFocus={(e) => e.target.matches(":focus-visible") && setActive(s.slug)}
                 onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setActive(null)}
               >
                 <button
@@ -185,7 +187,7 @@ function Orbit({ groups, crest }: { groups: SportGroup[]; crest: string | null }
                 </button>
                 {on && (
                   // The 14px top padding bridges the gap, so the mouse can reach the link.
-                  <span id={`orbit-tip-${s.slug}`} role="tooltip" className="absolute left-1/2 top-full z-10 block w-[220px] -translate-x-1/2 pt-[14px] text-left">
+                  <span ref={keepInside} id={`orbit-tip-${s.slug}`} role="tooltip" className="absolute left-1/2 top-full z-10 block w-[220px] -translate-x-1/2 pt-[14px] text-left">
                     <span className="block rounded-lg border border-hi/15 bg-deep/95 p-3 shadow-2xl backdrop-blur">
                       <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-accent">{s.name}</span>
                       {info ? (
