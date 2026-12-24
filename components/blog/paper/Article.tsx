@@ -11,19 +11,18 @@ import { DoubleRule, HRule, Kicker, Label, MONO, PrintedPhoto, SPOT, Scribble, S
 import { categoryKey, dateline, newsDate, pageOf, postHref, type GazettePost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
+import { giveFocusBack, openedBy, useLockPage } from "@/lib/popup";
 
 export type Fact = { label: string; value: string; href?: string };
 export type ResultRow = { category: string | null; champion: string; runnerUp: string | null };
 
 function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
+  useLockPage(true);
   useEffect(() => {
+    const from = openedBy();
     close.current?.focus();
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    return () => giveFocusBack(from);
   }, []);
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label="Photo" onKeyDown={(e) => (e.key === "Escape" || e.key === "Tab") && (e.preventDefault(), e.key === "Escape" && onClose())} className="fixed inset-0 z-[170] flex flex-col bg-[#050f0e]/95">

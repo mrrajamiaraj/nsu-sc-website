@@ -9,6 +9,7 @@ import { ArrowLeft, ArrowRight, Download, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
 import { monoFont } from "@/lib/mono-font";
+import { giveFocusBack, openedBy, useLockPage } from "@/lib/popup";
 
 import { ANTON } from "@/components/achievements/report/shared";
 export { ANTON };
@@ -109,13 +110,11 @@ export function Lightbox({ photos, index, captions, name, onIndex, onClose }: { 
     },
     [index, photos.length, onIndex],
   );
+  useLockPage(true);
   useEffect(() => {
+    const from = openedBy();
     closeRef.current?.focus();
-    const prev = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.documentElement.style.overflow = prev;
-    };
+    return () => giveFocusBack(from);
   }, []);
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.key === "Escape") onClose();

@@ -3,7 +3,7 @@
 import Link from "@/components/ui/WarmLink";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { AnimatePresence, m as motion, useDragControls } from "framer-motion";
+import { AnimatePresence, m as motion, useDragControls, useIsPresent } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { SportIcon } from "@/components/home/SportIcon";
@@ -11,6 +11,7 @@ import { eventHref, resultLine } from "@/components/events/hub/shared";
 import { SPORTS, TYPES, dateRange, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { monoFont } from "@/lib/mono-font";
 import { cn } from "@/lib/utils";
+import { useLockPage } from "@/lib/popup";
 import { PosterWall } from "@/components/events/hub/wall/PosterWall";
 import rail from "@/components/events/hub/rail.module.css";
 
@@ -444,6 +445,8 @@ function FilterSheet({
 }) {
   const drag = useDragControls();
   const dialog = useRef<HTMLDivElement>(null);
+  // Free as soon as the sheet starts to leave (turning a phone to landscape removes it too).
+  useLockPage(useIsPresent());
   useEffect(() => {
     dialog.current?.focus({ preventScroll: true });
   }, []);

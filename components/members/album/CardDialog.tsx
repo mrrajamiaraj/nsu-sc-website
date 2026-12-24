@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import { CardFront } from "@/components/members/album/Card";
 import { CardBack } from "@/components/members/album/CardBack";
+import { giveFocusBack, openedBy } from "@/lib/popup";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { playFlip } from "@/components/contact/interaction/sound";
 import type { PanelPerson } from "@/lib/members-sheet";
@@ -75,14 +76,16 @@ export function CardDialog({
     onGo(to, d);
   };
 
-  // Scroll lock and first focus, once.
+  // Scroll lock and first focus, once. On closing, focus goes back to what opened the card.
   useEffect(() => {
+    const from = openedBy();
     const html = document.documentElement;
     const before = html.style.overflow;
     html.style.overflow = "hidden";
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true }));
     return () => {
       html.style.overflow = before;
+      giveFocusBack(from);
     };
   }, []);
 

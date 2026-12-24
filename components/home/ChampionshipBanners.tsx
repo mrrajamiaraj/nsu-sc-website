@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, X } from "lucide-react";
 import type { Honour } from "@/lib/honours";
 import { cn } from "@/lib/utils";
+import { useLockPage } from "@/lib/popup";
 
 // Championship banners hanging from the arena rafters, one per honour, newest first.
 // Hover lifts and swings a banner under the spotlight; a click opens its story panel below
@@ -240,6 +241,8 @@ export function ChampionshipBanners({
   const [hovered, setHovered] = useState<number | null>(null);
   const spotX = useSpring(0, { stiffness: 60, damping: 18 }); // from the middle of the section
   const sheetDrag = useDragControls();
+
+  useLockPage(phone && open !== null);
 
   const banners = honours.slice(0, 6);
   const current = open !== null ? banners[open] : null;

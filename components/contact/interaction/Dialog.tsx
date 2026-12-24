@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m as motion, useDragControls, type PanInfo } from "framer-motion";
 import { X } from "lucide-react";
+import { giveFocusBack, openedBy } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -46,7 +47,8 @@ export function Dialog({
 
   useEffect(() => {
     if (!open || !mounted) return;
-    opener.current = document.activeElement as HTMLElement | null;
+    opener.current = openedBy();
+    const box = panel.current;
     const html = document.documentElement;
     const previous = html.style.overflow;
     html.style.overflow = "hidden";
@@ -82,7 +84,7 @@ export function Dialog({
       document.removeEventListener("keydown", onKey);
       stack.splice(stack.indexOf(me), 1);
       html.style.overflow = previous;
-      opener.current?.focus();
+      giveFocusBack(opener.current, box);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);

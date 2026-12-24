@@ -23,6 +23,7 @@ import { ClubMark } from "@/components/layout/ClubMark";
 import { NavIconLink } from "@/components/layout/NavIconLink";
 import { AdminMenuItem, AdminNavIcon } from "@/components/layout/AdminLinks";
 import { ThemeNavIcon, ThemeToggle } from "@/components/layout/ThemeToggle";
+import { giveFocusBack } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 // Every page, shown as an animated icon in the desktop bar and as a labelled row in the mobile menu.
@@ -45,7 +46,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// Closes a popover on Escape or a click outside it.
+// Closes the phone menu on Escape or a click outside it, and gives focus back to its button.
 function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
   // While the phone menu is open the page behind doesn't scroll (iOS included: the menu
   // scrolls inside itself), and focus moves to its first link.
@@ -54,9 +55,11 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
     const html = document.documentElement;
     const previous = html.style.overflow;
     html.style.overflow = "hidden";
-    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>("#mobile-menu a, #mobile-menu button")?.focus({ preventScroll: true }));
+    const header = ref.current;
+    requestAnimationFrame(() => header?.querySelector<HTMLElement>("#mobile-menu a, #mobile-menu button")?.focus({ preventScroll: true }));
     return () => {
       html.style.overflow = previous;
+      giveFocusBack(header?.querySelector<HTMLElement>("[aria-controls=mobile-menu]") ?? null, header);
     };
   }, [open, ref]);
   useEffect(() => {
