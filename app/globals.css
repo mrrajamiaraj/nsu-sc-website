@@ -50,6 +50,19 @@
   --foreground: #0b1a18;
 }
 
+/* Shows headings while Anton loads: a font the phone already has, narrowed until capitals are as
+   wide as Anton's, so the lines don't change (measured on every report title at phone widths). */
+@font-face {
+  font-family: "Anton Stand-in";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica Neue");
+  size-adjust: 71.5%;
+}
+@font-face {
+  font-family: "Anton Stand-in Android";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 73%;
+}
+
 html {
   /* Shows during iOS/Android overscroll bounce; matches the bottom of the wash below. */
   background-color: #050e0d;
