@@ -73,7 +73,7 @@ function RelatedRow({ items }: { items: ReportLink[] }) {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:scroll-px-0 md:px-0"
       >
         {items.map((item) => (
           <li key={item.id} className="w-[84%] shrink-0 snap-start sm:w-[340px]">

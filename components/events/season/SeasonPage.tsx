@@ -58,7 +58,7 @@ function SeasonTickets({ seasons, current, onPick }: { seasons: HubEvent[]; curr
   if (seasons.length < 2) return null;
   return (
     <nav aria-label="Seasons" className={WRAP}>
-      <div ref={row} className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4 pt-5">
+      <div ref={row} className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 pt-5">
         {seasons.map((s) => {
           const on = s.id === current.id;
           const incomplete = s.archiveOnly || (s.status === "finished" && !s.champions.length);
@@ -244,7 +244,7 @@ function Strip({ title, list, label }: { title: string; list: HubEvent[]; label:
   return (
     <div className="mt-12">
       <h3 className={cn(ANTON, "text-[24px] !leading-none text-ink")}>{title}</h3>
-      <ul className="no-scrollbar -mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+      <ul className="no-scrollbar -mx-4 mt-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
         {list.map((e) => (
           <li key={e.id} className="w-[200px] shrink-0 snap-start">
             <Link href={e.href} data-cursor="view" className="group block">
