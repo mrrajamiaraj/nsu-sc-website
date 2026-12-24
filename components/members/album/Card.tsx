@@ -100,8 +100,9 @@ export function CardFront({
   const plate = big ? "h-[96px] px-5" : mini ? "h-[34px] px-2" : "h-[64px] px-3";
   return (
     <span className="absolute inset-0 block rounded-[14px] [transform-style:preserve-3d]">
-      {/* Background: the page's finish, and the foil on Leadership. */}
-      <span className={cn("absolute inset-0 overflow-hidden rounded-[14px] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.8)]", `album-finish-${person.page}`)}>
+      {/* Background: the page's finish, and the foil on Leadership. Isolated, so the foil blends with
+          the finish only: without it Firefox stops drawing the photo and name above the foil. */}
+      <span className={cn("absolute inset-0 isolate overflow-hidden rounded-[14px] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.8)]", `album-finish-${person.page}`)}>
         {person.page === "leadership" && <span aria-hidden className="album-holo absolute inset-0" />}
       </span>
 
