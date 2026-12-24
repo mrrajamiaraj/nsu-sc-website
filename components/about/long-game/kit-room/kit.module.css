@@ -121,9 +121,13 @@
     justify-content: flex-start;
     gap: 4px;
     overflow-x: auto;
+    /* Sideways only. The hanging tags reach 15px below the row, which made it scroll up and
+       down too and swallow the first swipe; the padding holds them, the margin gives it back. */
+    overflow-y: hidden;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    padding: 0 16px;
+    padding: 0 16px 20px;
+    margin-bottom: -20px;
   }
   .row::-webkit-scrollbar {
     display: none;
