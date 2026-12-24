@@ -2,7 +2,7 @@
    Each jersey is a stack of wrappers so every motion has its own transform:
      .slot > .drop (entrance) > .swing (clink pendulum) > .sway (idle air) > .tilt (scroll)
            > .hang (the link: hover lift, press tug) > .flip (turn to the front)
-   Sizes are container units (cqw) of the jersey's slot, so one design scales from 150 to 220px. */
+   Sizes are shares of the jersey's slot (--q is 1% of its width), so one design scales with it. */
 
 .room {
   --tile: #0f2724;
@@ -137,14 +137,15 @@
 .slot {
   position: relative;
   flex: 0 0 auto;
+  --q: 2.2px;
   width: 220px;
-  container-type: inline-size;
   scroll-snap-align: start;
   scroll-margin-left: 16px;
   padding-top: 14px; /* hook sits on the rail */
 }
 @media (max-width: 1023px) {
   .slot {
+    --q: 1.7px;
     width: 170px;
   }
 }
@@ -372,11 +373,11 @@
   min-height: 15%;
   align-items: center;
   justify-content: center;
-  padding: 2.5cqw 2cqw;
+  padding: calc(var(--q) * 2.5) calc(var(--q) * 2);
   border-block: 1px solid rgb(63 207 202 / 0.6);
   background: rgb(7 26 25 / 0.55);
   color: #f4f1ea;
-  font-size: max(10.5px, 5.9cqw);
+  font-size: max(10.5px, calc(var(--q) * 5.9));
   font-weight: 600;
   line-height: 1.25;
   text-align: center;
@@ -387,7 +388,7 @@
   right: 0;
   bottom: 9%;
   text-align: center;
-  font-size: max(11px, 5.4cqw);
+  font-size: max(11px, calc(var(--q) * 5.4));
   font-weight: 700;
   color: #3fcfca;
 }
@@ -401,6 +402,7 @@
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
   min-height: 46px;
+  background: var(--bench);
   background: linear-gradient(180deg, var(--bench), color-mix(in srgb, var(--bench) 80%, black));
   box-shadow:
     inset 0 1px 0 var(--bench-top),
@@ -414,6 +416,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   color: var(--tag);
+  background: var(--bench);
   background: color-mix(in srgb, var(--bench) 65%, black 10%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
   white-space: nowrap;

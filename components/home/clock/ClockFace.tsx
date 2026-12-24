@@ -358,7 +358,7 @@ export const ClockFace = memo(function ClockFace({
               )),
             )}
           </div>
-          {caption("47.2cqw", "DATE")}
+          {caption("calc(var(--q) * 47.2)", "DATE")}
           <span aria-hidden className={s.notch} />
         </div>
 
@@ -387,7 +387,7 @@ export const ClockFace = memo(function ClockFace({
               )),
             )}
           </div>
-          {caption("38.6cqw", "MONTH")}
+          {caption("calc(var(--q) * 38.6)", "MONTH")}
         </div>
 
         {/* Weekdays: progress through the week */}
@@ -405,7 +405,7 @@ export const ClockFace = memo(function ClockFace({
               </span>
             ))}
           </div>
-          {caption("30.4cqw", "DAY")}
+          {caption("calc(var(--q) * 30.4)", "DAY")}
         </div>
 
         {/* Hands over a faint crest */}

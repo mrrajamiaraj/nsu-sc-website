@@ -1,12 +1,13 @@
 /* The club clock: four stacked dials (dates, months, weekdays, the hands) in one square box.
-   Every size is in container units (cqw), so the whole face scales with the box: 420px on
-   desktop, 360px on tablets, min(86vw, 340px) on phones. Colours come from the theme tokens
+   Every size is a share of the box (--q is 1% of its width), so the whole face scales with it:
+   420px on desktop, 360px on tablets, min(86vw, 340px) on phones. (Not container units: iOS 15
+   and Samsung Internet 18 and 19 don't know them.) Colours come from the theme tokens
    (app/globals.css); a theme switch cross-fades them without touching the rotation. */
 
 .box {
   --cc-r1: rgb(var(--c-surface-2)); /* #13312d outer ring */
-  --cc-r2: color-mix(in srgb, rgb(var(--c-surface-2)) 66%, rgb(var(--c-surface)));
-  --cc-r3: color-mix(in srgb, rgb(var(--c-surface-2)) 33%, rgb(var(--c-surface)));
+  --cc-r2: rgb(var(--c-surface-2)); /* the steps between are mixed below, where color-mix() exists */
+  --cc-r3: rgb(var(--c-surface));
   --cc-dial: rgb(var(--c-surface)); /* #0f2724 */
   --cc-line: rgb(var(--c-hi) / 0.09);
   --cc-num: rgb(var(--c-ink) / 0.45);
@@ -17,9 +18,11 @@
   --cc-depth: inset 0 2px 6px rgb(var(--c-shadow) / 0.45), inset 0 -1px 0 rgb(var(--c-hi) / 0.04);
   --cc-drop: 0 18px 40px -18px rgb(var(--c-shadow) / 0.8);
 
+  --w: min(86vw, 340px);
+  --q: calc(var(--w) / 100);
+
   position: relative;
-  container-type: inline-size;
-  width: min(86vw, 340px);
+  width: var(--w);
   aspect-ratio: 1;
   margin-inline: auto;
   perspective: 900px;
@@ -28,12 +31,12 @@
 }
 @media (min-width: 640px) {
   .box {
-    width: 360px;
+    --w: 360px;
   }
 }
 @media (min-width: 1024px) {
   .box {
-    width: 420px;
+    --w: 420px;
     margin-inline: 0;
   }
 }
@@ -42,13 +45,24 @@
    theme toggle), no glow. */
 :global([data-theme="light"]) .box {
   --cc-r1: rgb(var(--c-surface)); /* #ffffff */
-  --cc-r2: color-mix(in srgb, rgb(var(--c-surface)) 50%, rgb(var(--c-raised)));
+  --cc-r2: rgb(var(--c-raised));
   --cc-r3: rgb(var(--c-raised)); /* #efebe1 */
   --cc-dial: rgb(var(--c-surface-2)); /* #e9e4d8 */
   --cc-line: rgb(var(--c-ink) / 0.1);
   --cc-glow: none;
   --cc-depth: 0 1px 2px rgb(var(--c-shadow) / 0.12), 0 6px 14px -6px rgb(var(--c-shadow) / 0.22);
   --cc-drop: 0 22px 40px -22px rgb(var(--c-shadow) / 0.45);
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .box {
+    --cc-r2: color-mix(in srgb, rgb(var(--c-surface-2)) 66%, rgb(var(--c-surface)));
+    --cc-r3: color-mix(in srgb, rgb(var(--c-surface-2)) 33%, rgb(var(--c-surface)));
+  }
+  :global([data-theme="light"]) .box {
+    --cc-r2: color-mix(in srgb, rgb(var(--c-surface)) 50%, rgb(var(--c-raised)));
+    --cc-r3: rgb(var(--c-raised));
+  }
 }
 
 /* ---- The tilting stack */
@@ -132,20 +146,20 @@
     opacity 250ms ease;
 }
 .date {
-  --r: 45.6cqw;
-  font-size: clamp(8.5px, 2.62cqw, 11px);
+  --r: calc(var(--q) * 45.6);
+  font-size: clamp(8.5px, calc(var(--q) * 2.62), 11px);
   font-variant-numeric: tabular-nums;
 }
 .month {
-  --r: 37.4cqw;
-  font-size: clamp(9px, 2.86cqw, 12px);
+  --r: calc(var(--q) * 37.4);
+  font-size: clamp(9px, calc(var(--q) * 2.86), 12px);
   letter-spacing: 0.2em;
   /* letter-spacing trails the last letter: pull the word back to the middle */
   text-indent: 0.2em;
 }
 .weekday {
-  --r: 29.2cqw;
-  font-size: clamp(9px, 2.86cqw, 12px);
+  --r: calc(var(--q) * 29.2);
+  font-size: clamp(9px, calc(var(--q) * 2.86), 12px);
   letter-spacing: 0.14em;
   text-indent: 0.14em;
 }
@@ -160,8 +174,8 @@
   color: var(--cc-strong);
 }
 
-/* Tiny clocks: every second date, today always shown. */
-@container (max-width: 339px) {
+/* Tiny clocks (under 340px: 86vw of a 394px screen): every second date, today always shown. */
+@media (max-width: 394px) {
   .even:not(.current) {
     opacity: 0;
   }
@@ -172,12 +186,13 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  padding: 0.35cqw 1.2cqw;
+  padding: calc(var(--q) * 0.35) calc(var(--q) * 1.2);
   border-radius: 99px;
-  font-size: clamp(8px, 2.2cqw, 10px);
+  font-size: clamp(8px, calc(var(--q) * 2.2), 10px);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: rgb(var(--c-ink) / 0.75);
+  background: var(--cc-r1);
   background: color-mix(in srgb, var(--cc-r1) 80%, transparent);
   transform: translate(-50%, -50%) translateY(calc(var(--r) * -1));
   transition: opacity 300ms ease;
@@ -224,10 +239,10 @@
   box-shadow: 0 0 0 2px var(--cc-accent);
 }
 .monthPip {
-  --r: 34.8cqw;
+  --r: calc(var(--q) * 34.8);
 }
 .datePip {
-  --r: 43cqw;
+  --r: calc(var(--q) * 43);
 }
 
 /* ---- Progress arcs (fixed, they don't turn with the rings) */
@@ -260,8 +275,8 @@
   position: absolute;
   top: -1px;
   left: 50%;
-  width: 2.6cqw;
-  height: 2.4cqw;
+  width: calc(var(--q) * 2.6);
+  height: calc(var(--q) * 2.4);
   transform: translateX(-50%);
   background: var(--cc-accent);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
@@ -283,7 +298,7 @@
   place-items: center;
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-size: 9cqw;
+  font-size: calc(var(--q) * 9);
   line-height: 0.9;
   text-align: center;
   color: var(--cc-strong);
@@ -299,18 +314,18 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 0.35cqw;
-  height: 1.4cqw;
-  margin-left: -0.175cqw;
+  width: calc(var(--q) * 0.35);
+  height: calc(var(--q) * 1.4);
+  margin-left: calc(var(--q) * -0.175);
   background: rgb(var(--c-ink) / 0.25);
   transform-origin: 50% 0;
-  transform: rotate(var(--a)) translateY(-23.2cqw);
+  transform: rotate(var(--a)) translateY(calc(var(--q) * -23.2));
   border-radius: 1px;
 }
 .tickMajor {
-  height: 2.4cqw;
-  width: 0.55cqw;
-  margin-left: -0.275cqw;
+  height: calc(var(--q) * 2.4);
+  width: calc(var(--q) * 0.55);
+  margin-left: calc(var(--q) * -0.275);
   background: rgb(var(--c-ink) / 0.55);
 }
 
@@ -323,28 +338,28 @@
   will-change: transform;
 }
 .hour {
-  width: 1.7cqw;
-  height: 12.5cqw;
-  margin-bottom: -1.2cqw;
-  transform-origin: 50% calc(100% - 1.2cqw);
+  width: calc(var(--q) * 1.7);
+  height: calc(var(--q) * 12.5);
+  margin-bottom: calc(var(--q) * -1.2);
+  transform-origin: 50% calc(100% - var(--q) * 1.2);
   border-radius: 99px;
   background: var(--cc-hand);
   box-shadow: 0 1px 4px rgb(var(--c-shadow) / 0.35);
 }
 .minute {
-  width: 1cqw;
-  height: 18.5cqw;
-  margin-bottom: -1.2cqw;
-  transform-origin: 50% calc(100% - 1.2cqw);
+  width: calc(var(--q) * 1);
+  height: calc(var(--q) * 18.5);
+  margin-bottom: calc(var(--q) * -1.2);
+  transform-origin: 50% calc(100% - var(--q) * 1.2);
   border-radius: 99px;
   background: var(--cc-hand);
   box-shadow: 0 1px 4px rgb(var(--c-shadow) / 0.35);
 }
 .second {
   width: 1px;
-  height: 22cqw;
-  margin-bottom: -4cqw;
-  transform-origin: 50% calc(100% - 4cqw);
+  height: calc(var(--q) * 22);
+  margin-bottom: calc(var(--q) * -4);
+  transform-origin: 50% calc(100% - var(--q) * 4);
   background: var(--cc-accent);
   box-shadow: var(--cc-glow);
 }
@@ -357,9 +372,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 3.4cqw;
-  height: 3.4cqw;
-  margin: -1.7cqw 0 0 -1.7cqw;
+  width: calc(var(--q) * 3.4);
+  height: calc(var(--q) * 3.4);
+  margin: calc(var(--q) * -1.7) 0 0 calc(var(--q) * -1.7);
   border-radius: 50%;
   background: var(--cc-hand);
   box-shadow: 0 1px 3px rgb(var(--c-shadow) / 0.4);

@@ -28,7 +28,8 @@ body:has([data-site-admin-toolbar]) .page {
   --pad-t: 48px;
   --pad-x: 32px;
   --pad-b: 40px;
-  --S: clamp(120px, calc((100cqw - 2 * var(--pad-x)) / var(--span)), 200px);
+  --in: calc(100vw - 32px); /* its own width: 100cqw where container units exist (end of file) */
+  --S: clamp(120px, calc((var(--in) - 2 * var(--pad-x)) / var(--span)), 200px);
   --H: calc(var(--S) * 0.54);
 }
 .fig {
@@ -193,13 +194,14 @@ body:has([data-site-admin-toolbar]) .page {
   container-type: inline-size;
   --gap: 12px;
   --gutter: 0px;
-  --card-w: min(140px, calc((100cqw - var(--gap)) / 2));
+  --in: calc(min(100vw, 1280px) - 64px);
+  --card-w: min(140px, calc((var(--in) - var(--gap)) / 2));
 }
 @media (min-width: 1024px) {
   .lanes {
     --gap: 16px;
     --gutter: 76px;
-    --card-w: clamp(128px, calc((100cqw - 2 * var(--gutter) - 4 * var(--gap)) / 5), 168px);
+    --card-w: clamp(128px, calc((var(--in) - 2 * var(--gutter) - 4 * var(--gap)) / 5), 168px);
   }
 }
 
@@ -286,5 +288,13 @@ body:has([data-site-admin-toolbar]) .page {
   }
   .rule {
     transition: none;
+  }
+}
+
+/* iOS 15 and Samsung Internet 18 and 19 size these from the screen instead. */
+@supports (width: 1cqw) {
+  .photo,
+  .lanes {
+    --in: 100cqw;
   }
 }
