@@ -212,7 +212,7 @@ export function ProfileDrawer({
                                 <li key={h.id}>
                                   <Link
                                     href={h.href}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-hi/15 px-3 py-1.5 text-[13px] hover:border-accent hover:text-accent"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-hi/15 px-3 py-1.5 text-[13px] hover:border-accent hover:text-accent [@media(pointer:coarse)]:min-h-[44px]"
                                   >
                                     <Trophy aria-hidden className="h-3.5 w-3.5" />
                                     {h.title}

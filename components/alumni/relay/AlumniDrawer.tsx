@@ -215,7 +215,7 @@ export function AlumniDrawer({
                         <ul className="mt-3 space-y-2">
                           {panel.wins.map((w) => (
                             <li key={w.id}>
-                              <Link href={w.href} className="inline-flex items-start gap-2 text-[14px] font-medium text-ink hover:text-accent">
+                              <Link href={w.href} className="inline-flex items-start gap-2 text-[14px] font-medium text-ink hover:text-accent [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:py-2.5">
                                 <Trophy aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                 {w.title}
                               </Link>
