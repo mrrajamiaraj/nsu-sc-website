@@ -34,7 +34,9 @@ const LINKS = [
 
 export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: string }) {
   return (
-    <footer className="mt-24 border-t border-hi/10 px-4 py-8">
+    // Room at the end for the floating sound button (bottom right), so it never covers the theme
+    // switch or the last links. From 1264px it sits beside them.
+    <footer className="mt-24 border-t border-hi/10 px-4 pb-[calc(5rem+var(--safe-b))] pt-8 [@media(min-width:1264px)]:pb-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         <Link href="/" prefetch={false} className="flex min-h-[44px] items-center gap-2 text-sm font-semibold text-hi">
           <ClubMark logoUrl={logoUrl} />
