@@ -702,10 +702,12 @@ export const SentenceForm = forwardRef<
               </div>
             </div>
 
-            {/* Send. On phones the button sticks to the bottom of the screen while the form is in view. */}
+            {/* Send. On phones the button sticks to the bottom of the screen while the form is in view,
+                except when the screen is short (keyboard open, or held sideways): there it would
+                cover the field being filled in, so it waits at the end of the form. */}
             {/* The wrapper is display: contents on phones so the sticky button spans the whole form. */}
             <div className="max-md:contents md:mt-8">
-              <div className="sticky bottom-3 z-20 mt-8 md:static md:mt-0">
+              <div className="sticky bottom-3 z-20 mt-8 md:static md:mt-0 [@media(max-height:540px)]:static">
                 <Magnetic className="w-full md:w-auto">
                   <motion.button
                     type="submit"
