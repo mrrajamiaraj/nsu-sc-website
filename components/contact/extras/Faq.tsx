@@ -110,7 +110,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
       <h2 id="faq-heading" className="text-[40px] !font-extrabold leading-none text-ink">
         Before you ask
       </h2>
-      <label className="mt-8 flex max-w-sm items-center gap-3 border-b border-hi/20 pb-2 transition-colors focus-within:border-accent">
+      <label className="mt-8 flex max-w-sm items-center gap-3 border-b border-hi/20 pb-2 transition-colors focus-within:border-accent [@media(pointer:coarse)]:pb-0">
         <Search aria-hidden className="h-4 w-4 text-ink/50" />
         <span className="sr-only">Search the questions</span>
         <input
@@ -118,7 +118,7 @@ export function Faq({ items }: { items: FaqItem[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search the questions"
-          className="w-full border-0 bg-transparent text-[15px] text-ink placeholder:text-ink/40 focus:outline-none"
+          className="w-full border-0 bg-transparent text-[15px] text-ink placeholder:text-ink/40 focus:outline-none [@media(pointer:coarse)]:min-h-[44px]"
         />
       </label>
       <p aria-live="polite" className="sr-only">
