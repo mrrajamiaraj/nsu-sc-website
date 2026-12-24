@@ -144,7 +144,7 @@ function YearSection({ year, entries, onOpen }: { year: number; entries: TrophyE
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="scroll-mt-48 lg:grid lg:grid-cols-12 lg:gap-10"
+      className="scroll-mt-48 lg:grid lg:grid-cols-12 lg:gap-10 [@media(max-height:31rem)]:scroll-mt-24"
     >
       <div className="lg:col-span-3">
         <YearMarker year={year} count={entries.length} target={ref} />
