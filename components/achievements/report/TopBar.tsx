@@ -124,7 +124,7 @@ export function TopBar({
             {crumbs.map((c, i) => (
               <li key={c.href + c.label} className="flex items-center gap-2">
                 {i > 0 && <span aria-hidden>/</span>}
-                <Link href={c.href} tabIndex={showCrumbs ? undefined : -1} className="transition hover:text-ink hover:underline hover:underline-offset-4">
+                <Link href={c.href} tabIndex={showCrumbs ? undefined : -1} className="transition hover:text-ink hover:underline hover:underline-offset-4 [@media(pointer:coarse)]:inline-flex [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:min-w-[44px] [@media(pointer:coarse)]:items-center [@media(pointer:coarse)]:justify-center">
                   {c.label}
                 </Link>
               </li>
