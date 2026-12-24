@@ -2,6 +2,8 @@
 // each event's code and thumbnail, and <ul class="people"> gets each person's portrait,
 // looked up from the item's own link (/events/<slug>, /members?person=<slug>).
 
+import imageLoader from "@/lib/image-loader";
+
 // A member portrait cut out of its background: shown whole (head at the top), not cropped.
 export const isCutout = (src: string | null) => Boolean(src && /\/members\//.test(src));
 
@@ -30,7 +32,7 @@ export function enrichBody(html: string, { events, people }: BlockLookups): stri
         const slug = href.match(/^\/events\/([a-z0-9-]+)/)?.[1];
         const event = slug ? events.get(slug) : undefined;
         if (!event) return null;
-        const img = event.image ? `<img data-thumb src="${esc(event.image)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : "";
+        const img = event.image ? `<img data-thumb src="${esc(imageLoader({ src: event.image, width: 160 }))}" alt="" width="64" height="64" loading="lazy" decoding="async">` : "";
         return `<a class="block-thumb" href="${esc(href)}" tabindex="-1" aria-hidden="true">${img}<span class="block-code">${esc(event.code)}</span></a>`;
       }),
     )
