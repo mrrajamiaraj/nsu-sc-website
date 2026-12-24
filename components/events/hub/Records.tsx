@@ -64,7 +64,7 @@ export function Records({ rec }: { rec: Rec }) {
               {s.label}
             </span>
             {s.breakdown && (
-              <ul className={cn("mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] transition-[opacity,max-height] duration-300 md:absolute md:left-0 md:top-full md:z-20 md:mt-0 md:w-72 md:rounded-b-lg md:border md:border-hi/15 md:bg-shade md:p-3", open ? "opacity-100" : "md:pointer-events-none md:opacity-0")}>
+              <ul className={cn("mt-3 grid grid-cols-1 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-2 transition-[opacity,max-height] duration-300 md:absolute md:left-0 md:top-full md:z-20 md:mt-0 md:w-72 md:rounded-b-lg md:border md:border-hi/15 md:bg-shade md:p-3", open ? "opacity-100" : "md:pointer-events-none md:opacity-0")}>
                 {rec.bySport.map(([sport, n]) => (
                   <li key={sport} className="flex justify-between gap-2 text-ink/80">
                     <span>{sport}</span>
