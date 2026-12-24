@@ -161,6 +161,16 @@ body:has([data-site-admin-toolbar]) .page {
   mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
 }
 
+/* The page title rises the last few pixels into place. */
+.title {
+  animation: squad-title 500ms cubic-bezier(0.25, 0.7, 0.3, 1) backwards;
+}
+@keyframes squad-title {
+  from {
+    transform: translateY(12px);
+  }
+}
+
 /* Each player rises into place, from the centre outward. */
 .rise {
   animation: squad-rise 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -279,6 +289,7 @@ body:has([data-site-admin-toolbar]) .page {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .title,
   .rise,
   .sheen {
     animation: none;

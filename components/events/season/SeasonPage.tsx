@@ -231,7 +231,7 @@ function RollOfHonour({ series, roll }: { series: SeasonProps["series"]; roll: S
 function EditionLink({ e, side }: { e: HubEvent; side: "older" | "newer" }) {
   return (
     <Link href={e.href} className={cn("group relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-[6px] border border-hi/10 p-6 transition hover:border-accent/50", side === "newer" && "md:items-end md:text-right")}>
-      {e.poster && <Image src={e.poster} alt="" fill sizes="600px" className="-z-10 object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-35" />}
+      {e.poster && <Image src={e.poster} alt="" fill sizes="600px" className="-z-10 object-cover opacity-0 [@media(hover:none)]:hidden transition-opacity duration-500 group-hover:opacity-35" />}
       <span className={LABEL}>{side === "older" ? "← Previous event" : "Next event →"}</span>
       <span className={cn(ANTON, "mt-2 text-[28px] !leading-[1] text-ink group-hover:text-accent md:text-[34px]")}>{e.code}</span>
       <span className="mt-1 text-[14px] text-ink/75">{e.name}</span>

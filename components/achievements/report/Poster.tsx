@@ -101,6 +101,7 @@ export function Poster({
             alt={n > 1 ? `${title}, photo ${shown + 1} of ${n}` : title}
             fill
             priority={shown === 0}
+            fetchPriority={shown === 0 ? "high" : undefined}
             sizes="(min-width: 1024px) 40vw, 100vw"
             placeholder="blur"
             blurDataURL={BLUR}

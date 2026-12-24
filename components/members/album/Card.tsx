@@ -65,7 +65,7 @@ function Portrait({ person, sizes: drawn, priority }: { person: CardPerson; size
   if (!style) return <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes={sizes} priority={priority} />;
   return (
     <span className="absolute block" style={style.box}>
-      <Image src={person.photo} alt="" fill sizes={sizes} priority={priority} loading={priority ? undefined : "lazy"} draggable={false} className="select-none" style={style.img} />
+      <Image src={person.photo} alt="" fill sizes={sizes} priority={priority} fetchPriority={priority ? "high" : undefined} loading={priority ? undefined : "lazy"} draggable={false} className="select-none" style={style.img} />
     </span>
   );
 }

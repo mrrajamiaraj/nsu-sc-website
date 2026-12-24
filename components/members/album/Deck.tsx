@@ -20,15 +20,15 @@ const fanAngles = (n: number) => (n <= 1 ? [0] : Array.from({ length: n }, (_, i
 export const designation = (p: PanelPerson) =>
   p.tier === "advisor" ? "Faculty Advisor" : (p.role ?? (p.page === "sub-executive" ? "Sub-Executive" : p.page === "general" ? "General Member" : "Executive"));
 
-// Everyone once, the president first, the rest in a new random order each visit.
-function shuffled(people: PanelPerson[]) {
-  const president = people.find((p) => p.captain) ?? people[0];
-  const rest = people.filter((p) => p !== president);
+// Everyone once: the cards already on screen stay as they are (swapping them would load a second
+// set of photos), and the ones still to come are in a new random order each visit.
+function shuffled(order: PanelPerson[], onScreen: number) {
+  const rest = order.slice(onScreen);
   for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
-  return president ? [president, ...rest] : rest;
+  return [...order.slice(0, onScreen), ...rest];
 }
 
 /**
@@ -42,8 +42,8 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
   // Phones: a tighter fan, so no card reaches past the cover's edge.
   const fanX = useMedia("(min-width: 640px)") ? 5 : 1.5;
   const phone = useMedia("(max-width: 767px)");
-  // The server and the first paint use album order (president first); the shuffle happens
-  // after mount so hydration matches.
+  // The server and the first paint use album order (president first); the cards still to come are
+  // shuffled after mount, so hydration matches.
   const initial = useMemo(() => {
     const president = people.find((p) => p.captain);
     return president ? [president, ...people.filter((p) => p !== president)] : people;
@@ -62,8 +62,8 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
   useEffect(() => {
     if (!live || dealt.current) return;
     dealt.current = true;
-    setOrder(shuffled(people));
-  }, [live, people]);
+    setOrder((o) => shuffled(o, 1 + MAX_BEHIND));
+  }, [live]);
 
   const step = (d: 1 | -1) => {
     setDir(d);
