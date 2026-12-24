@@ -120,7 +120,7 @@
     top: 50%;
     width: max(100%, 44px);
     height: max(100%, 44px);
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -288,7 +288,7 @@
   top: 50%;
   width: 16px;
   height: 16px;
-  translate: 0 -50%;
+  transform: translateY(-50%);
   pointer-events: none;
   color: rgb(var(--c-ink) / 0.5);
 }
@@ -332,7 +332,7 @@
   height: 26px;
   align-items: center;
   justify-content: center;
-  translate: 0 -50%;
+  transform: translateY(-50%);
   border-radius: 999px;
   color: rgb(var(--c-ink) / 0.6);
 }
@@ -451,7 +451,7 @@
   top: calc(100% + 8px);
   z-index: 10;
   padding: 5px 8px;
-  translate: -50% 0;
+  transform: translateX(-50%);
   border: 1px solid rgb(var(--c-ink) / 0.1);
   border-radius: 6px;
   background: rgb(var(--c-deep));

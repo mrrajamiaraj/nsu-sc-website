@@ -473,7 +473,7 @@ function FilterSheet({
         dragElastic={{ top: 0, bottom: 0.7 }}
         onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 600) && onClose()}
         onKeyDown={(e) => e.key === "Escape" && onClose()}
-        className="contact-page absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-[20px] border-t border-ink/10 bg-surface outline-none [font-family:var(--font-home),system-ui,sans-serif]"
+        className="contact-page absolute inset-x-0 bottom-0 flex max-h-[calc(var(--dvh)*80)] flex-col rounded-t-[20px] border-t border-ink/10 bg-surface outline-none [font-family:var(--font-home),system-ui,sans-serif]"
       >
         {/* Drag the handle down to close. */}
         <div onPointerDown={(e) => drag.start(e)} className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center">

@@ -449,7 +449,10 @@
   }
   .seat:hover + .seat,
   .seat:focus-within + .seat,
-  .seat[data-up] + .seat,
+  .seat[data-up] + .seat {
+    translate: none;
+  }
+  /* On its own: a browser without :has() drops the whole rule it is in. */
   .seat:has(+ .seat:hover),
   .seat:has(+ .seat:focus-within),
   .seat:has(+ .seat[data-up]) {

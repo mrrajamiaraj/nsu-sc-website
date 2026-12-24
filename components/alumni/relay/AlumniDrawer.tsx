@@ -154,7 +154,7 @@ export function AlumniDrawer({
             onKeyDown={onKeyDown}
             {...slide}
             transition={reduce ? { duration: 0.15 } : { duration: 0.42, ease: EASE }}
-            className="contact-page absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl [font-family:var(--font-home),system-ui,sans-serif] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
+            className="contact-page absolute inset-x-0 bottom-0 flex max-h-[calc(var(--dvh)*92)] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl [font-family:var(--font-home),system-ui,sans-serif] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
           >
             <div className="flex items-center justify-between gap-3 border-b border-hi/10 px-4 py-3">
               <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">

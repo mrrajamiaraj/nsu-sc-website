@@ -181,6 +181,16 @@ svg,
 iframe {
   max-width: 100%;
 }
+/* Pages stop sideways scroll with overflow-x: clip. Where that is unknown (iOS 15), the page hides it. */
+@supports not (overflow-x: clip) {
+  html {
+    overflow-x: hidden;
+  }
+  /* Its clip-path hides the photo's sides, but they would still make the page wider. */
+  .album-photo {
+    overflow: hidden;
+  }
+}
 
 /* Touch screens: small icon buttons and links get an invisible 44px hit area, without
    changing how they look. Mark any other small control with .tap-44. */
@@ -197,7 +207,7 @@ iframe {
     top: 50%;
     width: max(100%, 44px);
     height: max(100%, 44px);
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -298,7 +308,7 @@ html[data-lite] *::after {
     top: 50%;
     width: max(100% + 4px, 44px);
     height: max(100% + 8px, 44px);
-    translate: -50% -50%;
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -861,7 +871,10 @@ html[data-lite="1"] .season-dropcap {
   .group:focus-within .committee-face {
     transform: none;
   }
-  .roster-faces > li:hover + li,
+  .roster-faces > li:hover + li {
+    translate: none;
+  }
+  /* On its own: a browser without :has() drops the whole rule it is in. */
   .roster-faces > li:has(+ li:hover) {
     translate: none;
   }
@@ -1859,6 +1872,7 @@ body:has([data-site-admin-toolbar]) [data-page-admin-toolbar] {
   width: 100%;
   aspect-ratio: 1;
   border-radius: 9999px;
+  /* Not transform: scale(0) there crashes Safari's engine when the theme changes. */
   translate: -50% -50%;
   scale: 0;
   opacity: 0;

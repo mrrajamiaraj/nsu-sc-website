@@ -109,7 +109,7 @@ export function CardFront({
       {/* Portrait on its own layer: it comes forward and over the top border when lifted. */}
       {person.photo ? (
         <span
-          className="absolute inset-0 block transition-[clip-path,transform] duration-300 ease-out"
+          className="album-photo absolute inset-0 block transition-[clip-path,transform] duration-300 ease-out"
           style={{
             clipPath: lifted ? "inset(-14% 0 0 0 round 14px)" : "inset(0 round 14px)",
             transform: lifted ? "translateZ(30px)" : "translateZ(0)",

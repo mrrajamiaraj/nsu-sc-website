@@ -128,7 +128,7 @@ export function ProfileDrawer({
             onKeyDown={onKeyDown}
             {...(reduce ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } : sheet)}
             transition={reduce ? { duration: 0.15 } : { duration: 0.42, ease: EASE }}
-            className="contact-page absolute inset-x-0 bottom-0 flex [font-family:var(--font-home),system-ui,sans-serif] max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
+            className="contact-page absolute inset-x-0 bottom-0 flex [font-family:var(--font-home),system-ui,sans-serif] max-h-[calc(var(--dvh)*92)] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
           >
             {/* Bar: position in the squad, previous / next, close. */}
             <div className="flex items-center justify-between gap-3 border-b border-hi/10 px-4 py-3">
