@@ -90,6 +90,17 @@ test("signed out after 60 minutes away, whatever happened to the cookie", () => 
   assert.equal(inactivityCookie().httpOnly, true);
 });
 
+test("the admin has the full content policy, enforced", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  const rules = await config.headers();
+  const matches = (source, path) => new RegExp(`^${source.replace("/:path*", "(?:/.*)?")}$`).test(path);
+  const policy = (path, key) => rules.filter((r) => matches(r.source, path)).flatMap((r) => r.headers).filter((h) => h.key === key).at(-1)?.value;
+  for (const path of ["/", "/about", "/admin", "/admin/login", "/admin/dashboard/launch"]) {
+    assert.match(policy(path, "Content-Security-Policy") ?? "", /script-src[^;]*'self'/, path);
+    assert.equal(policy(path, "Content-Security-Policy-Report-Only"), undefined, path);
+  }
+});
+
 test("a section only deletes its own uploads", () => {
   const base = "https://media.nsusc.org";
   assert.equal(uploadKey(`${base}/events/a1.webp`, base, "events"), "events/a1.webp");
