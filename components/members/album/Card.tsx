@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
@@ -171,8 +171,9 @@ export function CardFront({
 /**
  * A card on an album page. Hover tilts it toward the pointer (10° max) and pops the portrait
  * forward; a press dips it; a click opens it. While open, its slot stays empty.
+ * Memoised: opening one card draws that card and the dialog, not all the others.
  */
-export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson; index: number; open: boolean; onOpen: (person: PanelPerson) => void }) {
+export const AlbumCard = memo(function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson; index: number; open: boolean; onOpen: (person: PanelPerson) => void }) {
   const reduce = Boolean(useReducedMotion());
   const rich = useRichPointer();
   const [hover, setHover] = useState(false);
@@ -233,4 +234,4 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
       )}
     </div>
   );
-}
+});

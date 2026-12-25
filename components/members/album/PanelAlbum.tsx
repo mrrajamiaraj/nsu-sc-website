@@ -45,6 +45,9 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
     setOpen({ slug: person.slug, fromAlbum });
     setMemberParam(person.slug);
   }, []);
+  // The same functions every time, so opening a card doesn't draw the cover and every card again.
+  const openFromDeck = useCallback((person: PanelPerson) => openCard(person, false), [openCard]);
+  const openFromAlbum = useCallback((person: PanelPerson) => openCard(person, true), [openCard]);
 
   const close = useCallback(() => {
     const back = open?.slug ?? null;
@@ -61,7 +64,7 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
     <LayoutGroup>
       <div className="mx-auto max-w-[1400px] px-4 md:px-6 lg:px-8">
         {/* A deck click opens the card already flipped (it isn't lifted from an album slot). */}
-        <Cover year={year} people={people} onOpen={(person) => openCard(person, false)} />
+        <Cover year={year} people={people} onOpen={openFromDeck} />
 
         <AlbumTabs pages={pages.map((p) => p.key as AlbumPage)} />
 
@@ -87,7 +90,7 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
                 <ul className={cn("mx-auto flex flex-wrap justify-center gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-12", SIZES[page.key === "leadership" ? "leadership" : "other"].ul)}>
                   {page.people.map((p, i) => (
                     <li key={p.id} className={cn("lazy-card shrink-0 [--h:calc((100vw-82px)*2/3)]", SIZES[page.key === "leadership" ? "leadership" : "other"].li)}>
-                      <AlbumCard person={p} index={i} open={open?.slug === p.slug} onOpen={(person) => openCard(person, true)} />
+                      <AlbumCard person={p} index={i} open={open?.slug === p.slug} onOpen={openFromAlbum} />
                     </li>
                   ))}
                 </ul>

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Link from "@/components/ui/WarmLink";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
@@ -84,7 +85,8 @@ function Committee({ title, people, size, onOpen }: { title: string; people: Rel
   );
 }
 
-export function PanelView({
+/** Memoised: opening a profile draws the drawer, not every card on the panel again. */
+export const PanelView = memo(function PanelView({
   panel,
   newer,
   older,
@@ -162,4 +164,4 @@ export function PanelView({
       </motion.section>
     </AnimatePresence>
   );
-}
+});

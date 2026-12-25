@@ -32,7 +32,7 @@ export function AlbumTabs({ pages }: { pages: AlbumPage[] }) {
   }, [pages]);
 
   return (
-    <nav aria-label="Album pages" className="sticky top-[84px] z-30 -mx-4 bg-page px-4 pt-2 md:mx-0 md:px-0">
+    <nav aria-label="Album pages" className="sticky top-[5.25rem] z-30 -mx-4 bg-page px-4 pt-2 md:mx-0 md:px-0">
       <ul ref={row} className="no-scrollbar flex items-end gap-1.5 overflow-x-auto border-b-2 border-ink/15">
         {ALBUM_PAGES.filter((p) => pages.includes(p.key)).map((p) => {
           const on = active === p.key;

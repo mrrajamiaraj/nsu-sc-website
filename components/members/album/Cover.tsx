@@ -1,12 +1,13 @@
 "use client";
 
+import { memo } from "react";
 import { DISPLAY } from "@/components/members/album/Card";
 import { Deck } from "@/components/members/album/Deck";
 import type { PanelPerson } from "@/lib/members-sheet";
 import { cn } from "@/lib/utils";
 
 /** The album cover: the shuffling deck of the Leadership cards, then the crest and the title with a foil sweep. */
-export function Cover({ year, people, onOpen }: { year: string | null; people: PanelPerson[]; onOpen: (person: PanelPerson) => void }) {
+export const Cover = memo(function Cover({ year, people, onOpen }: { year: string | null; people: PanelPerson[]; onOpen: (person: PanelPerson) => void }) {
   return (
     <div className="pb-6 pt-10 md:pt-14">
       <section
@@ -35,4 +36,4 @@ export function Cover({ year, people, onOpen }: { year: string | null; people: P
       </section>
     </div>
   );
-}
+});
