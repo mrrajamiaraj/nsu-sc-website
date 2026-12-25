@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 /**
  * Where an access applicant's confirmation link lands. Our own email carries ?token_hash=…;
  * Supabase's mailer puts the new session in the URL fragment. Either way the server stores the
- * session (HttpOnly cookies) and the applicant goes on to the waiting room.
+ * session (HttpOnly cookies) and says where to go: the waiting room, or choosing a password when
+ * the request was sent from another browser.
  */
 export default function ConfirmPage() {
   const [state, setState] = useState<"working" | "failed">("working");
@@ -26,7 +27,13 @@ export default function ConfirmPage() {
       setState("failed");
       return;
     }
-    request.then((r) => (r.ok ? window.location.assign("/admin/waiting") : setState("failed"))).catch(() => setState("failed"));
+    request
+      .then(async (r) => {
+        if (!r.ok) return setState("failed");
+        const { next } = (await r.json()) as { next?: string };
+        window.location.assign(next === "/admin/reset-password" ? next : "/admin/waiting");
+      })
+      .catch(() => setState("failed"));
   }, []);
 
   return (

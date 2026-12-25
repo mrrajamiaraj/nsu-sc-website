@@ -9,6 +9,9 @@ import { contactRow } from "../lib/contacts.ts";
 import { gateFor } from "../lib/admin/gate.ts";
 import { clientIp, lockoutKey } from "../lib/admin/lockout.ts";
 import { httpsUrl } from "../lib/safe-url.ts";
+import { INACTIVITY_LIMIT_MS, inactivityCookie, isIdle } from "../lib/supabase/cookies.ts";
+import { uploadKey } from "../lib/upload-key.ts";
+import { sameOrigin } from "../lib/same-origin.ts";
 
 test("?next= only accepts same-site paths (no open redirect)", () => {
   assert.equal(safeNext("/admin/dashboard/teams"), "/admin/dashboard/teams");
@@ -69,6 +72,36 @@ test("admin area: password alone isn't enough (aal2 needed)", () => {
   assert.equal(gateFor(true, true, "aal1"), "needs-mfa");
   assert.equal(gateFor(true, true, undefined), "needs-mfa");
   assert.equal(gateFor(true, true, "aal2"), "ok");
+});
+
+test("signed out after 60 minutes away, whatever happened to the cookie", () => {
+  const now = Date.parse("2026-12-24T12:00:00Z");
+  const ago = (min) => String(now - min * 60_000);
+  const signedIn = (min) => [{ method: "password", timestamp: (now - min * 60_000) / 1000 }];
+  assert.equal(isIdle(ago(59), signedIn(600), now), false, "active a moment ago, signed in this morning");
+  assert.equal(isIdle(ago(61), signedIn(600), now), true, "away for 61 minutes");
+  assert.equal(isIdle(undefined, signedIn(600), now), true, "the cookie is gone: an old sign-in is not activity");
+  assert.equal(isIdle(undefined, signedIn(5), now), false, "just signed in through a link, no cookie yet");
+  assert.equal(isIdle(ago(5000), signedIn(1), now), false, "an old cookie doesn't end a new sign-in");
+  assert.equal(isIdle(ago(5000), [...signedIn(300), { method: "totp", timestamp: now / 1000 - 60 }], now), false, "the newest step counts");
+  for (const bad of ["", "x", "NaN", "-5", "0", String(now + 3600_000)]) assert.equal(isIdle(bad, signedIn(600), now), true, `cookie "${bad}"`);
+  for (const bad of [undefined, null, "password", ["password"], [null], [{ timestamp: "9" }]]) assert.equal(isIdle(undefined, bad, now), true, "nothing to go by: signed out");
+  assert.ok(inactivityCookie().maxAge * 1000 > INACTIVITY_LIMIT_MS * 24, "the cookie outlives the limit, or the limit never applies");
+  assert.equal(inactivityCookie().httpOnly, true);
+});
+
+test("a section only deletes its own uploads", () => {
+  const base = "https://media.nsusc.org";
+  assert.equal(uploadKey(`${base}/events/a1.webp`, base, "events"), "events/a1.webp");
+  assert.equal(uploadKey(`${base}/events/a1.webp`, `${base}/`, "events"), "events/a1.webp");
+  for (const other of [`${base}/members/a1.webp`, `${base}/events/../members/a1.webp`, `${base}/eventsx/a.webp`, `${base}.evil.example/events/a.webp`, "/images/crest.png", "", null, undefined])
+    assert.equal(uploadKey(other, base, "events"), null, String(other));
+});
+
+test("same-origin check: anything unclear is a no, never an error", () => {
+  const from = (origin) => ({ headers: new Headers(origin === undefined ? {} : { origin }), nextUrl: new URL("https://nsusc.org/api/admin/confirm") });
+  assert.equal(sameOrigin(from("https://nsusc.org")), true);
+  for (const bad of [undefined, "null", "", "https://evil.example", "https://nsusc.org.evil.example", "not a url"]) assert.equal(sameOrigin(from(bad)), false, String(bad));
 });
 
 test("login lockout is per (address, email), never one shared row", () => {

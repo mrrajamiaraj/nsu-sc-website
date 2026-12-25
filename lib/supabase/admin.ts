@@ -1,9 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 
 /**
- * The Supabase service-role client: bypasses every database rule, so it is used for one thing
- * only, the login lockout bookkeeping (admin_check_lockout / admin_record_login_result, which
- * nobody else may call). Server code only: SUPABASE_SERVICE_ROLE_KEY has no NEXT_PUBLIC_
+ * The Supabase service-role client: bypasses every database rule, so it is kept to jobs no
+ * visitor's or admin's own session can do: the login lockout, access requests and invitations,
+ * reading admins' emails, and the public counters. Server code only: SUPABASE_SERVICE_ROLE_KEY has no NEXT_PUBLIC_
  * prefix, so it never reaches the browser bundle. Returns null when the key isn't set.
  */
 export function serviceClient() {

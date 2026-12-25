@@ -3,6 +3,7 @@ import sharp from "sharp";
 import { validateImageFile, validateVideoFile } from "@/lib/validation/shared";
 import { sniffImage, sniffVideo } from "@/lib/file-signature";
 import { VARIANT_WIDTHS } from "@/lib/image-loader";
+import { uploadKey } from "@/lib/upload-key";
 import { requireAdmin } from "@/lib/admin/guard";
 
 // Cloudflare R2 (S3-compatible).
@@ -105,11 +106,12 @@ export async function uploadVideo(entityFolder: string, file: File): Promise<str
   return `${PUBLIC_URL}/${key}`;
 }
 
-// Despite the name, this deletes any R2 object by its public URL (video included) — it
-// only ever inspects the URL prefix, never the file's content type.
-export async function deleteImage(publicUrl: string | null | undefined): Promise<void> {
-  if (!publicUrl || !publicUrl.startsWith(PUBLIC_URL)) return; // not an R2 URL (e.g. a static /images/... placeholder)
-  const key = publicUrl.slice(PUBLIC_URL.length + 1);
+// Despite the name, this deletes any R2 upload by its public URL (video included), as long as it
+// is in `folder`: a deleted file can't be brought back, so one section's screens never remove
+// another section's photos. The caller checks the URL belongs to the record being changed.
+export async function deleteImage(publicUrl: string | null | undefined, folder: string): Promise<void> {
+  const key = uploadKey(publicUrl, PUBLIC_URL, folder);
+  if (!key) return; // not one of this section's uploads (e.g. a static /images/... placeholder)
   await r2.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
   // Its smaller copies too (deleting a copy that was never made is harmless).
   if (key.endsWith(".webp")) {

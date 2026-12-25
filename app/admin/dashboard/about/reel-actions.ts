@@ -60,7 +60,7 @@ export async function saveReelFrame(_prev: Result | undefined, formData: FormDat
   const error = await save(supabase, next);
   if (error) return { error };
   // A replaced upload is removed (built-in images like the crest are not uploads).
-  if (existing?.photo && existing.photo !== photo && existing.photo.includes("/reel/")) await deleteImage(existing.photo);
+  if (existing?.photo && existing.photo !== photo && existing.photo.includes("/reel/")) await deleteImage(existing.photo, "reel");
   await logAuditEvent(supabase, { action: existing ? "UPDATE" : "CREATE", targetTable: "site_content", targetId: `${REEL_KEY}:${id}` });
   return { success: true };
 }
@@ -72,7 +72,7 @@ export async function removeReelFrame(id: string) {
   const gone = frames.find((f) => f.id === id);
   const error = await save(supabase, frames.filter((f) => f.id !== id));
   if (error) throw new Error(error);
-  if (gone?.photo?.includes("/reel/")) await deleteImage(gone.photo);
+  if (gone?.photo?.includes("/reel/")) await deleteImage(gone.photo, "reel");
   await logAuditEvent(supabase, { action: "DELETE", targetTable: "site_content", targetId: `${REEL_KEY}:${id}` });
 }
 
