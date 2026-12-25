@@ -181,7 +181,7 @@ export async function addEventPhotos(id: string, _prevState: FormState, formData
   try {
     for (const file of files) uploaded.push(await uploadImage("events", file));
   } catch (err) {
-    await Promise.all(uploaded.map((url) => deleteImage(url)));
+    await Promise.all(uploaded.map((url) => deleteImage(url, "events")));
     return { error: err instanceof Error ? err.message : "Photo upload failed." };
   }
 
@@ -198,6 +198,8 @@ export async function addEventPhotos(id: string, _prevState: FormState, formData
 export async function removeEventPhoto(id: string, url: string) {
   await requireEvent(id);
   const { supabase, gallery, captions, banner } = await loadGallery(id);
+  // Only a photo of this event: the address comes from the browser.
+  if (!gallery.includes(url)) return;
   const nextCaptions = { ...captions };
   delete nextCaptions[url];
 
@@ -208,7 +210,7 @@ export async function removeEventPhoto(id: string, url: string) {
   if (error) throw new Error(error.message);
 
   // The banner is the same file; keep it in storage while it's still the banner.
-  if (url !== banner) await deleteImage(url);
+  if (url !== banner) await deleteImage(url, "events");
   await logAuditEvent(supabase, { action: "REMOVE_EVENT_PHOTO", targetTable: "events", targetId: id });
   revalidateEventPaths(id);
   revalidatePath(`/admin/dashboard/events/${id}/edit`);

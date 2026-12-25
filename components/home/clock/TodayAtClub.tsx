@@ -117,7 +117,7 @@ function NextUp({ event, now, today, reduce }: { event: PanelEvent; now: number;
       <div className="mt-3 flex gap-4">
         <Poster event={event} />
         <div className="min-w-0">
-          <Link href={event.href} className="block font-display text-[26px] !font-extrabold uppercase leading-none text-hi hover:text-accent focus-visible:text-accent focus-visible:outline-none">
+          <Link href={event.href} className="tap-44 block font-display text-[26px] !font-extrabold uppercase leading-none text-hi hover:text-accent focus-visible:text-accent focus-visible:outline-none">
             {event.name}
           </Link>
           <p className="mt-2 text-sm text-ink/70">
@@ -165,7 +165,7 @@ function LastUp({ event }: { event: PanelEvent }) {
       <div className="mt-3 flex gap-4">
         <Poster event={event} />
         <div className="min-w-0">
-          <Link href={event.href} className="block font-display text-[26px] !font-extrabold uppercase leading-none text-hi hover:text-accent focus-visible:text-accent focus-visible:outline-none">
+          <Link href={event.href} className="tap-44 block font-display text-[26px] !font-extrabold uppercase leading-none text-hi hover:text-accent focus-visible:text-accent focus-visible:outline-none">
             {event.name}
           </Link>
           <p className="mt-2 text-sm text-ink/70">

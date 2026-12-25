@@ -130,7 +130,7 @@ function Clap({ id, initial }: { id: string; initial: number | null }) {
   };
   return (
     <p className={cn(MONO, "text-[11px]")}>
-      <button type="button" onClick={send} disabled={sent} aria-pressed={sent} className={cn(SPOT, "font-bold hover:underline disabled:no-underline")}>
+      <button type="button" onClick={send} disabled={sent} aria-pressed={sent} className={cn(SPOT, "tap-44 font-bold hover:underline disabled:no-underline")}>
         <motion.span key={String(sent)} initial={sent && !reduce ? { scale: 1.3 } : false} animate={{ scale: 1 }} className="inline-block">
           {sent ? (
             <>

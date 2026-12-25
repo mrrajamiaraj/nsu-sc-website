@@ -3,6 +3,8 @@ import { getAdminSession } from "@/lib/admin/session";
 import { mirrorStatus, writeMirror } from "@/lib/launch/edge-config";
 import { fetchLaunch } from "@/lib/launch/read";
 import { gateDisabled } from "@/lib/launch/server";
+import { modeAt } from "@/lib/launch/state";
+import { INACTIVITY_COOKIE, inactivityCookie } from "@/lib/supabase/cookies";
 import type { LaunchEvent, LaunchStatus, Screens } from "@/lib/launch/control";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +39,11 @@ export async function GET() {
     gateOff: gateDisabled(),
     clockGap: Math.round(now?.clockOffset ?? 0),
   };
-  return NextResponse.json(status, { headers: NO_STORE });
+  const response = NextResponse.json(status, { headers: NO_STORE });
+  // While a countdown is up, watching it counts as being here: the operator may not touch the
+  // screen for an hour, and GO LIVE must still work.
+  if (now && modeAt(now.state, Date.now() + now.clockOffset) !== "live") response.cookies.set(INACTIVITY_COOKIE, String(Date.now()), inactivityCookie());
+  return response;
 }
 
 /** Copies the database's state to the gate's copy again. It can only ever repeat the database. */

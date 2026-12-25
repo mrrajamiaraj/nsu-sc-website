@@ -7,7 +7,7 @@ import { serviceClient } from "@/lib/supabase/admin";
 import { loginSchema } from "@/lib/validation/auth";
 import { isAdmin, safeNext } from "@/lib/admin/access";
 import { clientIp, lockoutKey } from "@/lib/admin/lockout";
-import { ADMIN_HINT_COOKIE, ADMIN_HINT_OPTIONS, INACTIVITY_COOKIE, INACTIVITY_LIMIT_MS, hardenCookie } from "@/lib/supabase/cookies";
+import { ADMIN_HINT_COOKIE, ADMIN_HINT_OPTIONS, INACTIVITY_COOKIE, inactivityCookie } from "@/lib/supabase/cookies";
 
 export type LoginState = {
   error?: string;
@@ -28,10 +28,11 @@ const minutes = (s: number) => {
 // Honorifics and common first parts that aren't what anyone is called ("Md. Rahim" → "Rahim").
 const PREFIXES = new Set(["md", "mohammad", "mohammed", "muhammad", "mohd", "mr", "mrs", "ms", "dr", "sk", "syed", "s"]);
 
-/** The admin's first name from their member record (matched by email) or their account, else null. */
+/** The first name from their member record (matched by email) or their account, else null. */
 async function firstName(supabase: SupabaseClient, user: User | null, email: string): Promise<string | null> {
   // ilike without wildcards: escape \, % and _ so the email matches only itself (any letter case).
-  // Emails are in contact_details, which an admin's session can read.
+  // Emails are in contact_details, which an admin's own session can't read before the
+  // authenticator step (0043): for an admin this gets the server's client.
   const pattern = email.replace(/[\\%_]/g, (c) => `\\${c}`);
   const { data: contact } = await supabase.from("contact_details").select("person_id").eq("person_type", "member").ilike("email", pattern).limit(1);
   const memberId = contact?.[0]?.person_id as string | undefined;
@@ -109,17 +110,17 @@ export async function loginAction(_prev: LoginState | undefined, formData: FormD
     // Someone who asked for access goes to the waiting room (their own request, nothing else).
     const { data: request } = await supabase.from("admin_requests").select("id").eq("user_id", signedIn.user!.id).limit(1).maybeSingle();
     if (request) {
-      cookieStore.set(INACTIVITY_COOKIE, String(Date.now()), hardenCookie({ maxAge: INACTIVITY_LIMIT_MS / 1000 }));
+      cookieStore.set(INACTIVITY_COOKIE, String(Date.now()), inactivityCookie());
       return { ok: { firstName: await firstName(supabase, signedIn.user, email), next: "/admin/waiting" } };
     }
     await supabase.auth.signOut();
     return { error: "You don't have admin access.", kind: "denied" };
   }
 
-  cookieStore.set(INACTIVITY_COOKIE, String(Date.now()), hardenCookie({ maxAge: INACTIVITY_LIMIT_MS / 1000 }));
+  cookieStore.set(INACTIVITY_COOKIE, String(Date.now()), inactivityCookie());
   cookieStore.set(ADMIN_HINT_COOKIE, "1", ADMIN_HINT_OPTIONS);
 
   // The password was right; the authenticator-app step comes next (/admin/mfa), then `next`.
   const next = safeNext(formData.get("next")) ?? "/admin";
-  return { ok: { firstName: await firstName(supabase, signedIn.user, email), next: `/admin/mfa?next=${encodeURIComponent(next)}` } };
+  return { ok: { firstName: await firstName(service ?? supabase, signedIn.user, email), next: `/admin/mfa?next=${encodeURIComponent(next)}` } };
 }

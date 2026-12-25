@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { serviceClient } from "@/lib/supabase/admin";
 import { clientIp } from "@/lib/admin/lockout";
+import { rememberRequest } from "@/lib/admin/claim";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { emailConfigured } from "@/lib/email";
 import { notifyNewRequest, sendConfirmLink } from "@/lib/admin/notify";
@@ -68,9 +69,17 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
   // Three requests per address per day (the address is stored only as a hash).
   const ipHash = createHash("sha256").update(`nsusc-admin-request:${ip}`).digest("hex");
   const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-  const { count } = await service.from("admin_request_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-  if ((count ?? 0) >= PER_IP_PER_DAY) return { error: "Too many requests from this connection today. Try again tomorrow." };
-  await service.from("admin_request_attempts").insert({ ip_hash: ipHash });
+  // Written down first and counted after, so several at once can't all slip under the limit.
+  const { data: attempt, error: attemptError } = await service.from("admin_request_attempts").insert({ ip_hash: ipHash }).select("id").single();
+  const { count, error: countError } = await service.from("admin_request_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
+  if (attemptError || countError || count === null) {
+    console.error("[request-access] limit not checked:", (attemptError ?? countError)?.message);
+    return { error: "Couldn't send the request. Try again in a few minutes." };
+  }
+  if (count > PER_IP_PER_DAY) {
+    await service.from("admin_request_attempts").delete().eq("id", attempt.id);
+    return { error: "Too many requests from this connection today. Try again tomorrow." };
+  }
 
   // A member picked from the list must be on the live panel (the list only offers those).
   let memberId: string | null = null;
@@ -84,12 +93,18 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
     }
   }
 
-  const { data: pending } = await service.from("admin_requests").select("id").ilike("email", d.email).eq("status", "pending").limit(1);
-  if (pending?.length) return { error: "A request for this email is already waiting. Sign in to see it, or check your inbox for the confirmation link." };
+  // Exact matches (both tables hold lower-case emails): "%" and "_" are allowed in an address.
+  // An open invitation stops here too, or a new confirmation link would replace the invited one.
+  const [{ data: pending }, { data: invited }] = await Promise.all([
+    service.from("admin_requests").select("id").eq("email", d.email).eq("status", "pending").limit(1),
+    service.from("admin_invites").select("id").eq("email", d.email).is("accepted_at", null).is("revoked_at", null).gt("expires_at", new Date().toISOString()).limit(1),
+  ]);
+  if (pending?.length || invited?.length) return { error: "A request for this email is already waiting. Sign in to see it, or check your inbox for the link we sent." };
 
   // The account, unconfirmed. generateLink creates it and returns the confirmation token without
   // sending anything; the link goes out below.
   const confirmUrl = `${SITE_URL}/admin/confirm`;
+  const startedAt = Date.now();
   const { data: link, error: linkError } = await service.auth.admin.generateLink({
     type: "signup",
     email: d.email,
@@ -105,6 +120,9 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
     return { error: "Couldn't create the account. Try again in a few minutes." };
   }
 
+  // An unconfirmed account that was already there keeps its old password and isn't ours to delete.
+  const isNew = Date.parse(link.user.created_at) >= startedAt - 10_000;
+
   const { error: insertError } = await service.from("admin_requests").insert({
     user_id: link.user.id,
     email: d.email,
@@ -115,10 +133,12 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
   });
   if (insertError) {
     // Don't leave an account with no request behind.
-    await service.auth.admin.deleteUser(link.user.id);
+    if (isNew) await service.auth.admin.deleteUser(link.user.id);
     console.error("[request-access] request not saved:", insertError.message);
     return { error: "Couldn't save the request. Try again in a few minutes." };
   }
+
+  if (isNew) await rememberRequest(link.user.id);
 
   // The confirmation email: ours (Resend) when it's set up, else Supabase's own mailer.
   let mailed = false;

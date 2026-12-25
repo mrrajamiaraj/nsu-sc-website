@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getAdminSession } from "@/lib/admin/session";
 import { resetPasswordSchema } from "@/lib/validation/auth";
 import { logAuditEvent } from "@/lib/audit";
 
@@ -15,8 +16,12 @@ export async function updatePasswordAction(_prevState: { error?: string } | unde
     return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
 
+  // A session left open too long can't be used to change the password.
+  if (!(await getAdminSession()).user) return { error: "This link has expired. Ask for a new one with Forgot password." };
+
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error?.code === "insufficient_aal") return { error: "Enter the code from your authenticator app first, then choose a password." };
   if (error) {
     return { error: error.message };
   }

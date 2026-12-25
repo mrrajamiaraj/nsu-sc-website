@@ -138,11 +138,11 @@ function Poster({ e, i, q, hot, onTap, logo }: { e: HubEvent; i: number; q: stri
           data-poster=""
           data-theme="dark"
           data-cursor="view"
-          aria-label={label}
           onClick={onTap}
           className={cn(s.paper, art?.kind === "photo" && s.duotone)}
           style={{ clipPath: torn }}
         >
+          <span className="sr-only">{label}</span>
           {/* Printed type poster: shown when there's no picture, and under one while it loads. */}
           <span aria-hidden className={s.typePoster}>
             <SportIcon sport={sportIcon(e.sport)} strokeWidth={1} className="h-28 w-28" />
@@ -200,10 +200,11 @@ function Poster({ e, i, q, hot, onTap, logo }: { e: HubEvent; i: number; q: stri
         ))}
 
         {champs.length > 0 ? (
-          <Link href={`${eventHref(e)}#results`} className={s.sticker} aria-label={`Results of ${e.name}`} tabIndex={-1}>
+          <Link href={`${eventHref(e)}#results`} className={s.sticker} tabIndex={-1}>
             <span className={s.stickerLabel}>CHAMPS</span>
             <span className={s.stickerName}>{champs[0].names}</span>
             {champs.length > 1 && <span className={s.stickerMore}>+{champs.length - 1}</span>}
+            <span className="sr-only">. Results of {e.name}</span>
           </Link>
         ) : festival ? (
           <span aria-hidden className={s.stamp}>

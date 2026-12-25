@@ -9,6 +9,7 @@ import { UndoToast } from "@/components/admin/control/UndoToast";
 import type { Access } from "@/lib/admin/permissions";
 import type { LaunchState } from "@/lib/launch/state";
 import { AccessProvider } from "@/components/admin/AccessProvider";
+import { ActivityPing } from "@/components/admin/ActivityPing";
 
 const COLLAPSED_KEY = "nsusc-admin-rail";
 
@@ -51,6 +52,7 @@ export function AdminShell({ email, access, pendingRequests = 0, launch = null, 
 
   return (
     <AccessProvider access={access}>
+    <ActivityPing />
     <div className="flex h-screen h-dvh bg-page">
       <DugoutRail open={menuOpen} collapsed={collapsed} onToggleCollapsed={toggleCollapsed} access={access} pendingRequests={pendingRequests} launch={launch} />
       {menuOpen && <button type="button" aria-label="Close the menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 bg-page/70 md:hidden" />}
