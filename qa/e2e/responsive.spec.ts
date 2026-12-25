@@ -85,6 +85,8 @@ for (const route of ROUTES) {
           const r = el.getBoundingClientRect();
           const s = getComputedStyle(el);
           if (!r.width || !r.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]") || el.matches(exempt)) continue;
+          // Visually hidden (a skip link that only shows on keyboard focus): there is nothing to tap.
+          if (s.position === "absolute" && (/^rect\(0px[, ]+0px[, ]+0px[, ]+0px\)$/.test(s.clip) || s.clipPath === "inset(50%)")) continue;
           // Below the fold elements may still be in their entrance animation.
           if (r.top > window.innerHeight * 3) continue;
           if (el.tagName === "A" && s.display === "inline" && /^(P|LI|SPAN|DD|TD|FIGCAPTION)$/.test(el.parentElement?.tagName ?? "")) continue;

@@ -100,7 +100,7 @@ export function Archive({ posts, q, state, onState, direction }: { posts: Gazett
   };
 
   return (
-    <section id="archive" aria-labelledby="archive-heading" className="mt-12 scroll-mt-28">
+    <section id="archive" aria-labelledby="archive-heading" className="mt-12 scroll-mt-28 [@media(max-height:31rem)]:scroll-mt-0">
       <Sheet onView rotate={0.2} className="gz-archive">
         <div className={cn(MONO, "flex flex-wrap items-center justify-between gap-2 text-[10px] font-normal")}>
           <span>The NSU SC Gazette · Archive · Page {page}</span>
