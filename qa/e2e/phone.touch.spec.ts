@@ -130,6 +130,23 @@ for (const [url, check] of SHARED) {
   });
 }
 
+// On a slow phone the filter and the animation features arrive in the same moment. The years that
+// don't match once stayed in the list for good then, in roughly one visit out of three.
+test("a filtered achievements link lists only its year on a slow phone", async ({ page, problems, browserName }, info) => {
+  test.skip(browserName !== "chromium", "only Chromium can slow the processor down");
+  test.skip(info.project.name !== "phone-chromium-390x844", "one size is enough: this is about timing");
+  test.setTimeout(120_000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  for (let visit = 1; visit <= 8; visit++) {
+    await page.goto("/achievements?sport=football&year=2024", { waitUntil: "load" });
+    await expect(page.getByText(/^Showing 1 achievement/)).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(2500);
+    const years = await page.locator("[data-year]").evaluateAll((els) => els.map((e) => e.getAttribute("data-year")));
+    if (years.join() !== "2024") problems.push(`visit ${visit} lists ${years.join(", ") || "nothing"}`);
+  }
+});
+
 /* ---- Links that leave the site are plain links ---- */
 
 for (const path of ["/", "/events/ncc/2026", "/teams/football-men", "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026", "/members", "/alumni", "/blog/mridul-futsal-league-bangladesh-2026", "/contact"]) {
