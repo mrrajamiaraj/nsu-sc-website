@@ -148,7 +148,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
 
             <div className="min-w-0 lg:col-span-7">
               <header>
-                <ul className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-ink/70">
+                <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] text-ink/70", entry.tags.length > 1 && "max-[479px]:gap-y-1")}>
                   {entry.tags.map((tag) => (
                     <li key={tag.label}>
                       <Link
@@ -160,6 +160,9 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
                       </Link>
                     </li>
                   ))}
+                  {/* Two tags nearly fill a phone's width, and the rest wrapped or not depending on the
+                      font, so the headline jumped when it arrived. A fixed break holds it still. */}
+                  {entry.tags.length > 1 && <li aria-hidden className="h-0 basis-full min-[480px]:hidden" />}
                   {entry.sport !== "Club" && (
                     <li>
                       <Link href={`/achievements?sport=${sportKey(entry.sport)}`} className={cn("tap-44 inline-flex items-center gap-1.5", meta)}>
