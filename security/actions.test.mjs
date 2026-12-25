@@ -1,6 +1,7 @@
 // The admin's server code, run for real against stand-ins (app-harness.mjs): made-up accounts and
 // records, both sides of each rule. Run: node --test security/actions.test.mjs
 import { beforeEach, test } from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { fakeDb, signIn, world } from "./app-harness.mjs";
 
@@ -12,6 +13,9 @@ const officials = await import("../app/admin/dashboard/teams/officials-actions.t
 const team = await import("../app/admin/dashboard/team/actions.ts");
 const reset = await import("../app/admin/reset-password/actions.ts");
 const { requestAccess } = await import("../app/admin/request-access/actions.ts");
+const { askAgain } = await import("../app/admin/waiting/actions.ts");
+const { isLeakedPassword } = await import("../lib/leaked-password.ts");
+const { withinLimit } = await import("../lib/rate-limit.ts");
 const { getAdminSession } = await import("../lib/admin/session.ts");
 const session = await import("../app/api/admin/session/route.ts");
 const confirm = await import("../app/api/admin/confirm/route.ts");
@@ -253,7 +257,114 @@ test("an invitation cancels a password someone else set on the address", async (
   assert.deepEqual(world.service.calls.map((c) => c[0]), ["invite"], "a confirmed account keeps its password");
 });
 
+test("waiting room: three requests a day per account, withdrawn ones included", async () => {
+  const hoursAgo = (h) => new Date(Date.now() - h * 3600_000).toISOString();
+  const run = async (hours, refuse = false) => {
+    world.mail.length = 0;
+    const db = fakeDb({ admin_requests: hours.map((h, i) => ({ id: `r${i}`, user_id: "me", email: "test.person@northsouth.edu", full_name: "Test Person", member_id: null, designation: null, status: "withdrawn", created_at: hoursAgo(h) })) });
+    if (refuse) {
+      const from = db.from;
+      db.from = (table) => {
+        const q = from(table);
+        const select = q.select;
+        q.select = (c, o) => (o?.count ? { eq: () => ({ gte: async () => ({ count: null, error: { message: "timeout" } }) }) } : select(c, o));
+        return q;
+      };
+    }
+    signIn({ sub: "me", aal: "aal1", db });
+    const { error } = await askAgain(undefined, new FormData());
+    return { error, added: db.tables.admin_requests.length - hours.length };
+  };
+  assert.deepEqual(await run([1, 2]), { error: undefined, added: 1 });
+  assert.deepEqual(await run([1, 30, 40, 50]), { error: undefined, added: 1 }, "older ones don't count");
+  const full = await run([1, 2, 3]);
+  assert.match(full.error, /asked a few times today/);
+  assert.equal(full.added, 0);
+  assert.equal(world.mail.length, 0, "and nobody is emailed");
+  const unknown = await run([1], true);
+  assert.match(unknown.error, /Try again later/);
+  assert.equal(unknown.added, 0, "couldn't count: nothing is saved");
+});
+
+// ---- Leaked passwords
+
+/** Plays the list: `leaked` maps passwords to how often they were seen. Records what was asked. */
+function leakList(leaked, asked = []) {
+  const sha1 = (p) => createHash("sha1").update(p).digest("hex").toUpperCase();
+  world.leaks = (url, init) => {
+    asked.push({ url, init });
+    const prefix = url.split("/").at(-1);
+    const hits = Object.entries(leaked).filter(([p]) => sha1(p).startsWith(prefix)).map(([p, n]) => `${sha1(p).slice(5)}:${n}`);
+    return new Response(["0000000000000000000000000000000000A:12", ...hits].join("\r\n"));
+  };
+  return { asked, sha1 };
+}
+
+test("leaked passwords: found by five characters of the hash, allowed when the list is down", async () => {
+  const { asked, sha1 } = leakList({ "password1234": 443416, "only padding here": 0 });
+  try {
+    assert.equal(await isLeakedPassword("password1234"), true);
+    assert.equal(await isLeakedPassword("only padding here"), false, "a count of 0 is padding");
+    assert.equal(await isLeakedPassword("four quiet unrelated words"), false);
+    assert.equal(asked[0].url, `https://api.pwnedpasswords.com/range/${sha1("password1234").slice(0, 5)}`);
+    assert.ok(!JSON.stringify(asked).includes("password1234") && !JSON.stringify(asked).includes(sha1("password1234").slice(5)), "neither the password nor its full hash leaves");
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+      world.leaks = () => new Response("busy", { status: 503 });
+      assert.equal(await isLeakedPassword("password1234"), false);
+      world.leaks = () => { throw new Error("offline"); };
+      assert.equal(await isLeakedPassword("password1234"), false);
+    } finally {
+      console.error = quiet;
+    }
+  } finally {
+    world.leaks = null;
+  }
+});
+
+test("a leaked password is refused by the request and reset forms, and nothing is saved", async () => {
+  leakList({ "password1234": 443416 });
+  try {
+    signIn({ sub: null, db: fakeDb({}) });
+    world.service = accountService({});
+    const refused = await requestAccess(undefined, form({ fullName: "Test Person", email: "leaky@northsouth.edu", password: "password1234", memberId: "", designation: "", reason: "" }));
+    assert.match(refused.fieldErrors.password, /data leak/);
+    assert.deepEqual([world.service.tables.admin_requests.length, world.service.tables.admin_request_attempts.length], [0, 0], "and it doesn't use up a request");
+    assert.ok((await requestAccess(undefined, request("leaky@northsouth.edu"))).done, "another password goes through");
+
+    const saved = [];
+    signIn({ sub: "me", db: fakeDb({ admins: [admin()] }), auth: { updateUser: async (u) => (saved.push(u), { error: null }) } });
+    assert.match((await reset.updatePasswordAction(undefined, form({ password: "password1234", confirmPassword: "password1234" }))).error, /data leak/);
+    assert.equal(saved.length, 0);
+  } finally {
+    world.leaks = null;
+  }
+});
+
 // ---- Counters
+
+test("visitor limits: refused when the count can't be kept", async () => {
+  const env = process.env.NODE_ENV;
+  const ask = () => withinLimit(post("/x"), "test", 60, 600);
+  const answer = (data, error = null) => (world.service = { rpc: async () => ({ data, error }) });
+  try {
+    process.env.NODE_ENV = "production";
+    assert.equal(await ask(), false, "no server key");
+    for (const [data, allowed] of [[true, true], [false, false], [null, false]]) {
+      answer(data);
+      assert.equal(await ask(), allowed, String(data));
+    }
+    answer(null, { message: "function not found" });
+    assert.equal(await ask(), false, "the count failed");
+    process.env.NODE_ENV = "development";
+    world.service = null;
+    assert.equal(await ask(), true, "a developer's computer without a key");
+  } finally {
+    if (env === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = env;
+  }
+});
 
 test("congrats go through the server's own key", async () => {
   const id = "11111111-1111-4111-8111-111111111111";

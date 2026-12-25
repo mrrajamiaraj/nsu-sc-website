@@ -8,6 +8,7 @@ import { serviceClient } from "@/lib/supabase/admin";
 import { clientIp } from "@/lib/admin/lockout";
 import { rememberRequest } from "@/lib/admin/claim";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { LEAKED_PASSWORD, isLeakedPassword } from "@/lib/leaked-password";
 import { emailConfigured } from "@/lib/email";
 import { notifyNewRequest, sendConfirmLink } from "@/lib/admin/notify";
 import { SITE_URL } from "@/lib/constants";
@@ -65,6 +66,8 @@ export async function requestAccess(_prev: RequestState | undefined, formData: F
   if (human === "failed") return { error: 'Please complete the "I\'m human" check and try again.' };
   const service = serviceClient();
   if (human === "unavailable" || !service) return { error: "Requests are switched off right now. Ask the Super Admin to invite you instead." };
+  // Before the daily limit: choosing another password isn't another request.
+  if (await isLeakedPassword(d.password)) return { fieldErrors: { password: LEAKED_PASSWORD } };
 
   // Three requests per address per day (the address is stored only as a hash).
   const ipHash = createHash("sha256").update(`nsusc-admin-request:${ip}`).digest("hex");

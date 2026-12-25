@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/admin/session";
 import { resetPasswordSchema } from "@/lib/validation/auth";
 import { logAuditEvent } from "@/lib/audit";
+import { LEAKED_PASSWORD, isLeakedPassword } from "@/lib/leaked-password";
 
 export async function updatePasswordAction(_prevState: { error?: string } | undefined, formData: FormData) {
   const parsed = resetPasswordSchema.safeParse({
@@ -18,6 +19,7 @@ export async function updatePasswordAction(_prevState: { error?: string } | unde
 
   // A session left open too long can't be used to change the password.
   if (!(await getAdminSession()).user) return { error: "This link has expired. Ask for a new one with Forgot password." };
+  if (await isLeakedPassword(parsed.data.password)) return { error: LEAKED_PASSWORD };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
