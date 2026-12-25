@@ -81,8 +81,12 @@ const nextConfig = {
   },
   async headers() {
     return [
-      { source: "/:path*", headers: securityHeaders },
-      { source: "/((?!admin(?:/|$)|launch(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: cspFull }] },
+      // Pages and everything else get all of them; the files in /_next/static only the two that
+      // apply to a file (the rest are read on pages alone).
+      { source: "/((?!_next/static/).*)", headers: securityHeaders },
+      { source: "/_next/static/:path*", headers: securityHeaders.filter((h) => ["X-Content-Type-Options", "Strict-Transport-Security"].includes(h.key)) },
+      // Not on /_next/static either: it added 1 KB to each of the thirty or so files a page loads.
+      { source: "/((?!admin(?:/|$)|launch(?:/|$)|_next/static/).*)", headers: [{ key: "Content-Security-Policy", value: cspFull }] },
       { source: "/admin/:path*", headers: reportOnly },
       // Launch Control shows the countdown in a frame: this one page may be framed, by this site only.
       {

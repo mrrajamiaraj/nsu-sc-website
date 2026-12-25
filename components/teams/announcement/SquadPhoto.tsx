@@ -94,8 +94,14 @@ function cropLine(players: SheetPerson[], heads: Record<string, HeadFrame>) {
   return Math.max(CHEST_MIN, chest);
 }
 
+type HeadPx = Record<PhotoVariant, number>;
+// The stage's inner width at the top of each screen size's range: squad.module.css's --S and --H.
+const STAGE: HeadPx = { phone: 639 - 32 - 2 * 16, mid: 1023 - 48 - 2 * 24, wide: 1180 - 2 * 32 };
+/** The tallest a front-row head is drawn at one screen size, in pixels. */
+const headPxAt = (variant: PhotoVariant, span: number) => Math.min(200, Math.max(120, STAGE[variant] / span)) * 0.54;
+
 /** The person, drawn so their head is one head height tall with its top at the box's headroom line. */
-function Figure({ p, head, priority }: { p: SheetPerson; head: HeadFrame | null; priority: boolean }) {
+function Figure({ p, head, headPx, priority }: { p: SheetPerson; head: HeadFrame | null; headPx: HeadPx; priority: boolean }) {
   if (!head) {
     // A regular photo (no transparent cut-out yet): an arch around head and shoulders.
     return (
@@ -121,10 +127,11 @@ function Figure({ p, head, priority }: { p: SheetPerson; head: HeadFrame | null;
       </span>
     );
   }
-  // Drawn at most about 100px of head: the image is a·ratio head heights wide.
+  // The image is a·ratio head heights wide.
+  const wide = (px: number) => `${Math.ceil(px * a * head.ratio)}px`;
   return (
     <span className="absolute block" style={style}>
-      <Image src={p.photo} alt="" fill sizes={`${Math.ceil(100 * a * head.ratio)}px`} priority={priority} loading={priority ? undefined : "lazy"} draggable={false} className="select-none object-contain" />
+      <Image src={p.photo} alt="" fill sizes={`(max-width: 639px) ${wide(headPx.phone)}, (max-width: 1023px) ${wide(headPx.mid)}, ${wide(headPx.wide)}`} priority={priority} loading={priority ? undefined : "lazy"} draggable={false} className="select-none object-contain" />
     </span>
   );
 }
@@ -170,6 +177,7 @@ export function SquadPhoto({ players, heads }: { players: SheetPerson[]; heads: 
   const chest = useMemo(() => cropLine(players, heads), [players, heads]);
   const all = useMemo(() => VARIANTS.map((v) => ({ ...v, ...arrange(players, v.key, chest) })), [players, chest]);
   const wide = all[2];
+  const headPx = Object.fromEntries(all.map((v) => [v.key, headPxAt(v.key, v.layout.span + BOX - 1)])) as HeadPx;
   // Tab and reading order: the wide layout's, front row left to right, then the rows behind.
   const order = wide.layout.spots;
   const captain = order.find((s) => s.person.captain === "C")?.person ?? null;
@@ -350,7 +358,7 @@ export function SquadPhoto({ players, heads }: { players: SheetPerson[]; heads: 
                       <span aria-hidden className={cn("absolute inset-0 block overflow-hidden", styles.clip)}>
                         {/* The rise-in is CSS, so it plays from the server HTML; reduced motion turns it off there too. */}
                         <span className={cn("absolute inset-0 block", styles.rise)} style={{ "--i": rise.get(p.id) ?? 0 } as CSSProperties}>
-                          <Figure p={p} head={headOf(p, heads)} priority={lead.has(p.id)} />
+                          <Figure p={p} head={headOf(p, heads)} headPx={headPx} priority={lead.has(p.id)} />
                         </span>
                       </span>
                       <Armband p={p} />

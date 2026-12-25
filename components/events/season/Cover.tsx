@@ -114,7 +114,8 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
 
   return (
     <header id="cover" data-theme="dark" className="relative isolate scroll-mt-40 overflow-hidden border-b border-hi/10">
-      {e.poster && <Image src={e.poster} alt="" fill priority sizes="100vw" placeholder="blur" blurDataURL={BLUR} className="-z-20 scale-110 object-cover blur-2xl" />}
+      {/* Blurred by 40px, so the 160px copy (320px on sharp screens) looks the same as a full one. */}
+      {e.poster && <Image src={e.poster} alt="" fill priority sizes="160px" placeholder="blur" blurDataURL={BLUR} className="-z-20 scale-110 object-cover blur-2xl" />}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[#0b1a18]/[0.88]" />
 
       <div className="mx-auto grid max-w-[1180px] gap-10 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,330px)] md:items-center lg:px-8 lg:pb-14 lg:pt-12">
