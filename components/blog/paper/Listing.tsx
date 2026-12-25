@@ -35,6 +35,9 @@ export function Listing({
     });
 
   useEffect(() => {
+    // Only once a reader has changed something. The first run comes before the link's own filters
+    // are read (FromUrl), and would clear them from the address.
+    if (state === initial) return;
     const url = new URL(window.location.href);
     for (const key of ["cat", "year", "sport", "tag", "page"] as const) url.searchParams.delete(key);
     if (state.cat) url.searchParams.set("cat", state.cat);
@@ -43,7 +46,7 @@ export function Listing({
     if (state.tag) url.searchParams.set("tag", state.tag);
     if (state.page > 2) url.searchParams.set("page", String(state.page));
     window.history.replaceState(window.history.state, "", url);
-  }, [state]);
+  }, [state, initial]);
 
   // A new search starts on the first archive sheet.
   const onQ = (value: string) => {

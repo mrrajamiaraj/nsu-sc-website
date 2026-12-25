@@ -21,7 +21,7 @@ export function filterArchive(posts: GazettePost[], s: ArchiveState, q: string) 
     (p) =>
       (!s.cat || categoryKey(p.category) === s.cat) &&
       (!s.year || p.date.startsWith(s.year)) &&
-      (!s.sport || p.sport === s.sport) &&
+      (!s.sport || p.sport?.toLowerCase() === s.sport.toLowerCase()) &&
       (!s.tag || p.tags.some((t) => t.toLowerCase() === s.tag.toLowerCase())) &&
       matchesQuery(p, q),
   );
