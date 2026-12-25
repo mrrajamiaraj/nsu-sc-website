@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# These jobs only read the code.
+permissions:
+  contents: read
+
 jobs:
   lighthouse:
     # GitHub hides repository secrets from Dependabot's pull requests, and this build needs them.

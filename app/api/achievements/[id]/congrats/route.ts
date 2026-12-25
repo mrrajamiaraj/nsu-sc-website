@@ -17,7 +17,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ id: 
 
   if (!(await withinLimit(request, "congrats-achievement", 60, 600))) return NextResponse.json({ error: "Too many at once. Try again in a few minutes." }, { status: 429 });
 
-  // send_congrats() is server-only (supabase/migrations/0043): visitors can't call it directly.
+  // send_congrats() is server-only (supabase/migrations/0043).
   const supabase = serviceClient();
   if (!supabase) return NextResponse.json({ error: "Congrats aren't available yet" }, { status: 503 });
   const { data, error } = await supabase.rpc("send_congrats", { p_achievement: id });

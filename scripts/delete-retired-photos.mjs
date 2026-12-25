@@ -41,8 +41,13 @@ if (error) {
 // Every photo still in use.
 const inUse = new Set();
 for (const [table, column] of [["players", "photo"], ["members", "photo"], ["alumni", "photo"], ["team_officials", "photo"]]) {
-  const { data } = await db.from(table).select(column);
-  for (const row of data ?? []) if (row[column]) inUse.add(row[column]);
+  const { data, error: failed } = await db.from(table).select(column);
+  // Without the whole list a photo still in use would look unused, and a deleted file is gone.
+  if (failed) {
+    console.error(`Couldn't read ${table}: ${failed.message}. Nothing was deleted.`);
+    process.exit(1);
+  }
+  for (const row of data) if (row[column]) inUse.add(row[column]);
 }
 
 let deleted = 0;

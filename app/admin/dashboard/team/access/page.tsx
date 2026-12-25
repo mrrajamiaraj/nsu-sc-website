@@ -25,7 +25,10 @@ export default async function AccessPage(
   props: { searchParams: Promise<{ request?: string; admin?: string; invite?: string }> }
 ) {
   const searchParams = await props.searchParams;
-  const { supabase, user } = await getAdminSession();
+  const { supabase, user, access } = await getAdminSession();
+  // Checked here as well as in the layout: emails and sign-ins are read with the server's key, and
+  // in-app navigation renders a page without its layout.
+  if (!access?.superAdmin) return null;
   const scopes = await scopeOptions(supabase);
   const label = "mb-1.5 block text-[13px] font-semibold text-ink/75";
 

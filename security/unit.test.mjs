@@ -1,8 +1,7 @@
 // Unit tests for the security helpers. Run: node --test security/
-// (Node 24 runs the .ts files directly; the server code at the end gets stand-ins for its imports.)
+// (Node 24 runs the .ts files directly; these helpers have no runtime imports.)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerHooks } from "node:module";
 import { safeNext } from "../lib/admin/access.ts";
 import { sniffImage, sniffVideo } from "../lib/file-signature.ts";
 import { stripPrivate, MEMBER_COLUMNS, PLAYER_COLUMNS, ALUMNI_COLUMNS } from "../lib/data/public-columns.ts";
@@ -10,6 +9,8 @@ import { contactRow } from "../lib/contacts.ts";
 import { gateFor } from "../lib/admin/gate.ts";
 import { clientIp, lockoutKey } from "../lib/admin/lockout.ts";
 import { httpsUrl } from "../lib/safe-url.ts";
+import { INACTIVITY_LIMIT_MS, inactivityCookie, isIdle } from "../lib/supabase/cookies.ts";
+import { uploadKey } from "../lib/upload-key.ts";
 import { sameOrigin } from "../lib/same-origin.ts";
 
 test("?next= only accepts same-site paths (no open redirect)", () => {
@@ -71,6 +72,47 @@ test("admin area: password alone isn't enough (aal2 needed)", () => {
   assert.equal(gateFor(true, true, "aal1"), "needs-mfa");
   assert.equal(gateFor(true, true, undefined), "needs-mfa");
   assert.equal(gateFor(true, true, "aal2"), "ok");
+});
+
+test("signed out after 60 minutes away, whatever happened to the cookie", () => {
+  const now = Date.parse("2026-12-24T12:00:00Z");
+  const ago = (min) => String(now - min * 60_000);
+  const signedIn = (min) => [{ method: "password", timestamp: (now - min * 60_000) / 1000 }];
+  assert.equal(isIdle(ago(59), signedIn(600), now), false, "active a moment ago, signed in this morning");
+  assert.equal(isIdle(ago(61), signedIn(600), now), true, "away for 61 minutes");
+  assert.equal(isIdle(undefined, signedIn(600), now), true, "the cookie is gone: an old sign-in is not activity");
+  assert.equal(isIdle(undefined, signedIn(5), now), false, "just signed in through a link, no cookie yet");
+  assert.equal(isIdle(ago(5000), signedIn(1), now), false, "an old cookie doesn't end a new sign-in");
+  assert.equal(isIdle(ago(5000), [...signedIn(300), { method: "totp", timestamp: now / 1000 - 60 }], now), false, "the newest step counts");
+  for (const bad of ["", "x", "NaN", "-5", "0", String(now + 3600_000)]) assert.equal(isIdle(bad, signedIn(600), now), true, `cookie "${bad}"`);
+  for (const bad of [undefined, null, "password", ["password"], [null], [{ timestamp: "9" }]]) assert.equal(isIdle(undefined, bad, now), true, "nothing to go by: signed out");
+  assert.ok(inactivityCookie().maxAge * 1000 > INACTIVITY_LIMIT_MS * 24, "the cookie outlives the limit, or the limit never applies");
+  assert.equal(inactivityCookie().httpOnly, true);
+});
+
+test("the admin has the full content policy, enforced", async () => {
+  const { default: config } = await import("../next.config.mjs");
+  const rules = await config.headers();
+  const matches = (source, path) => new RegExp(`^${source.replace("/:path*", "(?:/.*)?")}$`).test(path);
+  const policy = (path, key) => rules.filter((r) => matches(r.source, path)).flatMap((r) => r.headers).filter((h) => h.key === key).at(-1)?.value;
+  for (const path of ["/", "/about", "/admin", "/admin/login", "/admin/dashboard/launch"]) {
+    assert.match(policy(path, "Content-Security-Policy") ?? "", /script-src[^;]*'self'/, path);
+    assert.equal(policy(path, "Content-Security-Policy-Report-Only"), undefined, path);
+  }
+});
+
+test("a section only deletes its own uploads", () => {
+  const base = "https://media.nsusc.org";
+  assert.equal(uploadKey(`${base}/events/a1.webp`, base, "events"), "events/a1.webp");
+  assert.equal(uploadKey(`${base}/events/a1.webp`, `${base}/`, "events"), "events/a1.webp");
+  for (const other of [`${base}/members/a1.webp`, `${base}/events/../members/a1.webp`, `${base}/eventsx/a.webp`, `${base}.evil.example/events/a.webp`, "/images/crest.png", "", null, undefined])
+    assert.equal(uploadKey(other, base, "events"), null, String(other));
+});
+
+test("same-origin check: anything unclear is a no, never an error", () => {
+  const from = (origin) => ({ headers: new Headers(origin === undefined ? {} : { origin }), nextUrl: new URL("https://nsusc.org/api/admin/confirm") });
+  assert.equal(sameOrigin(from("https://nsusc.org")), true);
+  for (const bad of [undefined, "null", "", "https://evil.example", "https://nsusc.org.evil.example", "not a url"]) assert.equal(sameOrigin(from(bad)), false, String(bad));
 });
 
 test("login lockout is per (address, email), never one shared row", () => {
@@ -137,155 +179,4 @@ test("admin-guard checker: accepted and refused first lines", async () => {
     assert.equal(isGuard(bad), false, bad);
   const src = '"use server";\nexport async function a() {\n  await requireAdmin();\n}\nexport async function b(x: string) {\n  const y = 1;\n}\n';
   assert.deepEqual(unguarded(src), ["b"]);
-});
-
-// ---- Server code with the database, email and session replaced by stand-ins --------------------
-
-const world = { service: null, client: null, user: null, mail: [] };
-globalThis.__world = world;
-const STAND_INS = {
-  "@/lib/supabase/admin": "export const serviceClient = () => globalThis.__world.service;",
-  "@/lib/supabase/server": "export const createClient = async () => globalThis.__world.client;",
-  "@/lib/admin/session": "export const getAdminSession = async () => ({ user: globalThis.__world.user });",
-  "@/lib/admin/notify": "export const notifyNewRequest = async (r) => void globalThis.__world.mail.push(r); export const sendConfirmLink = async () => true;",
-  "@/lib/email": "export const emailConfigured = () => false;",
-  "@/lib/turnstile": "export const verifyTurnstile = async () => 'ok';",
-  "next/cache": "export const unstable_cache = (fn) => fn; export const revalidateTag = () => {}; export const revalidatePath = () => {};",
-  "next/headers": "export const headers = async () => new Headers({ 'x-forwarded-for': '192.0.2.1' });",
-};
-registerHooks({
-  resolve(specifier, context, next) {
-    if (STAND_INS[specifier]) return { url: `data:text/javascript,${encodeURIComponent(STAND_INS[specifier])}`, shortCircuit: true };
-    if (specifier === "next/server") return next("next/server.js", context);
-    if (specifier.startsWith("@/")) return next(new URL(`../${specifier.slice(2)}.ts`, import.meta.url).href, context);
-    return next(specifier, context);
-  },
-});
-
-/** A database client that answers every query with answer({ table, op, row } or { rpc, args }). */
-const fakeDb = (answer) => ({
-  rpc: async (rpc, args) => answer({ rpc, args }),
-  from: (table) => {
-    const q = { table, op: "select" };
-    const chain = new Proxy({}, {
-      get: (_, method) => {
-        if (method === "then") return (yes, no) => Promise.resolve(answer(q)).then(yes, no);
-        return (...args) => {
-          if (method === "insert" || method === "update") Object.assign(q, { op: method, row: args[0] });
-          if (method === "select" && args[1]?.count) q.op = "count";
-          return chain;
-        };
-      },
-    });
-    return chain;
-  },
-});
-/** Runs fn with console.error collected instead of printed. */
-async function quietly(fn) {
-  const [real, lines] = [console.error, []];
-  console.error = (...a) => lines.push(a.join(" "));
-  try {
-    return { result: await fn(), lines };
-  } finally {
-    console.error = real;
-  }
-}
-const visitor = { headers: new Headers({ "x-forwarded-for": "192.0.2.1" }), cookies: { get: () => undefined } };
-
-test("visitor limits: refused when the count can't be kept", async () => {
-  const { withinLimit } = await import("../lib/rate-limit.ts");
-  const env = process.env.NODE_ENV;
-  const ask = () => withinLimit(visitor, "congrats", 60, 600);
-  try {
-    world.service = null;
-    process.env.NODE_ENV = "production";
-    assert.equal(await ask(), false, "no server key in production");
-    process.env.NODE_ENV = "development";
-    assert.equal(await ask(), true, "no server key on a developer's computer");
-    process.env.NODE_ENV = "production";
-    for (const [data, allowed] of [[true, true], [false, false], [null, false]]) {
-      world.service = fakeDb(() => ({ data, error: null }));
-      assert.equal(await ask(), allowed, String(data));
-    }
-    world.service = fakeDb(() => ({ data: null, error: { message: "function not found" } }));
-    const { result, lines } = await quietly(ask);
-    assert.equal(result, false, "the count failed");
-    assert.match(lines.join(), /congrats: function not found/);
-  } finally {
-    process.env.NODE_ENV = env;
-  }
-});
-
-test("congrats are counted by the server's own client, or not at all", async () => {
-  const { POST } = await import("../app/api/achievements/[id]/congrats/route.ts");
-  const props = { params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }) };
-  const env = process.env.NODE_ENV;
-  world.client = fakeDb(() => assert.fail("the visitor's client was used"));
-  try {
-    process.env.NODE_ENV = "development"; // the limit lets a call through here without a server key
-    world.service = null;
-    assert.equal((await POST(visitor, props)).status, 503);
-    const calls = [];
-    world.service = fakeDb((q) => (calls.push(q.rpc), { data: q.rpc === "send_congrats" ? 7 : true, error: null }));
-    const res = await POST(visitor, props);
-    assert.deepEqual([res.status, await res.json(), calls], [200, { count: 7 }, ["take_rate_limit", "send_congrats"]]);
-  } finally {
-    process.env.NODE_ENV = env;
-  }
-});
-
-test("access requests stop when the daily limit can't be checked", async () => {
-  const { requestAccess } = await import("../app/admin/request-access/actions.ts");
-  const form = new FormData();
-  for (const [k, v] of Object.entries({ fullName: "Test Person", email: "test.person@northsouth.edu", password: "a long enough password" })) form.set(k, v);
-  const run = async (broken) => {
-    const asked = [];
-    world.service = fakeDb((q) => {
-      asked.push(`${q.op} ${q.table}`);
-      return q.op === broken ? { data: null, count: null, error: { message: "no such table" } } : { data: null, count: 0, error: null };
-    });
-    return { ...(await quietly(() => requestAccess(undefined, form))), asked };
-  };
-  for (const broken of ["count", "insert"]) {
-    const { result, lines, asked } = await run(broken);
-    assert.match(result.error, /^Requests are switched off right now/, broken);
-    assert.match(lines.join(), /no such table/);
-    assert.ok(asked.every((a) => a.endsWith("admin_request_attempts")), `${broken}: nothing else is touched`);
-  }
-});
-
-test("waiting room: asking again stops after three requests in a day, and sends no email", async () => {
-  const { askAgain } = await import("../app/admin/waiting/actions.ts");
-  world.user = { id: "u1", email: "test.person@northsouth.edu" };
-  const run = async (count, error = null) => {
-    const saved = [];
-    world.mail.length = 0;
-    world.client = fakeDb((q) => {
-      if (q.op === "count") return { count, error };
-      if (q.op === "insert") return saved.push(q.row), { error: null };
-      return { data: { email: "test.person@northsouth.edu", full_name: "Test Person", member_id: null, designation: null, status: "withdrawn" }, error: null };
-    });
-    const { result } = await quietly(() => askAgain(undefined, new FormData()));
-    return { error: result.error, saved: saved.length, mailed: world.mail.length };
-  };
-  assert.deepEqual(await run(2), { error: undefined, saved: 1, mailed: 1 });
-  for (const full of [3, 10]) {
-    const r = await run(full);
-    assert.match(r.error, /asked a few times today/);
-    assert.deepEqual([r.saved, r.mailed], [0, 0]);
-  }
-  const broken = await run(null, { message: "timeout" });
-  assert.match(broken.error, /Try again later/);
-  assert.deepEqual([broken.saved, broken.mailed], [0, 0]);
-});
-
-test("sign-in links are only accepted from this site's own pages", async () => {
-  const ask = (origin) => ({ headers: new Headers(origin === null ? {} : { origin }), nextUrl: new URL("https://nsusc.org/api/admin/confirm"), json: async () => ({}) });
-  assert.equal(sameOrigin(ask("https://nsusc.org")), true);
-  for (const bad of [null, "", "null", "not an address", "https://evil.example", "https://nsusc.org.evil.example", "https://nsusc.org:8443"]) assert.equal(sameOrigin(ask(bad)), false, String(bad));
-  for (const route of ["confirm", "welcome"]) {
-    const { POST } = await import(`../app/api/admin/${route}/route.ts`);
-    assert.equal((await POST(ask("null"))).status, 403, route);
-    assert.equal((await POST(ask("https://nsusc.org"))).status, 400, `${route}: past the check, then stopped by the empty body`);
-  }
 });

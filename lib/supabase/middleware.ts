@@ -4,8 +4,9 @@ import {
   ADMIN_HINT_COOKIE,
   ADMIN_HINT_OPTIONS,
   INACTIVITY_COOKIE,
-  INACTIVITY_LIMIT_MS,
   hardenCookie,
+  inactivityCookie,
+  isIdle,
 } from "@/lib/supabase/cookies";
 
 // Reachable without a session. Everything else under /admin needs one.
@@ -35,6 +36,8 @@ export async function updateSession(request: NextRequest) {
   // the project's ES256 keys: no Auth server round trip on every admin request.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims?.sub ? { id: data.claims.sub } : null;
+  const now = Date.now();
+  const idle = Boolean(user) && isIdle(request.cookies.get(INACTIVITY_COOKIE)?.value, data?.claims?.amr, now);
   const { pathname, search } = request.nextUrl;
 
   // Keeps the cookies Supabase refreshed on whatever response we send.
@@ -48,7 +51,7 @@ export async function updateSession(request: NextRequest) {
   };
 
   // Already signed in: the login page goes straight to the admin.
-  if (user && pathname === "/admin/login") return redirect("/admin");
+  if (user && !idle && pathname === "/admin/login") return redirect("/admin");
 
   if (isOpen(pathname)) return supabaseResponse;
 
@@ -58,17 +61,16 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
-  const lastActive = request.cookies.get(INACTIVITY_COOKIE)?.value;
-  const now = Date.now();
-  if (lastActive && now - Number(lastActive) > INACTIVITY_LIMIT_MS) {
-    await supabase.auth.signOut();
+  if (idle) {
+    // This browser only: the admin may be working on another device.
+    await supabase.auth.signOut({ scope: "local" });
     const response = redirect("/admin/login", { reason: "timeout", next: pathname + search });
     response.cookies.delete(INACTIVITY_COOKIE);
     response.cookies.delete(ADMIN_HINT_COOKIE);
     return response;
   }
 
-  supabaseResponse.cookies.set(INACTIVITY_COOKIE, String(now), hardenCookie({ maxAge: INACTIVITY_LIMIT_MS / 1000 }));
+  supabaseResponse.cookies.set(INACTIVITY_COOKIE, String(now), inactivityCookie());
   // Lets public pages show the admin toolbar to a session that predates the hint cookie.
   if (!request.cookies.has(ADMIN_HINT_COOKIE)) supabaseResponse.cookies.set(ADMIN_HINT_COOKIE, "1", ADMIN_HINT_OPTIONS);
 

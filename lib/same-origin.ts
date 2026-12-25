@@ -1,12 +1,9 @@
-/**
- * Whether a request comes from one of this site's own pages. Browsers send Origin with every
- * POST; "null" (a sandboxed frame, some redirects) or anything that isn't an address is refused.
- */
-export function sameOrigin(request: { headers: Headers; nextUrl: { host: string } }): boolean {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
+import type { NextRequest } from "next/server";
+
+/** Whether a request came from this site's own pages. A missing, "null" or malformed Origin is a no. */
+export function sameOrigin(request: Pick<NextRequest, "headers" | "nextUrl">): boolean {
   try {
-    return new URL(origin).host === request.nextUrl.host;
+    return new URL(request.headers.get("origin") ?? "").host === request.nextUrl.host;
   } catch {
     return false;
   }
