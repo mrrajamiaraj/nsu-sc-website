@@ -7,8 +7,13 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-export const world = { cookies: new Map(), headers: new Headers(), files: [], mail: [], db: null, auth: null, service: null };
+export const world = { cookies: new Map(), headers: new Headers(), files: [], mail: [], db: null, auth: null, service: null, leaks: null };
 globalThis.__world = world;
+// Outside calls: only the leaked-password list, played by `world.leaks(url, init)` (default: no match).
+globalThis.fetch = async (url, init) => {
+  if (!String(url).startsWith("https://api.pwnedpasswords.com/range/")) throw new Error(`unexpected request to ${url}`);
+  return world.leaks ? world.leaks(String(url), init) : new Response("0000000000000000000000000000000000A:0");
+};
 
 process.env.R2_ACCOUNT_ID = "test";
 process.env.R2_ACCESS_KEY_ID = "test";
