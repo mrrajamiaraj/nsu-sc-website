@@ -7,10 +7,10 @@ _29 November 2026. Local dev server, Playwright 1.65.1 (Chromium 1255, Firefox 1
 | Tool | What it does | Where |
 |---|---|---|
 | `node qa/audit.mjs` | Loads every route at every width, records sideways scroll and the elements causing it, tap targets under 44px on touch widths, inputs under 16px, and sticky elements under an `overflow` ancestor | `qa/audit.mjs` |
-| `npx playwright test` | The CI suite: per route and project, no sideways scroll, no clipped/overlapping text, 44px tap targets on touch, no serious/critical axe issues, visible focus on every Tab stop, an overlay focus-trap test, and full-page screenshots (`@visual`) | `playwright.config.ts`, `qa/e2e/responsive.spec.ts` |
+| `npx playwright test` | The CI suite: every pop-up, swipe and shared link on phones with animations on, and per route and project: no sideways scroll, no clipped/overlapping text, 44px tap targets on touch, no serious/critical axe issues, visible focus on every Tab stop, an overlay focus-trap test, and full-page screenshots (`@visual`) | `playwright.config.ts`, `qa/e2e/` |
 | `node qa/axe-scan.mjs` | Lists serious/critical axe findings per route (phone and laptop) | `qa/axe-scan.mjs` |
 | `node qa/contrast-scan.mjs` | Colour-contrast findings, kept out of the gate (see below) | `qa/contrast-scan.mjs` |
-| GitHub Actions | `.github/workflows/responsive.yml` runs the suite on every PR and uploads the report, traces and screenshot diffs | |
+| GitHub Actions | `.github/workflows/responsive.yml` runs a short set on every PR; run it by hand for every size and engine. Uploads the report, traces and screenshot diffs | |
 
 Routes: `/`, `/events`, `/events/ncc/2026`, `/events/ncc/2019`, `/teams`, `/teams/football-men`, `/achievements`, `/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026`, `/about`, `/alumni`, `/members`, `/blog`, `/blog/mridul-futsal-league-bangladesh-2026`, `/contact`.
 
@@ -48,7 +48,7 @@ Routes: `/`, `/events`, `/events/ncc/2026`, `/events/ncc/2019`, `/teams`, `/team
 
 ✅ every check for that route passes in that project. `(overlay)` is the gallery lightbox test (focus stays inside, Esc closes). Tap targets are checked where a touch screen is emulated (Firefox can't emulate touch, so a narrow Firefox window is treated as a mouse user); the keyboard pass runs on desktop projects (not WebKit, where Safari only tabs to links with Option held). Screenshot tests (`@visual`) are not in this table: their baselines have to be rendered on Linux in CI first (see "Not covered").
 
-Known, deliberate tap-target exceptions (in `qa/e2e/responsive.spec.ts`): the contact and alumni-update forms, which are sentences with their blanks set in the text (WCAG 2.5.8 inline exception), and the alumni relay track, whose year segments are slices of one bar (the strip under it and the arrows are the large-target way to pick a panel).
+Known, deliberate tap-target exceptions (in `qa/site.mjs`): the contact and alumni-update forms, which are sentences with their blanks set in the text (WCAG 2.5.8 inline exception), and the alumni relay track, whose year segments are slices of one bar (the strip under it and the arrows are the large-target way to pick a panel).
 
 ### Accessibility (axe, serious + critical)
 
