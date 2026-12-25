@@ -102,10 +102,24 @@ const SHARED: [url: string, check: (page: Page) => Promise<string | null>][] = [
   ["/achievements?sport=football&year=2024", async (p) => (await p.locator("[data-year]").evaluateAll((els) => { const years = els.map((e) => e.getAttribute("data-year")); return years.length && years.every((y) => y === "2024") ? null : `lists ${years.join(", ") || "nothing"} instead of 2024`; }))],
   ["/events?sport=badminton#archive-heading", async (p) => ((await p.getByRole("button", { name: /Filters.*1|badminton/i }).or(p.locator("[role=radio][aria-checked=true][aria-label=Badminton]")).filter({ visible: true }).count()) ? null : "the badminton filter isn't on")],
   ["/events?season=2025", async (p) => ((await p.getByText(/Season 2025/i).filter({ visible: true }).count()) ? null : "Season 2025 isn't shown")],
-  ["/blog?sport=futsal#archive", async (p) => ((await p.getByText(/futsal/i).filter({ visible: true }).count()) ? null : "nothing about futsal")],
+  ["/events?year=2026#archive-heading", async (p) => ((await p.locator("input[type=search], input[aria-label='Search events']").evaluateAll((els) => els.some((e) => (e as HTMLInputElement).value === "2026"))) ? null : "the archive isn't searched for 2026")],
+  ["/blog?sport=futsal#archive", (p) => backIssues(p, /Filed under futsal/i, "sport=futsal")],
+  ["/blog?cat=results#archive", (p) => backIssues(p, /^Results$/i, "cat=results")],
   ["/alumni?view=all", async (p) => ((await p.getByRole("searchbox").or(p.locator("input[type=search], input[placeholder*='earch']")).filter({ visible: true }).count()) ? null : "the directory isn't open")],
-  ["/contact?topic=events#contact-form", async (p) => ((await p.locator("#contact-form, form").filter({ hasText: /event/i }).count()) ? null : "the topic isn't filled in")],
+  ["/contact?topic=events#contact-form", (p) => topicIs(p, "events")],
+  ["/contact?topic=trials&squad=Football%20Male#contact-form", (p) => topicIs(p, "trials")],
 ];
+/** The blog's archive is filtered, says so, and keeps the filter in the address. */
+async function backIssues(p: Page, label: RegExp, query: string) {
+  if (!p.url().includes(query)) return `the filter is gone from the address: ${p.url()}`;
+  const archive = p.locator("#archive");
+  const on = (await archive.locator("[aria-pressed=true]").filter({ hasText: label }).count()) + (await archive.getByText(label).and(archive.locator("p")).count());
+  return on ? null : "the archive isn't filtered";
+}
+async function topicIs(p: Page, topic: string) {
+  const now = await p.locator("#contact-form input[name=topic]").inputValue();
+  return now === topic ? null : `the form's topic is "${now}"`;
+}
 async function dialogOpen(p: Page) {
   return (await p.locator("[role=dialog]").filter({ visible: true }).count()) ? null : "the profile doesn't open";
 }
@@ -129,6 +143,34 @@ for (const [url, check] of SHARED) {
     }
   });
 }
+
+test("a story's topic and tag links open the filtered archive", async ({ page, problems }) => {
+  const story = "/blog/mridul-futsal-league-bangladesh-2026";
+  await open(page, story);
+  const links = await page.locator("a[href*='/blog?']").evaluateAll((els) => Array.from(new Set(els.map((e) => e.getAttribute("href")!))));
+  if (links.length < 2) problems.push(`only ${links.length} filter links on the story`);
+  for (const href of links.slice(0, 4)) {
+    if (!page.url().endsWith(story)) await open(page, story);
+    await page.locator(`a[href="${href}"]`).filter({ visible: true }).first().click();
+    await page.waitForURL(/\/blog(\?|#|$)/);
+    await page.waitForTimeout(2000);
+    const [key, value] = Array.from(new URL(href, page.url()).searchParams)[0];
+    const label = key === "cat" ? value.replace(/-/g, " ") : value;
+    const wrong = await backIssues(page, new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), `${key}=`);
+    if (wrong) problems.push(`${href}: ${wrong}`);
+  }
+});
+
+// WebKit dropped a smooth scroll that ran while the page was loading, about 1 time in 20, and left
+// the reader partway down. The first jump is instant; links tapped on the page still scroll smoothly.
+test("a page opened on a section jumps there, then scrolls smoothly", async ({ page, problems }) => {
+  const behaviour = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+  await page.goto("/blog#archive", { waitUntil: "domcontentloaded" });
+  if ((await behaviour()) !== "auto") problems.push("the first jump is a smooth scroll");
+  await page.waitForLoadState("load");
+  await page.waitForTimeout(1500);
+  if ((await behaviour()) !== "smooth") problems.push("smooth scrolling isn't back after loading");
+});
 
 // On a slow phone the filter and the animation features arrive in the same moment. The years that
 // don't match once stayed in the list for good then, in roughly one visit out of three.

@@ -159,7 +159,8 @@ html {
   text-size-adjust: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-lite]) {
+  /* data-arriving: the page is opening on a #section (lib/arriving.ts). */
+  html:not([data-lite]):not([data-arriving]) {
     scroll-behavior: smooth;
   }
 }

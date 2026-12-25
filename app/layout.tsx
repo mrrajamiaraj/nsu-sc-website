@@ -3,6 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Barlow_Condensed } from "next/font/google";
 import localFont from "next/font/local";
 import { LazyMotionProvider } from "@/components/motion/LazyMotionProvider";
+import { ARRIVING_SCRIPT } from "@/lib/arriving";
 import { SITE_URL } from "@/lib/constants";
 import { LAUNCH_IN_SCRIPT } from "@/lib/launch/handoff";
 import { LITE_SCRIPT } from "@/lib/lite";
@@ -69,6 +70,8 @@ export default function RootLayout({
         {/* Data Saver or a low-memory phone: keep motion still (html[data-lite], lib/motion.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
+        {/* Opened on a #section: jump there, then scroll smoothly. */}
+        <script dangerouslySetInnerHTML={{ __html: ARRIVING_SCRIPT }} />
         {/* Arriving from the launch countdown: the page opens out of its closing colour. */}
         <script dangerouslySetInnerHTML={{ __html: LAUNCH_IN_SCRIPT }} />
       </head>
