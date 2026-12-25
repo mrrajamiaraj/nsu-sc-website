@@ -218,7 +218,7 @@ body:has([data-site-admin-toolbar]) .page {
 /* The slim position index that sticks under the site header. */
 .index {
   position: sticky;
-  top: calc(84px + var(--safe-t, 0px));
+  top: calc(5.25rem + var(--safe-t, 0px));
   z-index: 20;
 }
 

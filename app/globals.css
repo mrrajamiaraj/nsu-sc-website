@@ -129,7 +129,7 @@ body::before {
 /* ==== Responsive foundation (used everywhere) ==== */
 :root {
   /* The floating header's height: anchors and sticky sub-navs sit below it. */
-  --header-h: 76px;
+  --header-h: 4.75rem; /* 76px; grows with the text, like the header */
   --gutter: clamp(16px, 4vw, 32px);
   --section-gap: clamp(56px, 8vw, 96px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -148,7 +148,7 @@ body::before {
 }
 @media (min-width: 768px) {
   :root {
-    --header-h: 84px;
+    --header-h: 5.25rem; /* 84px */
   }
 }
 html {

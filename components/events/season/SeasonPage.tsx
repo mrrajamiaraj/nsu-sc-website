@@ -120,7 +120,7 @@ function SectionNav({ items }: { items: NavItem[] }) {
     return () => io.disconnect();
   }, [items]);
   return (
-    <nav aria-label="On this page" className="sticky top-[76px] z-30 border-y border-hi/10 bg-page md:top-[84px]">
+    <nav aria-label="On this page" className="sticky top-[4.75rem] z-30 border-y border-hi/10 bg-page md:top-[5.25rem]">
       <div ref={row} className={cn(WRAP, "no-scrollbar flex gap-5 overflow-x-auto md:gap-7")}>
         {items.map((i) => {
           const body = (

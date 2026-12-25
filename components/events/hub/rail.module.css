@@ -10,7 +10,7 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --a: 50px; /* row 1 */
   position: sticky;
-  top: calc(84px + var(--safe-t, 0px));
+  top: calc(5.25rem + var(--safe-t, 0px));
   z-index: 30;
   border: 1px solid rgb(var(--c-ink) / 0.1);
   border-radius: 14px;

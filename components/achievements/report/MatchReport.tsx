@@ -125,7 +125,7 @@ export function MatchReport({ data, mode, onGo, onClose }: { data: ReportData; m
 
   return (
     <ReportNavProvider value={{ mode, onGo }}>
-      <div ref={root} className={cn(anton.variable, "overflow-x-clip", overlay ? "[--bar-top:28px]" : "[--bar-top:84px] md:[--bar-top:92px]")}>
+      <div ref={root} className={cn(anton.variable, "overflow-x-clip", overlay ? "[--bar-top:28px]" : "[--bar-top:5.25rem] md:[--bar-top:5.75rem]")}>
         <TopBar
           backHref={overlay ? "/achievements" : backHref}
           onBack={overlay ? onClose : undefined}

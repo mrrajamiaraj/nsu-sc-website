@@ -229,7 +229,7 @@ function VerticalReel({ frames, onOpen, still }: { frames: ReelFrame[]; onOpen: 
 
   return (
     <div>
-      <div className="sticky top-[76px] z-20 bg-page/92 px-[clamp(16px,4vw,32px)] pt-3 backdrop-blur-md md:top-[84px]">
+      <div className="sticky top-[4.75rem] z-20 bg-page/92 px-[clamp(16px,4vw,32px)] pt-3 backdrop-blur-md md:top-[5.25rem]">
         <Ticks frames={frames} active={active} progress={frames.length > 1 ? active / (frames.length - 1) : 1} onJump={jump} />
       </div>
       <ol className="mx-auto mt-4 max-w-[640px] space-y-10 px-[clamp(16px,4vw,32px)]">

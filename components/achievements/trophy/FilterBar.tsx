@@ -381,7 +381,7 @@ export function FilterBar({
   return (
     <>
       <div ref={sentinel} aria-hidden className="h-px" />
-      <div className="pointer-events-none sticky top-[84px] z-30 md:top-[92px] [@media(max-height:31rem)]:static" style={folded === null ? undefined : { height: folded }}>
+      <div className="pointer-events-none sticky top-[5.25rem] z-30 md:top-[5.75rem] [@media(max-height:31rem)]:static" style={folded === null ? undefined : { height: folded }}>
         <div ref={bar} className="pointer-events-auto border-y border-hi/10 bg-page/95 backdrop-blur-sm">
           <div className={cn("mx-auto max-w-[1280px] px-[clamp(16px,4vw,32px)] transition-[padding] duration-200", compact ? "py-1.5" : "py-4")}>
             <div
