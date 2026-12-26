@@ -1,4 +1,5 @@
 import type { PostgrestSingleResponse } from "@supabase/supabase-js";
+import { stripPrivate } from "@/lib/data/public-columns";
 
 // How the public pages read the database. Supabase doesn't throw when a read fails: it hands
 // back an error and no data. Taking that for "no rows" is worse than an error, because the
@@ -28,4 +29,14 @@ export async function read<T>(run: () => PromiseLike<PostgrestSingleResponse<T>>
   const answer = await ask(run, waits);
   if (answer.error) throw failure(answer);
   return answer.data;
+}
+
+// The column list is built at run time, so the client can't type the rows; they are plain records.
+type Row = Record<string, unknown>;
+
+/** Runs a read with the public column list; if a column doesn't exist yet, again with "*". */
+export async function readPublic(run: (columns: string) => PromiseLike<PostgrestSingleResponse<unknown>>, columns: string): Promise<Row[]> {
+  const first = await ask(() => run(columns));
+  if (!first.error) return first.data as Row[];
+  return stripPrivate((await read(() => run("*"))) as Row[]);
 }

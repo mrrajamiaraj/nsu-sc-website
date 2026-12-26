@@ -1,8 +1,8 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
-import { read } from "@/lib/data/read";
-import { MEMBER_COLUMNS, readPublic } from "@/lib/data/public-columns";
+import { read, readPublic } from "@/lib/data/read";
+import { MEMBER_COLUMNS } from "@/lib/data/public-columns";
 import { mapMemberRow, mapPanelRow } from "@/lib/mappers";
 import type { Member, Panel } from "@/lib/types";
 

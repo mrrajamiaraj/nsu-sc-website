@@ -1,6 +1,3 @@
-import type { PostgrestSingleResponse } from "@supabase/supabase-js";
-import { ask, read } from "@/lib/data/read";
-
 // Columns public pages may read. Email, phone and WhatsApp aren't on these tables at all any
 // more: they live in contact_details (supabase/migrations/0034), where visitors can read a row
 // only when that person chose "Show contact publicly".
@@ -23,14 +20,4 @@ export function stripPrivate<T extends Record<string, unknown>>(rows: T[]): T[] 
     for (const key of PRIVATE) delete copy[key];
     return copy as T;
   });
-}
-
-// The column list is built at run time, so the client can't type the rows; they are plain records.
-type Row = Record<string, unknown>;
-
-/** Runs a read with the public column list; if a column doesn't exist yet, again with "*". */
-export async function readPublic(run: (columns: string) => PromiseLike<PostgrestSingleResponse<unknown>>, columns: string): Promise<Row[]> {
-  const first = await ask(() => run(columns));
-  if (!first.error) return first.data as Row[];
-  return stripPrivate((await read(() => run("*"))) as Row[]);
 }

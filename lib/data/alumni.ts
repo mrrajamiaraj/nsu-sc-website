@@ -1,7 +1,7 @@
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
-import { read } from "@/lib/data/read";
-import { ALUMNI_COLUMNS, readPublic } from "@/lib/data/public-columns";
+import { read, readPublic } from "@/lib/data/read";
+import { ALUMNI_COLUMNS } from "@/lib/data/public-columns";
 import { mapAlumniClassYearRow, mapAlumniRow } from "@/lib/mappers";
 import type { AlumniClassYear, AlumniProfile } from "@/lib/types";
 
