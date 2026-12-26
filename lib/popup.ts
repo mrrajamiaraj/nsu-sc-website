@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 // What every pop-up needs: the page behind held still, and focus handed back to the control
 // that opened it. Safari doesn't focus a button when it's tapped, so document.activeElement
@@ -42,5 +42,26 @@ export function useLockPage(open: boolean) {
     return () => {
       html.style.overflow = before;
     };
+  }, [open]);
+}
+
+/** The browser's own "close this" signal. TypeScript doesn't know it yet. */
+type CloseWatcher = { onclose: (() => void) | null; destroy: () => void };
+
+/**
+ * While `open`, Android's Back button closes the pop-up instead of leaving the page. The last
+ * one opened closes first. Browsers without CloseWatcher (before Chrome 126) keep leaving the page.
+ */
+export function useBackCloses(open: boolean, onClose: () => void) {
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const Watcher = (window as { CloseWatcher?: new () => CloseWatcher }).CloseWatcher;
+    if (!open || !Watcher) return;
+    const watcher = new Watcher();
+    watcher.onclose = () => close.current();
+    return () => watcher.destroy();
   }, [open]);
 }

@@ -7,7 +7,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, RotateCcw, X } from "lucide-react";
 import { CardFront } from "@/components/members/album/Card";
 import { CardBack } from "@/components/members/album/CardBack";
-import { giveFocusBack, openedBy } from "@/lib/popup";
+import { giveFocusBack, openedBy, useBackCloses } from "@/lib/popup";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { playFlip } from "@/components/contact/interaction/sound";
 import type { PanelPerson } from "@/lib/members-sheet";
@@ -88,6 +88,8 @@ export function CardDialog({
       giveFocusBack(from);
     };
   }, []);
+
+  useBackCloses(true, onClose);
 
   // Keys and the focus trap (re-bound each render so ←/→ see the current card).
   useEffect(() => {

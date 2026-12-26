@@ -8,7 +8,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, X } from "lucide-react";
 import type { Honour } from "@/lib/honours";
 import { cn } from "@/lib/utils";
-import { useLockPage } from "@/lib/popup";
+import { useBackCloses, useLockPage } from "@/lib/popup";
 
 // Championship banners hanging from the arena rafters, one per honour, newest first.
 // Hover lifts and swings a banner under the spotlight; a click opens its story panel below
@@ -252,6 +252,7 @@ export function ChampionshipBanners({
     setOpen(null);
     if (restoreFocus) opener.current?.focus();
   };
+  useBackCloses(phone && open !== null, close);
 
   useEffect(() => {
     if (open === null) return;

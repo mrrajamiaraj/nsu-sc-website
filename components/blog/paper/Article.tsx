@@ -11,7 +11,7 @@ import { DoubleRule, HRule, Kicker, Label, MONO, PrintedPhoto, SPOT, Scribble, S
 import { categoryKey, dateline, newsDate, pageOf, postHref, type GazettePost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
-import { giveFocusBack, openedBy, useLockPage } from "@/lib/popup";
+import { giveFocusBack, openedBy, useBackCloses, useLockPage } from "@/lib/popup";
 
 export type Fact = { label: string; value: string; href?: string };
 export type ResultRow = { category: string | null; champion: string; runnerUp: string | null };
@@ -19,6 +19,7 @@ export type ResultRow = { category: string | null; champion: string; runnerUp: s
 function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
   useLockPage(true);
+  useBackCloses(true, onClose);
   useEffect(() => {
     const from = openedBy();
     close.current?.focus();

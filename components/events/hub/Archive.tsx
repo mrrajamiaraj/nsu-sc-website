@@ -11,7 +11,7 @@ import { eventHref, resultLine } from "@/components/events/hub/shared";
 import { SPORTS, TYPES, dateRange, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { monoFont } from "@/lib/mono-font";
 import { cn } from "@/lib/utils";
-import { useLockPage } from "@/lib/popup";
+import { useBackCloses, useLockPage } from "@/lib/popup";
 import { PosterWall } from "@/components/events/hub/wall/PosterWall";
 import rail from "@/components/events/hub/rail.module.css";
 
@@ -280,6 +280,7 @@ function SortMenu({ value, onPick }: { value: Sort; onPick: (s: Sort) => void })
     setOpen(false);
     button.current?.focus();
   };
+  useBackCloses(open, close);
   const onMenuKey = (e: React.KeyboardEvent) => {
     const items = Array.from(menu.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? []);
     const i = items.indexOf(document.activeElement as HTMLElement);
@@ -446,7 +447,9 @@ function FilterSheet({
   const drag = useDragControls();
   const dialog = useRef<HTMLDivElement>(null);
   // Free as soon as the sheet starts to leave (turning a phone to landscape removes it too).
-  useLockPage(useIsPresent());
+  const present = useIsPresent();
+  useLockPage(present);
+  useBackCloses(present, onClose);
   useEffect(() => {
     dialog.current?.focus({ preventScroll: true });
   }, []);
