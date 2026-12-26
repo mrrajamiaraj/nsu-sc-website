@@ -164,6 +164,17 @@ export function todayInDhaka(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
 }
 
+/**
+ * The status an event has today. The stored one stays "Upcoming" until somebody changes it, so
+ * once the dates have passed they decide, as they do on the Events page.
+ */
+export function statusToday(event: Event, today: string): EventStatus {
+  if (event.status === "Finished" || !event.date) return event.status;
+  const last = event.yearOnly ? `${event.date.slice(0, 4)}-12-31` : (event.endDate ?? event.date);
+  if (today > last) return "Finished";
+  return !event.yearOnly && today >= event.date ? "Running" : event.status;
+}
+
 const STATUS_ORDER: Record<EventStatus, number> = { Running: 0, Upcoming: 1, Finished: 2 };
 
 // Live first, then upcoming (soonest first), then everything else newest first.

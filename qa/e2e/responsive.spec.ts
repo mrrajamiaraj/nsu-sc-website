@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { CORE, SIGNED_OUT, TAP_EXEMPT } from "../site.mjs";
 import { expect, open, test } from "./fixtures";
+import { statusToday } from "../../lib/events";
+import type { Event } from "../../lib/types";
 
 // Every page (qa/site.mjs), in every page project (browser and size, device presets): no sideways
 // scroll, no clipped or overlapping text, 44px tap targets on touch, no serious axe issues,
@@ -156,4 +158,19 @@ test("event gallery lightbox traps focus and closes on Esc", async ({ page }) =>
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+// An event stays "Upcoming" in the dashboard until somebody changes it; its dates decide first.
+test("an event's status follows its dates", () => {
+  const on = (event: Partial<Event>, today: string) => statusToday({ status: "Upcoming", date: null, endDate: null, yearOnly: false, ...event } as Event, today);
+  const cup = { date: "2026-03-10", endDate: "2026-03-12" };
+  expect(on(cup, "2026-03-09")).toBe("Upcoming");
+  expect(on(cup, "2026-03-10")).toBe("Running");
+  expect(on(cup, "2026-03-12")).toBe("Running");
+  expect(on(cup, "2026-03-13")).toBe("Finished");
+  expect(on({ date: "2026-03-10" }, "2026-03-11")).toBe("Finished");
+  expect(on({ ...cup, status: "Finished" }, "2026-03-09")).toBe("Finished");
+  expect(on({ date: "2026-01-01", yearOnly: true }, "2026-12-31")).toBe("Upcoming");
+  expect(on({ date: "2026-01-01", yearOnly: true }, "2027-01-01")).toBe("Finished");
+  expect(on({}, "2026-03-09")).toBe("Upcoming");
 });

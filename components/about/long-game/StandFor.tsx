@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { m as motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
-import { Ph } from "@/components/contact/extras/shared";
 import { useRichPointer } from "@/components/contact/interaction/hooks";
 
 interface Statement {
@@ -15,7 +14,7 @@ interface Statement {
 
 const STATEMENTS: Statement[] = [
   { line: "Everyone gets a game.", body: "Beginners welcome; trials are open to all NSU students." },
-  { line: "We play fair, we play hard.", body: <Ph>one real example of sportsmanship</Ph> },
+  { line: "We play fair, we play hard.", body: "Sportsmanship and fair play are part of our mission." },
   { line: "We wear NSU's name.", body: "We represent the university in inter-university and national tournaments." },
 ];
 

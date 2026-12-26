@@ -3,6 +3,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
 import { mapEventRow, mapEventSeriesRow } from "@/lib/mappers";
 import { getFeaturedEventId } from "@/lib/data/site-content";
+import { statusToday, todayInDhaka } from "@/lib/events";
 import type { Event, EventSeries, EventStatus } from "@/lib/types";
 
 // Status, dates and the hub's classification are worked out from these rows by the pages, so
@@ -49,8 +50,10 @@ function sortByDate(events: Event[], status: EventStatus): Event[] {
   });
 }
 
+const asOfToday = (event: Event): Event => ({ ...event, status: statusToday(event, todayInDhaka()) });
+
 export async function getEventsGroupedByStatus(): Promise<Record<EventStatus, Event[]>> {
-  const events = await getAllEvents();
+  const events = (await getAllEvents()).map(asOfToday);
   const group = (status: EventStatus) =>
     sortByDate(
       events.filter((event) => event.status === status),
@@ -62,5 +65,6 @@ export async function getEventsGroupedByStatus(): Promise<Record<EventStatus, Ev
 // The event the admin picked for the home page, if any.
 export async function getFeaturedEvent(): Promise<Event | null> {
   const featuredId = await getFeaturedEventId();
-  return featuredId ? getEventById(featuredId) : null;
+  const event = featuredId ? await getEventById(featuredId) : null;
+  return event && asOfToday(event);
 }
