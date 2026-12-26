@@ -3,6 +3,7 @@
 import { beforeEach, test } from "node:test";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
+import sharp from "sharp";
 import { fakeDb, signIn, world } from "./app-harness.mjs";
 
 const events = await import("../app/admin/dashboard/events/actions.ts");
@@ -16,6 +17,8 @@ const { requestAccess } = await import("../app/admin/request-access/actions.ts")
 const { askAgain } = await import("../app/admin/waiting/actions.ts");
 const { isLeakedPassword } = await import("../lib/leaked-password.ts");
 const { withinLimit } = await import("../lib/rate-limit.ts");
+const { uploadImage } = await import("../lib/storage.ts");
+const { getCutoutFrames, getHeadFrames, getImageRatios } = await import("../lib/data/cutouts.ts");
 const { getAdminSession } = await import("../lib/admin/session.ts");
 const session = await import("../app/api/admin/session/route.ts");
 const confirm = await import("../app/api/admin/confirm/route.ts");
@@ -40,6 +43,68 @@ beforeEach(() => {
 });
 
 // ---- Photos
+
+// A see-through picture, 200 by 400, with one solid block where the person would be.
+const cutout = async () => {
+  const person = await sharp({ create: { width: 100, height: 300, channels: 4, background: { r: 0, g: 90, b: 90, alpha: 1 } } }).png().toBuffer();
+  const image = await sharp({ create: { width: 200, height: 400, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: person, left: 40, top: 100 }]).png().toBuffer();
+  return new File([image], "player.png", { type: "image/png" });
+};
+
+test("an uploaded photo is measured once and the result is saved", async () => {
+  const db = fakeDb({ admins: [admin({ permissions: { media: ["view", "edit"] } })] });
+  signIn({ sub: "me", db });
+  const address = await uploadImage("members", await cutout());
+  const [row, ...others] = db.tables.photo_frames;
+  assert.equal(others.length, 0);
+  assert.equal(address, url(row.path), "saved under the photo's own name");
+  assert.equal(row.ratio, 0.5);
+  for (const [k, v] of Object.entries({ x: 0.2, y: 0.25, w: 0.5, h: 0.75 })) assert.ok(Math.abs(row.frame[k] - v) < 0.02, `${k}: ${row.frame[k]}`);
+  assert.ok(Math.abs(row.head.top - 0.25) < 0.02 && row.head.measured === false, "a block has no neck: estimated");
+
+  await uploadImage("events", await cutout());
+  assert.equal(db.tables.photo_frames.length, 1, "other sections' photos aren't framed by measurement");
+});
+
+test("a photo is still uploaded when its measurement can't be saved", async () => {
+  const db = fakeDb({ admins: [admin({ permissions: { media: ["view", "edit"] } })] });
+  const from = db.from;
+  signIn({ sub: "me", db: { ...db, from: (t) => (t === "photo_frames" ? { insert: async () => ({ error: { message: "refused" } }) } : from(t)) } });
+  const { error } = console;
+  const said = [];
+  console.error = (m) => said.push(m);
+  try {
+    assert.match(await uploadImage("alumni", await cutout()), /^https:\/\/media\.test\/alumni\/.+\.webp$/);
+  } finally {
+    console.error = error;
+  }
+  assert.match(said.join(), /no saved frame: refused/);
+});
+
+test("pages read saved measurements, and never take a failed read for none", async () => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://db.test";
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "test";
+  const { fetch } = globalThis;
+  let answer;
+  const asked = [];
+  globalThis.fetch = async (u) => (asked.push(new URL(u)), answer(new URL(u)));
+  try {
+    const rows = [{ path: "members/a.webp", ratio: 0.5, frame: { x: 0.1 }, head: null }, ...Array.from({ length: 1200 }, (_, i) => ({ path: `players/${i}.webp`, ratio: 1, frame: null, head: null }))];
+    answer = (u) => Response.json(rows.slice(Number(u.searchParams.get("offset") ?? 0)).slice(0, Number(u.searchParams.get("limit"))));
+    const [mine, moved, unknown, last] = ["https://old.test/members/a.webp", "https://new.test/members/a.webp", "https://old.test/members/zz.webp", "https://old.test/players/1199.webp"];
+    assert.deepEqual(await getCutoutFrames([mine, moved, unknown, "", last]), { [mine]: { x: 0.1 }, [moved]: { x: 0.1 } }, "nothing saved: left out, so it is drawn in the default frame");
+    assert.deepEqual(await getHeadFrames([mine]), {});
+    assert.deepEqual(await getImageRatios([mine, last]), { [mine]: 0.5, [last]: 1 }, "past the first thousand too");
+    assert.ok(asked.every((u) => u.host === "db.test"), "no photo is fetched");
+
+    answer = () => Response.json({ code: "PGRST205", message: "not there" }, { status: 404 });
+    assert.deepEqual(await getCutoutFrames([mine]), {}, "before 0044: default frames");
+    answer = () => Response.json({ code: "57014", message: "timed out" }, { status: 500 });
+    await assert.rejects(getCutoutFrames([mine]), /couldn't be read/, "a failed read is an error, so the page keeps its last good copy");
+  } finally {
+    globalThis.fetch = fetch;
+  }
+});
 
 test("removing an event photo deletes that event's photo and nothing else", async () => {
   const mine = url("events/mine.webp");
