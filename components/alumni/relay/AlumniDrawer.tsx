@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, ArrowRight, Check, Copy, Phone, Trophy, X } from "lucide-react";
 import { FacebookIcon } from "@/components/ui/SocialIcons";
 import { useCopy, useMedia } from "@/components/contact/interaction/hooks";
+import { useBackCloses } from "@/lib/popup";
 import { askForUpdate } from "@/components/alumni/relay/shared";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
 import { EASE } from "@/components/teams/squad-select/shared";
@@ -78,6 +79,7 @@ export function AlumniDrawer({
   const closeBtn = useRef<HTMLButtonElement>(null);
   const swipe = useRef<number | null>(null);
   useEffect(() => setMounted(true), []);
+  useBackCloses(Boolean(person), onClose);
 
   useEffect(() => {
     if (!person || !mounted) return;

@@ -121,8 +121,8 @@ test("pages read saved measurements, and never take a failed read for none", asy
 
     answer = () => Response.json({ code: "PGRST205", message: "not there" }, { status: 404 });
     assert.deepEqual(await getCutoutFrames([mine]), {}, "before 0044: default frames");
-    answer = () => Response.json({ code: "57014", message: "timed out" }, { status: 500 });
-    await assert.rejects(getCutoutFrames([mine]), /couldn't be read/, "a failed read is an error, so the page keeps its last good copy");
+    answer = () => Response.json({ code: "42501", message: "refused" }, { status: 401 });
+    await assert.rejects(getCutoutFrames([mine]), /Database read failed/, "a failed read is an error, so the page keeps its last good copy");
   } finally {
     globalThis.fetch = fetch;
   }

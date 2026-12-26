@@ -61,7 +61,7 @@ function Masthead({ count, volume, weather, fixture, logo }: { count: number; vo
     <>
       <span className={cn(MONO, "block text-[10px]")}>Weather at NSU</span>
       {weather ? (
-        <span className="mt-1 block font-[family-name:var(--font-head)] text-[22px] font-black leading-none">
+        <span data-weather className="mt-1 block font-[family-name:var(--font-head)] text-[22px] font-black leading-none">
           {weather.temp}°C <span className="text-[15px] font-bold italic">{weather.word}</span>
         </span>
       ) : (
@@ -106,7 +106,7 @@ function Masthead({ count, volume, weather, fixture, logo }: { count: number; vo
       </div>
       {/* Phones: the ears as one line under the nameplate. */}
       <div className={cn(MONO, "mt-3 flex items-center justify-between gap-3 text-[10px] md:hidden")}>
-        <span>{fixture ? `Match of the week: ${fixture.name}` : weather ? `NSU ${weather.temp}°C · ${weather.word}` : "Bashundhara, Dhaka"}</span>
+        <span data-weather>{fixture ? `Match of the week: ${fixture.name}` : weather ? `NSU ${weather.temp}°C · ${weather.word}` : "Bashundhara, Dhaka"}</span>
         <span>Free for NSUers</span>
       </div>
 

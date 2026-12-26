@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { baseLine } from "@/components/contact/form/styles";
+import { useBackCloses } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 export interface SentenceOption {
@@ -65,6 +66,7 @@ export function SentenceSelect({
   useEffect(() => {
     if (open) list.current?.focus();
   }, [open]);
+  useBackCloses(open, close);
 
   useEffect(() => {
     if (!open) return;

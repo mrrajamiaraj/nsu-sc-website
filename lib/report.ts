@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { ask } from "@/lib/data/read";
 import { getAchievements } from "@/lib/data/achievements";
 import { getCutoutFrames, getImageRatios } from "@/lib/data/cutouts";
 import { getPlayersGroupedByTeam, getTeams } from "@/lib/data/teams";
@@ -70,7 +71,7 @@ const initialsOf = (name: string) =>
 // Null when the counts table isn't there yet; a congrats click refreshes the tag.
 const congratsRows = cached(
   async (): Promise<{ achievement_id: string; count: number }[] | null> => {
-    const { data, error } = await publicClient().from("achievement_congrats").select("achievement_id, count");
+    const { data, error } = await ask(() => publicClient().from("achievement_congrats").select("achievement_id, count"));
     return error ? null : ((data ?? []) as { achievement_id: string; count: number }[]);
   },
   "achievement-congrats-v1",

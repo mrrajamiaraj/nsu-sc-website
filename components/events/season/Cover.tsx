@@ -132,7 +132,7 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
               style={{ rotateX: rx, rotateY: ry }}
               className="relative mx-auto block aspect-[4/5] w-[min(260px,70vw)] overflow-hidden rounded-md shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-hi/10 transition-shadow hover:shadow-[0_36px_70px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(63,207,202,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:w-full"
             >
-              <Image src={e.poster} alt="" fill priority fetchPriority="high" sizes="(min-width: 768px) 330px, 70vw" placeholder="blur" blurDataURL={BLUR} className="object-cover" />
+              <Image src={e.poster} alt="" fill priority fetchPriority="high" decoding="sync" sizes="(min-width: 768px) 330px, 70vw" placeholder="blur" blurDataURL={BLUR} className="object-cover" />
             </motion.button>
           </div>
         )}

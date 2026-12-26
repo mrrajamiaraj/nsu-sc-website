@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { ask } from "@/lib/data/read";
 import type { CutoutFrame } from "@/lib/team-sheet";
 
 // Where the person sits in each photo, so every line-up and card frames them the same way.
@@ -27,17 +28,13 @@ interface PhotoRow {
 export const photoPath = (url: string) => url.replace(/^https?:\/\/[^/]+\//, "");
 
 const PAGE = 1000; // the most rows Supabase returns at a time
-const NOT_THERE = ["42P01", "PGRST205"]; // 0044 hasn't been run: nothing saved yet
 
 const photoRows = cached(
   async (): Promise<PhotoRow[]> => {
     const rows: PhotoRow[] = [];
     for (;;) {
-      const { data, error } = await publicClient().from("photo_frames").select("path, ratio, frame, head").order("path").range(rows.length, rows.length + PAGE - 1);
-      if (error && NOT_THERE.includes(error.code)) return rows;
-      // Not "nothing saved": that would be cached, and every photo would lose its framing.
-      // A page that fails to refresh keeps its last good copy.
-      if (error) throw new Error(`Photo frames couldn't be read (${error.code})`);
+      const { data, error } = await ask(() => publicClient().from("photo_frames").select("path, ratio, frame, head").order("path").range(rows.length, rows.length + PAGE - 1));
+      if (error) return rows; // 0044 hasn't been run: nothing saved yet
       rows.push(...(data as PhotoRow[]));
       if (data.length < PAGE) return rows;
     }

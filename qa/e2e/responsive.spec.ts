@@ -1,7 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import type { PostgrestSingleResponse } from "@supabase/supabase-js";
 import { CORE, SIGNED_OUT, TAP_EXEMPT } from "../site.mjs";
 import { expect, open, test } from "./fixtures";
+import { ask, read } from "../../lib/data/read";
+import { statusToday } from "../../lib/events";
+import type { Event } from "../../lib/types";
 
 // Every page (qa/site.mjs), in every page project (browser and size, device presets): no sideways
 // scroll, no clipped or overlapping text, 44px tap targets on touch, no serious axe issues,
@@ -17,7 +21,8 @@ async function drawWholePage(page: Page) {
     await page.evaluate((top) => scrollTo({ top, behavior: "instant" as ScrollBehavior }), y);
     await page.waitForTimeout(80);
   }
-  await page.evaluate(() => Promise.all(Array.from(document.images, (i) => (i.currentSrc ? i.decode().catch(() => {}) : null))));
+  // A photo in a part that is never shown (another tab, a closed row) doesn't load at all.
+  await page.evaluate(() => Promise.all(Array.from(document.images, (i) => Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]))));
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }));
   await page.waitForTimeout(600);
 }
@@ -131,14 +136,16 @@ for (const route of ROUTES) {
     });
 
     test("full-page screenshot @visual", async ({ page }, info) => {
-      test.skip(!info.project.metadata.visual, "baselines are kept for three projects (playwright.config.ts)");
+      test.skip(!info.project.metadata.visual, "three projects are photographed (playwright.config.ts)");
+      // Home and Blog print the date, and Home what happened on this day.
+      await page.clock.setFixedTime(new Date("2026-12-26T12:00:00+06:00"));
       await open(page, route);
       await drawWholePage(page);
       await expect(page).toHaveScreenshot(`${route === "/" ? "home" : route.slice(1).replace(/\//g, "_")}.png`, {
         fullPage: true,
         timeout: 60_000,
-        // The clock and the countdown change by themselves.
-        mask: [page.locator("[class*=clock_box]"), page.locator("#matchday time")],
+        // The clock, the countdown and the weather change by themselves.
+        mask: [page.locator("[class*=clock_box]"), page.locator("#matchday time"), page.locator("[data-weather]")],
       });
     });
   });
@@ -194,4 +201,45 @@ test("event gallery lightbox traps focus and closes on Esc", async ({ page }) =>
   }
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+// An event stays "Upcoming" in the dashboard until somebody changes it; its dates decide first.
+test("an event's status follows its dates", () => {
+  const on = (event: Partial<Event>, today: string) => statusToday({ status: "Upcoming", date: null, endDate: null, yearOnly: false, ...event } as Event, today);
+  const cup = { date: "2026-03-10", endDate: "2026-03-12" };
+  expect(on(cup, "2026-03-09")).toBe("Upcoming");
+  expect(on(cup, "2026-03-10")).toBe("Running");
+  expect(on(cup, "2026-03-12")).toBe("Running");
+  expect(on(cup, "2026-03-13")).toBe("Finished");
+  expect(on({ date: "2026-03-10" }, "2026-03-11")).toBe("Finished");
+  expect(on({ ...cup, status: "Finished" }, "2026-03-09")).toBe("Finished");
+  expect(on({ date: "2026-01-01", yearOnly: true }, "2026-12-31")).toBe("Upcoming");
+  expect(on({ date: "2026-01-01", yearOnly: true }, "2027-01-01")).toBe("Finished");
+  expect(on({}, "2026-03-09")).toBe("Upcoming");
+});
+
+// A failed database read once emptied the home page: it was taken for "no events" and cached.
+test("a failed database read is an error, never an empty answer", async () => {
+  type Answer = PostgrestSingleResponse<string[]>;
+  const failed = (status: number, code = "") => ({ data: null, error: { code, message: "no answer" }, status }) as unknown as Answer;
+  const good = { data: ["cup"], error: null, status: 200 } as unknown as Answer;
+  const answers = (...list: Answer[]) => {
+    const calls = { count: 0, run: async () => list[Math.min(calls.count++, list.length - 1)] };
+    return calls;
+  };
+  // Busy: asked again, then it gives up loudly.
+  const busy = answers(failed(504), failed(500), good);
+  expect(await read(busy.run, [0, 0])).toEqual(["cup"]);
+  const down = answers(failed(504));
+  await expect(read(down.run, [0, 0])).rejects.toThrow("Database read failed");
+  expect(down.count).toBe(3);
+  // Lost connection (the client has already tried again by itself) and a refusal: no more tries.
+  for (const status of [0, 401]) {
+    const lost = answers(failed(status));
+    await expect(read(lost.run, [0, 0])).rejects.toThrow("Database read failed");
+    expect(lost.count).toBe(1);
+  }
+  // A table that isn't there yet is an answer for the readers that ask for it.
+  expect((await ask(answers(failed(404, "PGRST205")).run)).error?.code).toBe("PGRST205");
+  await expect(read(answers(failed(404, "PGRST205")).run)).rejects.toThrow("PGRST205");
 });

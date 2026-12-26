@@ -1,12 +1,13 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { ask, read } from "@/lib/data/read";
 import { SEED_BLOG_ROWS } from "@/lib/data/blog-seed";
 import { mapBlogPostRow } from "@/lib/mappers";
 import type { BlogPost } from "@/lib/types";
 
 const postRows = cached(
-  async () => (await publicClient().from("blog_posts").select("*").order("date", { ascending: false }).order("created_at", { ascending: false })).data ?? [],
+  () => read(() => publicClient().from("blog_posts").select("*").order("date", { ascending: false }).order("created_at", { ascending: false })),
   "blog-posts-v1",
   [TAGS.blog],
 );
@@ -32,7 +33,7 @@ export const getBlogPostById = cache(async (id: string): Promise<BlogPost | null
 // refreshes the count's tag.
 const clapCount = cached(
   async (postId: string): Promise<number | null> => {
-    const { data, error } = await publicClient().from("blog_claps").select("count").eq("post_id", postId).maybeSingle();
+    const { data, error } = await ask(() => publicClient().from("blog_claps").select("count").eq("post_id", postId).maybeSingle());
     if (error) return null;
     return (data?.count as number | undefined) ?? 0;
   },
@@ -41,5 +42,6 @@ const clapCount = cached(
 );
 
 export async function getBlogClaps(postId: string): Promise<number | null> {
-  return clapCount(postId);
+  // A count that can't be read leaves out the reaction, not the story.
+  return clapCount(postId).catch(() => null);
 }

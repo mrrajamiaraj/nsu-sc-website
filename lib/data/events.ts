@@ -1,21 +1,23 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { read } from "@/lib/data/read";
 import { mapEventRow, mapEventSeriesRow } from "@/lib/mappers";
 import { getFeaturedEventId } from "@/lib/data/site-content";
+import { statusToday, todayInDhaka } from "@/lib/events";
 import type { Event, EventSeries, EventStatus } from "@/lib/types";
 
 // Status, dates and the hub's classification are worked out from these rows by the pages. They
 // follow the date, so the pages change at midnight in Dhaka (lib/data/cache.ts) and on admin saves.
 
 const seriesRows = cached(
-  async () => (await publicClient().from("event_series").select("*").order("name")).data ?? [],
+  () => read(() => publicClient().from("event_series").select("*").order("name")),
   "event-series-v1",
   [TAGS.events],
 );
 // created_at order is the tiebreak for events sharing a date (the sorts below are stable).
 const eventRows = cached(
-  async () => (await publicClient().from("events").select("*").order("created_at", { ascending: true })).data ?? [],
+  () => read(() => publicClient().from("events").select("*").order("created_at", { ascending: true })),
   "events-v1",
   [TAGS.events],
 );
@@ -46,8 +48,10 @@ function sortByDate(events: Event[], status: EventStatus): Event[] {
   });
 }
 
+const asOfToday = (event: Event): Event => ({ ...event, status: statusToday(event, todayInDhaka()) });
+
 export async function getEventsGroupedByStatus(): Promise<Record<EventStatus, Event[]>> {
-  const events = await getAllEvents();
+  const events = (await getAllEvents()).map(asOfToday);
   const group = (status: EventStatus) =>
     sortByDate(
       events.filter((event) => event.status === status),
@@ -59,5 +63,6 @@ export async function getEventsGroupedByStatus(): Promise<Record<EventStatus, Ev
 // The event the admin picked for the home page, if any.
 export async function getFeaturedEvent(): Promise<Event | null> {
   const featuredId = await getFeaturedEventId();
-  return featuredId ? getEventById(featuredId) : null;
+  const event = featuredId ? await getEventById(featuredId) : null;
+  return event && asOfToday(event);
 }

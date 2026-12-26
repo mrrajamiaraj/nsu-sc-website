@@ -207,6 +207,29 @@ for (const p of POPUPS) {
       }
     });
 
+    // Android's Back button and Esc both reach a page as the browser's "close" signal. Here the site
+    // never sees the key, so only that signal can close the pop-up. Pressing the real button was
+    // done by hand in Chrome on an Android emulator (qa/phone-report.md).
+    test("closes with the phone's Back button", async ({ page, problems }) => {
+      test.skip(p.below !== undefined && page.viewportSize()!.width > p.below, "shown in the page itself on wide screens");
+      await page.addInitScript(() => addEventListener("keydown", (e) => e.stopImmediatePropagation(), true));
+      await open(page, p.path);
+      test.skip(!(await page.evaluate(() => "CloseWatcher" in window)), "this browser has no close signal");
+      await p.before?.(page);
+      const opener = p.opener(page);
+      const dialog = box(page, p);
+      await center(opener);
+      await tapOpen(opener, dialog, p.taps);
+      await expect(dialog).toBeVisible({ timeout: 6000 });
+      await settled(page);
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden({ timeout: 4000 });
+      await page.waitForTimeout(700);
+      if (new URL(page.url()).pathname !== p.path) problems.push(`it left the page, to ${new URL(page.url()).pathname}`);
+      if (await page.evaluate(() => [document.documentElement, document.body].some((e) => e.style.overflow === "hidden"))) problems.push("the page stays locked");
+      if (!(await opener.evaluate((el) => el === document.activeElement || el.contains(document.activeElement)))) problems.push("focus isn't back on its button");
+    });
+
     test("survives turning the phone", async ({ page, problems }) => {
       const { width, height } = page.viewportSize()!;
       test.skip(width > height, "starts upright");
