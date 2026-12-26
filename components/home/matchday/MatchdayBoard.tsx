@@ -295,7 +295,7 @@ export function MatchdayBoard({ events, initial = 0 }: { events: BoardEvent[]; i
               whileInView="shown"
               viewport={{ once: true, amount: 0.5 }}
               transition={{ staggerChildren: 0.09 }}
-              className="text-5xl !font-extrabold uppercase leading-none text-ink sm:text-[64px]"
+              className="text-[min(3rem,19vw)] !font-extrabold uppercase leading-none text-ink sm:text-[64px]"
             >
               <WordsUp text="Matchday board" />
             </motion.h2>

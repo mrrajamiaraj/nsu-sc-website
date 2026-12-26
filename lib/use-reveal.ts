@@ -7,6 +7,10 @@ import { useEffect, useRef } from "react";
  * fold gets `waitClass` (hidden), then `inClass` when it scrolls into view; CSS does the
  * transition (see "Reveal on scroll" in app/globals.css). Anything already on screen paints at
  * once. Nothing happens with reduced motion.
+ *
+ * It shows at `threshold` of its own height, or once it fills a quarter of the screen: a section
+ * many screens tall (any long section, on a phone held sideways) never has a fifth of itself in
+ * view, and used to stay hidden.
  */
 export function useReveal<T extends HTMLElement>(waitClass = "reveal-wait", inClass = "reveal-in", threshold = 0.2) {
   const ref = useRef<T>(null);
@@ -24,10 +28,12 @@ export function useReveal<T extends HTMLElement>(waitClass = "reveal-wait", inCl
           return;
         }
         if (!entry.isIntersecting) return;
+        if (entry.intersectionRatio < threshold && entry.intersectionRect.height < window.innerHeight * 0.25) return;
         el.classList.add(inClass);
         io.disconnect();
       },
-      { threshold },
+      // Reports at every fiftieth of its height on the way up to `threshold`.
+      { threshold: [0, ...Array.from({ length: Math.ceil(threshold * 50) }, (_, i) => Math.min(threshold, (i + 1) / 50))] },
     );
     io.observe(el);
     return () => io.disconnect();

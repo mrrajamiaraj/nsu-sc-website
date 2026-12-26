@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type PointerEvent as ReactPointerEvent } from "react";
+import { memo, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { m as motion, useMotionValue, useSpring } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
 import { Cutout, initials } from "@/components/teams/announcement/Cutout";
@@ -65,7 +65,7 @@ function Portrait({ person, sizes: drawn, priority }: { person: CardPerson; size
   if (!style) return <Cutout person={person} boxRatio={0.75} fill={1.08} align="top" sizes={sizes} priority={priority} />;
   return (
     <span className="absolute block" style={style.box}>
-      <Image src={person.photo} alt="" fill sizes={sizes} priority={priority} loading={priority ? undefined : "lazy"} draggable={false} className="select-none" style={style.img} />
+      <Image src={person.photo} alt="" fill sizes={sizes} priority={priority} fetchPriority={priority ? "high" : undefined} loading={priority ? undefined : "lazy"} draggable={false} className="select-none" style={style.img} />
     </span>
   );
 }
@@ -100,15 +100,16 @@ export function CardFront({
   const plate = big ? "h-[96px] px-5" : mini ? "h-[34px] px-2" : "h-[64px] px-3";
   return (
     <span className="absolute inset-0 block rounded-[14px] [transform-style:preserve-3d]">
-      {/* Background: the page's finish, and the foil on Leadership. */}
-      <span className={cn("absolute inset-0 overflow-hidden rounded-[14px] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.8)]", `album-finish-${person.page}`)}>
+      {/* Background: the page's finish, and the foil on Leadership. Isolated, so the foil blends with
+          the finish only: without it Firefox stops drawing the photo and name above the foil. */}
+      <span className={cn("absolute inset-0 isolate overflow-hidden rounded-[14px] shadow-[0_14px_28px_-14px_rgba(0,0,0,0.8)]", `album-finish-${person.page}`)}>
         {person.page === "leadership" && <span aria-hidden className="album-holo absolute inset-0" />}
       </span>
 
       {/* Portrait on its own layer: it comes forward and over the top border when lifted. */}
       {person.photo ? (
         <span
-          className="absolute inset-0 block transition-[clip-path,transform] duration-300 ease-out"
+          className="album-photo absolute inset-0 block transition-[clip-path,transform] duration-300 ease-out"
           style={{
             clipPath: lifted ? "inset(-14% 0 0 0 round 14px)" : "inset(0 round 14px)",
             transform: lifted ? "translateZ(30px)" : "translateZ(0)",
@@ -170,8 +171,9 @@ export function CardFront({
 /**
  * A card on an album page. Hover tilts it toward the pointer (10° max) and pops the portrait
  * forward; a press dips it; a click opens it. While open, its slot stays empty.
+ * Memoised: opening one card draws that card and the dialog, not all the others.
  */
-export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson; index: number; open: boolean; onOpen: (person: PanelPerson) => void }) {
+export const AlbumCard = memo(function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson; index: number; open: boolean; onOpen: (person: PanelPerson) => void }) {
   const reduce = Boolean(useReducedMotion());
   const rich = useRichPointer();
   const [hover, setHover] = useState(false);
@@ -232,4 +234,4 @@ export function AlbumCard({ person, index, open, onOpen }: { person: PanelPerson
       )}
     </div>
   );
-}
+});

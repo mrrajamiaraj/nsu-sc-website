@@ -71,11 +71,12 @@ export function RelayPage({
     setAnnounce(view === "all" ? `Showing Panel ${current.label}` : "Showing all alumni");
   };
 
-  const onOpen: OpenPerson = (p, el) => {
+  // The same function every time, so opening a profile doesn't draw every card again.
+  const onOpen = useCallback<OpenPerson>((p, el) => {
     touched.current = true;
     opener.current = el;
     setPerson(p.slug);
-  };
+  }, []);
   const close = () => {
     touched.current = true;
     setPerson(null);

@@ -36,7 +36,7 @@ function CopyValue({ text, children, label }: { text: string; children: ReactNod
               </svg>
             </motion.span>
           ) : (
-            <motion.span key="value" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className="break-all">
+            <motion.span key="value" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.14 }} className="[overflow-wrap:anywhere]">
               {children}
             </motion.span>
           )}

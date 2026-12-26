@@ -72,7 +72,8 @@ export function Hero({ eyebrow, tagline, photo, club }: HeroProps) {
 
       {/* pt clears the floating navbar (it ends ~72px down) even when the text fills a short phone screen. */}
       <div className="relative mx-auto w-full max-w-6xl px-4 pb-24 pt-28 sm:pb-32 sm:pt-40">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-accent sm:text-sm">{eyebrow}</p>
+        {/* The dark edge keeps the small teal letters readable over any part of the photos. */}
+        <p className="text-[0.8125rem] font-bold uppercase tracking-[0.3em] text-accent-strong [text-shadow:0_0_2px_rgb(5_14_13),0_0_6px_rgb(5_14_13/0.95),0_0_18px_rgb(5_14_13/0.9)] sm:text-sm">{eyebrow}</p>
 
         {/* The no-break space keeps "Games &" together, so balanced wrapping splits the name
             evenly ("NSU Games & / Sports Club") instead of leaving "Club" on its own line. */}

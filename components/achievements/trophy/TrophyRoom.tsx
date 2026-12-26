@@ -171,11 +171,20 @@ export function TrophyRoom({ entries, reports, banners }: { entries: TrophyEntry
   // Filter links (a report's tag, sport or year, or a breadcrumb) land back here with new
   // query values; follow them. While a story is open the URL is its own, so leave filters be.
   const paramKey = pathname === "/achievements" ? params.toString() : null;
+  // The first filters from the link start the ledger again, already filtered. Otherwise the years
+  // that don't match have to animate out, and when the animation features load in that same moment
+  // (often, on a slow phone) their exit never runs and they stay in the list for good.
+  const [ledgerKey, setLedgerKey] = useState(0);
+  const filtersRead = useRef(false);
   useEffect(() => {
     if (paramKey === null) return;
-    setType(typeFromParam(params.get("type")));
-    setSport((params.get("sport") ?? "").toLowerCase());
+    const t = typeFromParam(params.get("type"));
+    const s = (params.get("sport") ?? "").toLowerCase();
     const y = yearFromParam(params.get("year"));
+    if (!filtersRead.current && (t !== "all" || s || y !== null)) setLedgerKey(1);
+    if (paramKey) filtersRead.current = true;
+    setType(t);
+    setSport(s);
     setYear(y);
     if (y !== null) window.setTimeout(() => toYear(y), 120);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,7 +224,7 @@ export function TrophyRoom({ entries, reports, banners }: { entries: TrophyEntry
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, [groups]);
+  }, [groups, ledgerKey]);
 
   // Scroll to a year's shelf (or the archive) and flash it.
   const toYear = (y: number | "undated") => {
@@ -295,7 +304,7 @@ export function TrophyRoom({ entries, reports, banners }: { entries: TrophyEntry
           )}
         </p>
         <motion.div layout className="pt-8">
-          <Ledger groups={groups} onOpen={open} />
+          <Ledger key={ledgerKey} groups={groups} onOpen={open} />
         </motion.div>
       </div>
 

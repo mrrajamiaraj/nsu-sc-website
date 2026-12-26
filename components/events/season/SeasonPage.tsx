@@ -19,6 +19,7 @@ import { dateRange, sportIcon, sportLabel, typeLabel, type HubEvent } from "@/li
 import { seasonLabel, type RecordCheck } from "@/lib/events-series";
 import type { PrizeLine, ResultRow, RollRow } from "@/lib/season-view";
 import { cn } from "@/lib/utils";
+import { useCurrentInView } from "@/lib/use-current-in-view";
 
 export interface SeasonProps {
   e: HubEvent;
@@ -57,7 +58,7 @@ function SeasonTickets({ seasons, current, onPick }: { seasons: HubEvent[]; curr
   if (seasons.length < 2) return null;
   return (
     <nav aria-label="Seasons" className={WRAP}>
-      <div ref={row} className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-4 pt-5">
+      <div ref={row} className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 pt-5">
         {seasons.map((s) => {
           const on = s.id === current.id;
           const incomplete = s.archiveOnly || (s.status === "finished" && !s.champions.length);
@@ -103,6 +104,8 @@ type NavItem = { id: string; letter: string; label: string; present: boolean; da
 
 function SectionNav({ items }: { items: NavItem[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
+  const row = useRef<HTMLDivElement>(null);
+  useCurrentInView(row, active);
   const reduce = Boolean(useReducedMotion());
   useEffect(() => {
     const els = items.filter((i) => i.present).map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[];
@@ -117,8 +120,8 @@ function SectionNav({ items }: { items: NavItem[] }) {
     return () => io.disconnect();
   }, [items]);
   return (
-    <nav aria-label="On this page" className="sticky top-[76px] z-30 border-y border-hi/10 bg-page md:top-[84px]">
-      <div className={cn(WRAP, "no-scrollbar flex gap-5 overflow-x-auto md:gap-7")}>
+    <nav aria-label="On this page" className="sticky top-[4.75rem] z-30 border-y border-hi/10 bg-page md:top-[5.25rem]">
+      <div ref={row} className={cn(WRAP, "no-scrollbar flex gap-5 overflow-x-auto md:gap-7")}>
         {items.map((i) => {
           const body = (
             <>
@@ -228,7 +231,7 @@ function RollOfHonour({ series, roll }: { series: SeasonProps["series"]; roll: S
 function EditionLink({ e, side }: { e: HubEvent; side: "older" | "newer" }) {
   return (
     <Link href={e.href} className={cn("group relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-[6px] border border-hi/10 p-6 transition hover:border-accent/50", side === "newer" && "md:items-end md:text-right")}>
-      {e.poster && <Image src={e.poster} alt="" fill sizes="600px" className="-z-10 object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-35" />}
+      {e.poster && <Image src={e.poster} alt="" fill sizes="600px" className="-z-10 object-cover opacity-0 [@media(hover:none)]:hidden transition-opacity duration-500 group-hover:opacity-35" />}
       <span className={LABEL}>{side === "older" ? "← Previous event" : "Next event →"}</span>
       <span className={cn(ANTON, "mt-2 text-[28px] !leading-[1] text-ink group-hover:text-accent md:text-[34px]")}>{e.code}</span>
       <span className="mt-1 text-[14px] text-ink/75">{e.name}</span>
@@ -241,7 +244,7 @@ function Strip({ title, list, label }: { title: string; list: HubEvent[]; label:
   return (
     <div className="mt-12">
       <h3 className={cn(ANTON, "text-[24px] !leading-none text-ink")}>{title}</h3>
-      <ul className="no-scrollbar -mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+      <ul className="no-scrollbar -mx-4 mt-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2">
         {list.map((e) => (
           <li key={e.id} className="w-[200px] shrink-0 snap-start">
             <Link href={e.href} data-cursor="view" className="group block">

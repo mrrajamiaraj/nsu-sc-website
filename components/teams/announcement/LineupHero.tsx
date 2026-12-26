@@ -2,16 +2,15 @@
 
 import Link from "@/components/ui/WarmLink";
 import { useState } from "react";
-import { m as motion } from "framer-motion";
-import { useReducedMotion } from "@/lib/motion";
 import { ArrowLeft, Camera } from "lucide-react";
 import { Lightbox } from "@/components/achievements/report/Lightbox";
 import { SportIcon } from "@/components/home/SportIcon";
 import { SquadPhoto } from "@/components/teams/announcement/SquadPhoto";
 import { CourtLines } from "@/components/teams/squad-select/CourtLines";
-import { EASE } from "@/components/teams/squad-select/shared";
 import type { HeadFrame } from "@/lib/data/cutouts";
 import type { SheetPerson } from "@/lib/team-sheet";
+import { cn } from "@/lib/utils";
+import styles from "./squad.module.css";
 
 export type HeroInfo = {
   sportSlug: string;
@@ -36,7 +35,6 @@ const MONO = "font-mono text-[12px] font-semibold uppercase tracking-[0.16em]";
  * squad photo: every player together, like the official team photograph.
  */
 export function LineupHero({ info }: { info: HeroInfo }) {
-  const reduce = Boolean(useReducedMotion());
   const [open, setOpen] = useState(false);
   const alt = `NSU ${info.sport.toLowerCase()} ${info.side.toLowerCase()} squad photo`;
   const count = info.players.length;
@@ -58,17 +56,15 @@ export function LineupHero({ info }: { info: HeroInfo }) {
               <SportIcon sport={info.sport} aria-hidden strokeWidth={1.75} className="h-4 w-4" />
               {info.sport} · {info.side}
             </p>
-            <motion.h1
+            {/* The rise is CSS on a title that is already visible, so it never waits for scripts. */}
+            <h1
               id="squad-title"
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="mt-3 text-[48px] !font-extrabold leading-[0.88] text-ink md:text-[64px] lg:text-[76px]"
+              className={cn(styles.title, "mt-3 text-[48px] !font-extrabold leading-[0.88] text-ink md:text-[64px] lg:text-[76px]")}
             >
               The squad
               {/* Second line in outline: the site's two-tone title. */}
               <span className="block text-transparent [-webkit-text-stroke:2px_rgb(var(--c-accent))]">{info.teamLine}</span>
-            </motion.h1>
+            </h1>
           </div>
 
           <div className="flex flex-col items-start gap-2 lg:items-end lg:pb-2">

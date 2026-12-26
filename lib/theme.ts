@@ -26,7 +26,7 @@ export function applyTheme(next: Theme, origin?: { x: number; y: number }) {
     window.dispatchEvent(new CustomEvent("nsusc:theme", { detail: next }));
   };
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished?: Promise<unknown> } };
   if (reduce) {
     set();
     return;
@@ -36,7 +36,11 @@ export function applyTheme(next: Theme, origin?: { x: number; y: number }) {
     root.style.setProperty("--reveal-x", `${origin.x}px`);
     root.style.setProperty("--reveal-y", `${origin.y}px`);
     root.style.setProperty("--reveal-r", `${Math.ceil(r)}px`);
-    doc.startViewTransition(set);
+    // The switch's own "rise" waits for this (globals.css): an element that grows while Safari's
+    // engine is changing the view can crash the page.
+    root.dataset.themeTurning = "";
+    const done = () => delete root.dataset.themeTurning;
+    Promise.resolve(doc.startViewTransition(set)?.finished).then(done, done);
     return;
   }
   // No View Transitions (older Safari, Firefox, in-app browsers): a short colour cross-fade.

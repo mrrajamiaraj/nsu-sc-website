@@ -13,6 +13,7 @@ import { useRoster } from "@/components/teams/announcement/RosterContext";
 import { usePlayers } from "@/components/teams/deck/TeamsPlayers";
 import { BLUR, EASE, trialsHref } from "@/components/teams/squad-select/shared";
 import { GENDER_LABEL, sidesOf, type Gender, type SportGroup, type Squad, type SquadFace } from "@/lib/squads";
+import { keepInside } from "@/lib/keep-inside";
 import { cn } from "@/lib/utils";
 
 export type ClubSignup = { open: boolean; formUrl: string | null };
@@ -218,9 +219,15 @@ function useOpenPlayer() {
 function Face({ face, openPlayer }: { face: SquadFace; openPlayer: (id: string, el: HTMLElement) => void }) {
   const [tapped, setTapped] = useState(false);
   const touch = useRef(false);
+  const tip = useRef<HTMLSpanElement>(null);
   const label = [face.name, face.position].filter(Boolean).join(" · ");
   return (
-    <li className={cn("group/face relative -ml-[10px] hover:z-20 focus-within:z-20", tapped && "z-20")}>
+    <li
+      // The first and last faces sit at the edge: the label moves in until it can be read.
+      onPointerEnter={() => keepInside(tip.current)}
+      onFocus={() => keepInside(tip.current)}
+      className={cn("group/face relative -ml-[10px] hover:z-20 focus-within:z-20", tapped && "z-20")}
+    >
       <button
         type="button"
         data-cursor="view"
@@ -248,6 +255,7 @@ function Face({ face, openPlayer }: { face: SquadFace; openPlayer: (id: string, 
         )}
       </button>
       <span
+        ref={tip}
         role="tooltip"
         className={cn(
           "pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[14rem] -translate-x-1/2 translate-y-1 rounded-md bg-[#f5f1e8] px-2.5 py-1.5 text-center text-[12px] font-semibold leading-tight text-[#0b2524] opacity-0 shadow-lg transition duration-150 group-hover/face:translate-y-0 group-hover/face:opacity-100 group-focus-within/face:translate-y-0 group-focus-within/face:opacity-100",

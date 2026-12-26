@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/lib/motion";
 import { ArrowRight, X } from "lucide-react";
 import type { Honour } from "@/lib/honours";
 import { cn } from "@/lib/utils";
+import { useLockPage } from "@/lib/popup";
 
 // Championship banners hanging from the arena rafters, one per honour, newest first.
 // Hover lifts and swings a banner under the spotlight; a click opens its story panel below
@@ -241,6 +242,8 @@ export function ChampionshipBanners({
   const spotX = useSpring(0, { stiffness: 60, damping: 18 }); // from the middle of the section
   const sheetDrag = useDragControls();
 
+  useLockPage(phone && open !== null);
+
   const banners = honours.slice(0, 6);
   const current = open !== null ? banners[open] : null;
 
@@ -290,7 +293,7 @@ export function ChampionshipBanners({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[13px] font-semibold text-accent/80">{eyebrow}</p>
-            <h2 id="fame-heading" className="mt-2 text-5xl !font-extrabold uppercase leading-none text-ink sm:text-[64px]">
+            <h2 id="fame-heading" className="mt-2 text-[min(3rem,19vw)] !font-extrabold uppercase leading-none text-ink sm:text-[64px]">
               {title}
             </h2>
           </div>

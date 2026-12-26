@@ -8,7 +8,7 @@
   --paper: 244 241 234; /* #f4f1ea */
   --px: 0;
   --py: 0;
-  --tile: clamp(58px, min(8.2vw, 15svh), 140px);
+  --tile: clamp(58px, min(8.2vw, calc(var(--svh) * 15)), 140px);
 
   position: fixed;
   inset: 0;
@@ -383,7 +383,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 76px 20px 20svh;
+  padding: 76px 20px calc(var(--svh) * 20);
   text-align: center;
 }
 /* A quiet patch of night behind the words, so the crowd never fights them. */
@@ -409,7 +409,7 @@
 .title {
   margin-top: 14px;
   font-family: var(--font-anton), Impact, sans-serif;
-  font-size: clamp(3rem, min(7vw, 12.5svh), 8rem);
+  font-size: clamp(3rem, min(7vw, calc(var(--svh) * 12.5)), 8rem);
   line-height: 0.98;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -421,7 +421,7 @@
   -webkit-text-stroke: clamp(1.5px, 0.16vw, 2.5px) rgb(var(--teal));
 }
 .line {
-  margin-top: clamp(16px, 2.8svh, 30px);
+  margin-top: clamp(16px, calc(var(--svh) * 2.8), 30px);
   font-size: clamp(15px, 1.25vw, 18px);
   color: rgb(var(--paper) / 0.78);
   text-wrap: balance;
@@ -431,7 +431,7 @@
 
 .clockSlot {
   position: relative;
-  margin-top: clamp(18px, 3.4svh, 40px);
+  margin-top: clamp(18px, calc(var(--svh) * 3.4), 40px);
   transition:
     transform 260ms cubic-bezier(0.5, 0, 0.9, 0.5),
     opacity 220ms ease 40ms;
@@ -559,7 +559,7 @@
 .pulses {
   position: absolute;
   z-index: 1;
-  inset: 0 0 8svh;
+  inset: 0 0 calc(var(--svh) * 8);
 }
 .pulses i {
   position: absolute;
@@ -586,7 +586,7 @@
 .countdown {
   position: absolute;
   z-index: 4;
-  inset: 0 0 6svh;
+  inset: 0 0 calc(var(--svh) * 6);
   display: grid;
   place-items: center;
 }
@@ -594,7 +594,7 @@
   grid-area: 1 / 1;
   position: relative;
   font-family: var(--font-anton), Impact, sans-serif;
-  font-size: min(52svh, 62vw);
+  font-size: min(calc(var(--svh) * 52), 62vw);
   line-height: 1.18;
   color: transparent;
   -webkit-text-stroke: clamp(3px, 0.45vw, 7px) rgb(var(--teal));
@@ -626,9 +626,9 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 116svh;
-  height: 116svh;
-  margin: -58svh 0 0 -58svh;
+  width: calc(var(--svh) * 116);
+  height: calc(var(--svh) * 116);
+  margin: calc(var(--svh) * -58) 0 0 calc(var(--svh) * -58);
   border: 3px solid rgb(var(--teal));
   border-radius: 50%;
   opacity: 0;
@@ -675,12 +675,12 @@
 .finale {
   position: absolute;
   z-index: 5;
-  inset: 0 0 4svh;
+  inset: 0 0 calc(var(--svh) * 4);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2svh;
+  gap: calc(var(--svh) * 2);
 }
 .flash {
   position: fixed;
@@ -696,7 +696,7 @@
 }
 .stamp {
   position: relative;
-  width: min(32svh, 52vw);
+  width: min(calc(var(--svh) * 32), 52vw);
   animation: stamp 620ms cubic-bezier(0.2, 1.5, 0.4, 1) 120ms both;
   filter: drop-shadow(0 18px 50px rgb(0 0 0 / 0.55));
 }
@@ -712,7 +712,7 @@
 .liveWords {
   position: relative;
   font-family: var(--font-anton), Impact, sans-serif;
-  font-size: clamp(3.4rem, min(13vw, 21svh), 13rem);
+  font-size: clamp(3.4rem, min(13vw, calc(var(--svh) * 21)), 13rem);
   line-height: 1.05;
   text-transform: uppercase;
   text-align: center;
@@ -908,10 +908,10 @@
 /* ---- The projector: bigger, read from the back of the hall ------------------------------ */
 
 .launch[data-stage] {
-  --tile: min(10.4vw, 19svh);
+  --tile: min(10.4vw, calc(var(--svh) * 19));
 }
 .launch[data-stage] .title {
-  font-size: min(8.4vw, 15svh);
+  font-size: min(8.4vw, calc(var(--svh) * 15));
 }
 .launch[data-stage] .eyebrow,
 .launch[data-stage] .line {
@@ -936,10 +936,10 @@
 
 @media (max-width: 767px) and (orientation: portrait) {
   .launch {
-    --tile: min(21vw, 12svh);
+    --tile: min(21vw, calc(var(--svh) * 12));
   }
   .centre {
-    padding: 84px 18px 24svh;
+    padding: 84px 18px calc(var(--svh) * 24);
   }
   .centre::before {
     inset: 8% -10% 20%;
@@ -949,12 +949,12 @@
   }
   .title {
     margin-top: 10px;
-    font-size: min(15.5vw, 9.4svh);
+    font-size: min(15.5vw, calc(var(--svh) * 9.4));
   }
   .clock {
     display: grid;
     grid-template-columns: auto auto;
-    gap: 2.2svh calc(var(--tile) * 0.34);
+    gap: calc(var(--svh) * 2.2) calc(var(--tile) * 0.34);
   }
   .group:nth-child(3)::before {
     display: none;
@@ -1013,7 +1013,7 @@
     padding: 52px 20px 84px;
   }
   .title {
-    font-size: 11svh;
+    font-size: calc(var(--svh) * 11);
     margin-top: 6px;
   }
   .title span {
@@ -1021,7 +1021,7 @@
     margin-left: 0.25em;
   }
   .launch {
-    --tile: 20svh;
+    --tile: calc(var(--svh) * 20);
   }
   .sports {
     display: none;

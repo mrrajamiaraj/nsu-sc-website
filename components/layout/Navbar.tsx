@@ -23,6 +23,7 @@ import { ClubMark } from "@/components/layout/ClubMark";
 import { NavIconLink } from "@/components/layout/NavIconLink";
 import { AdminMenuItem, AdminNavIcon } from "@/components/layout/AdminLinks";
 import { ThemeNavIcon, ThemeToggle } from "@/components/layout/ThemeToggle";
+import { giveFocusBack } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 // Every page, shown as an animated icon in the desktop bar and as a labelled row in the mobile menu.
@@ -45,7 +46,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// Closes a popover on Escape or a click outside it.
+// Closes the phone menu on Escape or a click outside it, and gives focus back to its button.
 function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
   // While the phone menu is open the page behind doesn't scroll (iOS included: the menu
   // scrolls inside itself), and focus moves to its first link.
@@ -54,9 +55,11 @@ function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLE
     const html = document.documentElement;
     const previous = html.style.overflow;
     html.style.overflow = "hidden";
-    requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>("#mobile-menu a, #mobile-menu button")?.focus({ preventScroll: true }));
+    const header = ref.current;
+    requestAnimationFrame(() => header?.querySelector<HTMLElement>("#mobile-menu a, #mobile-menu button")?.focus({ preventScroll: true }));
     return () => {
       html.style.overflow = previous;
+      giveFocusBack(header?.querySelector<HTMLElement>("[aria-controls=mobile-menu]") ?? null, header);
     };
   }, [open, ref]);
   useEffect(() => {
@@ -150,13 +153,16 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
       <span ref={topRef} aria-hidden className="pointer-events-none absolute left-0 top-0 w-px" style={{ height: SCROLL_THRESHOLD }} />
       <header
         ref={headerRef}
+        // The clear bar at the top of Home sits on the dark photos, so it keeps the dark colours on both themes.
+        data-theme={isHome && !showGlass ? "dark" : undefined}
         onFocusCapture={() => setHidden(false)}
         className={cn(
-          "fixed inset-x-0 top-[calc(1rem+var(--safe-t))] z-50 px-4 transition-transform duration-300 ease-out motion-reduce:transition-none",
+          // The min() sizes stop growing with the text, so the crest and Menu both fit at 200%.
+          "fixed inset-x-0 top-[calc(1rem+var(--safe-t))] z-50 px-[min(1rem,5vw)] transition-transform duration-300 ease-out motion-reduce:transition-none",
           hidden && !menuOpen && "-translate-y-[140%]",
         )}
       >
-        <div className="relative isolate mx-auto flex max-w-6xl items-center justify-between gap-3 px-3 py-2 sm:px-5">
+        <div className="relative isolate mx-auto flex max-w-6xl items-center justify-between gap-[min(0.75rem,3.75vw)] px-[min(0.75rem,3.75vw)] py-2 sm:px-5">
           {/* The frosted-glass pill sits on its own layer, so fading it never moves the links. */}
           <span
             aria-hidden
@@ -168,10 +174,13 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
               showGlass ? "opacity-100" : "opacity-0",
             )}
           />
-          <Link href="/" className="flex min-h-[44px] min-w-0 items-center gap-2.5 text-sm font-bold text-hi lg:shrink-0">
-            <ClubMark logoUrl={logoUrl} />
-            {/* Wraps to two lines on the narrowest phones rather than being cut off. */}
-            <span className="min-w-0 text-[13px] leading-tight sm:text-sm lg:whitespace-nowrap">NSU Games &amp; Sports Club</span>
+          <Link href="/" className="flex h-11 min-w-9 flex-wrap items-center gap-x-2.5 overflow-hidden text-sm font-bold text-hi lg:h-auto lg:min-h-[44px] lg:shrink-0 lg:flex-nowrap">
+            <span className="flex h-11 shrink-0 items-center">
+              <ClubMark logoUrl={logoUrl} />
+            </span>
+            {/* Two lines on the narrowest phones rather than cut off. With text enlarged so far that the
+                name has no room beside Menu, it wraps out of sight and the crest stays. */}
+            <span className="min-w-0 max-lg:min-w-[84px] max-lg:flex-1 text-[13px] leading-tight sm:text-sm lg:whitespace-nowrap">NSU Games &amp; Sports Club</span>
           </Link>
 
           {/* Desktop: every page as an animated icon (its name in a tooltip), then Join, then the small admin lock. */}
@@ -205,7 +214,7 @@ export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl:
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-hi/15 bg-hi/5 px-3.5 min-h-[44px] py-2 text-sm font-semibold text-hi backdrop-blur-md transition-colors hover:bg-hi/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-hi/15 bg-hi/5 px-[min(0.875rem,4.4vw)] min-h-[44px] py-2 text-sm font-semibold text-hi backdrop-blur-md transition-colors hover:bg-hi/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
           >
             {menuOpen ? <X aria-hidden className="h-4 w-4" /> : <Menu aria-hidden className="h-4 w-4" />}
             Menu

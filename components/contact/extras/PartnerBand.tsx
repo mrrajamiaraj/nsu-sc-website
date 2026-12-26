@@ -62,10 +62,10 @@ export function PartnerBand({ partners, eventCount }: { partners: PartnerLogo[];
         <Magnetic>
           <ToFormButton
             topic="partnership"
-            className="group inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#3fcfca] px-7 text-base font-semibold text-[#002e2c] transition hover:bg-[#6fe0dc]"
+            className="group inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#3fcfca] px-[min(1.75rem,7.8vw)] text-[min(1rem,6.5vw)] font-semibold text-[#002e2c] transition hover:bg-[#6fe0dc]"
           >
             Talk partnerships
-            <ArrowRight aria-hidden className="h-5 w-5 transition-transform duration-150 group-hover:translate-x-1" />
+            <ArrowRight aria-hidden className="h-5 w-5 shrink-0 transition-transform duration-150 group-hover:translate-x-1" />
           </ToFormButton>
         </Magnetic>
         {sponsorDeckUrl && (

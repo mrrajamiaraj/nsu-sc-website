@@ -114,7 +114,8 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
 
   return (
     <header id="cover" data-theme="dark" className="relative isolate scroll-mt-40 overflow-hidden border-b border-hi/10">
-      {e.poster && <Image src={e.poster} alt="" fill priority sizes="100vw" placeholder="blur" blurDataURL={BLUR} className="-z-20 scale-110 object-cover blur-2xl" />}
+      {/* Blurred by 40px, so the 160px copy (320px on sharp screens) looks the same as a full one. */}
+      {e.poster && <Image src={e.poster} alt="" fill priority sizes="160px" placeholder="blur" blurDataURL={BLUR} className="-z-20 scale-110 object-cover blur-2xl" />}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[#0b1a18]/[0.88]" />
 
       <div className="mx-auto grid max-w-[1180px] gap-10 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[minmax(0,1fr)_minmax(0,330px)] md:items-center lg:px-8 lg:pb-14 lg:pt-12">
@@ -131,7 +132,7 @@ export function Cover({ e, organiser, categories, onPoster }: { e: HubEvent; org
               style={{ rotateX: rx, rotateY: ry }}
               className="relative mx-auto block aspect-[4/5] w-[min(260px,70vw)] overflow-hidden rounded-md shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-hi/10 transition-shadow hover:shadow-[0_36px_70px_-20px_rgba(0,0,0,0.95),0_0_0_1px_rgba(63,207,202,0.4)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:w-full"
             >
-              <Image src={e.poster} alt="" fill priority sizes="(min-width: 768px) 330px, 70vw" placeholder="blur" blurDataURL={BLUR} className="object-cover" />
+              <Image src={e.poster} alt="" fill priority fetchPriority="high" sizes="(min-width: 768px) 330px, 70vw" placeholder="blur" blurDataURL={BLUR} className="object-cover" />
             </motion.button>
           </div>
         )}

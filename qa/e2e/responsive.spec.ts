@@ -1,53 +1,32 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { CORE, SIGNED_OUT, TAP_EXEMPT } from "../site.mjs";
+import { expect, open, test } from "./fixtures";
 
-// Every public route, in every project (browser × viewport, device presets): no sideways
+// Every page (qa/site.mjs), in every page project (browser and size, device presets): no sideways
 // scroll, no clipped or overlapping text, 44px tap targets on touch, no serious axe issues,
 // a visible focus ring on every Tab stop, and (tagged @visual) a full-page screenshot.
+// The signed-out admin pages are only looked at: no test submits their forms.
+const ROUTES: string[] = [...CORE, ...SIGNED_OUT];
 
-export const ROUTES = [
-  "/",
-  "/events",
-  "/events/ncc/2026",
-  "/events/ncc/2019",
-  "/teams",
-  "/teams/football-men",
-  "/achievements",
-  "/achievements/kazi-ibrahim-mridul-futsal-league-bangladesh-2026",
-  "/about",
-  "/alumni",
-  "/members",
-  "/blog",
-  "/blog/mridul-futsal-league-bangladesh-2026",
-  "/contact",
-];
-
-// Tap-target exceptions, with the reason (WCAG 2.5.8 allows inline targets in a sentence).
-const TAP_EXEMPT = [
-  "input#contact-", // the contact form is a sentence; its blanks sit in the text
-  "button#contact-topic",
-  "input#u-", // the alumni update form, also a sentence
-  "select#u-",
-];
-// Controls whose place carries their meaning, so a bigger hit area would cover the next one:
-// - the alumni relay track (each panel's width is its term); the arrows and the strip below it
-//   are the large-target way to pick a panel
-// - the event dots on the homepage clock (one day or month apart, 24px each); "Full season
-//   calendar" under the clock lists the same events
-const TAP_EXEMPT_SELECTOR = "[data-relay-leg], [data-clock-pip]";
-
-async function open(page: Page, route: string) {
-  await page.goto(route, { waitUntil: "load" });
-  // Let fonts and late layout settle (data that loads after paint: the player deck).
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(800);
+/** Loads everything a full-page screenshot shows: the site skips drawing sections off the screen. */
+async function drawWholePage(page: Page) {
+  await page.addStyleTag({ content: "*, ::before, ::after { content-visibility: visible !important }" });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 600) {
+    await page.evaluate((top) => scrollTo({ top, behavior: "instant" as ScrollBehavior }), y);
+    await page.waitForTimeout(80);
+  }
+  await page.evaluate(() => Promise.all(Array.from(document.images, (i) => (i.currentSrc ? i.decode().catch(() => {}) : null))));
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }));
+  await page.waitForTimeout(600);
 }
 
 for (const route of ROUTES) {
   test.describe(route, () => {
     test("no horizontal scroll", async ({ page }) => {
       await open(page, route);
-      const { sw, vw } = await page.evaluate(() => ({ sw: document.scrollingElement!.scrollWidth, vw: window.innerWidth }));
+      const { sw, vw } = await page.evaluate(() => ({ sw: document.scrollingElement!.scrollWidth, vw: document.documentElement.clientWidth })); // innerWidth grows with a page that is too wide
       expect(sw, `page is ${sw - vw}px wider than the viewport`).toBeLessThanOrEqual(vw);
     });
 
@@ -100,12 +79,14 @@ for (const route of ROUTES) {
       // Only where a touch screen is emulated (Firefox can't, and a narrow Firefox window is a mouse user).
       test.skip(!info.project.metadata.touch || !info.project.use.hasTouch, "touch projects only");
       await open(page, route);
-      const small = await page.evaluate(({ exempt, exemptSel }) => {
+      const small = await page.evaluate((exempt) => {
         const out: string[] = [];
         for (const el of Array.from(document.querySelectorAll("a[href], button, [role=button], input:not([type=hidden]), select, textarea, summary"))) {
           const r = el.getBoundingClientRect();
           const s = getComputedStyle(el);
-          if (!r.width || !r.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]") || el.matches(exemptSel)) continue;
+          if (!r.width || !r.height || s.visibility === "hidden" || el.closest("[aria-hidden=true]") || el.matches(exempt)) continue;
+          // Visually hidden (a skip link that only shows on keyboard focus): there is nothing to tap.
+          if (s.position === "absolute" && (/^rect\(0px[, ]+0px[, ]+0px[, ]+0px\)$/.test(s.clip) || s.clipPath === "inset(50%)")) continue;
           // Below the fold elements may still be in their entrance animation.
           if (r.top > window.innerHeight * 3) continue;
           if (el.tagName === "A" && s.display === "inline" && /^(P|LI|SPAN|DD|TD|FIGCAPTION)$/.test(el.parentElement?.tagName ?? "")) continue;
@@ -113,10 +94,10 @@ for (const route of ROUTES) {
           const w = after.content !== "none" && after.position === "absolute" ? Math.max(r.width, parseFloat(after.width) || 0) : r.width;
           const h = after.content !== "none" && after.position === "absolute" ? Math.max(r.height, parseFloat(after.height) || 0) : r.height;
           const label = `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""} "${(el.textContent ?? el.getAttribute("aria-label") ?? "").trim().slice(0, 30)}" ${Math.round(w)}×${Math.round(h)}`;
-          if ((w < 44 || h < 44) && !exempt.some((x: string) => label.startsWith(x))) out.push(label);
+          if (w < 44 || h < 44) out.push(label);
         }
         return out;
-      }, { exempt: TAP_EXEMPT, exemptSel: TAP_EXEMPT_SELECTOR });
+      }, TAP_EXEMPT);
       expect(small).toEqual([]);
     });
 
@@ -149,12 +130,57 @@ for (const route of ROUTES) {
       expect(missing).toEqual([]);
     });
 
-    test("full-page screenshot @visual", async ({ page }) => {
+    test("full-page screenshot @visual", async ({ page }, info) => {
+      test.skip(!info.project.metadata.visual, "baselines are kept for three projects (playwright.config.ts)");
       await open(page, route);
-      await expect(page).toHaveScreenshot(`${route === "/" ? "home" : route.slice(1).replace(/\//g, "_")}.png`, { fullPage: true });
+      await drawWholePage(page);
+      await expect(page).toHaveScreenshot(`${route === "/" ? "home" : route.slice(1).replace(/\//g, "_")}.png`, {
+        fullPage: true,
+        timeout: 60_000,
+        // The clock and the countdown change by themselves.
+        mask: [page.locator("[class*=clock_box]"), page.locator("#matchday time")],
+      });
     });
   });
 }
+
+// These projects run with reduced motion. The server can't know that, so the page starts in the pose
+// an animation would begin from: nothing may stay in it (tilted flat, squeezed to nothing, clipped away).
+const ONE_OF_EACH = "one phone, one iPhone and one laptop are enough (playwright.config.ts)";
+for (const route of ["/about", "/contact", "/events"]) {
+  test(`reduced motion leaves nothing half-animated: ${route}`, async ({ page }, info) => {
+    test.skip(!info.project.metadata.visual, ONE_OF_EACH);
+    await open(page, route);
+    const stuck = await page.evaluate(async () => {
+      const found = new Set<string>();
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
+        scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+        await new Promise((r) => setTimeout(r, 450));
+        // Motion elements carry their pose in their own style.
+        for (const el of document.querySelectorAll<HTMLElement>("main [style*='transform'], main [style*='clip-path']")) {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight * 0.75) continue;
+          const pose = /rotateX\(-?[1-9][\d.]*deg\)|scale[XY]?\(0\)/.exec(el.style.transform)?.[0] ?? /inset\(0(px)? 100% 0(px)? 0(px)?\)/.exec(el.style.clipPath)?.[0];
+          if (pose) found.add(`${el.tagName} "${(el.textContent ?? "").trim().slice(0, 40)}" ${pose}`);
+        }
+      }
+      return [...found];
+    });
+    expect(stuck).toEqual([]);
+  });
+}
+
+test("reduced motion: the clock on Home shows the time, without its intro", async ({ page }, info) => {
+  test.skip(!info.project.metadata.visual, ONE_OF_EACH);
+  await page.goto("/", { waitUntil: "load" });
+  const hand = page.locator("[class*=clock_minute]").first();
+  await hand.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3000); // time for the intro to start, and for the clock to leave the server's time
+  expect(await page.evaluate(() => sessionStorage.getItem("nsusc-clock-intro")), "the intro played").toBeNull();
+  // Dhaka is a whole number of hours from UTC, so the minutes are the same. They may turn over meanwhile.
+  const late = await hand.evaluate((el) => (new Date().getUTCMinutes() - Math.floor(Number(/rotate\(([\d.]+)deg\)/.exec((el as HTMLElement).style.transform)?.[1]) / 6 + 0.01) + 60) % 60);
+  expect([0, 1], `the minute hand is ${late} minutes behind`).toContain(late);
+});
 
 // Overlays: open, Esc closes, focus stays inside while open.
 test("event gallery lightbox traps focus and closes on Esc", async ({ page }) => {

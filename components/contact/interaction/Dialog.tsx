@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m as motion, useDragControls, type PanInfo } from "framer-motion";
 import { X } from "lucide-react";
+import { giveFocusBack, openedBy } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -46,7 +47,8 @@ export function Dialog({
 
   useEffect(() => {
     if (!open || !mounted) return;
-    opener.current = document.activeElement as HTMLElement | null;
+    opener.current = openedBy();
+    const box = panel.current;
     const html = document.documentElement;
     const previous = html.style.overflow;
     html.style.overflow = "hidden";
@@ -82,7 +84,7 @@ export function Dialog({
       document.removeEventListener("keydown", onKey);
       stack.splice(stack.indexOf(me), 1);
       html.style.overflow = previous;
-      opener.current?.focus();
+      giveFocusBack(opener.current, box);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, mounted]);
@@ -137,10 +139,10 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                // In the sheet the panel scrolls, so the button stays pinned to the panel's corner.
+                // In the sheet and the slide-over the panel scrolls, so the button is pinned to its corner.
                 className={cn(
-                  sheet && !peek ? "fixed" : "absolute",
-                  "right-4 top-4 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 bg-page transition hover:-translate-y-0.5 hover:bg-hi/10",
+                  (sheet && !peek) || variant === "slideover" ? "fixed right-[calc(1rem+var(--safe-r))] top-[calc(1rem+var(--safe-t))]" : "absolute right-4 top-4",
+                  "z-20 flex h-11 w-11 items-center justify-center rounded-full border border-hi/20 bg-page transition hover:-translate-y-0.5 hover:bg-hi/10",
                 )}
               >
                 <X aria-hidden className="h-5 w-5" />

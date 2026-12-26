@@ -154,7 +154,7 @@ export function AlumniDrawer({
             onKeyDown={onKeyDown}
             {...slide}
             transition={reduce ? { duration: 0.15 } : { duration: 0.42, ease: EASE }}
-            className="contact-page absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl [font-family:var(--font-home),system-ui,sans-serif] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
+            className="contact-page absolute inset-x-0 bottom-0 flex max-h-[calc(var(--dvh)*92)] flex-col overflow-hidden rounded-t-2xl border-t border-hi/10 bg-page text-ink shadow-2xl [font-family:var(--font-home),system-ui,sans-serif] md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[480px] md:rounded-none md:border-l md:border-t-0"
           >
             <div className="flex items-center justify-between gap-3 border-b border-hi/10 px-4 py-3">
               <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/55">
@@ -215,7 +215,7 @@ export function AlumniDrawer({
                         <ul className="mt-3 space-y-2">
                           {panel.wins.map((w) => (
                             <li key={w.id}>
-                              <Link href={w.href} className="inline-flex items-start gap-2 text-[14px] font-medium text-ink hover:text-accent">
+                              <Link href={w.href} className="inline-flex items-start gap-2 text-[14px] font-medium text-ink hover:text-accent [@media(pointer:coarse)]:min-h-[44px] [@media(pointer:coarse)]:py-2.5">
                                 <Trophy aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                                 {w.title}
                               </Link>

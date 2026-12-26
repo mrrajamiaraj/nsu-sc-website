@@ -62,7 +62,7 @@ export function ThemeNavIcon() {
  * the surface with a glowing moon "LED"; in the light theme it pops up, glossy, with a
  * graphite moon. Pure CSS (.theme-socket in app/globals.css) and one inline SVG.
  */
-export function ThemeToggle({ size = "md", className }: { size?: keyof typeof SIZES; className?: string }) {
+export function ThemeToggle({ size = "md", atEdge = false, className }: { size?: keyof typeof SIZES; /** The switch sits at the right edge of the page. */ atEdge?: boolean; className?: string }) {
   const { light, toggle } = useTheme();
   const [pulse, setPulse] = useState(0);
 
@@ -87,7 +87,9 @@ export function ThemeToggle({ size = "md", className }: { size?: keyof typeof SI
       </span>
       <span
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[calc(100%+10px)] hidden -translate-x-1/2 -translate-y-1 whitespace-nowrap rounded-lg border border-hi/10 bg-deep/95 px-2.5 py-1 text-xs font-medium text-ink opacity-0 shadow-panel transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 md:block"
+        // Centred under a switch at the edge, the label sticks out and makes the page scroll sideways,
+        // even while it can't be seen.
+        className={cn(atEdge ? "right-0" : "left-1/2 -translate-x-1/2", "pointer-events-none absolute top-[calc(100%+10px)] hidden -translate-y-1 whitespace-nowrap rounded-lg border border-hi/10 bg-deep/95 px-2.5 py-1 text-xs font-medium text-ink opacity-0 shadow-panel transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 md:block")}
       >
         {light ? "Light mode" : "Dark mode"}
       </span>

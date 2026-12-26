@@ -24,6 +24,8 @@ const TOKEN: Record<EntryType, { icon: LucideIcon; motion: string }> = {
   moment: { icon: Camera, motion: "cab-flash" },
 };
 const MAX_CHIPS = 8;
+// Folded on phones and tablets, types and sports share one row that scrolls sideways as a whole.
+const ONE_ROW = "max-lg:shrink-0 max-lg:gap-1.5 max-lg:overflow-visible";
 
 // ---- Row 1: the type tabs as award tokens.
 
@@ -40,7 +42,7 @@ function Tokens({ type, counts, onType, compact }: { type: TypeFilter; counts: R
     refs.current[next]?.focus();
   };
   return (
-    <div role="tablist" aria-label="Type of achievement" onKeyDown={onKey} className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1 pt-1 md:gap-3">
+    <div role="tablist" aria-label="Type of achievement" onKeyDown={onKey} className={cn("no-scrollbar flex min-w-0 gap-2 overflow-x-auto pb-1 pt-1 md:gap-3", compact && ONE_ROW)}>
       {tabs.map((t) => {
         const active = type === t;
         const empty = t !== "all" && counts[t] === 0;
@@ -90,7 +92,7 @@ function Tokens({ type, counts, onType, compact }: { type: TypeFilter; counts: R
 
 // ---- Row 1, right: sport chips (toggle buttons); more than 8 go into a "+N" popover.
 
-function SportChips({ sports, sport, onSport }: { sports: { key: string; label: string }[]; sport: string; onSport: (key: string) => void }) {
+function SportChips({ sports, sport, onSport, compact }: { sports: { key: string; label: string }[]; sport: string; onSport: (key: string) => void; compact: boolean }) {
   const [more, setMore] = useState(false);
   const shown = sports.slice(0, MAX_CHIPS);
   const rest = sports.slice(MAX_CHIPS);
@@ -111,7 +113,7 @@ function SportChips({ sports, sport, onSport }: { sports: { key: string; label: 
     );
   };
   return (
-    <div role="group" aria-label="Sport" className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 pt-1">
+    <div role="group" aria-label="Sport" className={cn("no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 pt-1", compact && cn(ONE_ROW, "max-lg:border-l max-lg:border-hi/10 max-lg:pl-2"))}>
       {shown.map(chip)}
       {rest.length > 0 && (
         <div className="relative">
@@ -317,7 +319,9 @@ function YearRail({
 /**
  * "Trophy cabinet controls": the type tabs as award tokens and the sports as chips (row 1),
  * and the years as a rail along a trophy shelf (row 2). Sticks under the header and folds into
- * one slim row (40px tokens, no labels, a thin rail) once it's stuck.
+ * a slim bar (40px tokens, no labels, a thin rail) once it's stuck. Folding never moves the
+ * page: the bar keeps its full height in the layout. On a screen too short to spare the room
+ * (a phone held sideways) it doesn't stick or fold.
  */
 export function FilterBar({
   type,
@@ -347,26 +351,53 @@ export function FilterBar({
   onYear: (y: YearFilter) => void;
 }) {
   const sentinel = useRef<HTMLDivElement>(null);
-  const [compact, setCompact] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  // Folded: the height the bar had open, which its place in the page keeps.
+  const [folded, setFolded] = useState<number | null>(null);
+  const compact = folded !== null;
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setCompact(!e.isIntersecting), { rootMargin: "-100px 0px 0px 0px" });
+    const short = window.matchMedia("(max-height: 31rem)"); // same as the class on the wrapper
+    let passed = false;
+    const update = () => setFolded((was) => (passed && !short.matches ? (was ?? bar.current?.offsetHeight ?? null) : null));
+    const io = new IntersectionObserver(
+      ([e]) => {
+        passed = !e.isIntersecting;
+        update();
+      },
+      // Everything below the header counts as "not passed", however far down: a jump straight past
+      // the bar (a shared ?year= link, a fast fling) is then a change the browser reports.
+      { rootMargin: "-100px 0px 1000000px 0px" },
+    );
     io.observe(el);
-    return () => io.disconnect();
+    short.addEventListener("change", update);
+    return () => {
+      io.disconnect();
+      short.removeEventListener("change", update);
+    };
   }, []);
 
   return (
     <>
       <div ref={sentinel} aria-hidden className="h-px" />
-      <div className="sticky top-[84px] z-30 border-y border-hi/10 bg-page/95 backdrop-blur-sm md:top-[92px]">
-        <div className={cn("mx-auto max-w-[1280px] px-[clamp(16px,4vw,32px)] transition-[padding] duration-200", compact ? "py-1.5" : "py-4")}>
-          <div className={cn("flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between", compact && "gap-1.5 lg:gap-6")}>
-            <Tokens type={type} counts={counts} onType={onType} compact={compact} />
-            {sports.length > 0 && <SportChips sports={sports} sport={sport} onSport={onSport} />}
-          </div>
-          <div className={cn(compact ? "mt-1" : "mt-3")}>
-            <YearRail founded={founded} years={years} undated={undated} value={year} spy={spyYear} onYear={onYear} compact={compact} />
+      <div className="pointer-events-none sticky top-[5.25rem] z-30 md:top-[5.75rem] [@media(max-height:31rem)]:static" style={folded === null ? undefined : { height: folded }}>
+        <div ref={bar} className="pointer-events-auto border-y border-hi/10 bg-page/95 backdrop-blur-sm">
+          <div className={cn("mx-auto max-w-[1280px] px-[clamp(16px,4vw,32px)] transition-[padding] duration-200", compact ? "py-1.5" : "py-4")}>
+            <div
+              className={cn(
+                "flex gap-3 lg:flex-row lg:items-center lg:justify-between",
+                compact
+                  ? "no-scrollbar max-lg:items-center max-lg:overflow-x-auto max-lg:pr-8 max-lg:[-webkit-mask-image:linear-gradient(90deg,#000_88%,transparent)] max-lg:[mask-image:linear-gradient(90deg,#000_88%,transparent)] lg:gap-6"
+                  : "flex-col",
+              )}
+            >
+              <Tokens type={type} counts={counts} onType={onType} compact={compact} />
+              {sports.length > 0 && <SportChips sports={sports} sport={sport} onSport={onSport} compact={compact} />}
+            </div>
+            <div className={cn(compact ? "mt-1" : "mt-3")}>
+              <YearRail founded={founded} years={years} undated={undated} value={year} spy={spyYear} onYear={onYear} compact={compact} />
+            </div>
           </div>
         </div>
       </div>

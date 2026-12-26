@@ -70,7 +70,7 @@ export function InPageNav({ sections }: { sections: NavSection[] }) {
       aria-label="On this page"
       className={cn(
         "sticky z-40 border-b transition-[top,background-color,border-color] duration-300 ease-out motion-reduce:transition-none",
-        headerShown ? "top-[84px]" : "top-0",
+        headerShown ? "top-[5.25rem]" : "top-0",
         stuck ? "border-hi/10 bg-page/95 backdrop-blur-md" : "border-transparent bg-transparent",
       )}
     >

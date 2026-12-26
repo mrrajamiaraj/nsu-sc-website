@@ -3,7 +3,7 @@
 import Link from "@/components/ui/WarmLink";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { AnimatePresence, m as motion, useDragControls } from "framer-motion";
+import { AnimatePresence, m as motion, useDragControls, useIsPresent } from "framer-motion";
 import { ArrowDown, ArrowUp, ArrowUpDown, Check, LayoutGrid, List, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { SportIcon } from "@/components/home/SportIcon";
@@ -11,6 +11,7 @@ import { eventHref, resultLine } from "@/components/events/hub/shared";
 import { SPORTS, TYPES, dateRange, sportLabel, typeLabel, type HubEvent, type SportKey, type TypeKey } from "@/lib/events-hub";
 import { monoFont } from "@/lib/mono-font";
 import { cn } from "@/lib/utils";
+import { useLockPage } from "@/lib/popup";
 import { PosterWall } from "@/components/events/hub/wall/PosterWall";
 import rail from "@/components/events/hub/rail.module.css";
 
@@ -444,6 +445,8 @@ function FilterSheet({
 }) {
   const drag = useDragControls();
   const dialog = useRef<HTMLDivElement>(null);
+  // Free as soon as the sheet starts to leave (turning a phone to landscape removes it too).
+  useLockPage(useIsPresent());
   useEffect(() => {
     dialog.current?.focus({ preventScroll: true });
   }, []);
@@ -470,7 +473,7 @@ function FilterSheet({
         dragElastic={{ top: 0, bottom: 0.7 }}
         onDragEnd={(_, info) => (info.offset.y > 90 || info.velocity.y > 600) && onClose()}
         onKeyDown={(e) => e.key === "Escape" && onClose()}
-        className="contact-page absolute inset-x-0 bottom-0 flex max-h-[80dvh] flex-col rounded-t-[20px] border-t border-ink/10 bg-surface outline-none [font-family:var(--font-home),system-ui,sans-serif]"
+        className="contact-page absolute inset-x-0 bottom-0 flex max-h-[calc(var(--dvh)*80)] flex-col rounded-t-[20px] border-t border-ink/10 bg-surface outline-none [font-family:var(--font-home),system-ui,sans-serif]"
       >
         {/* Drag the handle down to close. */}
         <div onPointerDown={(e) => drag.start(e)} className="flex h-7 shrink-0 cursor-grab touch-none items-center justify-center">

@@ -10,14 +10,16 @@ import { Cover } from "@/components/members/album/Cover";
 import { ALBUM_PAGES, type AlbumPage, type PanelPerson } from "@/lib/members-sheet";
 import { cn } from "@/lib/utils";
 
-// Card sizes. Every card in a section is the same size; Leadership's are larger. Widths come
-// from the page's own width (cqw), so a row never wraps early: 5 Leadership cards in one
-// centred row (max 240px), 4 per row elsewhere (max 220px), 2 per row on phones, 24px gaps.
+// Card sizes. Every card in a section is the same size; Leadership's are larger. Widths
+// are shares of the row (percentages, not container units: iOS 15 and Samsung Internet 18 don't
+// know those), so a row never wraps early: 5 Leadership cards in one
+// centred row (max 240px), 4 per row elsewhere (max 220px), 2 per row on phones (1 once text is
+// enlarged so far that two would be too narrow to read), 24px gaps.
 const SIZES = {
-  leadership: { li: "w-[calc((100cqw-16px)/2)] md:w-[min(240px,calc((100cqw-48px)/3))] lg:w-[min(240px,calc((100cqw-96px)/5))]", ul: "" },
+  leadership: { li: "w-[calc((100%-1rem)/2)] min-w-[min(100%,6rem)] md:w-[min(240px,calc((100%-3rem)/3))] lg:w-[min(240px,calc((100%-6rem)/5))]", ul: "" },
   other: {
-    li: "w-[calc((100cqw-16px)/2)] md:w-[min(220px,calc((100cqw-48px)/3*0.92))] lg:w-[min(220px,calc((100cqw-96px)/5*0.92))]",
-    ul: "lg:max-w-[calc(4*min(220px,calc((100cqw-96px)/5*0.92))+72px)]",
+    li: "w-[calc((100%-1rem)/2)] min-w-[min(100%,6rem)] md:w-[min(220px,calc((100%-3rem)/3*0.92))] lg:w-[min(220px,calc((100%-4.5rem)/4-0.1px))]",
+    ul: "lg:max-w-[calc(4*min(220px,calc((100%-6rem)/5*0.92))+4.5rem)]",
   },
 };
 
@@ -43,6 +45,9 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
     setOpen({ slug: person.slug, fromAlbum });
     setMemberParam(person.slug);
   }, []);
+  // The same functions every time, so opening a card doesn't draw the cover and every card again.
+  const openFromDeck = useCallback((person: PanelPerson) => openCard(person, false), [openCard]);
+  const openFromAlbum = useCallback((person: PanelPerson) => openCard(person, true), [openCard]);
 
   const close = useCallback(() => {
     const back = open?.slug ?? null;
@@ -59,7 +64,7 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
     <LayoutGroup>
       <div className="mx-auto max-w-[1400px] px-4 md:px-6 lg:px-8">
         {/* A deck click opens the card already flipped (it isn't lifted from an album slot). */}
-        <Cover year={year} people={people} onOpen={(person) => openCard(person, false)} />
+        <Cover year={year} people={people} onOpen={openFromDeck} />
 
         <AlbumTabs pages={pages.map((p) => p.key as AlbumPage)} />
 
@@ -81,11 +86,11 @@ export function PanelAlbum({ people, year, initialMember }: { people: PanelPerso
                 </h2>
                 <p className="mt-2 text-[16px] text-ink/65">{page.intro}</p>
               </header>
-              <div className="relative mt-10 [container-type:inline-size]">
+              <div className="relative mt-10">
                 <ul className={cn("mx-auto flex flex-wrap justify-center gap-x-4 gap-y-10 md:gap-x-6 md:gap-y-12", SIZES[page.key === "leadership" ? "leadership" : "other"].ul)}>
                   {page.people.map((p, i) => (
                     <li key={p.id} className={cn("lazy-card shrink-0 [--h:calc((100vw-82px)*2/3)]", SIZES[page.key === "leadership" ? "leadership" : "other"].li)}>
-                      <AlbumCard person={p} index={i} open={open?.slug === p.slug} onOpen={(person) => openCard(person, true)} />
+                      <AlbumCard person={p} index={i} open={open?.slug === p.slug} onOpen={openFromAlbum} />
                     </li>
                   ))}
                 </ul>

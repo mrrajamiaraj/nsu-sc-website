@@ -1,21 +1,98 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Responsive and cross-browser suite (qa/e2e). Locally it uses the dev server on :3000 if it's
-// running; in CI it builds and starts the site. Animations are off (reduced motion), so
-// screenshots are stable.
+// The browser suite (qa/e2e), against a production build of the site.
+//
+//   responsive.spec.ts   every page: sideways scroll, cut text, tap targets, accessibility, focus.
+//                        Animations are off (reduced motion), so nothing moves while it measures.
+//   phone.*.spec.ts      a thumb on a phone, animations on: every pop-up, swiping, shared links,
+//                        the keyboard, the back button.
+//
+// `npx playwright test` runs the short set that pull requests run. QA_FULL=1 runs every size and
+// engine. No test writes anything: the local site reads the production database, so writes are
+// stopped or answered with made-up data (qa/site.mjs).
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const VIEWPORTS = [
-  { name: "360", width: 360, height: 800, touch: true },
-  { name: "390", width: 390, height: 844, touch: true },
-  { name: "768", width: 768, height: 1024, touch: true },
-  { name: "1366", width: 1366, height: 768, touch: false },
-  { name: "1920", width: 1920, height: 1080, touch: false },
+const FULL = process.env.QA_FULL === "1";
+
+const ENGINES = {
+  chromium: devices["Desktop Chrome"],
+  firefox: devices["Desktop Firefox"],
+  webkit: devices["Desktop Safari"],
+};
+type Engine = keyof typeof ENGINES;
+type Size = { name: string; width: number; height: number; touch: boolean };
+const size = (name: string, width: number, height: number, touch = true): Size => ({ name, width, height, touch });
+
+const PAGE_SIZES = {
+  "344": size("344", 344, 882), // the narrowest fold phone, closed
+  "360": size("360", 360, 800),
+  "390": size("390", 390, 844),
+  "440": size("440", 440, 956), // the widest iPhone
+  "466": size("466", 466, 678), // a flip phone's wide screen
+  "768": size("768", 768, 1024),
+  "667x375": size("667x375", 667, 375), // phones held sideways
+  "844x390": size("844x390", 844, 390),
+  "1366": size("1366", 1366, 768, false),
+  "1920": size("1920", 1920, 1080, false),
+};
+type PageSize = keyof typeof PAGE_SIZES;
+const SHORT_PAGES: [Engine, PageSize[]][] = [
+  ["chromium", ["344", "360", "440", "466", "844x390", "1366"]],
+  ["webkit", ["390", "1366"]],
+  ["firefox", ["360"]],
 ];
-const ENGINES = [
-  { name: "chromium", device: devices["Desktop Chrome"] },
-  { name: "firefox", device: devices["Desktop Firefox"] },
-  { name: "webkit", device: devices["Desktop Safari"] },
-];
+const FULL_PAGES: [Engine, PageSize[]][] = (Object.keys(ENGINES) as Engine[]).map((engine) => [engine, Object.keys(PAGE_SIZES) as PageSize[]]);
+// The screenshots kept as baselines: one phone, one iPhone, one laptop.
+const VISUAL = ["chromium-360", "webkit-390", "chromium-1366"];
+
+const PHONE_SIZES = [size("360x640", 360, 640), size("390x844", 390, 844), size("844x390", 844, 390)];
+const SHORT_PHONES = ["chromium-390x844", "chromium-844x390", "webkit-390x844"];
+
+const pageProjects = (FULL ? FULL_PAGES : SHORT_PAGES).flatMap(([engine, sizes]) =>
+  sizes.map((key) => {
+    const s = PAGE_SIZES[key];
+    const name = `${engine}-${s.name}`;
+    return {
+      name,
+      testMatch: /responsive\.spec\.ts/,
+      use: {
+        ...ENGINES[engine],
+        browserName: engine,
+        reducedMotion: "reduce" as const,
+        viewport: { width: s.width, height: s.height },
+        // Firefox has no mobile emulation; its phone sizes still check the layout.
+        hasTouch: s.touch && engine !== "firefox",
+        isMobile: s.touch && engine === "chromium",
+      },
+      metadata: { touch: s.touch, visual: VISUAL.includes(name) },
+    };
+  }),
+);
+
+const phoneProjects = (["chromium", "webkit"] as const)
+  .flatMap((engine) => PHONE_SIZES.map((s) => ({ engine, s, id: `${engine}-${s.name}` })))
+  .filter(({ id }) => FULL || SHORT_PHONES.includes(id))
+  .map(({ engine, s, id }) => ({
+    name: `phone-${id}`,
+    testMatch: /phone\..+\.spec\.ts/,
+    use: {
+      browserName: engine,
+      reducedMotion: "no-preference" as const,
+      viewport: { width: s.width, height: s.height },
+      deviceScaleFactor: 2,
+      hasTouch: true,
+      isMobile: true,
+    },
+    metadata: { touch: true },
+  }));
+
+// Phones and tablets people in Bangladesh use (full run only).
+const PRESETS = { "pixel-7": "Pixel 7", "galaxy-s9": "Galaxy S9+", "iphone-se": "iPhone SE", "iphone-15": "iPhone 15", "ipad-mini": "iPad Mini" };
+const presetProjects = Object.entries(PRESETS).map(([name, device]) => ({
+  name,
+  testMatch: /responsive\.spec\.ts/,
+  use: { ...devices[device], reducedMotion: "reduce" as const },
+  metadata: { touch: true },
+}));
 
 export default defineConfig({
   testDir: "qa/e2e",
@@ -26,33 +103,8 @@ export default defineConfig({
   workers: process.env.CI ? 4 : 2,
   reporter: process.env.CI ? [["html", { open: "never" }], ["github"]] : [["list"]],
   snapshotPathTemplate: "qa/e2e/__screenshots__/{projectName}/{arg}{ext}",
-  use: {
-    baseURL: BASE,
-    reducedMotion: "reduce",
-    trace: "retain-on-failure",
-  },
-  projects: [
-    ...ENGINES.flatMap((engine) =>
-      VIEWPORTS.map((v) => ({
-        name: `${engine.name}-${v.name}`,
-        use: {
-          ...engine.device,
-          viewport: { width: v.width, height: v.height },
-          // Firefox has no mobile emulation; touch still matters for the tap-target checks.
-          hasTouch: v.touch && engine.name !== "firefox",
-          isMobile: v.touch && engine.name === "chromium",
-        },
-        metadata: { touch: v.touch },
-      })),
-    ),
-    // Device presets: phones and tablets people in Bangladesh use.
-    { name: "pixel-7", use: { ...devices["Pixel 7"] }, metadata: { touch: true } },
-    { name: "galaxy-s9", use: { ...devices["Galaxy S9+"] }, metadata: { touch: true } },
-    { name: "iphone-se", use: { ...devices["iPhone SE"] }, metadata: { touch: true } },
-    { name: "iphone-15", use: { ...devices["iPhone 15"] }, metadata: { touch: true } },
-    { name: "ipad-mini", use: { ...devices["iPad Mini"] }, metadata: { touch: true } },
-  ],
-  webServer: process.env.CI
-    ? { command: "npm run build && npm run start", url: BASE, timeout: 600_000, reuseExistingServer: false }
-    : { command: "npm run dev", url: BASE, timeout: 180_000, reuseExistingServer: true },
+  use: { baseURL: BASE, trace: "retain-on-failure" },
+  projects: [...pageProjects, ...phoneProjects, ...(FULL ? presetProjects : [])],
+  // A site already running at BASE_URL is used as it is (make sure it is a production build).
+  webServer: { command: "npm run build && npm run start", url: BASE, timeout: 600_000, reuseExistingServer: !process.env.CI },
 });

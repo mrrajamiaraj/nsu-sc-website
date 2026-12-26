@@ -49,6 +49,7 @@ function Fact({ value, label, index }: { value: ReactNode; label: string; index:
   return (
     <div className="py-6 md:px-8 md:py-1 md:first:pl-0 [perspective:600px]">
       <motion.p
+        key={reduce ? "still" : "flip"} // starts again without the tilt (lib/motion.ts)
         initial={reduce ? { opacity: 0 } : { rotateX: -80, opacity: 0 }}
         whileInView={reduce ? { opacity: 1 } : { rotateX: 0, opacity: 1 }}
         viewport={{ once: true, amount: 0.8 }}

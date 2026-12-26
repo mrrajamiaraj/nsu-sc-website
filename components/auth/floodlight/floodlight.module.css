@@ -283,7 +283,7 @@
   align-items: flex-start;
   min-height: 100vh;
   min-height: 100svh;
-  padding: calc(10svh + 196px) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  padding: calc(calc(var(--svh) * 10) + 196px) max(24px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
 }
 .card.cardWide {
   max-width: 560px;
@@ -449,7 +449,7 @@
   }
   .cardSlot {
     align-items: center;
-    padding-top: calc(12svh + 48px);
+    padding-top: calc(calc(var(--svh) * 12) + 48px);
   }
 }
 

@@ -21,7 +21,7 @@ export function filterArchive(posts: GazettePost[], s: ArchiveState, q: string) 
     (p) =>
       (!s.cat || categoryKey(p.category) === s.cat) &&
       (!s.year || p.date.startsWith(s.year)) &&
-      (!s.sport || p.sport === s.sport) &&
+      (!s.sport || p.sport?.toLowerCase() === s.sport.toLowerCase()) &&
       (!s.tag || p.tags.some((t) => t.toLowerCase() === s.tag.toLowerCase())) &&
       matchesQuery(p, q),
   );
@@ -100,7 +100,7 @@ export function Archive({ posts, q, state, onState, direction }: { posts: Gazett
   };
 
   return (
-    <section id="archive" aria-labelledby="archive-heading" className="mt-12 scroll-mt-28">
+    <section id="archive" aria-labelledby="archive-heading" className="mt-12 scroll-mt-28 [@media(max-height:31rem)]:scroll-mt-0">
       <Sheet onView rotate={0.2} className="gz-archive">
         <div className={cn(MONO, "flex flex-wrap items-center justify-between gap-2 text-[10px] font-normal")}>
           <span>The NSU SC Gazette · Archive · Page {page}</span>

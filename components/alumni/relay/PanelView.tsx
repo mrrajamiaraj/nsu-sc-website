@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Link from "@/components/ui/WarmLink";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { useReducedMotion } from "@/lib/motion";
@@ -35,12 +36,12 @@ export function AlumniCardFace({ person, priority = false }: { person: RelayPers
 }
 
 // The Members page's card sizes: five executives in a row (max 240px), four sub-executives
-// (max 220px), two per row on phones.
+// (max 220px), two per row on phones. Percentages, like there: older phones don't know container units.
 const SIZES = {
-  executive: { li: "w-[calc((100cqw-16px)/2)] md:w-[min(240px,calc((100cqw-48px)/3))] lg:w-[min(240px,calc((100cqw-96px)/5))]", ul: "" },
+  executive: { li: "w-[calc((100%-1rem)/2)] min-w-[min(100%,6rem)] md:w-[min(240px,calc((100%-3rem)/3))] lg:w-[min(240px,calc((100%-6rem)/5))]", ul: "" },
   sub: {
-    li: "w-[calc((100cqw-16px)/2)] md:w-[min(220px,calc((100cqw-48px)/3*0.92))] lg:w-[min(220px,calc((100cqw-96px)/5*0.92))]",
-    ul: "lg:max-w-[calc(4*min(220px,calc((100cqw-96px)/5*0.92))+72px)]",
+    li: "w-[calc((100%-1rem)/2)] min-w-[min(100%,6rem)] md:w-[min(220px,calc((100%-3rem)/3*0.92))] lg:w-[min(220px,calc((100%-4.5rem)/4-0.1px))]",
+    ul: "lg:max-w-[calc(4*min(220px,calc((100%-6rem)/5*0.92))+4.5rem)]",
   },
 };
 
@@ -49,7 +50,7 @@ function Committee({ title, people, size, onOpen }: { title: string; people: Rel
   return (
     <section aria-label={title} className="rounded-[20px] border border-ink/10 bg-surface px-4 pb-10 pt-8 shadow-[inset_0_0_0_6px_rgba(245,241,232,0.025)] sm:px-6 lg:px-5">
       <h3 className="font-display text-[28px] !font-extrabold uppercase !leading-none text-ink md:text-[36px]">{title}</h3>
-      <div className="mt-8 [container-type:inline-size]">
+      <div className="mt-8">
         <ul className={cn("mx-auto flex flex-wrap justify-center gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-10", SIZES[size].ul)}>
           {people.map((p, i) => (
             <motion.li
@@ -84,7 +85,8 @@ function Committee({ title, people, size, onOpen }: { title: string; people: Rel
   );
 }
 
-export function PanelView({
+/** Memoised: opening a profile draws the drawer, not every card on the panel again. */
+export const PanelView = memo(function PanelView({
   panel,
   newer,
   older,
@@ -162,4 +164,4 @@ export function PanelView({
       </motion.section>
     </AnimatePresence>
   );
-}
+});
