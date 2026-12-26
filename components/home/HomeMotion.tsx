@@ -1,7 +1,7 @@
 "use client";
 
 import { MotionConfig, animate, m as motion, useInView } from "framer-motion";
-import { useReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, useReducedMotion } from "@/lib/motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 // Homepage motion: honours the visitor's reduced-motion setting (no slides, no count-up).
@@ -35,7 +35,7 @@ export function CountUp({ value, className }: { value: number; className?: strin
 
   // After hydration, park below-the-fold figures at 0 until they're seen.
   useEffect(() => {
-    if (reduce || !ref.current) return;
+    if (reduce || prefersReducedMotion() || !ref.current) return;
     if (ref.current.getBoundingClientRect().top > window.innerHeight) {
       setDisplay(0);
       setArmed(true);

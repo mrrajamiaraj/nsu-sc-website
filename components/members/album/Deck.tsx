@@ -105,7 +105,9 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
         onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
         onPointerLeave={() => setHover(false)}
       >
-        <AnimatePresence initial={false} custom={dir}>
+        {/* The key: the server draws the phone's tight fan, and a wide screen starts again with its own.
+            Without it the cards stay bunched up until the first shuffle. */}
+        <AnimatePresence key={fanX} initial={false} custom={dir}>
           {visible
             .slice()
             .reverse()

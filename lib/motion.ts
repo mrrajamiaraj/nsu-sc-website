@@ -17,13 +17,17 @@ function subscribe(onChange: () => void) {
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 }
-const now = () => list().matches || isLiteDevice();
+/** The answer right now, in the browser: for an effect that plays something once, on load. */
+export const prefersReducedMotion = () => list().matches || isLiteDevice();
 
 // The server can't know, so the first render in the browser says "no" like the server did, and
 // the real answer follows at once. Answering straight away made that render differ from the
 // HTML, and React then threw the page away and built it again.
+// So anything that reads this only once, on that first render, would keep the wrong answer: give a
+// motion element whose starting pose depends on it a `key` that changes with it, and let an effect
+// that runs once on load ask prefersReducedMotion() instead.
 const onServer = () => false;
 
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(subscribe, now, onServer);
+  return useSyncExternalStore(subscribe, prefersReducedMotion, onServer);
 }
