@@ -286,8 +286,8 @@ On a phone, signed in as usual. Use a draft or a test item, and delete it afterw
 
 **Screenshots.** On every pull request the job **screenshots, before and after** builds the site without and with the change and photographs each page on a phone, an iPhone and a laptop. It never blocks the pull request. If a page looks different it leaves a warning:
 
-1. Open the job from the pull request, then **Summary**, and download **before-and-after** under Artifacts.
-2. Unpack it and open `index.html`: each page that differs shows both pictures and the difference.
+1. Open the job from the pull request, then **Summary**: it lists the pages that differ, and where.
+2. To see them, download **before-and-after** under Artifacts, unpack it and open `index.html`: it shows both pictures and the difference.
 3. Merge if every difference is meant.
 
 No pictures are kept in the repo. The pages show the live database, so a stored picture would be wrong after the next event or story, and a full set is about 60MB.

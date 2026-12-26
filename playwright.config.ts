@@ -106,5 +106,6 @@ export default defineConfig({
   use: { baseURL: BASE, trace: "retain-on-failure" },
   projects: [...pageProjects, ...phoneProjects, ...(FULL ? presetProjects : [])],
   // A site already running at BASE_URL is used as it is (make sure it is a production build).
-  webServer: { command: "npm run build && npm run start", url: BASE, timeout: 600_000, reuseExistingServer: !process.env.CI || process.env.SITE_RUNNING === "1" },
+  // SITE_RUNNING=1 never builds: if nothing answers at BASE_URL, the tests fail.
+  webServer: process.env.SITE_RUNNING === "1" ? undefined : { command: "npm run build && npm run start", url: BASE, timeout: 600_000, reuseExistingServer: !process.env.CI },
 });

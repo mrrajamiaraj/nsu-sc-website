@@ -78,6 +78,8 @@ jobs:
       NEXT_PUBLIC_IMAGE_VARIANTS: "1"
       NEXT_PUBLIC_MEDIA_URL: https://media.nsusc.org
       SITE_RUNNING: "1"
+      # The three that are photographed (playwright.config.ts).
+      SCREENS: --project=chromium-360 --project=webkit-390 --project=chromium-1366
     steps:
       # A pull request is checked out merged into its target; the first parent is the target itself.
       - uses: actions/checkout@v7
@@ -104,15 +106,22 @@ jobs:
           npx wait-on -t 60000 http://localhost:3000/robots.txt http://localhost:3001/robots.txt
       # A page that doesn't exist yet can't be photographed: it is then listed as different.
       - name: Photograph the site as it is now
-        run: npx playwright test --grep @visual --update-snapshots --reporter=line || true
+        run: npx playwright test --grep @visual $SCREENS --update-snapshots --reporter=line || true
         env:
           BASE_URL: http://localhost:3000
+      # A busy machine sometimes photographs a page too early. So where the pictures differ, both are
+      # made again, one page at a time, and only what still differs is reported.
       - name: Compare it with this change
         run: |
           test -n "$(find qa/e2e/__screenshots__ -name '*.png' -print -quit)" || { echo "::error::No pictures were made of the site as it is now."; exit 1; }
-          npx playwright test --grep @visual || echo "::warning::Some pages look different after this change. Open the report under Artifacts (before-and-after) and check that every difference is meant."
-        env:
-          BASE_URL: http://localhost:3001
+          export BASE_URL=http://localhost:3001
+          if ! npx playwright test --grep @visual $SCREENS --reporter=line; then
+            cp test-results/.last-run.json ../different.json
+            BASE_URL=http://localhost:3000 npx playwright test --grep @visual $SCREENS --last-failed --update-snapshots --workers=1 --reporter=line || true
+            mkdir -p test-results && cp ../different.json test-results/.last-run.json
+            npx playwright test --grep @visual $SCREENS --last-failed --workers=1 --retries=0 || echo "::warning::Some pages look different after this change. They are listed on this run's Summary page: check that every difference is meant."
+          fi
+          node qa/screenshot-summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
