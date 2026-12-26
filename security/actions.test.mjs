@@ -21,6 +21,8 @@ const { uploadImage } = await import("../lib/storage.ts");
 const { getCutoutFrames, getHeadFrames, getImageRatios } = await import("../lib/data/cutouts.ts");
 const { dhakaDay } = await import("../lib/data/cache.ts");
 const { getAdminSession } = await import("../lib/admin/session.ts");
+const { useSitePath } = await import("../lib/use-site-path.ts");
+const portrait = await import("../app/api/portrait/[size]/[folder]/[file]/route.ts");
 const session = await import("../app/api/admin/session/route.ts");
 const confirm = await import("../app/api/admin/confirm/route.ts");
 const welcome = await import("../app/api/admin/welcome/route.ts");
@@ -125,6 +127,43 @@ test("pages read saved measurements, and never take a failed read for none", asy
     await assert.rejects(getCutoutFrames([mine]), /Database read failed/, "a failed read is an error, so the page keeps its last good copy");
   } finally {
     globalThis.fetch = fetch;
+  }
+});
+
+test("portraits: only the club's own photos, and a busy storage is never remembered as a missing photo", async () => {
+  const { fetch } = globalThis;
+  const id = "00000000-0000-4000-8000-000000000001";
+  const get = (size, folder, file) => portrait.GET(new Request("https://nsusc.org/"), { params: Promise.resolve({ size, folder, file }) });
+  const photo = await cutout();
+  let asked = [];
+  let status = 200;
+  globalThis.fetch = async (u) => (asked.push(String(u)), new Response(status === 200 ? photo : null, { status }));
+  try {
+    const made = await get("112", "members", `${id}.webp`);
+    assert.equal(made.status, 200);
+    assert.match(made.headers.get("cache-control"), /immutable/);
+    const { width, height, format } = await sharp(Buffer.from(await made.arrayBuffer())).metadata();
+    assert.deepEqual([width, height, format], [112, 112, "webp"]);
+    assert.deepEqual(asked, [url(`members/${id}-w640.webp`)]);
+
+    asked = [];
+    for (const [size, folder, file] of [["113", "members", `${id}.webp`], ["112", "members", "x.webp"], ["112", "..", `${id}.webp`], ["112", "https://example.com", `${id}.webp`], ["112", "members", `${id}.webp?x=1`]])
+      assert.equal((await get(size, folder, file)).status, 404, `${size}/${folder}/${file}`);
+    assert.deepEqual(asked, [], "nothing is fetched for them");
+
+    status = 404;
+    assert.equal((await get("112", "members", `${id}.webp`)).status, 404);
+    status = 503;
+    await assert.rejects(get("112", "members", `${id}.webp`), /answered 503/);
+  } finally {
+    globalThis.fetch = fetch;
+  }
+});
+
+test("Home is Home under the name Vercel's refresh gives it", () => {
+  for (const [path, expected] of [["/", "/"], ["/index", "/"], ["/about", "/about"], ["/teams/index", "/teams/index"]]) {
+    world.path = path;
+    assert.equal(useSitePath(), expected);
   }
 });
 

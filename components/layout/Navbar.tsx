@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/ui/WarmLink";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import {
@@ -88,7 +88,7 @@ const glassPanel = "rounded-2xl border border-hi/15 bg-surface/60 shadow-panel b
 // `joinUrl` is the club sign-up form, set only while sign-ups are open; then
 // "Join the club" is the strongest thing in the header.
 export function Navbar({ logoUrl, joinUrl }: { logoUrl?: string | null; joinUrl: string | null }) {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);

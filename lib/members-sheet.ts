@@ -217,7 +217,12 @@ export function rosterSquads(teams: Team[], rosters: Map<string, Player[]>): Map
   return squads;
 }
 
-export const thumbUrl = (photo: string | null, size = 176) => (photo ? `/api/portrait?src=${encodeURIComponent(photo)}&s=${size}` : null);
+const UPLOAD = /^https:\/\/[^/]+\/([a-z0-9-]+\/[0-9a-f-]{36}\.webp)$/;
+/** A photo's small round portrait (app/api/portrait). Null for anything but a photo uploaded to the site. */
+export function thumbUrl(photo: string | null, size = 176): string | null {
+  const path = photo?.match(UPLOAD)?.[1];
+  return path ? `/api/portrait/${size}/${path}` : null;
+}
 
 // ---- The sheet
 

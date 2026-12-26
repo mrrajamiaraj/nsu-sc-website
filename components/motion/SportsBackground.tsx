@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/lib/use-site-path";
 import { CircleDot, Dumbbell, Flag, Medal, Target, Trophy } from "lucide-react";
 
 const ICONS: { Icon: typeof Trophy; top: string; left: string; size: number; color: string }[] = [
@@ -17,7 +17,7 @@ const ICONS: { Icon: typeof Trophy; top: string; left: string; size: number; col
 // first in the (site) layout, so real content stacks on top.
 export function SportsBackground() {
   // The homepage is photo-led; Teams, Alumni and Events have their own stages.
-  const pathname = usePathname();
+  const pathname = useSitePath();
   if (pathname === "/" || /^\/(alumni|teams|events)(\/|$)/.test(pathname)) return null;
 
   return (
