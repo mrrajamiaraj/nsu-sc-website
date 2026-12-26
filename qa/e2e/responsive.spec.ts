@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import type { PostgrestSingleResponse } from "@supabase/supabase-js";
 import { CORE, SIGNED_OUT, TAP_EXEMPT } from "../site.mjs";
 import { expect, open, test } from "./fixtures";
+import { ask, read } from "../../lib/data/read";
 import { statusToday } from "../../lib/events";
 import type { Event } from "../../lib/types";
 
@@ -211,4 +213,30 @@ test("an event's status follows its dates", () => {
   expect(on({ date: "2026-01-01", yearOnly: true }, "2026-12-31")).toBe("Upcoming");
   expect(on({ date: "2026-01-01", yearOnly: true }, "2027-01-01")).toBe("Finished");
   expect(on({}, "2026-03-09")).toBe("Upcoming");
+});
+
+// A failed database read once emptied the home page: it was taken for "no events" and cached.
+test("a failed database read is an error, never an empty answer", async () => {
+  type Answer = PostgrestSingleResponse<string[]>;
+  const failed = (status: number, code = "") => ({ data: null, error: { code, message: "no answer" }, status }) as unknown as Answer;
+  const good = { data: ["cup"], error: null, status: 200 } as unknown as Answer;
+  const answers = (...list: Answer[]) => {
+    const calls = { count: 0, run: async () => list[Math.min(calls.count++, list.length - 1)] };
+    return calls;
+  };
+  // Busy: asked again, then it gives up loudly.
+  const busy = answers(failed(504), failed(500), good);
+  expect(await read(busy.run, [0, 0])).toEqual(["cup"]);
+  const down = answers(failed(504));
+  await expect(read(down.run, [0, 0])).rejects.toThrow("Database read failed");
+  expect(down.count).toBe(3);
+  // Lost connection (the client has already tried again by itself) and a refusal: no more tries.
+  for (const status of [0, 401]) {
+    const lost = answers(failed(status));
+    await expect(read(lost.run, [0, 0])).rejects.toThrow("Database read failed");
+    expect(lost.count).toBe(1);
+  }
+  // A table that isn't there yet is an answer for the readers that ask for it.
+  expect((await ask(answers(failed(404, "PGRST205")).run)).error?.code).toBe("PGRST205");
+  await expect(read(answers(failed(404, "PGRST205")).run)).rejects.toThrow("PGRST205");
 });

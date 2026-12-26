@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { read } from "@/lib/data/read";
 import { mapEventRow, mapEventSeriesRow } from "@/lib/mappers";
 import { getFeaturedEventId } from "@/lib/data/site-content";
 import { statusToday, todayInDhaka } from "@/lib/events";
@@ -11,14 +12,14 @@ import type { Event, EventSeries, EventStatus } from "@/lib/types";
 const EVENTS_TTL = 300;
 
 const seriesRows = cached(
-  async () => (await publicClient().from("event_series").select("*").order("name")).data ?? [],
+  () => read(() => publicClient().from("event_series").select("*").order("name")),
   "event-series-v1",
   [TAGS.events],
   EVENTS_TTL,
 );
 // created_at order is the tiebreak for events sharing a date (the sorts below are stable).
 const eventRows = cached(
-  async () => (await publicClient().from("events").select("*").order("created_at", { ascending: true })).data ?? [],
+  () => read(() => publicClient().from("events").select("*").order("created_at", { ascending: true })),
   "events-v1",
   [TAGS.events],
   EVENTS_TTL,
