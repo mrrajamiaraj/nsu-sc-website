@@ -199,8 +199,9 @@ for (const p of POPUPS) {
         if (i < 0) return; // it covers this whole screen: nothing outside to tap
         const spot = free[i];
         await page.touchscreen.tap(spot.x, spot.y);
-        await page.waitForTimeout(900);
-        if (await dialog.isVisible()) problems.push(`a tap outside (${Math.round(spot.x)},${Math.round(spot.y)}) doesn't close it`);
+        // As with sliding in, above: a slow machine needs longer than the animation's own 0.42s.
+        const closed = await dialog.waitFor({ state: "hidden", timeout: 4000 }).then(() => true, () => false);
+        if (!closed) problems.push(`a tap outside (${Math.round(spot.x)},${Math.round(spot.y)}) doesn't close it`);
         // Under the menu the page itself is tapped, and focus goes where the finger went.
         else if (!p.box) await focusBack("a tap outside");
       }
