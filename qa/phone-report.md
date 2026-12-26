@@ -9,6 +9,7 @@ _Problems found on 24 December 2026 in `main` (90a04b3), written down before any
 - **The worst for some visitors, now fixed:** member cards were empty in Firefox, also on computers (P02), and collapsed on iPhones still on iOS 15 and old Samsung browsers (P01).
 - **Speed:** 12 of 16 page types meet every target (11 before). Squad pages went from 5.97s to 1.55s.
 - **Not tested:** the admin dashboard, the launch countdown screen, and real phones.
+- **Second round, 26 December (branch `fix/phone-decisions`):** the open decisions below are settled, and one new fault was found and fixed: a short database failure could empty Home. See "Second round". The tables here show the first round.
 
 ## Page by browser, after the fixes
 
@@ -220,20 +221,33 @@ All 13 pages in this table show their main content within 2.5s (the event series
 - On a very slow processor, about 1 load in 160 makes React build the page again (error 418). The page still works. It happened before the fixes too; the cause is not proven, but the page's content is the same both times, so it looks like a timing problem inside React or Next.js.
 - Contact: the strip of partner logos scrolls sideways by itself, but can't be reached with a keyboard while animations are on.
 
-## Needs a decision or new content
+## Second round: the open decisions
 
-- Past events are marked "Upcoming" ("Next up NFL 2019", "NSU Tryouts 2024"). The dates or statuses need correcting in the dashboard.
-- About still shows the placeholder "[one real example of sportsmanship]".
-- The Chess & Carrom logo (206x206) and a handball photo (333x208) are too small to look sharp.
-- **The Lighthouse check on GitHub still fails.** Its limit is 150KB of scripts per page; the pages send 270 to 310KB, and React and Next.js alone are 101KB. Either raise the limit, or plan a separate project to replace the animation library.
-- Android's Back button leaves the page instead of closing a pop-up (only the Achievements report closes). Changing that touches every pop-up.
+| What | Now | Commit |
+|---|---|---|
+| **A short database failure emptied pages** (new, found while comparing screenshots) | Two failed reads were enough: Home and Events lost every event and a real event page became a 404, also after the database was back. Now the last good page stays, and a busy database is asked again up to three times. Tried with reads failing on purpose, before and after the fix. | 42022bb |
+| Past events called "Upcoming" (NFL 2019, NSU Tryouts 2024) | Once an event has a date, the date decides. The dashboard doesn't have to be corrected for this. | 8604aad |
+| Placeholder on About | Replaced by a sentence from the club's own mission: "Sportsmanship and fair play are part of our mission." | 8604aad |
+| Android's Back button left the page | It closes the open pop-up, on all 18. The next Back leaves the page. Needs Chrome 126 or newer; older browsers behave as before. | cdbe536 |
+| Slow pages (P26) | The main photo is drawn together with the first text, and the member deck loads smaller photos for the cards behind. The site icon went from 128KB to 13KB. | 3e657ad |
+| Lighthouse check on GitHub | The limits now fit the site, see below. | 85882e3 |
+| Screenshots | Every pull request photographs all pages before and after, see "Keeping it fixed". | e05b589 |
+
+**Speed of the four slow pages.** Lighthouse's estimate, before → now: season 3.43s → 3.13 to 3.25s, Members 3.36s → 2.98s, series 3.43s → 3.17s, report 3.52s → 3.38s. They still miss 2.5s in the estimate, which counts all scripts loaded before a photo. On a phone that is really slowed down (processor 4 times, slow 4G) Members went from 2.3s to about 1.5s, and the season page takes 1.4 to 1.5s.
+
+**The Lighthouse limits were relaxed; the pages did not become that small.** Scripts: from 150KB to 320KB per page (the pages send 262 to 303KB; React and Next.js alone are 101KB). Main content: 2.5s everywhere, except 3.5s for `/events/ncc/2026` and `/members`. Jumping stays at 0.05. Getting under 150KB would need another animation library, which is a project of its own.
+
+### Still needs you
+
+- **Larger photos.** 11 photos of NSU World Cup Fiesta 2026 are only 206x206; one is also the cover of the story "BBA Elites win the futsal". Two player photos of the men's handball squad are 333x208. They look soft on every screen, and only the originals can fix that. (The first round named the Chess & Carrom logo here by mistake.)
 
 ## Not tested
 
-- **Real phones**, and Samsung Internet, Edge, Opera, UC Browser, Facebook and Messenger themselves.
+- **Real phones.** The second round used real Chrome 149 on an Android 17 emulator for the Back button and the on-screen keyboard. Also not tested: Samsung Internet, Edge, Opera, UC Browser, Facebook and Messenger themselves.
 - **iOS 15 and Samsung 18** beyond the stand-in above.
 - **Swipes in WebKit**: the test tool can't swipe there. Taps and pop-ups were tested.
-- **A real on-screen keyboard**: it was imitated by making the screen shorter.
+- **The on-screen keyboard of iPhones**: it was imitated by making the screen shorter. Android's own keyboard was tested on the emulator: the fields of Contact and the login password stay visible, and nothing zooms in.
+- **Closing a pop-up with Back in Firefox and Samsung Internet**: only Chrome was tried.
 - **The launch countdown screen**: launch night is over, so /launch sends you to Home.
 - **The admin dashboard**: it needs a local database and a test admin. Docker and the Supabase command line tool are not on this computer.
 
@@ -270,11 +284,12 @@ On a phone, signed in as usual. Use a draft or a test item, and delete it afterw
 
 `qa/e2e` now opens, scrolls and closes every pop-up, swipes, and loads every page with animations on, upright and sideways. Pull requests run the short set. **Actions → Responsive & cross-browser → Run workflow** runs every size and engine.
 
-Screenshots are not compared yet: the baselines have to be made once on GitHub.
+**Screenshots.** On every pull request the job **screenshots, before and after** builds the site without and with the change and photographs each page on a phone, an iPhone and a laptop. It never blocks the pull request. If a page looks different it leaves a warning:
 
-1. On GitHub open **Actions → Responsive & cross-browser → Run workflow**.
-2. Choose the branch, tick **Write new screenshot baselines instead of testing**, and press **Run workflow**.
-3. When it has finished, open the run and download **screenshot-baselines** at the bottom of the page.
-4. Unpack it into `qa/e2e/__screenshots__`, commit and push.
+1. Open the job from the pull request, then **Summary**, and download **before-and-after** under Artifacts.
+2. Unpack it and open `index.html`: each page that differs shows both pictures and the difference.
+3. Merge if every difference is meant.
 
-Repeat this after a change that is meant to look different, and after larger changes to the site's content: the pages show the live database.
+No pictures are kept in the repo. The pages show the live database, so a stored picture would be wrong after the next event or story, and a full set is about 60MB.
+
+**New pop-ups** must call `useBackCloses` (`lib/popup.ts`), and **new database reads** for public pages go through `read` (`lib/data/read.ts`).
