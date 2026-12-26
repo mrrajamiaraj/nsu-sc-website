@@ -62,6 +62,10 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL }}
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      # Photos as on the live site: sized copies from the club's media domain. The bucket's own
+      # address refuses requests when there are many.
+      NEXT_PUBLIC_IMAGE_VARIANTS: "1"
+      NEXT_PUBLIC_MEDIA_URL: https://media.nsusc.org
     # The build reads the live (public) data, so it needs the Supabase URL, the anon key and the
     # R2 public URL as repo secrets. Without them the job fails at once and says which are missing.
     steps:

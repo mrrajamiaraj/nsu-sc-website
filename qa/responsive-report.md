@@ -46,7 +46,7 @@ Routes: `/`, `/events`, `/events/ncc/2026`, `/events/ncc/2019`, `/teams`, `/team
 | `/blog/mridul-futsal-league-bangladesh-2026` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `/contact` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
-✅ every check for that route passes in that project. `(overlay)` is the gallery lightbox test (focus stays inside, Esc closes). Tap targets are checked where a touch screen is emulated (Firefox can't emulate touch, so a narrow Firefox window is treated as a mouse user); the keyboard pass runs on desktop projects (not WebKit, where Safari only tabs to links with Option held). Screenshot tests (`@visual`) are not in this table: their baselines have to be rendered on Linux in CI first (see "Not covered").
+✅ every check for that route passes in that project. `(overlay)` is the gallery lightbox test (focus stays inside, Esc closes). Tap targets are checked where a touch screen is emulated (Firefox can't emulate touch, so a narrow Firefox window is treated as a mouse user); the keyboard pass runs on desktop projects (not WebKit, where Safari only tabs to links with Option held). Screenshot tests (`@visual`) are not in this table.
 
 Known, deliberate tap-target exceptions (in `qa/site.mjs`): the contact and alumni-update forms, which are sentences with their blanks set in the text (WCAG 2.5.8 inline exception), and the alumni relay track, whose year segments are slices of one bar (the strip under it and the arrows are the large-target way to pick a panel).
 
@@ -109,7 +109,7 @@ Before: 232 distinct findings. After: **0** (colour contrast excluded, see below
 ## Not covered (needs you or a device lab)
 
 - **Real devices and in-app browsers.** Everything above is emulated (Chromium/Firefox/WebKit engines with device metrics). Still to do on hardware: Samsung Internet on a Galaxy A-series, Chrome on a 2–3 GB Android, Safari on iPhone SE and iPhone 15, the Facebook and Messenger in-app browsers on Android and iOS, Opera Mini and UC Browser (basic rendering), Safari on macOS. BrowserStack or LambdaTest needs an account; none was used.
-- **Screenshot baselines.** `@visual` tests compare against Linux-rendered baselines. Run the "Responsive & cross-browser" workflow by hand with "update_snapshots" ticked, download the `screenshot-baselines` artifact and commit `qa/e2e/__screenshots__/`.
+- **Screenshots.** No pictures are kept in the repo. Pull requests compare every page before and after the change (`qa/phone-report.md`, "Keeping it fixed").
 - **Design changes the brief lists but that would change the look:** a three-tier header (labels from 1280px, "More" at 1024–1279, full-screen menu below), a bottom tab bar, footer accordions, a site-wide `clamp()` type scale and container-query cards. The current header, footer and type already adapt without overflow at every width tested; these are for a design decision, not a bug fix. The tokens exist (`--gutter`, `--section-gap`) if you want to adopt them.
 - **Colour contrast** (above).
 - **CLS** is measured by the Lighthouse CI workflow (`lighthouserc.json`, budget 0.05), not by this suite.

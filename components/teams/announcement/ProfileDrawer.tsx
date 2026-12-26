@@ -13,6 +13,7 @@ import { useRoster } from "@/components/teams/announcement/RosterContext";
 import { EASE } from "@/components/teams/squad-select/shared";
 import type { SquadHonour } from "@/lib/squads";
 import type { SheetLink, SheetPerson } from "@/lib/team-sheet";
+import { useBackCloses } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 const LINK_META: Record<SheetLink["key"], { label: string; icon: ComponentType<{ className?: string }> }> = {
@@ -54,6 +55,7 @@ export function ProfileDrawer({
   const open = Boolean(current);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  useBackCloses(open, close);
 
   // Lock page scroll and move focus in while open.
   useEffect(() => {

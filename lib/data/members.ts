@@ -1,11 +1,12 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
-import { MEMBER_COLUMNS, readPublic } from "@/lib/data/public-columns";
+import { read, readPublic } from "@/lib/data/read";
+import { MEMBER_COLUMNS } from "@/lib/data/public-columns";
 import { mapMemberRow, mapPanelRow } from "@/lib/mappers";
 import type { Member, Panel } from "@/lib/types";
 
-const activePanelRow = cached(async () => (await publicClient().from("panels").select("*").eq("is_active", true).maybeSingle()).data ?? null, "active-panel-v1", [TAGS.members]);
+const activePanelRow = cached(() => read(() => publicClient().from("panels").select("*").eq("is_active", true).maybeSingle()), "active-panel-v1", [TAGS.members]);
 const memberRows = cached(
   // No personal contact fields: those are fetched when a card opens (app/api/members/[slug]/contacts).
   async (panelId: string) => readPublic((cols) => publicClient().from("members").select(cols).eq("panel_id", panelId).order("sort_order"), MEMBER_COLUMNS),

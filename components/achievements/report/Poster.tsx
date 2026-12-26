@@ -102,6 +102,8 @@ export function Poster({
             fill
             priority={shown === 0}
             fetchPriority={shown === 0 ? "high" : undefined}
+            // The main photo is drawn together with the text, not a moment later.
+            decoding={shown === 0 ? "sync" : "async"}
             sizes="(min-width: 1024px) 40vw, 100vw"
             placeholder="blur"
             blurDataURL={BLUR}

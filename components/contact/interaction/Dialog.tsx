@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m as motion, useDragControls, type PanInfo } from "framer-motion";
 import { X } from "lucide-react";
-import { giveFocusBack, openedBy } from "@/lib/popup";
+import { giveFocusBack, openedBy, useBackCloses } from "@/lib/popup";
 import { cn } from "@/lib/utils";
 
 const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -13,7 +13,7 @@ const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), selec
 // over a story closes on its own.
 const stack: symbol[] = [];
 
-// Modal dialog: focus moves in and is trapped, Esc or the backdrop closes it, focus goes
+// Modal dialog: focus moves in and is trapped, Esc, Android's Back or the backdrop closes it, focus goes
 // back to whatever opened it, and the page behind doesn't scroll.
 export function Dialog({
   open,
@@ -44,6 +44,7 @@ export function Dialog({
   // the dialog starts open (e.g. a direct link to /achievements/<id>).
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  useBackCloses(open, onClose);
 
   useEffect(() => {
     if (!open || !mounted) return;

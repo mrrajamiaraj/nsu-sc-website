@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight, Download, Minus, Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { copyText } from "@/lib/clipboard";
 import { monoFont } from "@/lib/mono-font";
-import { giveFocusBack, openedBy, useLockPage } from "@/lib/popup";
+import { giveFocusBack, openedBy, useBackCloses, useLockPage } from "@/lib/popup";
 
 import { ANTON } from "@/components/achievements/report/shared";
 export { ANTON };
@@ -111,6 +111,7 @@ export function Lightbox({ photos, index, captions, name, onIndex, onClose }: { 
     [index, photos.length, onIndex],
   );
   useLockPage(true);
+  useBackCloses(true, onClose);
   useEffect(() => {
     const from = openedBy();
     closeRef.current?.focus();

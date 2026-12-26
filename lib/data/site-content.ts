@@ -1,12 +1,13 @@
 import { cache } from "react";
 import { publicClient } from "@/lib/supabase/public";
 import { TAGS, cached } from "@/lib/data/cache";
+import { read } from "@/lib/data/read";
 
 type SiteContentRow = { content: string | null; images: string[] | null; featured_event_id: string | null };
 
 // Pages read many site_content keys; the whole (small) table is cached as one entry.
 const siteContentRows = cached(
-  async () => (await publicClient().from("site_content").select("page_key, content, images, featured_event_id")).data ?? [],
+  () => read(() => publicClient().from("site_content").select("page_key, content, images, featured_event_id")),
   "site-content-v1",
   [TAGS.site],
 );
