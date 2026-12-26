@@ -1,17 +1,45 @@
 # Phone report
 
-_24 December 2026. Production build of `main` (90a04b3), reading the live database. Emulated phones only: no real phone was used. Written before any fix._
+_Problems found on 24 December 2026 in `main` (90a04b3), written down before any fix. Fixed on the branch `qa/phone-check` and checked again on 26 December. Production builds reading the live database. Emulated phones only: no real phone was used._
 
 ## Summary
 
-- **No page scrolls sideways** at any of the 32 phone and tablet sizes in Chromium, 9 in WebKit, 3 in Firefox or in Chrome 113. The only sideways scroll is in the stand-ins for very old browsers (P21).
-- **27 problems to fix: 1 Blocker, 8 High, 18 Medium.** The small ones and the decisions are listed at the end.
-- **The worst for most visitors:** pages on their side. The About panel is blank (P03), member cards can't be read (P04), the Achievements filters cover most of the screen (P06) and the light/dark switch can't be tapped (P07).
-- **The worst for some visitors:** member cards are empty in Firefox, also on computers (P02), and collapse on iPhones still on iOS 15 and old Samsung browsers (P01).
-- **Speed:** 11 of 16 page types meet every target. Squad pages are the slowest: 5.97s until the main photo shows, against a target of 2.5s.
+- **31 problems: 1 Blocker, 11 High, 19 Medium. 30 are fixed, 1 partly** (P26: four page types still miss the load target in Lighthouse).
+- **The worst for most visitors, now fixed:** on a phone held sideways the About panel was blank (P03), member cards couldn't be read (P04), the Achievements filters covered most of the screen (P06) and the light/dark switch couldn't be tapped (P07). Links to filtered achievements sometimes showed every year (P29), and filter links to the blog never worked (P30).
+- **The worst for some visitors, now fixed:** member cards were empty in Firefox, also on computers (P02), and collapsed on iPhones still on iOS 15 and old Samsung browsers (P01).
+- **Speed:** 12 of 16 page types meet every target (11 before). Squad pages went from 5.97s to 1.55s.
 - **Not tested:** the admin dashboard, the launch countdown screen, and real phones.
 
-## Page by browser
+## Page by browser, after the fixes
+
+| Page | Chromium 160 (32 sizes) | WebKit 27.2 (9 sizes) | Firefox 162 (3 sizes) | Chrome 113 (360x800) |
+|---|---|---|---|---|
+| Shared header, footer and pop-ups (every page) | pass | pass | pass | pass |
+| / | pass | pass | pass | pass |
+| /events | pass | pass | pass | pass |
+| /events/ncc (series) | **slow** P26 | pass | pass | pass |
+| /events/ncc/2026 | **slow** P26 | pass | pass | pass |
+| /events/ncc/2019 | pass | pass | pass | pass |
+| /teams | pass | pass | pass | pass |
+| 13 squad pages | pass | pass | pass | pass |
+| /achievements | pass | pass | pass | pass |
+| 3 achievement reports | **slow** P26 | pass | pass | pass |
+| /about | pass | pass | pass | pass |
+| /alumni | pass | pass | pass | pass |
+| /members | **slow** P26 | pass | pass | pass |
+| /blog | pass | pass | pass | pass |
+| 3 stories | pass | pass | pass | pass |
+| /contact | pass | pass | pass | pass |
+| /launch (now sends you to Home) | pass | pass | pass | pass |
+| /launch, the countdown screen itself | not tested | not tested | not tested | not tested |
+| 404 page | pass | pass | pass | pass |
+| Old link (redirects to /events/nbl/2026) | pass | pass | pass | pass |
+| /admin/login, forgot password, request access (signed out) | pass | pass | pass | pass |
+| Admin dashboard | not tested | not tested | not tested | not tested |
+
+"slow" is the main content later than 2.5s in Lighthouse; nothing on the page is broken.
+
+### Before the fixes
 
 | Page | Chromium 160 (32 sizes) | WebKit 27.2 (9 sizes) | Firefox 162 (3 sizes) | Chrome 113 (360x800) |
 |---|---|---|---|---|
@@ -42,6 +70,8 @@ _24 December 2026. Production build of `main` (90a04b3), reading the live databa
 
 ## Problems
 
+Files and lines are those of the code before the fixes.
+
 | ID | Severity | Page | Sizes and browsers | Steps to repeat | What is wrong | File and line | Screenshot |
 |---|---|---|---|---|---|---|---|
 | P01 | Blocker | /members, /alumni | iOS 15 and Samsung Internet 18 to 19 (stand-in, see "Old browsers") | Open Members | Every member card collapses into a white blob: no photo, no readable name. Some Alumni cards too. The card width uses a unit (`cqw`) these browsers don't know, and there is no fallback. | `components/members/album/PanelAlbum.tsx:17`, `components/alumni/relay/PanelView.tsx:40` | [picture](phone-shots/P01-old-browsers-members.webp) |
@@ -70,54 +100,95 @@ _24 December 2026. Production build of `main` (90a04b3), reading the live databa
 | P24 | Medium | /contact | All phones | Tap the FAQ search | The search field is 24px tall. | `components/contact/extras/Faq.tsx:117` | Not visible in a picture |
 | P25 | Medium | /blog/2026-events-in-review | All phones, Chromium | Open the story | Phones download photos 1038 to 1920px wide for 56px boxes. | `components/blog/paper/Article.tsx` | Not visible in a picture |
 | P26 | Medium | /teams/*, /events/ncc, /events/*/*, /achievements/*, /members | Lighthouse mobile | Load the page on slow 4G | The main content appears later than 2.5s (numbers below). Squad pages wait for the animation code before showing the title; season pages load a full-width photo only to blur it. | `components/teams/announcement/LineupHero.tsx`, `components/events/season/Cover.tsx`, `components/achievements/report/`, `components/members/album/Deck.tsx` | See "Speed" |
-| P27 | Medium | /achievements/* | Lighthouse mobile | Load a report | The heading moves when its font arrives: layout shift 0.071 (target 0.05). | `components/achievements/report/` | See "Speed" |
+| P27 | Medium | /achievements/* | Lighthouse mobile | Load a report | The heading jumps 29px when the font arrives: layout shift 0.071 (target 0.05). On a report with two tags, the row above it wraps onto a second line in the stand-in font only. | `components/achievements/report/MatchReport.tsx:151` | See "Speed" |
+| P28 | High | Every public page | 768 to 1023px wide (a phone on its side, a small tablet), WebKit. The live site too | Scroll to the footer, tap the light/dark switch | The page crashes: 8 of 9 tries. The switch grew and shrank while the browser was still spreading the new theme over the page. Found while fixing, so it is not in the "before" table. **I don't know if a real iPhone or iPad crashes too.** | `components/layout/Footer.tsx`, `app/globals.css` (`socket-rise`) | Not visible in a picture |
+| P29 | High | /achievements with a filter in the link | Any size, more often on slow phones. Seen in Chromium and WebKit; it happens on computers too, the cause is timing | Open `/achievements?sport=football&year=2024` several times | Sometimes the heading says "Showing 1 achievement in football from 2024" and every other year is still listed under it, for good. With the processor slowed 6 times: between 0 and 5 visits out of 8, depending on the moment the scripts arrive. Found by the new shared-link test, so it is not in the "before" table. | `components/achievements/trophy/TrophyRoom.tsx:174` | [picture](phone-shots/P29-achievements-filter.webp) |
+| P30 | High | /blog with a filter in the link | Every device, the live site too | Tap a topic, sport or tag on a story | The whole archive opens, unfiltered. The page wrote its own empty filters to the address first, and so cleared the link's filters before they were read. Found by a stricter test: it is not in the 'before' table, where I had only looked for matching text on the page. | `components/blog/paper/Listing.tsx:37` | Looks like a normal, unfiltered archive |
+| P31 | Medium | Every link to a #section | WebKit, about 1 visit in 20 on /blog#archive | Open `/blog#archive` several times | The page stops partway, up to 3,900px from the section. The browser drops the smooth scroll that runs while the page is still loading. | `app/globals.css:163` | Not visible in a picture |
+
+### How they were fixed
+
+| ID | What changed | Commit |
+|---|---|---|
+| P01 | Card sizes use percentages, which every browser knows. The cards look the same as before in new browsers. | 6710458 |
+| P02 | The foil now blends only with the card's own background, so Firefox draws the photo and name above it. | 2252d17 |
+| P03 | A section also appears once it fills a quarter of the screen, however tall it is. | dcb13fd |
+| P04 | On a phone held sideways the card opens wide and low. Name readable, buttons 44px. | 45de1d8 |
+| P05 | The first render matches the server's, so React keeps the page. | f862cbf |
+| P06 | Stuck, the filters fold into one row above a thin season rail, and the page doesn't jump. On a phone held sideways the bar doesn't stick. | 5e3e813 |
+| P07 | The footer leaves room for the sound button. | 1bdf334 |
+| P08 | The X stays in its corner while the pop-up scrolls. | d7e9465 |
+| P09 | The send button waits at the end of the form when the screen is short: keyboard open, or held sideways. | 0cbd796 |
+| P10 | The header uses its light-on-dark colours while it lies over Home's photos. | 45cdf93 |
+| P11 | The kit strip only scrolls sideways. | 253ce0b |
+| P12, P13 | Card and name label stay on the screen. The first tap shows the card in Chrome too. | bf355ce |
+| P14 | One column of sports on phones. | cdd5aa7 |
+| P15 | The tab strip scrolls to the current tab. | a30bd20 |
+| P16 | The shelf starts at the page margin. | d5400d5 |
+| P17, P24 | The address breaks between words. The FAQ search is 44px. | 4664ee3 |
+| P18 | The line is slightly larger and bolder, with a dark edge around the letters. | 5002ef3 |
+| P19, P20 | The page behind is locked, and focus goes back to the button that opened the pop-up. | 8232eb1 |
+| P21 | Fallbacks for `cqw`, `overflow: clip`, `translate`, `dvh` and `color-mix()`. | 0533ea7 |
+| P22 | Names, headings, cards, Menu and the fact file fit at 200%. Tabs and filters stick below the taller header, not behind it. | 11a2091, 45cdf93, 37db14e |
+| P23 | Links in the drawers, on the card and above a report are 44px. | 39951ab, d600f83 |
+| P25 | Thumbnails load a 160px copy. | 82fb194 |
+| P26 | **Partly.** Squad pages are fast now. Four page types still miss the target, see "Speed". | 98aab4e |
+| P27 | On phones the tags have a line of their own, so the row is the same height in any font. The heading's stand-in font is also the same width as the real one now. | d27eb1a, 4bf3c08 |
+| P28 | The switch waits until the new theme is in place. 0 crashes in 18 tries. | 58e37b8 |
+| P29 | The list starts again with the link's filters, so nothing has to leave it. 0 of 204 visits wrong, 59 of 204 before. No other page has the same fault (33 pages and links checked). | 86cbc84 |
+| P30 | The archive writes the address only after a reader changes something. Checked: sport, topic, tag and year links, also when tapped inside a story. | 47776fc |
+| P31 | A page opened on a section jumps there at once; scrolling is smooth after it has loaded. 0 of 600 visits stopped early, 9 of 200 before. | 6323723 |
+| Links | `/blog#archive` stopped halfway down the screen on a phone held sideways; now it stops under the header. | a7d8ab4 |
+| Taps | Opening a member card or an alumni profile drew every other card again. Now only that card: 184 → 112ms and 208 → 184ms (middle of 7, processor slowed 4 times). | 50ab0d7 |
 
 ## Speed
 
-Lighthouse mobile, middle of 3 runs, on this computer. Bold = misses the target (LCP 2.5s, CLS 0.05).
+Before → after the fixes. Lighthouse mobile, middle of 3 runs, on this computer. Bold = misses the target (LCP 2.5s, CLS 0.05).
 
 | Page type | Score | LCP | CLS | Blocking time |
 |---|---|---|---|---|
-| home | 99 | 1.51s | 0.000 | 40ms |
-| events | 99 | 1.55s | 0.000 | 26ms |
-| series | 90 | **3.49s** | 0.000 | 21ms |
-| season | 90 | **3.48s** | 0.000 | 10ms |
-| teams | 100 | 1.51s | 0.001 | 13ms |
-| squad | 78 | **5.97s** | 0.000 | 28ms |
-| achievements | 99 | 1.55s | 0.000 | 17ms |
-| report | 89 | **3.61s** | **0.071** | 22ms |
-| about | 99 | 1.55s | 0.000 | 69ms |
-| alumni | 99 | 1.55s | 0.000 | 19ms |
-| members | 92 | **3.27s** | 0.000 | 10ms |
-| blog | 99 | 1.70s | 0.000 | 22ms |
-| story | 99 | 1.69s | 0.000 | 26ms |
-| contact | 100 | 1.25s | 0.000 | 9ms |
-| launch | 98 | 1.70s | 0.008 | 68ms |
-| login | 100 | 1.39s | 0.000 | 8ms |
+| home | 99 → 99 | 1.51s → 1.55s | 0.000 → 0.005 | 40 → 91ms |
+| events | 99 → 99 | 1.55s → 1.70s | 0.000 → 0.000 | 26 → 34ms |
+| series | 90 → 91 | **3.49s** → **3.43s** | 0.000 → 0.004 | 21 → 14ms |
+| season | 90 → 91 | **3.48s** → **3.43s** | 0.000 → 0.004 | 10 → 14ms |
+| teams | 100 → 100 | 1.51s → 1.51s | 0.001 → 0.024 | 13 → 12ms |
+| squad | 78 → 99 | **5.97s** → 1.55s | 0.000 → 0.000 | 28 → 47ms |
+| achievements | 99 → 99 | 1.55s → 1.55s | 0.000 → 0.003 | 17 → 15ms |
+| report | 89 → 90 | **3.61s** → **3.52s** | **0.071** → 0.000 | 22 → 8ms |
+| about | 99 → 98 | 1.55s → 1.70s | 0.000 → 0.000 | 69 → 74ms |
+| alumni | 99 → 99 | 1.55s → 1.55s | 0.000 → 0.000 | 19 → 13ms |
+| members | 92 → 92 | **3.27s** → **3.36s** | 0.000 → 0.000 | 10 → 20ms |
+| blog | 99 → 99 | 1.70s → 1.55s | 0.000 → 0.000 | 22 → 41ms |
+| story | 99 → 99 | 1.69s → 1.70s | 0.000 → 0.000 | 26 → 30ms |
+| contact | 100 → 100 | 1.25s → 1.36s | 0.000 → 0.000 | 9 → 13ms |
+| launch | 98 → 94 | 1.70s → 1.71s | 0.008 → 0.002 | 68 → 220ms |
+| login | 100 → 100 | 1.39s → 1.39s | 0.000 → 0.000 | 8 → 14ms |
 
-"launch" is the redirect to Home. One run at 360x800 with a 4x slower processor and slow 4G. INP can't be measured in a lab, so the last column is the time from a tap to the next frame (target 200ms):
+"launch" is the redirect to Home. **Why four page types stay above 2.5s:** their main content is a photo, and Lighthouse's estimate adds all the scripts loaded before it (about 270KB, of which 101KB is React and Next.js). The photo itself is preloaded and shows as soon as it arrives.
 
-| Page | LCP | CLS | Scroll: usual / longest frame | Slowest taps |
+One run at 360x800 with the processor really slowed 4 times and a real slow 4G connection. INP can't be measured in a lab, so the last column is the slowest time from a tap to the next frame (target 200ms):
+
+| Page | LCP | CLS | Longest frame while scrolling | Slowest tap |
 |---|---|---|---|---|
-| Home | 1.14s | 0.004 | 18 / 24ms | Menu 160ms |
-| Events | 0.99s | 0.000 | 18 / **147ms** | Menu 184ms, Filters 160ms |
-| Season (NCC 2026) | 1.10s | 0.002 | 18 / 19ms | Menu 120ms, photo 80ms |
-| Teams | 1.02s | 0.029 | 18 / 18ms | **Cricket 224ms** |
-| Squad (football, men) | **5.86s** | 0.000 | 18 / 36ms | Menu 120ms |
-| Achievements | 0.89s | 0.000 | 18 / 30ms | Menu 128ms |
-| Report | 2.00s | 0.013 | 18 / 28ms | photo 96ms |
-| About | 1.22s | 0.031 | 18 / 32ms | **Menu 256ms**, reel 152ms |
-| Alumni | 0.93s | 0.000 | 18 / 21ms | profile 200ms |
-| Members | 2.06s | 0.049 | 18 / 33ms | card 136ms |
-| Blog | 0.99s | 0.014 | 18 / 19ms | Menu 160ms |
-| Story | 1.01s | 0.000 | 18 / 19ms | Menu 152ms |
-| Contact | 0.82s | 0.000 | 18 / 26ms | FAQ 72ms |
+| Home | 1.14s → 1.35s | 0.004 → 0.004 | 24ms → 34ms | 160ms → 200ms |
+| Events | 0.99s → 1.13s | 0.000 → 0.000 | **147ms** → **170ms** | 184ms → 168ms |
+| Season (NCC 2026) | 1.10s → 1.40s | 0.002 → 0.004 | 19ms → 18ms | 120ms → 112ms |
+| Teams | 1.02s → 0.96s | 0.029 → 0.020 | 18ms → 19ms | **224ms** → 112ms |
+| Squad (football, men) | **5.86s** → 1.38s | 0.000 → 0.000 | 36ms → 45ms | 120ms → 144ms |
+| Achievements | 0.89s → 0.95s | 0.000 → 0.002 | 30ms → 35ms | 128ms → 144ms |
+| Report | 2.00s → 2.03s | 0.013 → 0.001 | 28ms → 35ms | 96ms → 104ms |
+| About | 1.22s → 1.24s | 0.031 → 0.031 | 32ms → 38ms | **256ms** → **296ms** |
+| Alumni | 0.93s → 1.16s | 0.000 → 0.000 | 21ms → 28ms | 200ms → **224ms** |
+| Members | 2.06s → 2.12s | 0.049 → 0.049 | 33ms → 36ms | 136ms → 152ms |
+| Blog | 0.99s → 1.46s | 0.014 → 0.013 | 19ms → 19ms | 160ms → 168ms |
+| Story | 1.01s → 1.42s | 0.000 → 0.000 | 19ms → 19ms | 152ms → 168ms |
+| Contact | 0.82s → 0.84s | 0.000 → 0.000 | 26ms → 28ms | 72ms → 88ms |
 
-Scrolling has no long freezes except one of 147ms on Events.
+All 13 pages in this table show their main content within 2.5s (the event series page was not in this run). Blog and Season came 0.3 to 0.5s later than before, still well inside the target. Two things are left. Scrolling Events still stops once for about 170ms, when the archive comes into view. And these are single taps, which vary: repeated 7 times, Menu on About takes 144ms and an alumni profile 184ms (middle values), both inside the target.
 
 ## Old browsers
 
-`package.json` promises iOS 15+ and Samsung Internet 18+. Neither can be run here, so I rewrote the site's CSS to remove what they don't know and looked at 15 main pages. This is a **stand-in, not a test on those phones**. Features without a fallback:
+`package.json` promises iOS 15+ and Samsung Internet 18+. Neither can be run here, so I rewrote the site's CSS to remove what they don't know and looked at 15 main pages. This is a **stand-in, not a test on those phones**. Features that had no fallback before P01 and P21 were fixed:
 
 | Feature | Missing in | What happens | Problem |
 |---|---|---|---|
@@ -133,8 +204,7 @@ Scrolling has no long freezes except one of 147ms on Events.
 ## Low: listed, not changed
 
 - /events/ncc/2019: cramped text in one button.
-- Reports in landscape: breadcrumb links are 20px tall.
-- /teams: "Start the wave" is 40px. /about: faces in the stand are 42 to 43px in landscape.
+- /about: "Start the wave" is 40px, and faces in the stand are 42 to 43px in landscape.
 - /blog: story titles are 40px tall links at 568 to 690 wide; the Gazette's hashtag areas overlap.
 - Home: "Board flip sound" is 39px at 320.
 - About reel: the year bar is see-through.
@@ -144,12 +214,16 @@ Scrolling has no long freezes except one of 147ms on Events.
 - Member card: the bio stops after 3 lines. At 360 wide, the long role "General Secretary & Acting Treasurer" covers part of the face.
 - Firefox: one name on Home is clipped by 6px.
 - Old browsers: the crest on member cards is a plain shield.
+- Squad pages on wide computer screens (not phones): the player count beside a long team name, such as Badminton Women, drops to a new line until the title font arrives, and the page jumps.
+- On a very slow processor, about 1 load in 160 makes React build the page again (error 418). The page still works. It happened before the fixes too; the cause is not proven, but the page's content is the same both times, so it looks like a timing problem inside React or Next.js.
+- Contact: the strip of partner logos scrolls sideways by itself, but can't be reached with a keyboard while animations are on.
 
 ## Needs a decision or new content
 
 - Past events are marked "Upcoming" ("Next up NFL 2019", "NSU Tryouts 2024"). The dates or statuses need correcting in the dashboard.
 - About still shows the placeholder "[one real example of sportsmanship]".
 - The Chess & Carrom logo (206x206) and a handball photo (333x208) are too small to look sharp.
+- **The Lighthouse check on GitHub still fails.** Its limit is 150KB of scripts per page; the pages send 270 to 310KB, and React and Next.js alone are 101KB. Either raise the limit, or plan a separate project to replace the animation library.
 - Android's Back button leaves the page instead of closing a pop-up (only the Achievements report closes). Changing that touches every pop-up.
 
 ## Not tested
@@ -180,12 +254,24 @@ On a phone, signed in as usual. Use a draft or a test item, and delete it afterw
 
 | What | How |
 |---|---|
-| Every page at every size | `node qa/audit.mjs --browsers chromium --sizes phones --routes all --motion on` (1184 page loads); WebKit 333; Firefox 111; Chrome 113 37 |
+| Every page at every size, before and after the fixes | `node qa/audit.mjs --browsers chromium --sizes phones --routes all --motion on` (1184 page loads); WebKit 333; Firefox 111; Chrome 113 37 |
 | Light theme, no animations, Lite mode, large text | The same script with `--theme light` (74 loads), `--motion off` (185), `--lite` (37), `--text 130` and `--text 200` (117) |
 | Widths in between | `--sweep`: 320 to 1024 on the 15 main pages, no width breaks the layout sideways |
 | Pop-ups | 18 pop-ups at 360x640, 390x844 and 844x390 in Chromium and WebKit: open, scroll, close, turn the phone |
 | Touch | Scrolling with a finger that starts on 22 different things, sideways swipes, 11 shared links, plain phone, mail and map links, the contact form, fast scroll and Back |
+| Computers | Every page at 1366x768 and 1920x1080 after the fixes (74 loads), to see that nothing broke there |
 | Old browsers | `--pretend ios15` and `--pretend samsung18` |
 | Safety | The tests stop every write to the live site. Congrats and claps get a made-up answer; no form was sent |
 
-Full-page screenshots leave the lower half of Home blank, because the browser skips sections that are off screen. The pictures here are taken one screen at a time. The `@visual` tests have the same weakness.
+## Keeping it fixed
+
+`qa/e2e` now opens, scrolls and closes every pop-up, swipes, and loads every page with animations on, upright and sideways. Pull requests run the short set. **Actions → Responsive & cross-browser → Run workflow** runs every size and engine.
+
+Screenshots are not compared yet: the baselines have to be made once on GitHub.
+
+1. On GitHub open **Actions → Responsive & cross-browser → Run workflow**.
+2. Choose the branch, tick **Write new screenshot baselines instead of testing**, and press **Run workflow**.
+3. When it has finished, open the run and download **screenshot-baselines** at the bottom of the page.
+4. Unpack it into `qa/e2e/__screenshots__`, commit and push.
+
+Repeat this after a change that is meant to look different, and after larger changes to the site's content: the pages show the live database.
