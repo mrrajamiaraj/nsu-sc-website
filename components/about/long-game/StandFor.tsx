@@ -27,7 +27,8 @@ function FillLine({ text }: { text: string }) {
   return (
     <h3 ref={ref} className="relative text-[40px] !font-extrabold uppercase leading-[0.95] text-ink/30 md:text-[64px]">
       {text}
-      <motion.span aria-hidden className="absolute inset-0 text-accent" style={reduce ? undefined : { clipPath: clip }}>
+      {/* The key: with reduced motion the letters start again, already filled (lib/motion.ts). */}
+      <motion.span key={reduce ? "still" : "fill"} aria-hidden className="absolute inset-0 text-accent" style={reduce ? undefined : { clipPath: clip }}>
         {text}
       </motion.span>
     </h3>

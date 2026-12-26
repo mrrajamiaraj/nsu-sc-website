@@ -4,7 +4,7 @@ import Link from "@/components/ui/WarmLink";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, animate, m as motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
-import { useReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, useReducedMotion } from "@/lib/motion";
 import { ArrowRight } from "lucide-react";
 import { RoundPortrait } from "@/components/alumni/relay/shared";
 import type { RelayPanel } from "@/lib/alumni-relay";
@@ -117,7 +117,7 @@ export function RelayTrack({
   const runTo = useCallback(
     (to: number) => {
       const from = x.get();
-      if (reduce) {
+      if (reduce || prefersReducedMotion()) {
         x.set(to);
         return;
       }

@@ -146,6 +146,44 @@ for (const route of ROUTES) {
   });
 }
 
+// These projects run with reduced motion. The server can't know that, so the page starts in the pose
+// an animation would begin from: nothing may stay in it (tilted flat, squeezed to nothing, clipped away).
+const ONE_OF_EACH = "one phone, one iPhone and one laptop are enough (playwright.config.ts)";
+for (const route of ["/about", "/contact", "/events"]) {
+  test(`reduced motion leaves nothing half-animated: ${route}`, async ({ page }, info) => {
+    test.skip(!info.project.metadata.visual, ONE_OF_EACH);
+    await open(page, route);
+    const stuck = await page.evaluate(async () => {
+      const found = new Set<string>();
+      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) {
+        scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+        await new Promise((r) => setTimeout(r, 450));
+        // Motion elements carry their pose in their own style.
+        for (const el of document.querySelectorAll<HTMLElement>("main [style*='transform'], main [style*='clip-path']")) {
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight * 0.75) continue;
+          const pose = /rotateX\(-?[1-9][\d.]*deg\)|scale[XY]?\(0\)/.exec(el.style.transform)?.[0] ?? /inset\(0(px)? 100% 0(px)? 0(px)?\)/.exec(el.style.clipPath)?.[0];
+          if (pose) found.add(`${el.tagName} "${(el.textContent ?? "").trim().slice(0, 40)}" ${pose}`);
+        }
+      }
+      return [...found];
+    });
+    expect(stuck).toEqual([]);
+  });
+}
+
+test("reduced motion: the clock on Home shows the time, without its intro", async ({ page }, info) => {
+  test.skip(!info.project.metadata.visual, ONE_OF_EACH);
+  await page.goto("/", { waitUntil: "load" });
+  const hand = page.locator("[class*=clock_minute]").first();
+  await hand.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3000); // time for the intro to start, and for the clock to leave the server's time
+  expect(await page.evaluate(() => sessionStorage.getItem("nsusc-clock-intro")), "the intro played").toBeNull();
+  // Dhaka is a whole number of hours from UTC, so the minutes are the same. They may turn over meanwhile.
+  const late = await hand.evaluate((el) => (new Date().getUTCMinutes() - Math.floor(Number(/rotate\(([\d.]+)deg\)/.exec((el as HTMLElement).style.transform)?.[1]) / 6 + 0.01) + 60) % 60);
+  expect([0, 1], `the minute hand is ${late} minutes behind`).toContain(late);
+});
+
 // Overlays: open, Esc closes, focus stays inside while open.
 test("event gallery lightbox traps focus and closes on Esc", async ({ page }) => {
   await open(page, "/events/ncc/2026");

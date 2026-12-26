@@ -5,7 +5,7 @@ import Link from "@/components/ui/WarmLink";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { MONTHS, WEEKDAYS, daysInMonth, dhakaParts, handAngles, progress, type DhakaParts } from "@/lib/club-clock-time";
 import type { ClockEvent } from "@/lib/club-clock";
-import { useReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, useReducedMotion } from "@/lib/motion";
 import { useMedia } from "@/components/contact/interaction/hooks";
 import { cn } from "@/lib/utils";
 import s from "./clock.module.css";
@@ -172,7 +172,7 @@ export const ClockFace = memo(function ClockFace({
 
   // ---- Intro, once per session: rings spin onto today, then the hands sweep from 12:00.
   useIsoLayoutEffect(() => {
-    if (reduce) return;
+    if (reduce || prefersReducedMotion()) return;
     let seen = true;
     try {
       seen = sessionStorage.getItem(INTRO_KEY) === "1";
