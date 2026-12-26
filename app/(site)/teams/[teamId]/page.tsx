@@ -23,9 +23,9 @@ import { buildTeamSheet } from "@/lib/team-sheet";
 import type { Team } from "@/lib/types";
 import squad from "@/components/teams/announcement/squad.module.css";
 
-// Static: every squad is built ahead, refreshed hourly and on admin saves. Old links by team id
+// Static: every squad is built ahead, refreshed daily and on admin saves. Old links by team id
 // are rendered on demand and redirect.
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const teams = await getTeams();

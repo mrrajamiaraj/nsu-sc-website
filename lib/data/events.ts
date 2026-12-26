@@ -5,22 +5,19 @@ import { mapEventRow, mapEventSeriesRow } from "@/lib/mappers";
 import { getFeaturedEventId } from "@/lib/data/site-content";
 import type { Event, EventSeries, EventStatus } from "@/lib/types";
 
-// Status, dates and the hub's classification are worked out from these rows by the pages, so
-// event pages refresh every 5 minutes (statuses follow the date) and on every admin save.
-const EVENTS_TTL = 300;
+// Status, dates and the hub's classification are worked out from these rows by the pages. They
+// follow the date, so the pages change at midnight in Dhaka (lib/data/cache.ts) and on admin saves.
 
 const seriesRows = cached(
   async () => (await publicClient().from("event_series").select("*").order("name")).data ?? [],
   "event-series-v1",
   [TAGS.events],
-  EVENTS_TTL,
 );
 // created_at order is the tiebreak for events sharing a date (the sorts below are stable).
 const eventRows = cached(
   async () => (await publicClient().from("events").select("*").order("created_at", { ascending: true })).data ?? [],
   "events-v1",
   [TAGS.events],
-  EVENTS_TTL,
 );
 
 export const getAllSeries = cache(async (): Promise<EventSeries[]> => (await seriesRows()).map(mapEventSeriesRow));

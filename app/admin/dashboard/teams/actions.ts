@@ -61,6 +61,7 @@ export async function updateTeamsStats(
   }
 
   await logAuditEvent(supabase, { action: "UPDATE_SITE_CONTENT", targetTable: "site_content", targetId: "teams_stats" });
+  revalidateTag(TAGS.site);
   revalidateTeamPaths();
   return { success: true };
 }

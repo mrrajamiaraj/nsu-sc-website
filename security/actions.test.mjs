@@ -19,6 +19,7 @@ const { isLeakedPassword } = await import("../lib/leaked-password.ts");
 const { withinLimit } = await import("../lib/rate-limit.ts");
 const { uploadImage } = await import("../lib/storage.ts");
 const { getCutoutFrames, getHeadFrames, getImageRatios } = await import("../lib/data/cutouts.ts");
+const { dhakaDay } = await import("../lib/data/cache.ts");
 const { getAdminSession } = await import("../lib/admin/session.ts");
 const session = await import("../app/api/admin/session/route.ts");
 const confirm = await import("../app/api/admin/confirm/route.ts");
@@ -40,6 +41,27 @@ beforeEach(() => {
   world.mail.length = 0;
   world.headers = new Headers({ "x-forwarded-for": "192.0.2.1" });
   world.service = null;
+});
+
+// ---- How long pages are kept
+
+test("pages are kept until midnight in Dhaka, never longer", () => {
+  const at = (iso) => dhakaDay(Date.parse(iso));
+  assert.equal(at("2026-12-26T18:00:00Z").left, 86405, "just after midnight: a whole day");
+  assert.equal(at("2026-12-26T17:59:50Z").left, 15, "ten seconds before: just past midnight, not before it");
+  assert.equal(at("2026-12-26T06:00:00Z").left, 12 * 3600 + 5, "noon");
+  assert.equal(at("2026-12-26T18:00:00Z").day, at("2026-12-26T17:59:59Z").day + 1, "a new day begins at midnight there");
+  assert.equal(at("2026-12-26T18:00:00Z").day, at("2026-12-27T17:59:59Z").day);
+});
+
+test("saving the Teams numbers refreshes the site texts, where they're kept", async () => {
+  const keys = ["teams_stat_championships", "teams_stat_medals", "teams_stat_win_rate"];
+  const db = fakeDb({ admins: [admin({ permissions: { teams: ["view", "edit"], site: ["view", "edit"] } })], site_content: keys.map((page_key) => ({ page_key, content: "1" })) });
+  signIn({ sub: "me", db });
+  globalThis.refreshedTags = [];
+  const answer = await teams.updateTeamsStats(undefined, form({ championships: "2", medals: "3", winRate: "4%" }));
+  assert.deepEqual(answer, { success: true });
+  assert.ok(globalThis.refreshedTags.includes("site"));
 });
 
 // ---- Photos

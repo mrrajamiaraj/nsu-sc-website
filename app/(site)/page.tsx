@@ -28,7 +28,7 @@ import { DEFAULT_JOIN_PHOTO, heroPhoto, sportCards, wallOfFame } from "@/lib/hom
 import { SITE_URL } from "@/lib/constants";
 import type { Event } from "@/lib/types";
 
-// Static; refreshed every 5 minutes (the live strip and matchday board follow today's date)
+// Static; refreshed every 5 minutes (the club clock is drawn with the time it was built)
 // and on admin saves.
 export const revalidate = 300;
 

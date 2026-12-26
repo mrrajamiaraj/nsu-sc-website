@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
-// Static; refreshed hourly and whenever alumni are saved in the admin.
-export const revalidate = 3600;
+// Static; refreshed daily and whenever alumni are saved in the admin.
+export const revalidate = 86400;
 
 // "The relay": past panels as legs of a relay, newest first. The latest panel is in the HTML;
 // a panel, view or profile asked for in the address bar is applied in the browser.
