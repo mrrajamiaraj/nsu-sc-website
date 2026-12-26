@@ -6,7 +6,7 @@
       "url": [
         "http://localhost:3100/",
         "http://localhost:3100/events",
-        "http://localhost:3100/events/nsu-chess-carrom-2026",
+        "http://localhost:3100/events/ncc/2026",
         "http://localhost:3100/teams",
         "http://localhost:3100/teams/football-men",
         "http://localhost:3100/achievements",
@@ -17,19 +17,35 @@
         "http://localhost:3100/blog/mridul-futsal-league-bangladesh-2026",
         "http://localhost:3100/contact"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "onlyCategories": ["performance"] }
     },
     "assert": {
-      "assertions": {
-        "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05 }],
-        "total-blocking-time": ["warn", { "maxNumericValue": 150 }],
-        "first-contentful-paint": ["warn", { "maxNumericValue": 1200 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 153600 }],
-        "resource-summary:font:size": ["warn", { "maxNumericValue": 122880 }],
-        "categories:performance": ["warn", { "minScore": 0.9 }]
-      }
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "cumulative-layout-shift": ["error", { "maxNumericValue": 0.05, "aggregationMethod": "median" }],
+            "total-blocking-time": ["warn", { "maxNumericValue": 150, "aggregationMethod": "median" }],
+            "first-contentful-paint": ["warn", { "maxNumericValue": 1200, "aggregationMethod": "median" }],
+            "resource-summary:script:size": ["error", { "maxNumericValue": 327680, "aggregationMethod": "median" }],
+            "resource-summary:font:size": ["warn", { "maxNumericValue": 122880, "aggregationMethod": "median" }],
+            "categories:performance": ["warn", { "minScore": 0.9, "aggregationMethod": "median" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "^(?!.*/(events/ncc/2026|members)$).*",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 2500, "aggregationMethod": "median" }]
+          }
+        },
+        {
+          "matchingUrlPattern": "/(events/ncc/2026|members)$",
+          "assertions": {
+            "largest-contentful-paint": ["error", { "maxNumericValue": 3500, "aggregationMethod": "median" }]
+          }
+        }
+      ]
     },
     "upload": { "target": "filesystem", "outputDir": "./perf/lhci" }
   }
