@@ -41,9 +41,12 @@ next-env.d.ts
 # Raw Lighthouse output from perf/measure.mjs (large; the summaries live in perf/*.md)
 /perf/results/lh-tmp/
 /perf/lhci/
+/.lighthouseci/
 
 # Playwright output
 /test-results/
+# Before-and-after pictures (npm run test:visual): made fresh each time, never kept
+/qa/e2e/__screenshots__/
 /playwright-report/
 /blob-report/
 /playwright/.cache/

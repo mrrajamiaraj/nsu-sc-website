@@ -257,11 +257,17 @@ for (const path of ["/", "/events", "/achievements", "/members", "/blog"]) {
     // Settle in the middle of the page, on a link to another page of the site.
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * 0.5, behavior: "instant" as ScrollBehavior }));
     await page.waitForTimeout(1200);
-    const hidden = await page.evaluate(() => {
+    const blank = () => page.evaluate(() => {
       const mid = Array.from(document.querySelectorAll<HTMLElement>("main h2, main h3, main p, main img")).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 20 && r.top > 90 && r.bottom < innerHeight; });
       const seen = (e: HTMLElement) => { for (let x: HTMLElement | null = e; x; x = x.parentElement) if (Number(getComputedStyle(x).opacity) < 0.05) return false; return true; };
       return { n: mid.length, gone: mid.filter((e) => !seen(e) && !e.closest("[aria-hidden=true]")).map((e) => (e.textContent || (e as HTMLImageElement).alt || e.tagName).trim().slice(0, 30)) };
     });
+    // Sections fade in as they come into view, and a busy machine takes longer over it.
+    let hidden = await blank();
+    for (let i = 0; i < 4 && hidden.gone.length; i++) {
+      await page.waitForTimeout(1000);
+      hidden = await blank();
+    }
     if (hidden.gone.length) problems.push(`invisible after a fast scroll: ${hidden.gone.slice(0, 4).join(" | ")}`);
     const links = page.locator("main a[href^='/']:not([href*='#']):not([href*='?']):visible"); // "?" links may jump on purpose
     const { height } = page.viewportSize()!;

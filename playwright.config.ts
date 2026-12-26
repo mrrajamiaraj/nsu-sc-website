@@ -41,7 +41,7 @@ const SHORT_PAGES: [Engine, PageSize[]][] = [
   ["firefox", ["360"]],
 ];
 const FULL_PAGES: [Engine, PageSize[]][] = (Object.keys(ENGINES) as Engine[]).map((engine) => [engine, Object.keys(PAGE_SIZES) as PageSize[]]);
-// The screenshots kept as baselines: one phone, one iPhone, one laptop.
+// Full-page screenshots, compared before and after a change: one phone, one iPhone, one laptop.
 const VISUAL = ["chromium-360", "webkit-390", "chromium-1366"];
 
 const PHONE_SIZES = [size("360x640", 360, 640), size("390x844", 390, 844), size("844x390", 844, 390)];
@@ -106,5 +106,5 @@ export default defineConfig({
   use: { baseURL: BASE, trace: "retain-on-failure" },
   projects: [...pageProjects, ...phoneProjects, ...(FULL ? presetProjects : [])],
   // A site already running at BASE_URL is used as it is (make sure it is a production build).
-  webServer: { command: "npm run build && npm run start", url: BASE, timeout: 600_000, reuseExistingServer: !process.env.CI },
+  webServer: { command: "npm run build && npm run start", url: BASE, timeout: 600_000, reuseExistingServer: !process.env.CI || process.env.SITE_RUNNING === "1" },
 });

@@ -21,7 +21,8 @@ async function drawWholePage(page: Page) {
     await page.evaluate((top) => scrollTo({ top, behavior: "instant" as ScrollBehavior }), y);
     await page.waitForTimeout(80);
   }
-  await page.evaluate(() => Promise.all(Array.from(document.images, (i) => (i.currentSrc ? i.decode().catch(() => {}) : null))));
+  // A photo in a part that is never shown (another tab, a closed row) doesn't load at all.
+  await page.evaluate(() => Promise.all(Array.from(document.images, (i) => Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]))));
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }));
   await page.waitForTimeout(600);
 }
@@ -135,14 +136,16 @@ for (const route of ROUTES) {
     });
 
     test("full-page screenshot @visual", async ({ page }, info) => {
-      test.skip(!info.project.metadata.visual, "baselines are kept for three projects (playwright.config.ts)");
+      test.skip(!info.project.metadata.visual, "three projects are photographed (playwright.config.ts)");
+      // Home and Blog print the date, and Home what happened on this day.
+      await page.clock.setFixedTime(new Date("2026-12-26T12:00:00+06:00"));
       await open(page, route);
       await drawWholePage(page);
       await expect(page).toHaveScreenshot(`${route === "/" ? "home" : route.slice(1).replace(/\//g, "_")}.png`, {
         fullPage: true,
         timeout: 60_000,
-        // The clock and the countdown change by themselves.
-        mask: [page.locator("[class*=clock_box]"), page.locator("#matchday time")],
+        // The clock, the countdown and the weather change by themselves.
+        mask: [page.locator("[class*=clock_box]"), page.locator("#matchday time"), page.locator("[data-weather]")],
       });
     });
   });
