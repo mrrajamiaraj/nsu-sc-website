@@ -95,7 +95,7 @@ export function Footer({ logoUrl, email }: { logoUrl?: string | null; email: str
           </a>
           <AdminFooterLink />
           {/* Phones and tablets: the theme switch here too (it's in the header bar from 1024px). */}
-          <ThemeToggle size="sm" className="lg:hidden" />
+          <ThemeToggle size="sm" atEdge className="lg:hidden" />
         </div>
       </div>
     </footer>

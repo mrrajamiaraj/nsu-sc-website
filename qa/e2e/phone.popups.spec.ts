@@ -115,7 +115,15 @@ for (const p of POPUPS) {
       await start();
       const before = await page.evaluate(() => scrollY);
 
-      const r = (await dialog.boundingBox())!;
+      // Where it comes to rest: a drawer still sliding in on a slow machine isn't off the screen.
+      let r = (await dialog.boundingBox())!;
+      for (let i = 0; i < 20; i++) {
+        await page.waitForTimeout(150);
+        const now = (await dialog.boundingBox())!;
+        const still = Math.abs(now.x - r.x) + Math.abs(now.y - r.y) < 0.5;
+        r = now;
+        if (still) break;
+      }
       const outsideScreen = await dialog.evaluate((el) => ({ taller: el.getBoundingClientRect().top < -1, scrolls: el.scrollHeight > el.clientHeight + 1 }));
       if (r.x < -1 || r.x + r.width > width + 1) problems.push(`runs off the side: ${Math.round(r.x)}..${Math.round(r.x + r.width)}`);
       if (outsideScreen.taller) problems.push("its top is above the screen");
