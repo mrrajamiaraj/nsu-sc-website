@@ -58,6 +58,13 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
   // The deck stays still until the page is idle, and only shuffles while it's on screen.
   const [box, live] = useLive<HTMLDivElement>();
   const dealt = useRef(false);
+  // Phones: the cards only move on a tap, so nothing more is loaded until the first touch.
+  const [touched, setTouched] = useState(false);
+  useEffect(() => {
+    const on = () => setTouched(true);
+    window.addEventListener("pointerdown", on, { once: true, passive: true });
+    return () => window.removeEventListener("pointerdown", on);
+  }, []);
 
   useEffect(() => {
     if (!live || dealt.current) return;
@@ -137,7 +144,9 @@ export function Deck({ people, onOpen, className }: { people: PanelPerson[]; onO
                     </button>
                   ) : (
                     <span aria-hidden className="pointer-events-none absolute inset-0 block">
-                      <CardFront person={person} sizes="384px" />
+                      {/* Only the edges show, so small photos; the next card's sharp one is loaded
+                          in time for it to come to the front. */}
+                      <CardFront person={person} sizes={slot === 1 && (phone ? touched : live) ? "384px" : "160px"} />
                     </span>
                   )}
                   {/* Cards behind the front one sit at 70% brightness: a dark layer (opacity animates

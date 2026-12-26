@@ -48,7 +48,7 @@ const jsonLd = {
       name: SITE_NAME,
       alternateName: "NSU SC",
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/icon.png`,
+      logo: `${SITE_URL}/images/branding/icon-512.png`,
     },
   ],
 };
