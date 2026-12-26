@@ -4,7 +4,7 @@ _Problems found on 24 December 2026 in `main` (90a04b3), written down before any
 
 ## Summary
 
-- **31 problems: 1 Blocker, 11 High, 19 Medium. 30 are fixed, 1 partly** (P26: four page types still miss the load target in Lighthouse).
+- **32 problems: 1 Blocker, 11 High, 20 Medium. 31 are fixed, 1 partly** (P26: four page types still miss the load target in Lighthouse).
 - **The worst for most visitors, now fixed:** on a phone held sideways the About panel was blank (P03), member cards couldn't be read (P04), the Achievements filters covered most of the screen (P06) and the light/dark switch couldn't be tapped (P07). Links to filtered achievements sometimes showed every year (P29), and filter links to the blog never worked (P30).
 - **The worst for some visitors, now fixed:** member cards were empty in Firefox, also on computers (P02), and collapsed on iPhones still on iOS 15 and old Samsung browsers (P01).
 - **Speed:** 12 of 16 page types meet every target (11 before). Squad pages went from 5.97s to 1.55s.
@@ -105,6 +105,7 @@ Files and lines are those of the code before the fixes.
 | P29 | High | /achievements with a filter in the link | Any size, more often on slow phones. Seen in Chromium and WebKit; it happens on computers too, the cause is timing | Open `/achievements?sport=football&year=2024` several times | Sometimes the heading says "Showing 1 achievement in football from 2024" and every other year is still listed under it, for good. With the processor slowed 6 times: between 0 and 5 visits out of 8, depending on the moment the scripts arrive. Found by the new shared-link test, so it is not in the "before" table. | `components/achievements/trophy/TrophyRoom.tsx:174` | [picture](phone-shots/P29-achievements-filter.webp) |
 | P30 | High | /blog with a filter in the link | Every device, the live site too | Tap a topic, sport or tag on a story | The whole archive opens, unfiltered. The page wrote its own empty filters to the address first, and so cleared the link's filters before they were read. Found by a stricter test: it is not in the 'before' table, where I had only looked for matching text on the page. | `components/blog/paper/Listing.tsx:37` | Looks like a normal, unfiltered archive |
 | P31 | Medium | Every link to a #section | WebKit, about 1 visit in 20 on /blog#archive | Open `/blog#archive` several times | The page stops partway, up to 3,900px from the section. The browser drops the smooth scroll that runs while the page is still loading. | `app/globals.css:163` | Not visible in a picture |
+| P32 | Medium | Every public page | 844x390, Chromium 161 on GitHub's Linux machine; any phone or small tablet 768 to 1023px wide that draws text slightly wider than Windows does | Open any page and look at its width | The page is 2px wider than the screen. The invisible "Dark mode" hint under the footer's switch sticks out past the edge. Found by the first run on GitHub. | `components/layout/ThemeToggle.tsx:90` | Not visible in a picture |
 
 ### How they were fixed
 
@@ -138,6 +139,7 @@ Files and lines are those of the code before the fixes.
 | P29 | The list starts again with the link's filters, so nothing has to leave it. 0 of 204 visits wrong, 59 of 204 before. No other page has the same fault (33 pages and links checked). | 86cbc84 |
 | P30 | The archive writes the address only after a reader changes something. Checked: sport, topic, tag and year links, also when tapped inside a story. | 47776fc |
 | P31 | A page opened on a section jumps there at once; scrolling is smooth after it has loaded. 0 of 600 visits stopped early, 9 of 200 before. | 6323723 |
+| P32 | In the footer the hint lines up with the right side of the switch. | c3f0ad4 |
 | Links | `/blog#archive` stopped halfway down the screen on a phone held sideways; now it stops under the header. | a7d8ab4 |
 | Taps | Opening a member card or an alumni profile drew every other card again. Now only that card: 184 → 112ms and 208 → 184ms (middle of 7, processor slowed 4 times). | 50ab0d7 |
 
@@ -259,6 +261,7 @@ On a phone, signed in as usual. Use a draft or a test item, and delete it afterw
 | Widths in between | `--sweep`: 320 to 1024 on the 15 main pages, no width breaks the layout sideways |
 | Pop-ups | 18 pop-ups at 360x640, 390x844 and 844x390 in Chromium and WebKit: open, scroll, close, turn the phone |
 | Touch | Scrolling with a finger that starts on 22 different things, sideways swipes, 11 shared links, plain phone, mail and map links, the contact form, fast scroll and Back |
+| Phone-width system font | Small labels use the system's own monospace font, and Windows' is about 9% narrower than those of iPhones, Android and Linux. Every page at all 32 phone sizes again with a font as wide as theirs (1184 loads): none scrolls sideways, nothing new cut off |
 | Computers | Every page at 1366x768 and 1920x1080 after the fixes (74 loads), to see that nothing broke there |
 | Old browsers | `--pretend ios15` and `--pretend samsung18` |
 | Safety | The tests stop every write to the live site. Congrats and claps get a made-up answer; no form was sent |
