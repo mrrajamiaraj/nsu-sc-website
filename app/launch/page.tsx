@@ -5,7 +5,7 @@ import { LAUNCH_DEFAULTS } from "@/lib/launch/state";
 import { gateDisabled, launchNow } from "@/lib/launch/server";
 import { getSiteContent } from "@/lib/data/site-content";
 
-// The countdown that stands in for every public page until the launch (middleware.ts).
+// The countdown that stood in for every public page until the launch (docs/LAUNCH-NIGHT.md).
 // Rendered per visit, so the clock arrives with the right numbers on it.
 export const dynamic = "force-dynamic";
 

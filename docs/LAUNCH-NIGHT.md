@@ -45,13 +45,15 @@ is harmless; weeks of it can drop pages from Google. Start it as late as suits y
 - **The internet drops on the admin's computer**: nothing changes by itself. Use Launch Control on a
   phone with mobile data (the same sign-in).
 - **"Live connection" is red**: launch anyway. Screens ask every 5 seconds and join at the right number.
-- **The countdown won't go away**: set `LAUNCH_GATE_DISABLED=1` on Vercel and redeploy. Everyone gets
-  the normal site, whatever the database says.
 
 ## Afterwards
 
-Leave it on "Site is live". When the countdown is no longer needed, set `LAUNCH_GATE_DISABLED=1` so
-the site stops checking for it.
+The site launched in December 2026, and since then nothing checks for the countdown on public pages:
+visitors always get the normal site, whatever is pressed in Launch Control. The countdown page itself
+is still at `/launch`, and rehearsals and the stage view still work there.
+
+To use the countdown again, bring back `lib/launch/gate.ts` and the older `middleware.ts` from the
+history (`git log -- lib/launch/gate.ts`) and deploy, well before the day.
 
 ## How it works
 
@@ -59,7 +61,6 @@ the site stops checking for it.
   change it, on the database's clock, and each change is logged.
 - `lib/launch/state.ts`: what that row means at a given moment, used by the site, the panel and
   the gate. The database has the same rule (`private.launch_mode`).
-- `lib/launch/gate.ts` (from `middleware.ts`): shows `/launch` in place of public pages. If it can't
-  read the state it shows the normal site. Never touches `/admin`, `/api` or files.
+- `lib/launch/gate.ts` (removed after the launch): showed `/launch` in place of public pages.
 - `components/launch/`: the countdown page. `components/admin/launch/`: the panel.
 - Tests: `node security/db-rules.mjs` and `node --test security/launch.test.mjs`.
