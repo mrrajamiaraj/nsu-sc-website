@@ -1,10 +1,14 @@
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { revalidateTag } from "next/cache";
 import sharp from "sharp";
 import { validateImageFile, validateVideoFile } from "@/lib/validation/shared";
 import { sniffImage, sniffVideo } from "@/lib/file-signature";
 import { VARIANT_WIDTHS } from "@/lib/image-loader";
 import { uploadKey } from "@/lib/upload-key";
 import { requireAdmin } from "@/lib/admin/guard";
+import { measurePhoto } from "@/lib/photo-measure";
+import { TAGS } from "@/lib/data/cache";
 
 // Cloudflare R2 (S3-compatible).
 // requestChecksumCalculation/responseChecksumValidation must be forced to WHEN_REQUIRED:
@@ -51,10 +55,22 @@ async function uploadVariants(key: string, image: Buffer) {
   );
 }
 
+// The sections whose photos the pages frame by measurement (keep in step with scripts/measure-photos.mjs).
+const MEASURED = new Set(["members", "alumni", "players", "officials", "achievements"]);
+
+// Saves where the person sits in the photo, so the pages never have to work it out. The photo is
+// already stored: if this fails it only shows in the default frame, until the script fills it in.
+async function saveMeasure(supabase: SupabaseClient, key: string, image: Buffer) {
+  const measure = await measurePhoto(image);
+  const { error } = measure ? await supabase.from("photo_frames").insert({ path: key, ...measure }) : { error: { message: "not readable" } };
+  if (error) return console.error(`Photo ${key} has no saved frame: ${error.message}`);
+  revalidateTag(TAGS.photos);
+}
+
 // Uploads re-validate server-side — the client's own check can't be trusted.
 // Every upload also needs Photos / edit (the admin's access), whatever the section.
 export async function uploadImage(entityFolder: string, file: File): Promise<string> {
-  await requireAdmin("media", "edit");
+  const supabase = await requireAdmin("media", "edit");
   const invalid = validateImageFile(file);
   if (invalid) throw new Error(invalid);
 
@@ -77,6 +93,7 @@ export async function uploadImage(entityFolder: string, file: File): Promise<str
     }),
   );
   await uploadVariants(key, compressed);
+  if (MEASURED.has(entityFolder)) await saveMeasure(supabase, key, compressed);
 
   return `${PUBLIC_URL}/${key}`;
 }

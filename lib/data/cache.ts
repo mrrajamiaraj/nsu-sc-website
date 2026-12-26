@@ -15,6 +15,7 @@ export const TAGS = {
   partners: "partners",
   site: "site",
   registration: "registration",
+  photos: "photos",
 } as const;
 
 export type Tag = (typeof TAGS)[keyof typeof TAGS];

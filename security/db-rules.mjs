@@ -561,6 +561,16 @@ await db.exec("update rate_limits set window_start = now() - interval '2 minutes
 ok(await hit(KEY), "rate limit: starts again after the window");
 ok(Boolean((await as("anon", null, `select public.take_rate_limit('${KEY}', 3, 60)`)).error), "anon: can't call the rate limit");
 
+// Photo measurements (0044) --------------------------------------------------------------
+const frameRow = (id) => `insert into photo_frames (path, ratio, frame) values ('members/${id.repeat(8)}-0000-4000-8000-000000000000.webp', 0.75, '{"x":0.1}')`;
+ok(!(await as("authenticated", ADMIN, frameRow("a"))).error, "photo frames: an admin who may upload photos adds one");
+ok((await as("anon", null, "select path from photo_frames")).rows?.length === 1, "photo frames: visitors can read them");
+ok(Boolean((await as("anon", null, frameRow("b"))).error), "photo frames: visitors can't add one");
+ok(Boolean((await as("authenticated", OTHER, frameRow("b"))).error), "photo frames: a signed-in non-admin can't add one");
+ok(Boolean((await as("authenticated", ADMIN, frameRow("b"), { aal: "aal1" })).error), "photo frames: not before the authenticator step");
+for (const sql of ["update photo_frames set ratio = 2", "delete from photo_frames"]) ok(Boolean((await as("authenticated", ADMIN, sql)).error), `photo frames: nobody can ${sql.split(" ")[0]} one through the API`);
+ok(Boolean((await as("authenticated", ADMIN, "insert into photo_frames (path, ratio) values ('https://elsewhere.example/x.webp', 1)")).error), "photo frames: only the site's own photos");
+
 // No rule lets every signed-in account write (rules that include anon are deliberate public
 // inserts, like the "Notify me" sign-ups).
 const open = (await db.query(`select tablename, policyname from pg_policies where schemaname = 'public' and cmd <> 'SELECT'
