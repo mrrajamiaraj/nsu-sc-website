@@ -7,9 +7,9 @@ import { findReport, getReports } from "@/lib/report";
 import { detailPageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/constants";
 
-// Static: every report is built ahead, refreshed hourly and on admin saves (or a congrats).
+// Static: every report is built ahead, refreshed daily and on admin saves (or a congrats).
 // Old /achievements/<uuid> links render on demand and redirect.
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   return (await getReports()).entries.map((e) => ({ slug: e.slug }));

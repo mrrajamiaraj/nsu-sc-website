@@ -3,8 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { SeasonView, loadHub, seasonMetadata, seasonProps } from "../season-view";
 
 // /events/<series>/<season>: one season of a tournament ("2026", or "season-2" when a year
-// has more than one). Static: built ahead, refreshed every 5 minutes or on an admin save.
-export const revalidate = 300;
+// has more than one). Static: built ahead, refreshed after midnight in Dhaka or on an admin save.
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const { series } = await loadHub();

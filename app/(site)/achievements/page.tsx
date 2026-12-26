@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { TrophyRoomPage } from "@/components/achievements/trophy/TrophyRoomPage";
 
-// Static; refreshed hourly and on admin saves.
-export const revalidate = 3600;
+// Static; refreshed daily (after midnight in Dhaka) and on admin saves.
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "Achievements",

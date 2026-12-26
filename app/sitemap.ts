@@ -7,8 +7,8 @@ import { getAchievements } from "@/lib/data/achievements";
 import { entryPath, trophyEntries } from "@/lib/trophy";
 import { getBlogPosts } from "@/lib/data/blog";
 
-// Built once and refreshed hourly (and on admin saves, through the data tags).
-export const revalidate = 3600;
+// Built once and refreshed daily (and on admin saves, through the data tags).
+export const revalidate = 86400;
 
 const STATIC_PATHS = ["", "/events", "/about", "/teams", "/achievements", "/alumni", "/members", "/blog", "/contact"];
 

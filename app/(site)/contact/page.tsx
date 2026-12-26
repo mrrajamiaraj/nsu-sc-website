@@ -138,8 +138,8 @@ function visitPhotos(events: Event[], joinPhoto: string): VisitPhoto[] {
   return [{ src: joinPhoto, caption: "NSU Games & Sports Club at North South University" }, ...fromEvents];
 }
 
-// Static; refreshed hourly and on admin saves.
-export const revalidate = 3600;
+// Static; refreshed daily (after midnight in Dhaka) and on admin saves.
+export const revalidate = 86400;
 
 // "Get your question to the panel", in one rhythm: hero, an in-page nav, topic shortcuts and
 // the form, visit, trials, FAQ, partners and follow. Real data only: a row or section whose

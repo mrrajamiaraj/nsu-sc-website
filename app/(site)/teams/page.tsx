@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   description: "Every NSU Games & Sports Club squad by sport, men's and women's, with captains, officials and results.",
 };
 
-// Static; refreshed hourly and whenever a squad, player or member is saved in the admin.
-export const revalidate = 3600;
+// Static; refreshed daily and whenever a squad, player or member is saved in the admin.
+export const revalidate = 86400;
 
 // The club orbit (seven sports circling the crest), then "Squad select" (the squads by sport,
 // each with a Men / Women switch and its roster; the default squad is in the HTML, one asked

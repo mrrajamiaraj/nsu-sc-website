@@ -16,9 +16,9 @@ import { hubEvents, records, seasonYears } from "@/lib/events-hub";
 import { clubRegistration } from "@/lib/registration";
 import { slugify, teamSport } from "@/lib/squads";
 
-// Static, refreshed every 5 minutes (each event's status is worked out from today's date) and
+// Static, refreshed after midnight in Dhaka (each event's status is worked out from today's date) and
 // whenever an event is saved in the admin.
-export const revalidate = 300;
+export const revalidate = 86400;
 
 const DESCRIPTION = "What's on, how to register, and results and photos from every tournament NSU Games & Sports Club has run.";
 export const metadata: Metadata = {

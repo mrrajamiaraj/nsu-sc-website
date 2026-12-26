@@ -6,8 +6,8 @@ import { SeasonView, loadHub, seasonMetadata, seasonProps } from "./season-view"
 
 // /events/<series>: the series hub, showing its live or next season, otherwise the latest.
 // Old event addresses (/events/nsu-chess-carrom-2026) and ids redirect to the season page.
-// Static: built ahead, refreshed every 5 minutes or on an admin save.
-export const revalidate = 300;
+// Static: built ahead, refreshed after midnight in Dhaka or on an admin save.
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const { series, events } = await loadHub();

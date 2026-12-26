@@ -25,7 +25,7 @@ const FAKES = {
   "next/headers": `const w = globalThis.__world;
     export const cookies = async () => ({ get: (n) => (w.cookies.has(n) ? { name: n, value: w.cookies.get(n) } : undefined), getAll: () => [...w.cookies].map(([name, value]) => ({ name, value })), has: (n) => w.cookies.has(n), set: (n, v) => void w.cookies.set(n, v), delete: (n) => void w.cookies.delete(n) });
     export const headers = async () => w.headers;`,
-  "next/cache": "export const revalidatePath = () => {}; export const revalidateTag = () => {}; export const unstable_cache = (f) => f;",
+  "next/cache": "export const revalidatePath = () => {}; export const revalidateTag = (t) => { (globalThis.refreshedTags ??= []).push(t); }; export const unstable_cache = (f) => f;",
   "next/navigation": "export const redirect = (to) => { throw Object.assign(new Error('redirect'), { to }); }; export const notFound = () => { throw new Error('not found'); };",
   "@/lib/supabase/server": "export const createClient = async () => globalThis.__world.client();",
   "@/lib/supabase/admin": "export const serviceClient = () => globalThis.__world.service;",

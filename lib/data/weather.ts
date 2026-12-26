@@ -1,5 +1,5 @@
 // Today's weather at NSU (Bashundhara, Dhaka) for the Gazette's ear, from Open-Meteo (free, no
-// key). Cached for half an hour; null when the service doesn't answer, so the ear can fall back.
+// key). Cached for an hour, like the page; null when the service doesn't answer, so the ear can fall back.
 
 const NSU = { lat: 23.8151, lon: 90.4255 };
 
@@ -18,7 +18,7 @@ const WORDS: [number[], string][] = [
 export async function getCampusWeather(): Promise<{ temp: number; word: string } | null> {
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${NSU.lat}&longitude=${NSU.lon}&current=temperature_2m,weather_code&timezone=Asia%2FDhaka`;
-    const res = await fetch(url, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(2500) });
+    const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(2500) });
     if (!res.ok) return null;
     const data = (await res.json()) as { current?: { temperature_2m?: number; weather_code?: number } };
     const temp = data.current?.temperature_2m;

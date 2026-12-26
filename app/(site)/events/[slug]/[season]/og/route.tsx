@@ -7,7 +7,7 @@ import { loadHub } from "../../hub";
 // /events/<series>/<season>/og: the share card for a season (code wordmark, season and the
 // champions), so a link shared on Facebook or WhatsApp shows who won. Brand colours only.
 const size = { width: 1200, height: 630 };
-export const revalidate = 300;
+export const revalidate = 86400;
 // Edge: next/og's renderer crashes the Node runtime in development on Windows.
 export const runtime = "edge";
 

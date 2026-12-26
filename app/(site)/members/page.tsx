@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: TITLE, description: DESCRIPTION },
 };
 
-// Static; refreshed hourly and whenever a member is saved in the admin.
-export const revalidate = 3600;
+// Static; refreshed daily and whenever a member is saved in the admin.
+export const revalidate = 86400;
 
 // "Panel 2025-26" -> "2025–26".
 const yearOf = (name: string) => name.match(/(\d{4})\s*[-–/]\s*(\d{2,4})/)?.slice(1, 3).join("–") ?? null;
