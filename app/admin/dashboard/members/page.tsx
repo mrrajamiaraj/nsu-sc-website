@@ -4,7 +4,7 @@ import { mapMemberRow, mapPanelRow } from "@/lib/mappers";
 import { AdminButton, EmptyState, PageHeader, StatStrip } from "@/components/admin/ui/Backstage";
 import { IfCan } from "@/components/admin/access/IfCan";
 import { MemberTierGroup } from "@/components/admin/members/MemberTierGroup";
-import { deleteMember, reorderMembers } from "./actions";
+import { deleteMember, reorderMembers, setMemberHidden } from "./actions";
 import type { Member, MemberTier } from "@/lib/types";
 
 const TIERS: MemberTier[] = ["Faculty Advisor", "Executive", "Sub-Executive", "General"];
@@ -17,7 +17,7 @@ export default async function AdminMembersPage() {
     supabase.from("panels").select("id, name, is_active").eq("is_active", true).maybeSingle(),
     supabase
       .from("members")
-      .select("id, panel_id, name, photo, designation, tier, sport, department, additional_info, sort_order, panels!inner(is_active)")
+      .select("id, panel_id, name, photo, designation, tier, sport, department, additional_info, sort_order, is_hidden, panels!inner(is_active)")
       .eq("panels.is_active", true)
       .order("sort_order"),
   ]);
@@ -73,7 +73,7 @@ export default async function AdminMembersPage() {
       ) : (
         <div className="grid gap-6 xl:grid-cols-2">
           {TIERS.map((tier) => (
-            <MemberTierGroup key={tier} tier={tier} members={of(tier)} onReorder={reorderMembers.bind(null, activePanel.id, tier)} onDelete={deleteMember} />
+            <MemberTierGroup key={tier} tier={tier} members={of(tier)} onReorder={reorderMembers.bind(null, activePanel.id, tier)} onDelete={deleteMember} onHide={setMemberHidden} />
           ))}
         </div>
       )}

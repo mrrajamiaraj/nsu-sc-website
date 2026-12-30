@@ -209,8 +209,8 @@ export function MemberForm({
         </p>
       )}
       <SaveBar
-        status={member ? "live" : "draft"}
-        statusLabel={member ? "In the album" : "New"}
+        status={!member ? "draft" : member.isHidden ? "archived" : "live"}
+        statusLabel={!member ? "New" : member.isHidden ? "Hidden from the site" : "In the album"}
         cancelHref="/admin/dashboard/members"
         submitLabel={member ? "Save changes" : "Add member"}
         error={state?.error}

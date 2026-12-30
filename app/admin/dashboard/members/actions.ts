@@ -227,6 +227,18 @@ export async function deleteMember(id: string) {
   revalidateMemberPaths();
 }
 
+// Off the public site, or back on it. The database keeps hidden members from visitors (0045).
+export async function setMemberHidden(id: string, hidden: boolean) {
+  await requireAdmin("members");
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("members").update({ is_hidden: hidden }).eq("id", id).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("Member not found.");
+
+  await logAuditEvent(supabase, { action: "UPDATE_MEMBER", targetTable: "members", targetId: id, metadata: { is_hidden: hidden } });
+  revalidateMemberPaths();
+}
+
 export async function reorderMembers(panelId: string, tier: MemberTier, orderedIds: string[]) {
   await requireAdmin("members");
   const supabase = await createClient();

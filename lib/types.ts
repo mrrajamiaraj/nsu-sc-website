@@ -122,6 +122,8 @@ export interface Member {
   photoFocusY: number | null; // 0–100, % down
   photoZoom: number | null; // 1 = fit the card's height
   sortOrder: number;
+  /** Off the public site for now (migration 0045). Only admin pages ever get a hidden member. */
+  isHidden: boolean;
 }
 
 export type OfficialRole = "Team Manager" | "Coach" | "Team In-Charge";
