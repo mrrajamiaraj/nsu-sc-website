@@ -155,6 +155,7 @@ export function mapMemberRow(row: Record<string, unknown>): Member {
     photoFocusY: row.photo_focus_y == null ? null : Number(row.photo_focus_y),
     photoZoom: row.photo_zoom == null ? null : Number(row.photo_zoom),
     sortOrder: row.sort_order as number,
+    isHidden: row.is_hidden === true,
   };
 }
 

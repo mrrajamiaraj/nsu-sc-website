@@ -151,6 +151,19 @@ for (const type of ["player", "alumni"]) {
   r = await as("anon", null, `select public.panel_member_phone('${other.id}') phone`);
   ok(r.rows && r.rows[0].phone === null, `anon: no phone for a ${type === "player" ? "player" : "past alumnus"}`);
 }
+// A hidden member (0045) is off the public site: no row, no phone. Admins still have the record.
+await db.exec(`update members set is_hidden = true where id = '${hidden.id}'`);
+r = await as("anon", null, `select id from members where id = '${hidden.id}'`);
+ok(r.rows && r.rows.length === 0, "anon: a hidden member can't be read");
+r = await as("anon", null, `select public.panel_member_phone('${hidden.id}') phone`);
+ok(r.rows && r.rows[0].phone === null, "anon: no phone for a hidden member");
+r = await as("authenticated", OTHER, `select id from members where id = '${hidden.id}'`);
+ok(r.rows && r.rows.length === 0, "non-admin: a hidden member can't be read");
+r = await as("authenticated", ADMIN, `select id from members where id = '${hidden.id}'`);
+ok(r.rows && r.rows.length === 1, "admin: still sees a hidden member");
+await db.exec(`update members set is_hidden = false where id = '${hidden.id}'`);
+r = await as("anon", null, `select id from members where id = '${hidden.id}'`);
+ok(r.rows && r.rows.length === 1, "anon: a member shown again is back");
 // Alumni phones are public too (0040), through their own function only.
 const alum = await one(`select person_id id, phone from contact_details where person_type = 'alumni' and phone is not null limit 1`);
 r = await as("anon", null, `select public.alumnus_phone('${alum.id}') phone`);
